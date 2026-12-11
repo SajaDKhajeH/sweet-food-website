@@ -1,0 +1,154 @@
+# Domain Model
+
+> **Owner of:** canonical entity names, enums, roles, statuses, and business rules. All other documents must use these names verbatim. Table/column mapping lives in [DATABASE.md](DATABASE.md).
+> Assumptions (A-xx) and open questions (Q-xx) are registered in [PRODUCT.md](../01-product/PRODUCT.md#assumptions-and-open-questions).
+
+## 1. Conventions
+
+- Primary keys: `Guid`, generated in code with `Guid.CreateVersion7()` (time-ordered, index-friendly).
+- Every entity below marked **[T]** is tenant-owned: implements `ITenantOwned` (`TenantId`), filtered and guarded per [ADR-0002](adr/ADR-0002-shared-database-tenant-isolation.md). Marked **[P]** = platform-owned (no tenant filter, Super-Admin/Platform-service access only). **[U]** = user table (special).
+- Common audit fields on all entities: `CreatedAt`, `CreatedBy?`, `UpdatedAt?`, `UpdatedBy?` (UTC). Not repeated below. Entities with concurrent editing also carry `RowVersion`.
+- Soft delete (`IsDeleted`, `DeletedAt`) applies only where stated; otherwise hard delete.
+
+## 2. Enumerations (canonical)
+
+| Enum | Values |
+|---|---|
+| `Vertical` | `Bakery`, `CookingTeacher` |
+| `TenantStatus` | `PendingSetup`, `Active`, `Suspended`, `Archived` |
+| `SubscriptionStatus` | `Trialing`, `Active`, `PastDue`, `Expired`, `Canceled` |
+| `DomainKind` | `PlatformSubdomain`, `Custom` |
+| `DomainStatus` | `PendingVerification`, `Verified`, `ProvisioningCertificate`, `Active`, `Failed`, `Disabled` |
+| `PageType` | `Home`, `Standard` |
+| `PageStatus` | `Draft` (never published), `Published`, `Unpublished` |
+| `PageVersionState` | `Draft`, `Published`, `Superseded` |
+| `PublishStatus` (products, courses, categories) | `Draft`, `Published`, `Archived` |
+| `SubmissionType` | `Contact`, `CakeRequest`, `OrderRequest`, `CourseRegistration` |
+| `SubmissionStatus` | `New`, `InProgress`, `Contacted`, `Completed`, `Cancelled`, `Spam` |
+| `CourseLevel` | `Beginner`, `Intermediate`, `Advanced`, `AllLevels` |
+| `CourseFormat` | `InPerson`, `Online`, `Hybrid` |
+| `MenuLocation` | `Header`, `Footer` |
+
+**Roles** (ASP.NET Identity role names, exactly): `SuperAdmin`, `TenantOwner`, `TenantEditor`. (More roles: Q-14.)
+
+## 3. Entity catalogue
+
+### 3.1 Platform module
+
+**Tenant [P]** — one customer site.
+`Name`, `Slug` (unique, DNS-label safe, immutable after activation), `Vertical`, `Status` (`TenantStatus`), `ActivatedAt?`, `SuspendedReason?`.
+Rules: `Slug` not in reserved list ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)); `Vertical` immutable ([ADR-0006](adr/ADR-0006-one-vertical-per-tenant.md)). Creating a tenant atomically creates: `TenantOwner` user, platform subdomain `TenantDomain`, `SiteSettings`, starter `Page`s/`Menu`s from the vertical template, and a `Subscription`.
+
+**TenantDomain [P]** — a hostname that resolves to a tenant.
+`TenantId`, `Hostname` (unique globally, normalized), `Kind`, `Status`, `IsPrimary`, `VerificationToken`, `VerifiedAt?`, `CertificateExpiresAt?`, `LastCheckAt?`, `FailureReason?`.
+Rules: exactly one `IsPrimary` Active domain per tenant; the platform subdomain exists from creation and cannot be deleted (may be non-primary once a custom domain is Active). Lifecycle: [DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md).
+
+**Plan [P]** — subscription tier. `Code`, `Name`, `IsActive`, `LimitsJson` (keys defined in [BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md); values TBD, Q-01). Pricing fields exist but values are TBD.
+
+**Subscription [P]** — `TenantId` (one current per tenant), `PlanId`, `Status`, `StartedAt`, `TrialEndsAt?`, `CurrentPeriodStart`, `CurrentPeriodEnd`, `CanceledAt?`.
+Transitions: `Trialing → Active | Expired | Canceled`; `Active → PastDue | Canceled`; `PastDue → Active | Expired`; `Expired → Active` (renewal); `Canceled → Active` (reactivation). Effect of `Expired` on the public site = Q-02 (default behaviour until decided: site stays online, CMS read-only — **assumption pending**).
+
+**SubscriptionPayment [P]** — `SubscriptionId`, `Amount`, `Currency` (IRR/IRT unit TBD), `Status`, `GatewayReference?`, `PaidAt?`, `Method` (`Manual` | `Gateway`). Gateway integration is blocked on Q-09; `Manual` entry by Super Admin is MVP.
+
+**AuditLog [P]** — `TenantId?`, `ActorUserId?`, `Action`, `EntityType`, `EntityId`, `DetailsJson`, `At`, `IpHash?`. Append-only. Written for: login events, role/user changes, publish/unpublish, domain changes, status changes of submissions, tenant switches by SuperAdmin, subscription changes. Read via `IAuditLogReader` with an explicit tenant predicate (the single non-filtered exception besides Platform tables).
+
+### 3.2 Identity module
+
+**ApplicationUser [U]** (extends `IdentityUser<Guid>`) — `TenantId?` (null only for `SuperAdmin`), `UserName` = normalized mobile `09xxxxxxxxx` (A-06), `Email?`, `DisplayName`, `IsActive`, `LastLoginAt?`.
+Rules: a user belongs to exactly one tenant (A-05). A tenant has ≥1 active `TenantOwner` at all times (cannot delete/demote the last one). `TenantEditor` cannot manage users, domains, subscription, or settings marked owner-only (see [SECURITY.md](SECURITY.md) §Authorization matrix).
+**ApplicationRole** (`IdentityRole<Guid>`) — the three roles above, seeded.
+
+### 3.3 Content module (core CMS)
+
+**SiteSettings [T]** (1:1 per tenant) — `BusinessName`, `Tagline?`, `LogoMediaId?`, `FaviconMediaId?`, `Phone?`, `Mobile?`, `Email?`, `Address?`, `Latitude?`, `Longitude?`, `SocialLinksJson` (Instagram, Telegram, WhatsApp, Eitaa, Rubika, Aparat…), `DefaultSeoTitle?`, `DefaultSeoDescription?`, `DefaultOgImageMediaId?`, `ThemeId`, `ThemeTokensJson` (overrides), `AnalyticsSnippetAllowed` (false in MVP), `NotificationEmail?`.
+
+**Theme** — **code-defined catalogue, not a table** (`IThemeCatalog`): `Id` (string key), `Name`, `SupportedVerticals`, `TokenSchema`, `Version`. See [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md).
+
+**Page [T]** — `Title`, `Slug` (unique per tenant, Unicode allowed, A-12; empty for Home), `Type`, `Status`, `DraftVersionId?`, `PublishedVersionId?`, `ShowInSitemap`, `PublishedAt?`.
+Rules: exactly one `Home` page per tenant (non-deletable); slug unique per tenant and must not collide with module route prefixes (`products`, `courses`, `contact`, `media`, `sitemap.xml`, …, reserved list in [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md)); deleting a published page requires unpublish first and creates a `Redirect` prompt.
+
+**PageVersion [T]** — `PageId`, `VersionNumber` (monotonic per page), `State`, `BlocksJson`, `SeoTitle?`, `SeoDescription?`, `OgImageMediaId?`, `CanonicalUrl?`, `NoIndex`, `PublishedAt?`, `PublishedBy?`, `RowVersion`.
+Rules: at most one `Draft` and one `Published` version per page; `Published`/`Superseded` rows are immutable; keep last 20 non-draft versions then prune oldest `Superseded`.
+
+**Menu [T]** (`Location`) and **MenuItem [T]** (`MenuId`, `Label`, `LinkType` = `Page`|`Url`|`Module`, `PageId?`, `Url?`, `ModuleRoute?`, `SortOrder`, `ParentId?` one level only).
+
+**Redirect [T]** — `FromPath` (unique per tenant), `ToPath`, `StatusCode` (301 default). Auto-suggested when a published page's slug changes.
+
+### 3.4 Media module
+
+**MediaAsset [T]** — `OriginalFileName`, `ContentType`, `SizeBytes`, `Width`, `Height`, `AltText`, `Title?`, `Sha256`, `StoragePath`, `Status` (`Processing`|`Ready`|`Failed`), `IsDeleted` (soft delete).
+**MediaVariant [T]** — `MediaAssetId`, `Name` (`thumb`|`md`|`lg`|`original`|`og`|`icon-192`|`icon-512`|`icon-512-maskable`; the last four are generated on demand for logo/OG use), `Format` (`webp`|`jpeg`|`png`), `Width`, `Height`, `SizeBytes`, `StoragePath`.
+Rules: an asset in use (referenced by SiteSettings, Product, Course, PageVersion block, etc.) cannot be hard-deleted; deletion is soft and blocked while referenced from a *published* version or published entity (usage lookup scans known reference columns + `BlocksJson` of Draft/Published versions via a `MediaUsage` index table **[T]** (`MediaAssetId`, `OwnerType`, `OwnerId`) maintained on save/publish).
+
+### 3.5 Forms module
+
+**FormSubmission [T]** — see [ADR-0008](adr/ADR-0008-requests-as-form-submissions.md). `ReferenceCode` (human-friendly, unique per tenant, e.g. `CK-231206-4F7Q`), `Type`, `Status`, `FullName`, `Mobile`, `Email?`, `Message?`, `RelatedEntityType?`, `RelatedEntityId?`, `PayloadJson`, `SubmittedAt`, `IpHash`, `UserAgentHash?`, `AssignedToUserId?`, `HandledAt?`, `IsRead`.
+Transitions: `New → InProgress → Contacted → Completed`; any non-terminal → `Cancelled` | `Spam`; `Cancelled`/`Spam`/`Completed` can be reopened to `InProgress` by `TenantOwner`/`TenantEditor` (audited).
+**SubmissionNote [T]** — `SubmissionId`, `Body`, `AuthorUserId`.
+**FormSettings [T]** — per tenant per `SubmissionType`: `IsEnabled`, `SuccessMessage`, `NotifyByEmail`, `MinLeadDays?` (cake/order requests only; technical default 2). (SMS notification: Q-10.)
+**OutboxMessage [T]** — `Channel` (`Email` in MVP), `To`, `Subject`, `Body`, `Status`, `Attempts`, `NextAttemptAt`, `SentAt?`. Written in the same transaction as the submission; sent by a hosted worker.
+
+### 3.6 Bakery module (tenant `Vertical = Bakery`)
+
+**ProductCategory [T]** — `Name`, `Slug` (unique per tenant), `Description?`, `ImageMediaId?`, `SortOrder`, `Status`.
+**Product [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription`, `DescriptionHtml` (sanitized), `PriceText?` (informational, e.g. "از ۴۵۰٬۰۰۰ تومان", A-07), `Ingredients?`, `Allergens?`, `Weight/ServingsText?`, `IsFeatured`, `IsCustomizable`, `Status`, `SortOrder`, SEO fields.
+**ProductImage [T]** — `ProductId`, `MediaAssetId`, `SortOrder`, `IsCover`.
+**Branch [T]** — `Name`, `Address`, `City`, `Phone?`, `Latitude?`, `Longitude?`, `IsMain`, `SortOrder`, `Status`.
+**BranchOpeningHours [T]** — `BranchId`, `DayOfWeek` (Saturday-first week in UI), `IsClosed`, `OpensAt?`, `ClosesAt?` (local time; one interval per day in MVP; no holidays calendar).
+Business profile = `SiteSettings` + `About` page blocks (no separate entity).
+Requests: `FormSubmission` of type `CakeRequest` (payload: occasion, desired date, servings, flavour, design notes, reference image media ids (max 3), branch) and `OrderRequest` (payload: list of `{productId, quantityText}`, desired date, pickup/delivery text, branch). Details: [BAKERY.md](../04-modules/BAKERY.md).
+
+### 3.7 Cooking Teacher module (tenant `Vertical = CookingTeacher`)
+
+**InstructorProfile [T]** (1:1 per tenant, A-04) — `FullName`, `Headline`, `BiographyHtml`, `PhotoMediaId?`, `YearsOfExperience?`, `Achievements` (list stored as JSON of short strings), `SocialLinksJson`, `IsPublished`.
+**Specialty [T]** — `Name`, `Description?`, `IconKey?`, `SortOrder`.
+**ExperienceEntry [T]** — `Title`, `Organization?`, `FromYear`, `ToYear?`, `Description?`, `SortOrder`.
+**CourseCategory [T]** — `Name`, `Slug`, `Description?`, `ImageMediaId?`, `SortOrder`, `Status`.
+**Course [T]** — `CategoryId`, `Title`, `Slug`, `Summary`, `DescriptionHtml`, `Level`, `Format`, `DurationText?`, `SessionsCount?`, `Capacity?`, `StartDateText?` (free text or Jalali date), `LocationText?`, `PriceText?` (informational), `CoverMediaId?`, `IsRegistrationOpen`, `IsFeatured`, `Status`, `SortOrder`, SEO fields.
+**CurriculumSection [T]** — `CourseId`, `Title`, `SortOrder`. **CurriculumItem [T]** — `SectionId`, `Title`, `Description?`, `DurationText?`, `SortOrder`.
+Registrations: `FormSubmission` of type `CourseRegistration` (`RelatedEntityType=Course`, payload: preferred session note, experience level, how-heard). Details: [COOKING-TEACHER.md](../04-modules/COOKING-TEACHER.md).
+
+## 4. Relationships (conceptual ER)
+
+```mermaid
+erDiagram
+  Tenant ||--o{ TenantDomain : has
+  Tenant ||--|| Subscription : "current"
+  Plan ||--o{ Subscription : defines
+  Subscription ||--o{ SubscriptionPayment : records
+  Tenant ||--o{ ApplicationUser : employs
+  Tenant ||--|| SiteSettings : configures
+  Tenant ||--o{ Page : owns
+  Page ||--o{ PageVersion : versions
+  Tenant ||--o{ Menu : owns
+  Menu ||--o{ MenuItem : contains
+  Tenant ||--o{ MediaAsset : stores
+  MediaAsset ||--o{ MediaVariant : "has variants"
+  Tenant ||--o{ FormSubmission : receives
+  FormSubmission ||--o{ SubmissionNote : "annotated by"
+  Tenant ||--o{ ProductCategory : "bakery"
+  ProductCategory ||--o{ Product : groups
+  Product ||--o{ ProductImage : gallery
+  Tenant ||--o{ Branch : "bakery"
+  Branch ||--o{ BranchOpeningHours : schedule
+  Tenant ||--o| InstructorProfile : "cooking"
+  Tenant ||--o{ Specialty : "cooking"
+  Tenant ||--o{ ExperienceEntry : "cooking"
+  Tenant ||--o{ CourseCategory : "cooking"
+  CourseCategory ||--o{ Course : groups
+  Course ||--o{ CurriculumSection : outlines
+  CurriculumSection ||--o{ CurriculumItem : lists
+```
+
+Cross-module references (e.g. `Product.ImageMediaId`, `FormSubmission.RelatedEntityId`) are plain `Guid` without a code-level navigation property across modules; database FKs are allowed within the same tenant for integrity where listed in [DATABASE.md](DATABASE.md).
+
+## 5. Cross-cutting business rules
+
+1. **Isolation:** no query, command, file path, cache key, or log context may cross tenants ([MULTITENANCY.md](MULTITENANCY.md)).
+2. **Publication:** public site only shows `Published` entities / `PageVersion.State = Published`. Products/courses/categories with status `Draft`/`Archived` return 404 publicly. A category's products are hidden if the category is not `Published`.
+3. **Slugs:** unique per tenant per entity type; normalized (NFC, lower-case Latin, Persian `ی/ک`, spaces → `-`, ZWNJ preserved); changing a published slug creates a `Redirect` suggestion.
+4. **Counts/limits:** plan limits (pages, media storage, products, courses, users, custom domain allowed) are checked in services, not UI only. Values TBD (Q-01).
+5. **Time:** UTC in storage; Jalali in UI ([ADR-0007](adr/ADR-0007-persian-rtl-first.md)).
+6. **Deletion:** categories with children cannot be deleted (archive instead); pages/products/courses are hard-deleted only when never published, otherwise archived/unpublished.
+7. **Personal data:** `FormSubmission` holds visitor PII (name, mobile); retention TBD (Q-15). IP stored only as salted hash.
+8. **Auditability:** actions listed under `AuditLog` are always logged.

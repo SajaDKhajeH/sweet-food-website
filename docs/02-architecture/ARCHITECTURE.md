@@ -1,0 +1,135 @@
+# Architecture
+
+> **Owner of:** solution/project structure, module dependency rules, runtime topology, request pipelines, cross-cutting technical choices. Decisions are justified in [ADRs](adr/). Entity names: [DOMAIN-MODEL.md](DOMAIN-MODEL.md).
+
+## 1. Stack (fixed)
+
+| Concern | Choice |
+|---|---|
+| Runtime | .NET 10 LTS, C# 14 |
+| Public sites | ASP.NET Core Razor Pages, server-side rendered, minimal JS |
+| CMS + Super Admin | Blazor Web App, global InteractiveServer ([ADR-0011](adr/ADR-0011-blazor-interactive-server-for-cms.md)), MudBlazor |
+| DB / ORM | SQL Server, EF Core 10 (code-first migrations) |
+| Auth | ASP.NET Core Identity (cookie auth, CMS host only) |
+| Logging | Serilog (structured, file sink; console in dev) |
+| Tests | xUnit, Shouldly, Testcontainers (SQL Server), bUnit, Playwright, NetArchTest |
+| Images | SkiaSharp ([ADR-0009](adr/ADR-0009-media-storage-behind-abstraction.md)) |
+| HTML sanitization | HtmlSanitizer (Ganss.Xss) |
+| Email | MailKit via `IEmailSender` (SMTP provider TBD) |
+
+No other framework dependencies without an ADR (no MediatR, AutoMapper, FluentValidation, Hangfire — see [ADR-0012](adr/ADR-0012-plain-application-services.md)).
+
+## 2. Runtime topology
+
+```mermaid
+flowchart LR
+  V[Visitor browser] -->|"{slug}.{platform-domain} or custom domain"| P[Reverse proxy / TLS]
+  E[Editor browser] -->|cms.{platform-domain}| P
+  P --> PUB[Orak.Web.Public<br/>Razor Pages SSR]
+  P --> CMS[Orak.Web.Cms<br/>Blazor Web App]
+  PUB --> DB[(SQL Server)]
+  CMS --> DB
+  PUB --> FS[(Media storage root)]
+  CMS --> FS
+  CMS -.signed preview token.-> PUB
+```
+
+- Single region, single instance per app in MVP (A-11). In-memory caches (domain resolution, output cache) are therefore safe; moving to multiple instances requires a distributed cache ADR.
+- The reverse proxy is Caddy/Nginx/IIS ARR depending on Q-05/Q-06 ([ADR-0010](adr/ADR-0010-custom-domain-tls-via-reverse-proxy.md)).
+
+## 3. Solution layout
+
+Solution name: `OrakWebPlatform.sln`. Root namespace `Orak`.
+
+```
+/
+├─ AGENTS.md
+├─ README.md
+├─ docs/
+├─ src/
+│  ├─ Orak.SharedKernel/          # base types, ITenantOwned, ITenantContext, Result<T>, Error, clock, slug/phone/digit helpers
+│  ├─ Orak.Persistence/           # OrakDbContext, tenancy filters/interceptors, migrations, Data Protection key store
+│  ├─ Orak.Modules.Platform/      # Tenant, TenantDomain, Plan, Subscription(+Payment), AuditLog, provisioning, domain resolution
+│  ├─ Orak.Modules.Identity/      # ApplicationUser/Role, auth services, user management
+│  ├─ Orak.Modules.Content/       # SiteSettings, Page(+Version), Menu, Redirect, block registry, theme catalogue, SEO, sitemap
+│  ├─ Orak.Modules.Media/         # MediaAsset/Variant/Usage, IFileStorage, image processing
+│  ├─ Orak.Modules.Forms/         # FormSubmission, notes, FormSettings, outbox, anti-spam
+│  ├─ Orak.Modules.Bakery/        # Products, categories, branches, hours, bakery block definitions + submission schemas
+│  ├─ Orak.Modules.CookingTeacher/# Instructor, specialties, courses, curriculum, block definitions + submission schema
+│  ├─ Orak.Web.Public/            # Razor Pages, view components for blocks, middleware, themes (wwwroot), PWA endpoints
+│  └─ Orak.Web.Cms/               # Blazor app: tenant CMS (/), Super Admin (/platform), editors for blocks
+└─ tests/
+   ├─ Orak.UnitTests/
+   ├─ Orak.IntegrationTests/      # Testcontainers SQL Server; includes TenantIsolation suite
+   ├─ Orak.ArchitectureTests/
+   ├─ Orak.ComponentTests/        # bUnit for CMS components
+   └─ Orak.E2ETests/              # Playwright
+```
+
+Inside each module project (no further projects per layer):
+
+```
+Domain/          entities, enums, value objects, domain methods
+Services/        application services (+ interfaces used cross-module), DTOs
+Persistence/     IEntityTypeConfiguration<T> classes (picked up by assembly scan)
+Blocks/          (Content, Bakery, CookingTeacher) IBlockDefinition implementations
+Resources/       .resx for module-owned strings
+ModuleRegistration.cs   AddXxxModule(IServiceCollection)
+```
+
+`Orak.Persistence` does not reference modules. Each module's `ModuleRegistration` contributes its configuration assembly; the host passes the list to `AddOrakPersistence(params Assembly[])`, which calls `ApplyConfigurationsFromAssembly` for each. Modules use `OrakDbContext` via `DbSet<T> Set<T>()` (no per-entity `DbSet` properties).
+
+### 3.1 Allowed project references
+
+| Project | May reference |
+|---|---|
+| SharedKernel | — |
+| Persistence | SharedKernel |
+| Platform | SharedKernel, Persistence |
+| Identity | SharedKernel, Persistence |
+| Media | SharedKernel, Persistence |
+| Content | SharedKernel, Persistence, Media (contracts only: `IMediaService`) |
+| Forms | SharedKernel, Persistence |
+| Bakery | SharedKernel, Persistence, Content (block + SEO contracts), Media, Forms |
+| CookingTeacher | SharedKernel, Persistence, Content, Media, Forms |
+| Web.Public | all modules |
+| Web.Cms | all modules |
+
+Platform (provisioning) needs to seed pages/menus: it depends on an `IVerticalTemplate` **interface in SharedKernel**, implemented by Content/Bakery/CookingTeacher and discovered via DI — so Platform does not reference them. Enforced by `Orak.ArchitectureTests`.
+
+## 4. Request pipelines
+
+**Public (`Orak.Web.Public`)** — ordered middleware:
+1. `ForwardedHeaders` (trusted proxy only) → 2. exception handler (generic Persian error page) → 3. `TenantResolutionMiddleware` ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)) → 4. HTTPS/primary-domain redirect, `Redirect` table lookup → 5. security headers → 6. rate limiter → 7. response compression → 8. OutputCache (vary by host + path + query allow-list; tagged `tenant:{id}`) → 9. routing → Razor Pages / endpoints.
+Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed module routes (`/products`, `/products/{slug}`, `/branches`, `/cake-request`, `/order-request`, `/courses`, `/courses/{slug}`, `/course-registration`, `/instructor`); `GET /forms/token`, `POST /forms/{type}`; `/media/{id}/{variant}`; `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/sw.js`, `/offline`; `/__preview/{token}`; `/health`.
+
+**CMS (`Orak.Web.Cms`)** — cookie auth → antiforgery → authorization policies → tenant context from claim → Blazor endpoints. Account endpoints (login/logout) are static SSR.
+
+## 5. Public rendering model
+
+- `PageRenderer` loads the published `PageVersion`, deserializes `BlocksJson` into typed block models via the registry, runs each block's **loader** (resolving referenced products/courses/media in batched, tenant-filtered queries), then renders each block with a **ViewComponent** inside the theme layout.
+- Theme = layout + CSS tokens + optional partial overrides under `wwwroot/themes/{themeId}/`. See [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md), [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md).
+- Caching: full-page output cache per host/path, invalidated by tag on publish, entity change, settings/theme change. TTL 10 minutes as a safety net. `POST` and preview are never cached.
+- No client framework on public pages. JS is progressive enhancement (gallery lightbox, form submit via fetch with graceful fallback) in one small self-hosted bundle.
+
+## 6. Cross-cutting concerns
+
+| Concern | Decision | Owner doc |
+|---|---|---|
+| Tenancy | `ITenantContext`, query filters, SaveChanges guard | [MULTITENANCY.md](MULTITENANCY.md) |
+| AuthN/AuthZ | Identity + policies | [SECURITY.md](SECURITY.md) |
+| Localization | `.resx`, fa-IR, Jalali | [ADR-0007](adr/ADR-0007-persian-rtl-first.md) |
+| Config | `appsettings` + env vars + secrets store; options classes validated at startup | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
+| Errors | `Result<T>` for expected failures; global handler logs with correlation id | [CODING-STANDARDS.md](../06-development/CODING-STANDARDS.md) |
+| Background work | `IHostedService`: outbox email sender, domain verification poller, media variant processing queue (`Channel<T>`), subscription status updater | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
+| Logging | Serilog enriched with `TenantId`, `CorrelationId`, host; no PII (mobile numbers masked) | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
+| Health | `/health/live`, `/health/ready` (DB + storage writable) | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
+
+## 7. Technical decisions not requiring an ADR
+
+- **Migrations:** EF Core migrations in `Orak.Persistence`; a single migration history; applied by a migration bundle during deployment, never on app startup in production.
+- **Time:** inject `TimeProvider`; never `DateTime.UtcNow` directly.
+- **Ids:** `Guid.CreateVersion7()`.
+- **Money:** `decimal(18,0)` for IRR/IRT amounts in platform billing only (catalog prices are free text, A-07).
+- **JSON columns:** `nvarchar(max)` + `CHECK (ISJSON(col)=1)`; serialized with `System.Text.Json` source-generated contexts per module.
+- **API surface:** no public REST API in MVP. Only the specific HTTP endpoints listed in §4.

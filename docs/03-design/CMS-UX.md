@@ -1,0 +1,80 @@
+# CMS UX
+
+> **Owner of:** CMS information architecture, key flows, and editor behaviour. Visual rules: [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Block specifics: [BLOCK-SYSTEM.md](BLOCK-SYSTEM.md). Permissions: [SECURITY.md](../02-architecture/SECURITY.md) §3.
+
+## 1. Principles
+
+Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say "صفحه", "محصول", "دوره", not "entity"), safe by default (confirmations on destructive actions, drafts never go live accidentally), obvious empty states with a next action.
+
+## 2. Navigation (tenant CMS at `cms.{platform-domain}/`)
+
+| Section | Route | Roles | Visibility |
+|---|---|---|---|
+| Dashboard | `/` | staff | all: new submissions count, unpublished drafts, subscription banner, quick actions |
+| Pages | `/pages`, `/pages/{id}/edit` | staff | all |
+| Products & categories | `/bakery/products`, `/bakery/categories` | staff | Bakery |
+| Branches & hours | `/bakery/branches` | staff | Bakery |
+| Instructor profile | `/cooking/instructor` | staff | CookingTeacher |
+| Courses & categories | `/cooking/courses`, `/cooking/categories` | staff | CookingTeacher |
+| Requests (inbox) | `/requests`, `/requests/{id}` | staff | all (filters by type) |
+| Media library | `/media` | staff | all |
+| Menus | `/menus` | staff | all |
+| Appearance (theme, tokens, logo) | `/appearance` | owner | all |
+| Site settings (business info, SEO defaults, social) | `/settings` | owner | all |
+| Domains | `/domains` | owner | all |
+| Users | `/users` | owner | all |
+| Subscription | `/subscription` | owner | all |
+| Activity log | `/activity` | owner | all |
+| Account (profile, password) | `/account` | staff | all |
+
+**Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend/support access), Plans, Subscriptions & payments, Domains overview, Audit log, System status. Visually distinct (colored top bar "مدیریت پلتفرم").
+
+Menu items for modules not enabled by `Vertical` are not rendered ([ADR-0006](../02-architecture/adr/ADR-0006-one-vertical-per-tenant.md)).
+
+## 3. Key flows
+
+### 3.1 Tenant provisioning (Super Admin)
+Form: business name, slug (live availability + reserved check, preview of `{slug}.{platform-domain}`), vertical, owner name + mobile, plan. Submit → provisioning transaction ([MULTITENANCY.md](../02-architecture/MULTITENANCY.md) §8) → result screen shows owner login URL and **one-time temporary password** (copy button). Tenant remains `PendingSetup` until "Activate" is pressed.
+
+### 3.2 First-time owner experience
+Login → forced password change → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags.
+
+### 3.3 Page editing
+Page list (title, status chip `پیش‌نویس/منتشر شده/لغو انتشار`, "unpublished changes" dot, updated at). Editor layout:
+- **Mobile:** single column; sections/blocks as collapsible cards; top bar `Save state` · `Preview` · `Publish`.
+- **Desktop:** left = block outline (reorder via drag handle **and** up/down buttons for accessibility), center = block property form, right (collapsible) = live preview iframe (device toggles).
+- "Add block" opens a categorized picker (only blocks allowed for the vertical) with a small thumbnail + description.
+- Per-block: duplicate, delete (undo snackbar, 10 s), hide (soft toggle `hidden` prop).
+- Autosave to Draft ~15 s after change (A-14) with visible state ("ذخیره شد ۱۰:۲۴"); Publish disabled while validation errors exist; errors shown inline on the block and summarized in a panel.
+- SEO tab: title, description, OG image, canonical (advanced), noindex; character counters; SERP preview.
+- History drawer: list of versions with date/user; "restore as draft".
+- Conflict handling per [BLOCK-SYSTEM.md](BLOCK-SYSTEM.md) §5.
+
+### 3.4 Catalog items (products/courses)
+List with search, status filter, category filter, drag-sort or sort order field, bulk archive. Edit form with tabs: Basic · Details · Images (media picker, reorder, set cover) · SEO. Course form adds **Curriculum** tab (sections with nested items, reorder). Slug auto-generated from title (editable; uniqueness checked live).
+
+### 3.5 Media library
+Grid + list toggle, drag-and-drop/multi-upload with per-file progress and errors (type/size), search by name/alt, edit alt text (required prompt for content images), "used in" panel, delete blocked if used with the list of usages. Picker dialog reuses the same component. Shows quota usage bar.
+
+### 3.6 Requests inbox
+List: unread dot, reference code, type chip, name, mobile (tap-to-call link `tel:`), related item (product/course), submitted date (Jalali + relative), status chip. Filters: status, type, date range, search by name/mobile/code. Detail: all fields (type-specific labeled rows), status stepper with actions (`شروع بررسی`, `تماس گرفته شد`, `تکمیل`, `لغو`, `اسپم`), notes timeline, copy/WhatsApp/Telegram deep-link buttons. Opening marks `IsRead`. New-request badge in nav; email notification per [ADR-0008](../02-architecture/adr/ADR-0008-requests-as-form-submissions.md).
+
+### 3.7 Domains
+Add custom domain → shows required DNS records (TXT verification + A/CNAME target, values from config) with copy buttons and plain-language steps → "Check now" + auto polling status chips (`PendingVerification → Verified → ProvisioningCertificate → Active`) → set primary → shows redirect behaviour. Details: [DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md).
+
+### 3.8 Appearance
+Pick theme (cards with previews), edit tokens (color pickers with contrast feedback, font select, radius), upload logo/favicon, header/footer variant. Live preview before saving; "Reset to theme defaults".
+
+## 4. Standard UX behaviours
+
+- Every list: loading skeleton, empty state, error state with retry, pagination (25/page).
+- Validation messages in Persian next to fields; server errors (`Error.Code`) map to message keys.
+- Unsaved-changes guard on navigation.
+- Subscription banners: `PastDue` (warning), `Expired` (read-only notice; publish/create buttons disabled with tooltip) per [BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md).
+- Support access banner (Super Admin inside a tenant): persistent red bar with "خروج از حالت پشتیبانی".
+- Keyboard shortcuts: not in MVP.
+- All times shown Jalali; "relative time" for < 7 days.
+
+## 5. Rich text editor
+
+Tiptap (MIT) wrapped in `RichTextEditor` Blazor component via JS interop; RTL default; toolbar: heading (h2/h3), bold, italic, underline, lists, link, blockquote, image (media picker), clear formatting; output HTML sanitized server-side ([SECURITY.md](../02-architecture/SECURITY.md) §4). Pasted content is stripped to allowed tags. If Tiptap integration proves problematic under CSP/Blazor, fallback is a minimal toolbar editor with `contenteditable` — decision recorded at F-CNT-06.

@@ -1,0 +1,67 @@
+# Design System
+
+> **Owner of:** visual tokens, typography, themes, accessibility and RTL rules for public sites and CMS. Block behaviour: [BLOCK-SYSTEM.md](BLOCK-SYSTEM.md). CMS flows: [CMS-UX.md](CMS-UX.md).
+
+## 1. Two surfaces, two toolkits
+
+| Surface | Toolkit | Notes |
+|---|---|---|
+| **Public sites** (`Orak.Web.Public`) | Hand-written CSS (no framework), CSS custom properties, logical properties, one small JS bundle | Max performance; per-tenant theming through tokens |
+| **CMS / Super Admin** (`Orak.Web.Cms`) | MudBlazor (MIT), RTL enabled, custom theme matching ORAK brand | Fixed ORAK look (not tenant-themed) |
+
+All assets (fonts, icons, CSS, JS) are self-hosted ([SECURITY.md](../02-architecture/SECURITY.md) §7).
+
+## 2. Design tokens (public)
+
+Defined as CSS variables, emitted per tenant at `/theme.css?v={hash}` = theme defaults + tenant overrides from `SiteSettings.ThemeTokensJson`.
+
+| Token | Tenant-editable | Notes |
+|---|:-:|---|
+| `--color-primary`, `--color-on-primary` | ✔ | Contrast validated ≥ 4.5:1 on save; if failing, `on-primary` auto-picked |
+| `--color-secondary`, `--color-accent` | ✔ | |
+| `--color-bg`, `--color-surface`, `--color-text`, `--color-muted` | theme-defined (light/soft variants) | Dark mode not in MVP |
+| `--font-body`, `--font-heading` | ✔ (choose from bundled list) | Bundled: Vazirmatn (default), + up to 2 more OFL Persian fonts (e.g. Shabnam, Sahel — verify licenses at F-CNT-12) |
+| `--radius` (`none|sm|md|lg|pill`) | ✔ | |
+| `--space-*`, `--font-size-*` (fluid scale), `--container-max` | ✖ | Theme-defined |
+| Header/footer variant | ✔ (theme-provided options) | e.g. logo-center vs logo-start |
+| Custom CSS / JS | ✖ (not in MVP) | |
+
+Validation: colors `#RRGGBB`; tokens are whitelisted; values never concatenated unvalidated into CSS.
+
+## 3. Themes
+
+- Theme = code-defined entry in `IThemeCatalog` + folder `wwwroot/themes/{themeId}/` containing `theme.css`, optional partial overrides (`Header`, `Footer` Razor partials under `Views/Themes/{themeId}`), preview thumbnail, and a **token schema** (which tokens are editable, defaults).
+- MVP themes (3): `orak-base` (neutral; both verticals), `orak-bakery` (warm, imagery-forward; `Bakery`), `orak-chef` (editorial, course-oriented; `CookingTeacher`). Names provisional.
+- Themes may differ in layout partials and CSS but **all blocks must render acceptably in every supported theme** (visual regression tests per block × theme, see [TESTING-STRATEGY.md](../06-development/TESTING-STRATEGY.md)).
+- Switching theme keeps content; token overrides reset to the new theme's defaults after confirmation.
+- Theme versioning: `Version` string appended to asset URLs for cache busting; breaking CSS changes ship as a new theme id.
+
+## 4. Typography and RTL
+
+- Base font-size 16 px, line-height 1.8 for Persian body text, headings 1.4. Vazirmatn WOFF2 (subset latin+arabic ranges), `font-display: swap`, preload the body weight only.
+- ZWNJ (`‌`) must be preserved in inputs, slugs and output. Never strip it.
+- Use logical CSS properties only; icons that imply direction (arrows, chevrons) flip via `[dir=rtl]` rules or are mirrored SVG.
+- Numbers: Persian digits in UI chrome and content rendering via a `FaDigits` helper applied to dynamic numeric text (counts, dates, phone display). Phone links use ASCII digits in `href="tel:"`.
+- Dates: Jalali formatted `۱۴ آذر ۱۴۰۵` through `IDateFormatter`.
+
+## 5. Components (public CSS)
+
+Small, documented set: `container`, `section`, `grid`, `card`, `btn` (primary/secondary/ghost), `badge`, `form-field`, `alert`, `breadcrumb`, `pagination`, `gallery`, `accordion` (native `<details>`), `nav` (CSS-only mobile menu with `<details>`/checkbox; JS-free fallback), `table`. Block renderers compose these; no per-block bespoke CSS outside the theme's `blocks.css`.
+
+## 6. Accessibility and quality bars
+
+- WCAG 2.1 AA target: semantic landmarks, one `h1` per page, focus-visible styles, color contrast ≥ 4.5:1, labels bound to inputs, error messages linked via `aria-describedby`, `alt` required for content images (decorative flagged), skip link, keyboard-operable menu/gallery/accordion.
+- Touch targets ≥ 44 px; layout verified at 360 px width.
+- Performance budgets (mobile, throttled): LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms, total JS ≤ 30 KB gzip, CSS ≤ 60 KB gzip, first-view images < 150 KB.
+- `prefers-reduced-motion` respected; animations minimal.
+
+## 7. CMS (MudBlazor) theme
+
+- Persian RTL (`MudRTLProvider`), Vazirmatn, brand primary (ORAK brand color TBD with brand work — placeholder neutral indigo), light theme only in MVP.
+- Density comfortable on desktop; mobile (≥ 360 px) uses bottom-sheet dialogs and a collapsible drawer.
+- Standard patterns: list page = search + filters + table/cards + "New" action; form page = sticky save bar; destructive actions = confirm dialog naming the item; every async action shows a progress state and a Persian success/failure snackbar.
+- Shared components in `Orak.Web.Cms/Shared`: `PageHeader`, `ConfirmDialog`, `MediaPicker`, `EntityPicker`, `LinkPicker`, `JalaliDatePicker`, `RichTextEditor` (Tiptap wrapper), `StatusChip`, `EmptyState`, `SaveBar`.
+
+## 8. Brand
+
+Platform brand assets (logo, color) are not yet provided → placeholder wordmark "ORAK". No brand claims are made in docs.

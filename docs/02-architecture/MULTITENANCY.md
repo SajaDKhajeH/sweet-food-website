@@ -1,0 +1,68 @@
+# Multi-Tenancy
+
+> **Owner of:** how tenant isolation is implemented and verified. Decisions: [ADR-0002](adr/ADR-0002-shared-database-tenant-isolation.md), [ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md), [ADR-0004](adr/ADR-0004-separate-cms-and-public-hosts.md). Schema details: [DATABASE.md](DATABASE.md).
+
+## 1. Model
+
+Shared infrastructure, shared database, shared schema, `TenantId` discriminator. Tenant = `Tenant` row. Central management = Super Admin area. Each tenant has an independent CMS experience (own users, content, media, settings) inside the same CMS application.
+
+## 2. Core abstractions (in `Orak.SharedKernel`)
+
+| Type | Purpose |
+|---|---|
+| `ITenantOwned` | Marker: entity has `Guid TenantId` (set only by the framework) |
+| `IPlatformOwned` | Marker: platform table, no filter |
+| `ITenantContext` | `Guid? TenantId`, `bool IsResolved`, `TenantInfo? Tenant`; `IDisposable BeginScope(Guid tenantId)` for jobs/support scope |
+| `ITenantContextAccessor` | Scoped, set by middleware / auth / job scope |
+| `TenantIsolationException` | Thrown by guard; logged at Error with correlation id; never swallowed |
+
+`OrakDbContext` holds an `ITenantContext` and exposes `CurrentTenantId` for filter expressions (EF evaluates it per query, so the filter is parameterized per context instance).
+
+## 3. Enforcement layers
+
+1. **Read filter (convention):** for each entity type implementing `ITenantOwned`, the model builder adds `HasQueryFilter(e => e.TenantId == CurrentTenantId)`. If `ITenantContext` is not resolved, `CurrentTenantId` = `Guid.Empty` → matches nothing (fail closed).
+2. **Write guard (`SaveChangesInterceptor`):**
+   - `Added` + `ITenantOwned`: if context unresolved → throw; set `TenantId` (a pre-set different value → throw).
+   - `Modified`/`Deleted` + `ITenantOwned`: `TenantId` must equal context, and `TenantId` property must be unmodified.
+   - Platform-owned entities may be written only when `ICurrentUser.IsInRole(SuperAdmin)` or inside a `PlatformOperationScope` (provisioning, workers) — otherwise throw.
+3. **Database constraints:** composite FKs `(TenantId, ParentId)` and tenant-prefixed unique indexes (see DATABASE.md).
+4. **Storage:** every file path starts with `{TenantId}/`; `IFileStorage` implementations take `tenantId` from `ITenantContext`, never from callers.
+5. **Cache keys:** all cache keys/tags include tenant id (`tenant:{id}:…`). `ITenantCache` wrapper is the only permitted cache API for tenant data.
+6. **Logging:** `TenantId` is a log property; never log other tenants' data.
+7. **Authorization:** CMS tenant comes from the user's claim; a user's `TenantId` claim is verified against the `Users.TenantId` DB value when the security stamp is validated (every 5 minutes) so reassignment/suspension takes effect.
+
+## 4. Permitted exceptions (`IgnoreQueryFilters()` allow-list)
+
+Exactly these call sites may bypass the filter; an architecture test greps for `IgnoreQueryFilters` and fails on any other location:
+
+| Site | Why |
+|---|---|
+| `DomainResolver` | Resolve host → tenant before context exists (queries platform tables; no tenant-owned data) |
+| `PlatformTenantQueries` (Platform module) | Super Admin listings/counters across tenants |
+| `OutboxDispatcher` | Worker sends pending emails of all tenants, then processes each in `BeginScope(tenantId)` |
+| `SubscriptionStatusWorker`, `DomainVerificationWorker` | Platform tables only |
+| `MediaCleanupWorker` | Purge soft-deleted assets across tenants, per-tenant scope for file deletion |
+| `AuditLogReader` | Reads `AuditLog` with explicit predicate |
+
+## 5. Lifecycle of a request
+
+*Public:* host → `DomainResolver` → `TenantInfo` (Id, Slug, Vertical, Status, ThemeId) → `ITenantContextAccessor.Set` → rest of pipeline. Failure → 404/503 before any module code runs.
+*CMS:* cookie → claims → `tenant_id` claim → `ITenantContextAccessor.Set` in an authentication-events hook (and per Blazor circuit: re-established from the authenticated principal when the circuit starts; `CircuitHandler` verifies it every connection).
+*Background job:* explicit `using var _ = tenantContext.BeginScope(id);`.
+
+## 6. Super Admin support access
+
+SuperAdmin may "enter" a tenant's CMS for support: a banner-marked session whose tenant context is set via `BeginScope` to the chosen tenant; writes allowed; every entry/exit and each write action is audited (`AuditLog.Action = "SupportAccess.*"`). No password sharing; no impersonating a specific user.
+
+## 7. Verification (release gate)
+
+The `TenantIsolation` integration suite ([TESTING-STRATEGY.md](../06-development/TESTING-STRATEGY.md)) must pass:
+- For **every** `ITenantOwned` entity (found by reflection): create rows for tenants A and B; with context A, queries return only A; context unresolved → empty; updating/deleting a B row by id from context A fails; inserting with explicit B `TenantId` fails.
+- Reflection test: every entity with a `TenantId` property implements `ITenantOwned` or `IPlatformOwned`, or is on the explicit allow-list (`ApplicationUser`, whose `TenantId` is nullable and which is only queried through `Identity` services that apply an explicit tenant predicate); every `ITenantOwned` entity has a tenant-prefixed index.
+- HTTP-level tests: for each CMS/Public endpoint family, authenticated tenant A cannot read/modify tenant B resources by guessing ids (expects 404, not 403, to avoid existence leaks).
+- Media: tenant A cannot fetch tenant B asset id via `/media/{id}/{variant}` on A's host.
+- Cache: after publish on tenant A, tenant B's cached pages are unaffected; host headers cannot poison caches.
+
+## 8. Provisioning a tenant (atomic)
+
+`ITenantProvisioningService.ProvisionAsync(name, slug, vertical, ownerMobile, planId)` in one transaction: `Tenant(PendingSetup)` → platform `TenantDomain` (`PlatformSubdomain`, `Active`, primary) → `TenantOwner` user with a one-time temporary password (must change at first login) → `SiteSettings` defaults → starter pages/menus from `IVerticalTemplate` for the vertical → `Subscription(Trialing)` → `AuditLog`. The tenant becomes `Active` when the Super Admin (or later the owner's setup wizard) completes activation. Idempotent on retry via slug uniqueness.

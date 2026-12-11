@@ -1,0 +1,102 @@
+# Deployment, Operations, Backup and Monitoring
+
+> **Status:** environment-neutral until Q-05 (hosting) and Q-06 (TLS automation) are answered. Everything here is a recommendation designed to work on a single Linux or Windows host with SQL Server. Mark decisions finalized in an ADR once hosting is known.
+
+## 1. Environments
+
+| Env | Purpose | Data | Hosts |
+|---|---|---|---|
+| Local | Dev | Docker SQL Server, seeded sample tenants | `*.orak.localhost`, `cms.orak.localhost` |
+| CI | Automated tests | Testcontainers | – |
+| Staging | Pre-prod validation, mirrors prod config | Anonymized/sample | `*.staging.{platform-domain}` |
+| Production | Live | Real | `*.{platform-domain}`, `cms.{platform-domain}`, custom domains |
+
+## 2. Topology (MVP, single host)
+
+```
+Internet → Reverse proxy (TLS, ACME) ─┬→ Orak.Web.Public (Kestrel, :5000, loopback)
+                                      └→ Orak.Web.Cms    (Kestrel, :5001, loopback; host cms.{platform-domain})
+SQL Server (same host or private network)    Media storage root (local disk, backed up)
+```
+
+- Each app runs as a service (systemd / Windows Service / container) under a dedicated low-privilege account with write access only to its log dir and the media root (Public: read; CMS: read/write).
+- Reverse proxy: Caddy recommended (ADR-0010) — routes by host: `cms.{platform-domain}` → CMS; all other hosts → Public; adds HSTS, forwards `X-Forwarded-*`; on-demand TLS "ask" → Public `/internal/tls-allowed` (reachable on loopback only).
+- Firewall: only 80/443 public; SQL Server not exposed.
+- Upload size limit at proxy/Kestrel ≥ 11 MB (images ≤ 10 MB + overhead); request timeouts reasonable.
+
+## 3. Configuration
+
+- `appsettings.json` (non-secret defaults) → `appsettings.{Env}.json` → environment variables → secret store. Options classes validated on startup (`ValidateOnStart`) — app refuses to start on invalid config.
+- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root`, `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only).
+- Secrets never in repo ([SECURITY.md](../02-architecture/SECURITY.md) §8).
+
+## 4. CI/CD pipeline
+
+Provider TBD (self-hosted Gitea/GitLab runner or GitHub Actions — repository host not yet decided). Stages:
+
+1. **Build & test** on every PR ([TESTING-STRATEGY.md](TESTING-STRATEGY.md) §5).
+2. **Publish** artifacts on `main`: `dotnet publish -c Release` for both apps (framework-dependent or self-contained per host), EF **migration bundle**, version stamp (`yyyy.MM.dd.build`).
+3. **Deploy to Staging** automatically; smoke tests (`/health/ready`, sample tenant pages, login).
+4. **Deploy to Production** on manual approval: backup DB (differential) → apply migration bundle → deploy Public and CMS (stop/replace/start; app starts fail-fast on bad config) → smoke tests → keep previous release dir for rollback.
+5. **Rollback:** switch back to previous build; DB rollback = restore from pre-deploy backup only if migration was not backward-compatible → hence **expand/contract migrations** ([DATABASE.md](../02-architecture/DATABASE.md) §3), so the previous app version runs on the new schema.
+
+Downtime: brief restart acceptable in MVP (A-11). Zero-downtime blue/green is post-MVP.
+
+## 5. Background workers (hosted in which app)
+
+| Worker | Host app | Schedule | Purpose |
+|---|---|---|---|
+| `OutboxDispatcher` | CMS | every 30 s | Send emails, retries with back-off (max 8 attempts) |
+| `DomainVerificationWorker` | CMS | 5 min | DNS checks/lifecycle ([DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md)) |
+| `SubscriptionStatusWorker` | CMS | daily + startup | Status transitions ([BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md)) |
+| `MediaVariantWorker` | CMS | on upload (Channel) + startup sweep | Generate variants for `Processing` assets |
+| `MediaCleanupWorker` | CMS | daily | Purge soft-deleted assets older than 30 days |
+| `RetentionWorker` | CMS | daily | Apply Q-15 policy (disabled until decided) |
+
+Running workers only in the CMS app (single instance, A-11) avoids double execution. With multiple instances later, add DB-based leases.
+
+## 6. Backups
+
+| Item | Method | Frequency | Retention | Target |
+|---|---|---|---|---|
+| SQL Server DB | Full backup + differential + transaction log (Full recovery) | Full daily (night, Tehran time), diff every 6 h, log every 15 min | 14 days local, 30 days offsite | **RPO ≤ 24 h** committed (A-17), log backups aim ≤ 15 min |
+| Media storage root | Incremental file sync (rsync/robocopy/restic) | daily + after large imports | 30 days | |
+| `DataProtectionKeys` | In DB (covered); optional exported copy | with DB | | |
+| Config & secrets | Encrypted offline copy of non-repo config | on change | | |
+| Reverse proxy ACME data (certs) | Copy of cert storage | daily | 14 days | avoids re-issuance rate limits on restore |
+
+- Offsite copy: to a second provider/location reachable from the hosting (Q-05); backups **encrypted** (AES-256) with key stored separately.
+- **Restore rehearsal** into a scratch environment monthly and before launch; documented runbook with measured RTO (target ≤ 4 h). Restore verification: app boots, sample tenants render, media loads.
+- Per-tenant restore is not supported (Q-19) — manual procedure: restore to scratch, export tenant rows via script.
+
+## 7. Monitoring and alerting
+
+| Signal | Implementation | Alert |
+|---|---|---|
+| Liveness/readiness | `/health/live`, `/health/ready` (DB reachable, storage writable, migrations current) on both apps | External uptime probe every 1 min from a different network → alert after 3 failures |
+| Per-tenant synthetic check | Probe for 2 reference tenants (one per vertical) incl. a custom domain | Same |
+| Logs | Serilog JSON files, rotation daily, 30-day retention; fields: time, level, `TenantId`, `CorrelationId`, host, route | Error rate threshold; any `TenantIsolationException` → **immediate alert (Sev-1)** |
+| Metrics | .NET runtime/ASP.NET metrics via OpenTelemetry → self-hosted collector/Prometheus **if** hosting allows; otherwise periodic structured log snapshots | p95 latency, 5xx rate, GC/memory, SignalR circuits count |
+| DB | Disk free, backup success/age, long-running queries, deadlocks | Backup older than 26 h → alert; disk > 80 % |
+| Certificates | Days to expiry per active domain | < 14 days |
+| Queue health | Outbox pending count/oldest age, failed variants | Oldest pending > 15 min |
+| Security | Login failures spikes, lockouts, rate-limit rejections | Spike thresholds |
+| Business | Tenants by status, submissions/day | Dashboard only |
+
+Alert channel: email + (SMS/Telegram bot — to be chosen; Q-10). Error tracking: log search + optional self-hosted Sentry-compatible service (decision later; not required for MVP).
+
+## 8. Incident handling
+
+Severity: **Sev-1** data isolation breach, data loss, full outage; **Sev-2** one app down, major feature broken, backups failing; **Sev-3** degraded/minor. Sev-1 steps: contain (disable affected feature/suspend tenants/take app offline), preserve logs, assess exposure, notify affected tenants, post-mortem within 5 days. A one-page runbook per alert is maintained under `/docs/runbooks/` (created at F-OPS-03).
+
+## 9. Security operations
+
+Patch cadence: OS and .NET runtime monthly (LTS servicing), dependency scan on every CI run and weekly; secrets rotation yearly or on suspicion; Super Admin access list reviewed monthly; DB logins least-privilege (app login: no DDL in prod, only the migration bundle login has it; `AuditLogs` no UPDATE/DELETE).
+
+## 10. Capacity planning (initial assumptions, validate with load tests — Q-18)
+
+~500 tenants, ≤ 50 req/s peak on Public (output-cached), ≤ 30 concurrent editors in CMS. 2 vCPU/4 GB RAM per app + SQL Server 4 GB is a starting estimate, not a commitment. Media growth estimate: plan quotas × tenants (needs Q-01).
+
+## 11. Go-live checklist
+
+Hosting + TLS decided (Q-05/06/07) · backups verified · monitoring live · security checklist signed · legal pages (Q-08) · pilot tenants onboarded · support contact published · rollback tested once in staging.

@@ -1,0 +1,101 @@
+# Database Design
+
+> **Owner of:** physical schema conventions, tables, keys, indexes, constraints. Logical meaning of entities: [DOMAIN-MODEL.md](DOMAIN-MODEL.md). Isolation mechanics: [MULTITENANCY.md](MULTITENANCY.md).
+
+## 1. Conventions
+
+- SQL Server, one database `OrakWeb`. Collation `Persian_100_CI_AS` is **not** assumed available on all hosts; use database default collation `Latin1_General_100_CI_AS_SC_UTF8` if UTF-8 collation supported, else `Latin1_General_100_CI_AS` with `nvarchar` everywhere. **Always `nvarchar`, never `varchar`.** Verify at F-FND-03 (Q-05).
+- One **schema per module**: `platform`, `identity`, `content`, `media`, `forms`, `bakery`, `cooking`. Table names plural PascalCase (`content.Pages`). Columns PascalCase.
+- PK: `Id uniqueidentifier` (UUIDv7 from code; **clustered index on `Id`** is acceptable because v7 is time-ordered). 
+- Tenant-owned tables: `TenantId uniqueidentifier NOT NULL`. A **composite unique key `(TenantId, Id)`** is declared on tenant-owned parents so child tables can use composite FKs `(TenantId, ParentId) → (TenantId, Id)`, guaranteeing at DB level that a child can never point at another tenant's parent. Used for all intra-module parent/child relations. Cross-module references are plain `Guid` columns without FK (documented per table).
+- Every index on a tenant-owned table starts with `TenantId`.
+- Audit columns: `CreatedAt datetime2(3)` UTC, `CreatedBy uniqueidentifier NULL`, `UpdatedAt`, `UpdatedBy`. Concurrency: `RowVersion rowversion` where noted.
+- Enums stored as `tinyint`/`smallint` via EF value conversion **with a CHECK constraint**; the numeric values are fixed in code and never reordered. (String storage is avoided for index size.)
+- JSON columns: `nvarchar(max)` + `CHECK (ISJSON(col) = 1)`.
+- Soft delete (`IsDeleted bit`) only on `MediaAsset`; filtered index `WHERE IsDeleted = 0` for unique constraints.
+- FK delete behaviour: `NO ACTION` by default; `CASCADE` only for pure owned children (`PageVersion`, `MenuItem`, `ProductImage`, `BranchOpeningHours`, `CurriculumSection/Item`, `MediaVariant`, `SubmissionNote`).
+- Max lengths: names 200, slugs 200, short text 500, URLs 2048, phone 20, mobile 11, email 256.
+
+## 2. Tables
+
+Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefixed with `TenantId` (shown as `T`).
+
+### platform
+| Table | Key columns / constraints |
+|---|---|
+| `Tenants` | `Slug` UQ; `Status`; `Vertical` |
+| `TenantDomains` | `Hostname` UQ (global, lower-case, punycode); IX `(TenantId)`; filtered UQ `(TenantId) WHERE IsPrimary=1 AND Status=Active`; IX `(Status, LastCheckAt)` for poller |
+| `Plans` | `Code` UQ; `LimitsJson` |
+| `Subscriptions` | UQ `(TenantId)` (one current); IX `(Status, CurrentPeriodEnd)` |
+| `SubscriptionPayments` | IX `(SubscriptionId, PaidAt)` |
+| `AuditLogs` | IX `(TenantId, At DESC)`, IX `(ActorUserId, At DESC)`; append-only (no UPDATE/DELETE permission for app login — enforced via DB role in prod) |
+
+### identity
+| Table | Notes |
+|---|---|
+| `Users`, `Roles`, `UserRoles`, `UserClaims`, `UserLogins`, `UserTokens`, `RoleClaims` | ASP.NET Identity standard, schema `identity`, PK `Guid`. `Users.TenantId` nullable, IX `(TenantId)`; UQ normalized `UserName` (global: one account per mobile, A-05) |
+| *(note)* | `DataProtectionKeys` lives in the `platform` schema and is shared by both apps ([ADR-0004](adr/ADR-0004-separate-cms-and-public-hosts.md)) |
+
+### content
+| Table | Key columns / constraints |
+|---|---|
+| `SiteSettings` | UQ `(T)` (1:1) |
+| `Pages` | UQ `(T, Slug)`; filtered UQ `(T) WHERE Type = Home`; IX `(T, Status)`; `DraftVersionId`, `PublishedVersionId` nullable (no FK cycle: validated in code, FK `(T, Id)` composite to `PageVersions` added with `NO ACTION`) |
+| `PageVersions` | UQ `(T, PageId, VersionNumber)`; filtered UQ `(T, PageId) WHERE State = Draft`; filtered UQ `(T, PageId) WHERE State = Published`; `RowVersion`; `BlocksJson` JSON-checked |
+| `Menus` | UQ `(T, Location)` |
+| `MenuItems` | IX `(T, MenuId, SortOrder)`; CHECK link columns consistent with `LinkType` |
+| `Redirects` | UQ `(T, FromPath)` |
+
+### media
+| Table | Key columns / constraints |
+|---|---|
+| `MediaAssets` | IX `(T, IsDeleted, CreatedAt DESC)`; IX `(T, Sha256)` (duplicate detection hint, not unique) |
+| `MediaVariants` | UQ `(T, MediaAssetId, Name, Format)` |
+| `MediaUsages` | UQ `(T, MediaAssetId, OwnerType, OwnerId)`; IX `(T, OwnerType, OwnerId)` |
+
+### forms
+| Table | Key columns / constraints |
+|---|---|
+| `FormSubmissions` | UQ `(T, ReferenceCode)`; IX `(T, Status, SubmittedAt DESC)`; IX `(T, Type, SubmittedAt DESC)`; IX `(T, IsRead)` filtered `WHERE IsRead=0`; `PayloadJson` JSON-checked |
+| `SubmissionNotes` | IX `(T, SubmissionId, CreatedAt)` |
+| `FormSettings` | UQ `(T, Type)` |
+| `OutboxMessages` | IX `(Status, NextAttemptAt)` (worker scans across tenants through an explicit cross-tenant outbox reader — one of the few permitted `IgnoreQueryFilters` sites, listed in MULTITENANCY.md) |
+
+### bakery
+| Table | Key columns / constraints |
+|---|---|
+| `ProductCategories` | UQ `(T, Slug)`; IX `(T, Status, SortOrder)` |
+| `Products` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; IX `(T, IsFeatured)` filtered; composite FK `(T, CategoryId)` |
+| `ProductImages` | IX `(T, ProductId, SortOrder)`; filtered UQ `(T, ProductId) WHERE IsCover=1`; `MediaAssetId` plain Guid |
+| `Branches` | IX `(T, Status, SortOrder)`; filtered UQ `(T) WHERE IsMain=1` |
+| `BranchOpeningHours` | UQ `(T, BranchId, DayOfWeek)`; CHECK (`IsClosed=1` OR `OpensAt<ClosesAt`) |
+
+### cooking
+| Table | Key columns / constraints |
+|---|---|
+| `InstructorProfiles` | UQ `(T)` |
+| `Specialties`, `ExperienceEntries` | IX `(T, SortOrder)` |
+| `CourseCategories` | UQ `(T, Slug)` |
+| `Courses` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; composite FK `(T, CategoryId)` |
+| `CurriculumSections` | IX `(T, CourseId, SortOrder)`; composite FK `(T, CourseId)` |
+| `CurriculumItems` | IX `(T, SectionId, SortOrder)`; composite FK `(T, SectionId)` |
+
+## 3. Migrations
+
+- Single migration history in `Orak.Persistence`; one migration per feature PR that changes schema; migration names `YYYYMMDD_Feature`.
+- **Expand/contract** for any breaking change (add nullable → backfill → switch code → drop in a later release).
+- Production applies a **migration bundle** (`dotnet ef migrations bundle`) in the deployment pipeline before the new app version starts; app startup never migrates in Staging/Production (Development may).
+- Seed data (roles, reserved slugs, default `Plan`, themes are code) via idempotent `IDataSeeder`s run by a CLI command, not migrations.
+- Every migration is reviewed for: tenant column, composite keys, indexes prefixed with `TenantId`, CHECK constraints.
+
+## 4. Performance notes
+
+- Expected volumes are small per tenant (≤ 10⁴ rows per table typical). Indexes above are sufficient; no partitioning.
+- Public read paths use `AsNoTracking` + projection; hot pages served from output cache.
+- JSON `BlocksJson` is read whole; never queried by content in MVP.
+- Avoid `Contains` on large GUID lists (batching ≤ 500).
+- Set `READ_COMMITTED_SNAPSHOT ON` to prevent reader/writer blocking.
+
+## 5. Backup-relevant facts
+
+Full recovery model recommended in production for point-in-time restore (see [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) §Backups). `DataProtectionKeys` is critical: losing it invalidates auth cookies and preview tokens (not data).

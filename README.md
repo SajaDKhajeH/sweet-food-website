@@ -1,0 +1,43 @@
+# ORAK Web Platform
+
+A multi-tenant SaaS platform for creating and managing professional, SEO-friendly, installable (PWA) websites through a central CMS. Target market: **Iran** (Persian, RTL, Jalali). First verticals: **Bakery** and **Cooking Teacher**.
+
+> **Status: documentation phase.** No application code exists yet. Implementation starts only after the documentation is approved.
+
+## Stack
+
+ASP.NET Core / .NET 10 LTS · Modular Monolith · Razor Pages SSR (public sites) · Blazor Web App (CMS) · SQL Server · EF Core · ASP.NET Core Identity · block-based page builder · PWA · subscription-based · no e-commerce in MVP.
+
+## Documentation
+
+Start with [AGENTS.md](AGENTS.md) (rules and the owning-document map).
+
+| Area | Documents |
+|---|---|
+| Product | [PRODUCT](docs/01-product/PRODUCT.md) (incl. assumptions & open questions) · [MVP-SCOPE](docs/01-product/MVP-SCOPE.md) · [TARGET-MARKET](docs/01-product/TARGET-MARKET.md) · [BUSINESS-MODEL](docs/01-product/BUSINESS-MODEL.md) |
+| Architecture | [ARCHITECTURE](docs/02-architecture/ARCHITECTURE.md) · [DOMAIN-MODEL](docs/02-architecture/DOMAIN-MODEL.md) · [DATABASE](docs/02-architecture/DATABASE.md) · [MULTITENANCY](docs/02-architecture/MULTITENANCY.md) · [SECURITY](docs/02-architecture/SECURITY.md) · [ADRs](docs/02-architecture/adr/) |
+| Design | [DESIGN-SYSTEM](docs/03-design/DESIGN-SYSTEM.md) · [CMS-UX](docs/03-design/CMS-UX.md) · [BLOCK-SYSTEM](docs/03-design/BLOCK-SYSTEM.md) |
+| Modules | [BAKERY](docs/04-modules/BAKERY.md) · [COOKING-TEACHER](docs/04-modules/COOKING-TEACHER.md) · [DOMAIN-MANAGEMENT](docs/04-modules/DOMAIN-MANAGEMENT.md) · [SEO-PWA](docs/04-modules/SEO-PWA.md) |
+| Development | [CODING-STANDARDS](docs/06-development/CODING-STANDARDS.md) · [TESTING-STRATEGY](docs/06-development/TESTING-STRATEGY.md) · [DEPLOYMENT](docs/06-development/DEPLOYMENT.md) · [DEFINITION-OF-DONE](docs/06-development/DEFINITION-OF-DONE.md) |
+| Project management | [ROADMAP](docs/07-project-management/ROADMAP.md) · [FEATURES](docs/07-project-management/FEATURES.md) |
+
+## ADR index
+
+| ADR | Decision |
+|---|---|
+| [0001](docs/02-architecture/adr/ADR-0001-modular-monolith.md) | Modular monolith, two deployables |
+| [0002](docs/02-architecture/adr/ADR-0002-shared-database-tenant-isolation.md) | Shared DB, `TenantId`, three-layer isolation |
+| [0003](docs/02-architecture/adr/ADR-0003-host-based-tenant-resolution.md) | Tenant by Host (public) / claim (CMS) |
+| [0004](docs/02-architecture/adr/ADR-0004-separate-cms-and-public-hosts.md) | CMS and public sites on separate apps/hosts |
+| [0005](docs/02-architecture/adr/ADR-0005-block-content-as-versioned-json.md) | Versioned JSON block content |
+| [0006](docs/02-architecture/adr/ADR-0006-one-vertical-per-tenant.md) | One vertical per tenant |
+| [0007](docs/02-architecture/adr/ADR-0007-persian-rtl-first.md) | Persian, RTL, Jalali |
+| [0008](docs/02-architecture/adr/ADR-0008-requests-as-form-submissions.md) | Requests are form submissions (no e-commerce) |
+| [0009](docs/02-architecture/adr/ADR-0009-media-storage-behind-abstraction.md) | Local-disk media behind `IFileStorage` |
+| [0010](docs/02-architecture/adr/ADR-0010-custom-domain-tls-via-reverse-proxy.md) | Custom-domain TLS via proxy (Proposed) |
+| [0011](docs/02-architecture/adr/ADR-0011-blazor-interactive-server-for-cms.md) | Blazor InteractiveServer CMS |
+| [0012](docs/02-architecture/adr/ADR-0012-plain-application-services.md) | Plain services, no mediator/repository |
+
+## Next step
+
+Product owner reviews the documentation, answers launch-blocking open questions (Q-01, Q-02, Q-05, Q-07, Q-08 in [PRODUCT.md](docs/01-product/PRODUCT.md#assumptions-and-open-questions)), and approves Phase 0 of the [Roadmap](docs/07-project-management/ROADMAP.md).

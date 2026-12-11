@@ -1,0 +1,98 @@
+# Product: ORAK Web Platform
+
+> **Owner of:** product vision, personas, capabilities overview, **the register of assumptions (A-xx) and open questions (Q-xx)**. Scope boundaries are in [MVP-SCOPE.md](MVP-SCOPE.md); entity names in [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md).
+
+## 1. Vision
+
+A multi-tenant SaaS that lets small Iranian businesses launch and run a professional, fast, SEO-friendly, installable (PWA) website through a central CMS — without developers. Each customer ("tenant") gets an isolated CMS, a themed public site on a platform subdomain or their own domain, and vertical-specific features. First verticals: **Bakery** and **Cooking Teacher**.
+
+## 2. Personas
+
+| Persona | Role in system | Goals |
+|---|---|---|
+| **Platform Operator** | `SuperAdmin` | Provision/suspend tenants, manage plans/subscriptions, domains, monitor platform health, support tenants |
+| **Business Owner** (bakery owner / cooking teacher) | `TenantOwner` | Present business online, manage catalog/courses, receive and handle requests, control domain/subscription |
+| **Staff / Editor** | `TenantEditor` | Day-to-day content, products/courses, handle requests |
+| **Visitor** | anonymous | Browse on mobile, find info/hours/location, send a cake/order request or register for a course |
+
+Typical visitor device: mid/low-end Android on mobile data in Iran — performance, small payloads and offline tolerance matter.
+
+## 3. Capability map
+
+| Area | Capabilities | Detail doc |
+|---|---|---|
+| Platform | tenants, plans, subscriptions, audit, Super Admin console | [BUSINESS-MODEL.md](BUSINESS-MODEL.md), [MULTITENANCY.md](../02-architecture/MULTITENANCY.md) |
+| Domains | platform subdomain, custom domain, verification, TLS | [DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md) |
+| Identity | login, roles, user management | [SECURITY.md](../02-architecture/SECURITY.md) |
+| Content | pages, block builder, menus, redirects, site settings | [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md), [CMS-UX.md](../03-design/CMS-UX.md) |
+| Look & feel | themes, design tokens, logo/colors | [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md) |
+| Media | upload, variants, library, alt text | [ADR-0009](../02-architecture/adr/ADR-0009-media-storage-behind-abstraction.md) |
+| Forms | submissions inbox, workflow, notifications | [ADR-0008](../02-architecture/adr/ADR-0008-requests-as-form-submissions.md) |
+| Bakery | profile, catalog, galleries, cake/order requests, branches/hours | [BAKERY.md](../04-modules/BAKERY.md) |
+| Cooking Teacher | instructor, courses, curriculum, registration requests | [COOKING-TEACHER.md](../04-modules/COOKING-TEACHER.md) |
+| SEO / PWA | meta, sitemap, structured data, manifest, service worker | [SEO-PWA.md](../04-modules/SEO-PWA.md) |
+
+Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-management/FEATURES.md). Delivery order: [ROADMAP.md](../07-project-management/ROADMAP.md).
+
+## 4. Product principles
+
+1. **Tenant safety first** — isolation is never traded for speed of delivery.
+2. **Simple for non-technical users** — Persian UI, guided setup, sensible starter content per vertical.
+3. **Fast by default** — SSR, cached, optimized images, no client framework on public pages.
+4. **Requests, not orders** — we capture leads; we do not process payments or inventory (MVP).
+5. **Constrained flexibility** — blocks + theme tokens give variety without letting tenants break their site or the platform (no custom CSS/JS in MVP).
+6. **Iran-ready** — RTL, Jalali, self-hosted assets, local integrations, no dependence on blocked foreign services.
+
+## Assumptions and Open Questions
+
+> This is the **single register**. Other docs reference IDs. When a question is resolved, update it here, then update the dependent docs. Assumptions are what the docs currently *build on*; they are not confirmed business facts.
+
+### Assumptions (A-xx)
+
+| ID | Assumption | Impact if wrong |
+|---|---|---|
+| A-01 | MVP UI and default content are **Persian (fa-IR), RTL only** (pending Q-04). Strings are still externalized. | Add language switch + LTR layout support |
+| A-02 | Dates are **entered and displayed in Jalali**, stored in UTC. | Small: formatter/picker swap |
+| A-03 | **One vertical per tenant**; immutable ([ADR-0006](../02-architecture/adr/ADR-0006-one-vertical-per-tenant.md)). | `Vertical` becomes a set; module enablement table |
+| A-04 | A Cooking Teacher tenant has **one instructor** (`InstructorProfile` 1:1). | Instructor becomes a list; course↔instructor link |
+| A-05 | A user belongs to **exactly one tenant** (SuperAdmin to none). | Membership table, tenant switcher in CMS |
+| A-06 | CMS login identifier is the user's **mobile number + password**; email optional. OTP/2FA via SMS deferred (Q-10). | Auth flow + SMS dependency |
+| A-07 | **Prices are informational text** (`PriceText`); no calculation, cart, or payment. | Would require commerce module |
+| A-08 | In MVP the **Super Admin provisions tenants** (no public self-signup) — pending Q-03. | Public signup funnel, abuse controls, onboarding wizard |
+| A-09 | Tenants **bring their own domains**; the platform does not sell/register domains. | Registrar integration |
+| A-10 | Subscription lifecycle is **manually managed by Super Admin** first (`SubscriptionPayment.Method=Manual`); gateway automation comes after Q-09 is resolved. | Billing phase scope |
+| A-11 | MVP runs **one instance per app**, single region, in-memory caches. | Distributed cache, shared storage, sticky sessions |
+| A-12 | **Unicode (Persian) slugs allowed** in URLs. | Latin-only slug generator + transliteration |
+| A-13 | Uploads: images only (JPEG/PNG/WebP), **max 10 MB** each. | Config value only |
+| A-14 | CMS editors **auto-save drafts** (page editor every ~15 s and on blur). | UX/implementation detail |
+| A-15 | New-submission notification = **in-CMS inbox badge + optional email**. SMS is post-MVP (Q-10). | Notification channel work |
+| A-16 | An **expired subscription** keeps the public site online and puts the CMS in read-only mode until renewed (pending Q-02). | Enforcement logic |
+| A-17 | Target availability **99.5 %** monthly; **RPO 24 h, RTO 4 h** for MVP. | Backup/infra cost |
+| A-18 | Platform name/brand is "ORAK"; tenants are **not white-labelled** beyond their own logo/colors (a small "Powered by ORAK" footer link is included; removal = plan-gated, TBD). | Branding rules |
+
+### Open questions (Q-xx)
+
+| ID | Question | Blocks | Default until answered |
+|---|---|---|---|
+| Q-01 | **Plans, pricing, quotas, trial length**: which tiers, what limits (pages, products/courses, storage, users, custom domain)? | F-SUB-xx limit values | Limit *dimensions* defined in [BUSINESS-MODEL.md](BUSINESS-MODEL.md); values configurable, seeded with a single "Trial" plan with placeholder values |
+| Q-02 | What happens when a subscription expires/`PastDue` — site offline, banner, read-only CMS, grace period? | F-SUB-04 | A-16 |
+| Q-03 | **Self-signup** vs Super-Admin-provisioned tenants? | F-PLT-xx onboarding scope | A-08 |
+| Q-04 | **Persian-only** or bilingual (e.g. fa + en)? | i18n scope | A-01 |
+| Q-05 | **Hosting provider, OS, data residency** requirements (shared hosting type, Windows/IIS vs Linux, SQL Server hosted where, shell access?) | Deployment doc finalization, ADR-0010 | Kestrel behind a reverse proxy, Linux or Windows; no assumptions on orchestration |
+| Q-06 | **TLS automation for custom domains** feasible in the hosting environment? | F-DOM-05 | Manual provisioning fallback ([ADR-0010](../02-architecture/adr/ADR-0010-custom-domain-tls-via-reverse-proxy.md)) |
+| Q-07 | **Platform domain name** (for `{slug}.{platform-domain}` and `cms.{platform-domain}`) | Config, TLS, cookies | Placeholder `{platform-domain}`; local dev uses `orak.localhost` |
+| Q-08 | **Legal/regulatory**: e-Namad, privacy policy and terms, data protection obligations, content liability, tax/invoice requirements for subscription | Launch gate | Templates for privacy/terms pages are in scope; wording is the owner's responsibility |
+| Q-09 | **Payment gateway** for subscription billing (e.g. a licensed Iranian PSP) | F-SUB gateway integration | Manual payments (A-10) |
+| Q-10 | **SMS provider** for notifications/OTP | SMS features | Email + in-CMS only (A-15) |
+| Q-11 | **PWA push notifications**: FCM/web-push may be unreliable in Iran — required in MVP or not? | F-PWA push | Not in MVP; installable + offline only |
+| Q-12 | **Map provider**: Neshan or Balad (or static link-only)? Needs API key/terms. | Map block | Map block shows address + "open in map app" deep links (geo:/Neshan/Balad URL); embedded interactive map deferred |
+| Q-13 | Do tenants need a **Gregorian** date option? | none now | No |
+| Q-14 | **More roles** (e.g. read-only viewer, per-module permissions), user count per tenant? | Authorization matrix | Three roles only |
+| Q-15 | **Retention** of form submissions and logs; right-to-delete handling | F-FRM retention job | Keep until tenant deletes; logs 30 days |
+| Q-16 | May tenants show **prices** at all on courses/products? (assumed yes as text) | none | A-07 |
+| Q-17 | **Single vs multiple instructors**, **multiple verticals per tenant** (see A-03/A-04) | Data model | A-03, A-04 |
+| Q-18 | Expected **scale**: tenants at 12 and 36 months, peak traffic | Capacity planning | Plan for ~500 tenants, ~50 req/s peak |
+| Q-19 | Tenant **data export / termination** policy | F-OPS export | Super Admin runs a manual export script |
+| Q-20 | Is **WhatsApp/Telegram/Eitaa/Rubika** click-to-chat a required contact method? | Block props only | Supported as social links and `ContactInfo` block links |
+| Q-21 | **Email delivery**: SMTP provider usable from the hosting environment? | Notifications | Outbox retries; failures visible in CMS |
+| Q-22 | Support model / who onboards tenants and writes initial content? | Seed templates scope | Seeded starter content per vertical |

@@ -1,0 +1,73 @@
+# AGENTS.md — Instructions for AI Coding Agents
+
+This repository builds **ORAK Web Platform**: a multi-tenant SaaS for professional websites (first verticals: **Bakery**, **Cooking Teacher**) for the Iranian market. **The documentation in `docs/` is the single source of truth.** Read the relevant docs before changing anything; update them in the same change when behaviour changes.
+
+## Current status
+
+**Documentation phase complete — implementation has NOT started and must not start until the product owner approves.** There is no .NET solution yet. When approved, begin with [Roadmap](docs/07-project-management/ROADMAP.md) Phase 0 and work **one feature id at a time** ([FEATURES.md](docs/07-project-management/FEATURES.md)).
+
+## Read order for a new session
+
+1. This file → 2. [PRODUCT.md](docs/01-product/PRODUCT.md) (vision, assumptions A-xx, open questions Q-xx) → 3. [ARCHITECTURE.md](docs/02-architecture/ARCHITECTURE.md) → 4. [DOMAIN-MODEL.md](docs/02-architecture/DOMAIN-MODEL.md) → 5. the docs for your feature (map below) → 6. the feature's row in FEATURES.md.
+
+## Owning-document map (each topic has exactly one owner; link, don't copy)
+
+| Topic | Owner |
+|---|---|
+| Vision, personas, assumptions & open questions | [docs/01-product/PRODUCT.md](docs/01-product/PRODUCT.md) |
+| MVP in/out of scope | [MVP-SCOPE.md](docs/01-product/MVP-SCOPE.md) |
+| Market implications | [TARGET-MARKET.md](docs/01-product/TARGET-MARKET.md) |
+| Plans, limits, subscription lifecycle | [BUSINESS-MODEL.md](docs/01-product/BUSINESS-MODEL.md) |
+| Solution layout, module rules, pipelines | [ARCHITECTURE.md](docs/02-architecture/ARCHITECTURE.md) |
+| Entity/enum/role/status names & business rules | [DOMAIN-MODEL.md](docs/02-architecture/DOMAIN-MODEL.md) |
+| Tables, indexes, migrations | [DATABASE.md](docs/02-architecture/DATABASE.md) |
+| Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
+| Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0012) |
+| Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
+| CMS screens & flows | [CMS-UX.md](docs/03-design/CMS-UX.md) |
+| Blocks, publishing, preview | [BLOCK-SYSTEM.md](docs/03-design/BLOCK-SYSTEM.md) |
+| Bakery module | [BAKERY.md](docs/04-modules/BAKERY.md) |
+| Cooking Teacher module | [COOKING-TEACHER.md](docs/04-modules/COOKING-TEACHER.md) |
+| Domains & TLS | [DOMAIN-MANAGEMENT.md](docs/04-modules/DOMAIN-MANAGEMENT.md) |
+| SEO & PWA | [SEO-PWA.md](docs/04-modules/SEO-PWA.md) |
+| Code style & patterns | [CODING-STANDARDS.md](docs/06-development/CODING-STANDARDS.md) |
+| Testing | [TESTING-STRATEGY.md](docs/06-development/TESTING-STRATEGY.md) |
+| Deploy/ops/backups/monitoring | [DEPLOYMENT.md](docs/06-development/DEPLOYMENT.md) |
+| Done checklist | [DEFINITION-OF-DONE.md](docs/06-development/DEFINITION-OF-DONE.md) |
+| Feature IDs & acceptance criteria | [FEATURES.md](docs/07-project-management/FEATURES.md) |
+| Phases, risks | [ROADMAP.md](docs/07-project-management/ROADMAP.md) |
+
+(There is intentionally no `docs/05-*` folder.)
+
+## Hard rules (never violate)
+
+1. **Tenant isolation first.** Never accept `TenantId` from callers/UI/requests; never set it manually; never use `IgnoreQueryFilters()` outside the allow-list; a foreign resource is "not found". See MULTITENANCY.md and CODING-STANDARDS §3.
+2. **Use canonical names** from DOMAIN-MODEL.md exactly (`Vertical`, `TenantOwner`, `FormSubmission`, `PageVersion`, `SubmissionStatus`, …). Do not invent synonyms or alternative statuses.
+3. **Do not invent business requirements.** If information is missing, check the assumptions/open-questions register in PRODUCT.md. If a feature is blocked by a Q-xx, **stop and ask the product owner**; do not silently pick a default (documented defaults exist only where stated).
+4. **No e-commerce.** Requests (cake, order, course registration) are `FormSubmission`s with a status workflow. No cart, checkout, payment, stock, price math (ADR-0008). Prices are informational text.
+5. **No foreign runtime dependencies** on public pages or CMS (fonts, CDNs, reCAPTCHA, Google anything). Self-host assets (SECURITY §7).
+6. **Persian/RTL first**: strings in `.resx`, logical CSS properties, Jalali dates, digit normalization (ADR-0007).
+7. **Keep it simple**: plain services + EF Core directly; no MediatR/AutoMapper/generic repositories/FluentValidation/Hangfire without a new ADR (ADR-0012). No speculative abstractions.
+8. **Module boundaries** per ARCHITECTURE §3.1 — enforced by architecture tests.
+9. **CMS and public sites are separate apps/hosts** (ADR-0004); the public app never handles auth cookies.
+10. **Security by default**: validate/normalize input, sanitize rich text, encode output, authorize in services, rate-limit public endpoints, never log PII/secrets.
+11. **Secrets are never committed.**
+12. **Architectural changes need an ADR** (new file `ADR-00NN-*.md`; never edit accepted ADRs — supersede). Update the owning doc in the same PR.
+
+## Working procedure per task
+
+1. Identify the feature id (or create one in FEATURES.md first if truly new, and tell the owner).
+2. Read its owning docs and dependencies; confirm dependencies are done.
+3. Write tests for each acceptance criterion (tag `[Trait("Feature","F-XXX-NN")]`), implement, run the full relevant suites (isolation + architecture always).
+4. Walk the [Definition of Done](docs/06-development/DEFINITION-OF-DONE.md).
+5. Update docs touched; keep terminology consistent; small PR (Conventional Commits).
+6. Report: what changed, tests run and results, anything blocked or assumed.
+
+## Conventions for the solution (when created)
+
+Solution `OrakWebPlatform.sln`, root namespace `Orak`; projects: `Orak.SharedKernel`, `Orak.Persistence`, `Orak.Modules.{Platform|Identity|Content|Media|Forms|Bakery|CookingTeacher}`, `Orak.Web.Public` (Razor Pages), `Orak.Web.Cms` (Blazor Web App, InteractiveServer), tests under `tests/Orak.{Unit|Integration|Architecture|Component|E2E}Tests`. SQL Server; EF Core 10; migrations in `Orak.Persistence`; Guid v7 keys; UTC times via `TimeProvider`.
+
+## Commands (to be confirmed once the solution exists)
+
+`dotnet build -warnaserror` · `dotnet test` · `dotnet format --verify-no-changes` · `dotnet ef migrations add <Name> -p src/Orak.Persistence -s src/Orak.Web.Cms`. Do not guess other commands; add verified ones here during F-FND-01.

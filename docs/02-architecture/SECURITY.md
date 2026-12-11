@@ -1,0 +1,113 @@
+# Security
+
+> **Owner of:** authentication, authorization matrix, input/output security, third-party resource policy, secrets, pre-launch checklist. Tenant isolation: [MULTITENANCY.md](MULTITENANCY.md). Roles/entities: [DOMAIN-MODEL.md](DOMAIN-MODEL.md).
+
+## 1. Threat model (summary)
+
+| Threat | Primary mitigations |
+|---|---|
+| Cross-tenant data access (IDOR, filter bypass) | 3-layer isolation, 404-on-foreign-id, isolation test suite |
+| Account takeover (CMS) | Strong password policy, lockout, rate limiting, secure cookies, audit, (2FA post-MVP) |
+| XSS via tenant content | Block props validated + encoded by default; rich text sanitized on save; strict CSP; CMS on a different host from tenant sites |
+| Malicious upload | Magic-byte + decode validation, re-encode, size limits, no execution, no user-supplied paths |
+| Spam/abuse on public forms | Honeypot, timing check, rate limits, hashed IP, spam status |
+| Host header attacks / cache poisoning | Resolve only known hosts, trust forwarded headers only from proxy, cache key includes host |
+| Subdomain/custom-domain takeover | DNS TXT verification, re-verification, domain release on tenant archive |
+| Certificate abuse (on-demand TLS) | "ask" endpoint allows only verified hosts ([ADR-0010](adr/ADR-0010-custom-domain-tls-via-reverse-proxy.md)) |
+| Privilege escalation | Server-side policy checks in services; role changes audited; last-owner protection |
+| SSRF | No server-side fetch of user-provided URLs in MVP (DNS verification uses fixed resolver queries only) |
+| Data loss | Backups, soft delete for media, audit log |
+
+## 2. Authentication
+
+- ASP.NET Core Identity, cookie authentication, **CMS host only** ([ADR-0004](adr/ADR-0004-separate-cms-and-public-hosts.md)).
+- Username = mobile number `09xxxxxxxxx` (A-06). Passwords: min 10 chars, no composition rules beyond a deny-list of common passwords (top-N list bundled) and not equal to mobile/name; stored with Identity's default PBKDF2 hasher (iteration count raised to current OWASP guidance).
+- Lockout: 5 failed attempts → 15 min lock (per user), plus IP rate limit on `/account/login` (10/min).
+- Cookie: name `__Host-orak.auth`, `Secure`, `HttpOnly`, `SameSite=Lax`, sliding 8 h, absolute 14 days with "remember me", otherwise session cookie. Security-stamp validation every 5 minutes (also re-checks tenant `Status`, `User.IsActive`).
+- Password reset: no self-service in MVP (needs SMS/email — Q-10/Q-21). `TenantOwner` can reset an editor's password (generates a temporary password, forced change at next login); Super Admin resets owners. Temporary passwords shown once.
+- First login with temporary password forces password change.
+- 2FA/OTP: post-MVP (after Q-10).
+- Super Admin accounts: created only by seeding CLI; IP allow-list option for `/platform` configurable per environment.
+
+## 3. Authorization
+
+Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `RequireSuperAdmin`, `RequireTenantOwner`, `RequireTenantStaff` (owner or editor).
+
+| Capability | SuperAdmin | TenantOwner | TenantEditor |
+|---|:-:|:-:|:-:|
+| Manage tenants, plans, subscriptions, platform audit | ✔ | – | – |
+| Enter tenant via support access (audited) | ✔ | – | – |
+| Manage users of own tenant | – | ✔ | – |
+| Site settings, theme, menus | – | ✔ | settings: ✖, menus: ✔, theme: ✖ |
+| Domains (add/verify/primary) | – | ✔ | – |
+| View subscription/billing | – | ✔ | – |
+| Pages: create/edit draft | – | ✔ | ✔ |
+| Pages: publish/unpublish/delete | – | ✔ | ✔ publish/unpublish; delete ✖ |
+| Media upload/edit | – | ✔ | ✔ (delete ✖ if used) |
+| Products / courses / categories / branches / instructor | – | ✔ | ✔ create/edit; delete ✖ |
+| Submissions: view, change status, notes | – | ✔ | ✔ |
+| Submissions: delete, reopen terminal states | – | ✔ | ✖ |
+| View own-tenant audit log | – | ✔ | – |
+
+Matrix is encoded once in `Authorization/Permissions.cs` (policy names → roles); tests assert it row by row. Changing the matrix requires updating this table.
+
+## 4. Input and output safety
+
+- All input: server-side validation (DataAnnotations + service rules), length limits, normalization (Persian digits → ASCII, `ي/ك` → `ی/ک`, trimmed, NFC).
+- Output: Razor encodes by default; never use `Html.Raw` except for sanitized rich text via a single `SafeHtml` helper. JSON-LD generated with `System.Text.Json` and `</script>`-safe encoding.
+- **Rich text** (`DescriptionHtml`, `BiographyHtml`, RichText block): sanitized on write by an allow-list (p, br, strong, em, u, ul, ol, li, h2–h4, a[href,rel,target], blockquote, img[media only], table basic). `a[href]` limited to `http(s)`, `tel`, `mailto`. External links get `rel="nofollow noopener noreferrer"`. No inline styles, scripts, iframes, forms.
+- **CSRF:** CMS (Blazor + account endpoints) uses ASP.NET antiforgery. Public forms are anonymous and the public site has no auth cookies, so classic CSRF has no victim session; they are protected by (a) `Origin`/`Referer` must match the request host, (b) a signed, short-lived **form token** (tenant id + form type + issued-at, Data Protection–signed) fetched by the page's small JS from `GET /forms/token` (`Cache-Control: no-store`) — this also provides the minimum-fill-time check (≥ 3 s) — and (c) honeypot + rate limits. Pages stay fully cacheable. Without JS the form shows a "please enable JavaScript" note (accepted trade-off, revisit at F-FRM-03).
+- **SQL injection:** EF Core parameterization only; raw SQL allowed only via `FromSqlInterpolated`/parameters and reviewed.
+- **Open redirect:** `returnUrl` must be local.
+- **Uploads:** see [ADR-0009](adr/ADR-0009-media-storage-behind-abstraction.md); allowed MIME JPEG/PNG/WebP; size ≤ 10 MB (A-13); decode with image library (rejects polyglots); pixel dimension cap (e.g. 8000×8000) to prevent decompression bombs; per-user upload rate limit.
+
+## 5. HTTP security headers and policies
+
+Public and CMS: `Strict-Transport-Security` (1 year, includeSubDomains once all hosts HTTPS), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (deny camera/mic/geolocation), `X-Frame-Options: DENY` (CMS) / CSP `frame-ancestors 'none'` (both; preview embedded only in CMS via `frame-ancestors https://cms.{platform-domain}` on `/__preview`).
+**CSP (public):** `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'` — no inline scripts or styles; theme tokens are emitted as a `<link>` to a per-tenant CSS endpoint (`/theme.css?v={hash}`) rather than inline `<style>`. Nonces are used only if unavoidable.
+**CSP (CMS):** `default-src 'self'; script-src 'self'; connect-src 'self' wss://cms.{platform-domain}`; MudBlazor may require `style-src 'self' 'unsafe-inline'` — accepted for the CMS only (authenticated, no tenant-authored markup rendered unsanitized), documented as an accepted risk.
+CORS: disabled (same-origin only).
+
+## 6. Rate limiting (ASP.NET Core `RateLimiter`)
+
+| Endpoint | Limit (default, configurable) |
+|---|---|
+| `POST /forms/*` | 5/min per IP per tenant, 100/hour per tenant |
+| `/account/login` | 10/min per IP |
+| `/media/*` | generous (CDN-like), per-IP 600/min |
+| Upload (CMS) | 30/min per user |
+| Everything else public | 300/min per IP |
+
+## 7. Third-party resources policy
+
+- Public pages and CMS load **no** resources from foreign hosts: fonts (Vazirmatn), icons (self-hosted SVG sprite), JS, CSS are served from the app origin. CSP enforces this.
+- No Google Analytics/Tag Manager/reCAPTCHA/Maps/Fonts. Analytics are post-MVP (candidate: self-hosted Matomo/Umami).
+- Outbound services (SMTP, later SMS/payment) are server-side only, configured per environment, behind interfaces (`IEmailSender`, future `ISmsSender`, `IPaymentGateway`).
+
+## 8. Secrets and configuration
+
+- No secrets in the repository. Dev: .NET user-secrets. Staging/Prod: environment variables or a file-based secret store readable only by the service account.
+- Secrets: DB connection string, SMTP credentials, IP-hash salt, (future) gateway keys. Rotation procedure documented in DEPLOYMENT.md.
+- Data Protection keys persisted in DB; optionally protected with a certificate/DPAPI where the platform allows.
+- `IP hash` = `HMACSHA256(salt, ip)` truncated; salt rotated yearly (rate limiting uses raw IP in memory only).
+
+## 9. Privacy and PII
+
+PII held: tenant users (mobile, name), visitor submissions (name, mobile, optional email, message), hashed IPs. Collected only for service delivery. Mobile numbers masked in logs (`0912***4567`). Retention/deletion: Q-15, Q-19. Privacy policy/terms: Q-08. Tenants are the "owners" of their visitors' data; the platform is the processor — wording is a legal task.
+
+## 10. Audit and monitoring
+
+`AuditLog` events listed in DOMAIN-MODEL; security events (failed logins, lockouts, forbidden attempts, `TenantIsolationException`) logged at Warning/Error with alerting for isolation exceptions ([DEPLOYMENT.md](../06-development/DEPLOYMENT.md) §Monitoring).
+
+## 11. Pre-launch checklist
+
+- [ ] Tenant isolation suite green; manual attempt of IDOR on every CMS page/endpoint family.
+- [ ] Authorization matrix tests green.
+- [ ] CSP/headers verified (securityheaders-style scan) on public + CMS.
+- [ ] Upload fuzz tests (polyglot, huge dimensions, wrong extension).
+- [ ] Rich text XSS payload corpus passes sanitizer tests.
+- [ ] Rate limits verified under load.
+- [ ] Super Admin area restricted (IP allow-list or equivalent) and seeded password changed.
+- [ ] Dependency vulnerability scan (`dotnet list package --vulnerable`) clean of High/Critical.
+- [ ] Backups restore rehearsal done; secrets rotated from dev values.
+- [ ] Custom-domain flow tested against takeover scenarios (unverified domain never serves; archived tenant's domain freed).
