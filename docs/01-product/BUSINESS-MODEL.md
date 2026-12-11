@@ -19,6 +19,7 @@ Subscription-based SaaS. Each `Tenant` has exactly one current `Subscription` to
 | `customDomainAllowed` | Whether a `Custom` `TenantDomain` can be added | Platform |
 | `maxCustomDomains` | Number of custom domains | Platform |
 | `maxSubmissionsPerMonth` | Soft limit on stored submissions | Forms |
+| `maxSmsPerMonth` | Owner-notification SMS per calendar month (OTP not counted); when exceeded, notifications fall back to email/inbox and the owner sees a warning | Forms |
 | `removeBranding` | Hide the "Powered by ORAK" footer link | Public |
 
 Missing key = unlimited is **forbidden**; a missing key is a configuration error that fails plan validation. Values: TBD (Q-01). Seed: one `Trial` plan with generous placeholder values for development.
@@ -36,8 +37,8 @@ stateDiagram-v2
   PastDue --> Active: payment recorded
   PastDue --> Expired: grace period over
   Expired --> Active: renewal
-  Active --> Canceled: owner/admin cancels
-  Canceled --> Active: reactivated
+  Active --> Cancelled: owner/admin cancels
+  Cancelled --> Active: reactivated
 ```
 
 A background job (`SubscriptionStatusWorker`, daily and at startup) moves statuses by date. Grace-period length is TBD (Q-02).
@@ -49,7 +50,7 @@ A background job (`SubscriptionStatusWorker`, daily and at startup) moves status
 | `Trialing`, `Active` | online | full |
 | `PastDue` | online | full + banner "payment due" |
 | `Expired` | online | read-only (publish disabled; submissions still receivable and viewable) |
-| `Canceled` | online until period end, then as `Expired` | as `Expired` |
+| `Cancelled` | online until period end, then as `Expired` | as `Expired` |
 | Tenant `Suspended` (admin action, any reason) | 503 "temporarily unavailable" page | login blocked |
 
 Making the public site go offline on expiry is a policy choice that could harm tenants' businesses; do not implement without Q-02 answered.

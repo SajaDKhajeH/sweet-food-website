@@ -13,7 +13,7 @@
 | E2E | `Orak.E2ETests` | Playwright (.NET), seeded two-tenant environment | Critical journeys (below), RTL screenshots, PWA install/offline checks | minutes |
 | Non-functional | scripts in `/tests/perf` | k6 or `bombardier` (OSS); Lighthouse CI | Load, page budgets | on demand/nightly |
 
-Mocking policy: **never mock the database or EF**. Mock only external boundaries (`IEmailSender`, `IDnsLookup`, `IFileStorage` for pure unit tests, clock).
+Mocking policy: **never mock the database or EF**. Mock only external boundaries (`IEmailSender`, `ISmsSender`, `IDnsLookup`, `IFileStorage` for pure unit tests, clock).
 
 ## 2. Mandatory suites
 
@@ -30,7 +30,7 @@ For each block type: valid props pass; invalid/unknown/oversized props rejected;
 State-machine tests for `Page`/`PageVersion` (all transitions, illegal ones rejected); concurrency conflict; publish invalidates cache tag; unpublished returns 404; rollback creates draft; version retention.
 
 ### 2.5 Forms
-Each submission type: schema validation, honeypot/timing/Origin/rate-limit rejection, duplicate guard (course registrations), outbox written in same transaction, status transitions, disabled form returns 404, spam handling, PII masking in logs.
+Each submission type: schema validation, honeypot/timing/Origin/rate-limit rejection, duplicate guard (course registrations), outbox (email + SMS) written in same transaction, no visitor PII in SMS body, status transitions, disabled form returns 404, spam handling, PII masking in logs.
 
 ### 2.6 Domains
 Fake `IDnsLookup`: verification success/mismatch/timeouts; lifecycle transitions; primary redirect rules; unverified host never resolves; takeover scenario (tenant B cannot add A's host); resolver cache TTL and invalidation.

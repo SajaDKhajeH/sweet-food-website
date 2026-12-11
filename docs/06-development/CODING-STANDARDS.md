@@ -17,7 +17,7 @@
 - Follow the reference matrix in ARCHITECTURE.md §3.1; violating it fails `Orak.ArchitectureTests`.
 - Web projects contain **no business rules**: Razor Pages/Blazor components call services and render. Mapping to view models is explicit.
 - Services use `OrakDbContext` directly; no generic repositories, no MediatR, no AutoMapper, no Unit-of-Work wrapper.
-- Services are scoped, registered in each module's `AddXxxModule`. Interfaces only when consumed across modules or to enable test doubles of external systems (email, DNS, clock, file storage, payment).
+- Services are scoped, registered in each module's `AddXxxModule`. Interfaces only when consumed across modules or to enable test doubles of external systems (email, SMS, DNS, clock, file storage, payment).
 - Never construct `DbContext` manually; never call `SaveChanges` from UI code — the service method owns the transaction boundary.
 
 ## 3. Tenancy rules (non-negotiable)

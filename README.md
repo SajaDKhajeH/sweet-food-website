@@ -1,6 +1,6 @@
 # ORAK Web Platform
 
-A multi-tenant SaaS platform for creating and managing professional, SEO-friendly, installable (PWA) websites through a central CMS. Target market: **Iran** (Persian, RTL, Jalali). First verticals: **Bakery** and **Cooking Teacher**.
+A multi-tenant SaaS platform for creating and managing professional, SEO-friendly, installable (PWA) websites through a central CMS. Target market: **Iran** (Persian, RTL, Jalali). First verticals: **Bakery** (launch) and **Cooking Teacher** (Release 1.1).
 
 > **Status: documentation phase.** No application code exists yet. Implementation starts only after the documentation is approved.
 
@@ -17,7 +17,7 @@ Start with [AGENTS.md](AGENTS.md) (rules and the owning-document map).
 | Product | [PRODUCT](docs/01-product/PRODUCT.md) (incl. assumptions & open questions) · [MVP-SCOPE](docs/01-product/MVP-SCOPE.md) · [TARGET-MARKET](docs/01-product/TARGET-MARKET.md) · [BUSINESS-MODEL](docs/01-product/BUSINESS-MODEL.md) |
 | Architecture | [ARCHITECTURE](docs/02-architecture/ARCHITECTURE.md) · [DOMAIN-MODEL](docs/02-architecture/DOMAIN-MODEL.md) · [DATABASE](docs/02-architecture/DATABASE.md) · [MULTITENANCY](docs/02-architecture/MULTITENANCY.md) · [SECURITY](docs/02-architecture/SECURITY.md) · [ADRs](docs/02-architecture/adr/) |
 | Design | [DESIGN-SYSTEM](docs/03-design/DESIGN-SYSTEM.md) · [CMS-UX](docs/03-design/CMS-UX.md) · [BLOCK-SYSTEM](docs/03-design/BLOCK-SYSTEM.md) |
-| Modules | [BAKERY](docs/04-modules/BAKERY.md) · [COOKING-TEACHER](docs/04-modules/COOKING-TEACHER.md) · [DOMAIN-MANAGEMENT](docs/04-modules/DOMAIN-MANAGEMENT.md) · [SEO-PWA](docs/04-modules/SEO-PWA.md) |
+| Modules | [BAKERY](docs/04-modules/BAKERY.md) · [COOKING-TEACHER](docs/04-modules/COOKING-TEACHER.md) · [ADDING-A-VERTICAL](docs/04-modules/ADDING-A-VERTICAL.md) · [DOMAIN-MANAGEMENT](docs/04-modules/DOMAIN-MANAGEMENT.md) · [SEO-PWA](docs/04-modules/SEO-PWA.md) |
 | Development | [CODING-STANDARDS](docs/06-development/CODING-STANDARDS.md) · [TESTING-STRATEGY](docs/06-development/TESTING-STRATEGY.md) · [DEPLOYMENT](docs/06-development/DEPLOYMENT.md) · [DEFINITION-OF-DONE](docs/06-development/DEFINITION-OF-DONE.md) |
 | Project management | [ROADMAP](docs/07-project-management/ROADMAP.md) · [FEATURES](docs/07-project-management/FEATURES.md) |
 
@@ -37,7 +37,9 @@ Start with [AGENTS.md](AGENTS.md) (rules and the owning-document map).
 | [0010](docs/02-architecture/adr/ADR-0010-custom-domain-tls-via-reverse-proxy.md) | Custom-domain TLS via proxy (Proposed) |
 | [0011](docs/02-architecture/adr/ADR-0011-blazor-interactive-server-for-cms.md) | Blazor InteractiveServer CMS |
 | [0012](docs/02-architecture/adr/ADR-0012-plain-application-services.md) | Plain services, no mediator/repository |
+| [0013](docs/02-architecture/adr/ADR-0013-sms-notifications-and-otp.md) | SMS owner notifications + OTP password reset in MVP |
+| [0014](docs/02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md) | Cross-app cache invalidation via DB log |
 
 ## Next step
 
-Product owner reviews the documentation, answers launch-blocking open questions (Q-01, Q-02, Q-05, Q-07, Q-08 in [PRODUCT.md](docs/01-product/PRODUCT.md#assumptions-and-open-questions)), and approves Phase 0 of the [Roadmap](docs/07-project-management/ROADMAP.md).
+Product owner reviews the documentation, answers launch-blocking open questions (Q-01, Q-02, Q-05, Q-07, Q-08, Q-10 in [PRODUCT.md](docs/01-product/PRODUCT.md#assumptions-and-open-questions)), and approves Phase 0 of the [Roadmap](docs/07-project-management/ROADMAP.md).

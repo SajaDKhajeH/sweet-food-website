@@ -2,7 +2,7 @@
 
 > **Owner of:** feature IDs, scope per feature, dependencies, and acceptance criteria (AC). [ROADMAP.md](ROADMAP.md) references IDs only and never restates AC. Each feature is a small, independently testable PR-sized slice. Done = AC met + [DEFINITION-OF-DONE.md](../06-development/DEFINITION-OF-DONE.md).
 >
-> **Priority:** `MVP` in scope · `BLOCKED(Q-xx)` waiting on an open question · `POST` post-MVP (listed for traceability only).
+> **Priority:** `MVP` in scope for the launch · `R1.1` committed for the release right after launch (Cooking Teacher vertical, see ROADMAP) · `BLOCKED(Q-xx)` waiting on an open question · `POST` post-MVP (listed for traceability only).
 > **Dep:** feature IDs that must be done first. Terms follow [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md).
 > AC conventions: "isolation suite green" means [MULTITENANCY.md](../02-architecture/MULTITENANCY.md) §7 passes with the new entities included automatically.
 
@@ -21,6 +21,7 @@
 | F-FND-07 | Localization, RTL, Jalali infrastructure | MVP | 02 | `IStringLocalizer` setup with `fa` resx; `IDateFormatter` (Jalali, Asia/Tehran), `FaDigits`; Vazirmatn self-hosted; `<html lang=fa dir=rtl>` layouts in both apps; Jalali conversion tests (leap years, boundaries); resx completeness test. |
 | F-FND-08 | Logging, correlation, health checks, error pages | MVP | 01 | Serilog JSON with `TenantId`/`CorrelationId`; mobile masking; `/health/live`,`/health/ready`; global exception handler returns Persian generic page with correlation id; no stack traces in prod. |
 | F-FND-09 | Options validation & config scaffolding | MVP | 01 | Options classes for settings listed in DEPLOYMENT §3 validated at startup; invalid config fails startup with clear message; dev defaults for `orak.localhost`. |
+| F-FND-10 | SMS sender abstraction | MVP | 01 | `ISmsSender` contract, fake sender (logs, captured in tests), one Iranian-provider adapter behind config (`Sms:*`); adapter has a contract test against the provider sandbox when credentials exist; real provider choice = Q-10 (the adapter PR is **BLOCKED(Q-10)**, the fake and contract are not). Persian text encoding (Unicode) verified. |
 
 ## F-IDN — Identity and Authorization
 
@@ -34,6 +35,7 @@
 | F-IDN-06 | Authorization policies & matrix tests | MVP | 05 | Policies `RequireSuperAdmin/RequireTenantOwner/RequireTenantStaff`; permissions table in code equals SECURITY §3; data-driven matrix test green. |
 | F-IDN-07 | Tenant user management (owner) | MVP | 06, FND-07 | Owner lists/creates/deactivates editors and resets their password (temporary, shown once); cannot remove/demote the last active `TenantOwner`; plan `maxUsers` enforced; all actions audited; editor cannot access (403/hidden). |
 | F-IDN-08 | Account page | MVP | 02 | User changes own display name and password (current password required); changes audited. |
+| F-IDN-09 | Self-service password reset via SMS OTP | MVP | 02, FND-10 | Flow per CMS-UX §3.1a and SECURITY §2: 6-digit code, 2-min validity, 5 attempts, 3 sends/mobile/15 min and 10/hour/IP; same response for unknown mobiles; success updates security stamp (other sessions end) and is audited; OTP never logged; tests with fake clock and fake SMS sender. |
 
 ## F-PLT — Platform and Super Admin
 
@@ -44,8 +46,8 @@
 | F-PLT-03 | Tenant provisioning service | MVP | PLT-01, FND-04, IDN-01 | `ProvisionAsync` is atomic and idempotent per MULTITENANCY §8 (tenant, platform subdomain, owner + temp password, defaults, subscription, audit); failing step rolls back everything; duplicate/reserved slug rejected; works for both verticals (starter content hook via `IVerticalTemplate`, templates themselves in BAK-09/CKT-09). |
 | F-PLT-04 | Tenant management UI | MVP | 02, 03 | List with filters (vertical, status, plan), create form per CMS-UX §3.1 showing one-time password, detail page, edit name; activate; pagination/search. |
 | F-PLT-05 | Suspend / reactivate / archive tenant | MVP | 04, DOM-01 | Suspended: public 503 page, CMS login blocked, existing sessions end ≤ 5 min; archived: public resolves nowhere; all actions require reason and are audited; reactivate restores. |
-| F-PLT-06 | Support access | MVP | 04, IDN-05 | SuperAdmin can enter a tenant CMS in a bannered session via `BeginScope`; entry/exit and every write recorded in `AuditLog`; exit restores platform context; no user impersonation; test proves isolation holds to the chosen tenant only. |
-| F-PLT-07 | Audit log viewers | MVP | 01 | Platform viewer (filter by tenant/actor/action/date) for SuperAdmin; tenant viewer (owner) strictly own tenant (isolation tested); paged. |
+| F-PLT-06 | Support access | POST | 04, IDN-05 | SuperAdmin can enter a tenant CMS in a bannered session via `BeginScope`; entry/exit and every write recorded in `AuditLog`; exit restores platform context; no user impersonation; test proves isolation holds to the chosen tenant only. |
+| F-PLT-07 | Audit log viewers | MVP | 01 | Platform viewer (filter by tenant/actor/action/date) for SuperAdmin; paged. (Tenant-facing activity log for owners is post-MVP.) |
 | F-PLT-08 | Vertical catalog & template contract | MVP | FND-02 | `IVerticalCatalog` maps `Vertical` → enabled modules/blocks/themes/routes; `IVerticalTemplate` contract in SharedKernel; test that disabled module routes/blocks/nav are unavailable to the other vertical. |
 
 ## F-MED — Media
@@ -71,12 +73,12 @@
 | F-CNT-05 | Core blocks B | MVP | 04 | `ImageGallery` (lightbox progressive), `FeatureList`, `Faq` (+FAQPage JSON-LD), `Testimonials`, `ContactInfo`, `MapLink` with Neshan/Balad/geo deep links; same AC style. |
 | F-CNT-06 | Rich text editor & sanitizer | MVP | FND-07 | Tiptap-based `RichTextEditor` (RTL, toolbar per CMS-UX §5) or documented fallback; server-side sanitizer with XSS corpus tests (scripts, `javascript:` links, event handlers, iframes, CSS) all neutralized; output allow-list per SECURITY §4. |
 | F-CNT-07 | Page editor UI | MVP | 03, 04, 06, MED-04 | Block outline add/reorder (drag + buttons)/duplicate/delete(undo)/hide; property forms per block; validation errors inline; autosave ~15 s with state indicator; unsaved-changes guard; usable at 360 px; component tests for reorder/add/remove. |
-| F-CNT-08 | Draft/publish/unpublish/rollback | MVP | 07, PUB-02 | Behaviour exactly per BLOCK-SYSTEM §5: published stays live while draft edited; publish validates & is transactional; supersede, rollback-as-draft, unpublish → 404; retention 20; roles per matrix; audit; cache invalidated; state-machine tests incl. concurrency conflict. |
+| F-CNT-08 | Draft/publish/unpublish/rollback | MVP | 07, PUB-02 | Behaviour exactly per BLOCK-SYSTEM §5: published stays live while draft edited; publish validates & is transactional; supersede, rollback-as-draft (a simple "restore previous published version" action; full history UI is F-CNT-13, post-MVP), unpublish → 404; retention 20; roles per matrix; audit; cache invalidated; state-machine tests incl. concurrency conflict. |
 | F-CNT-09 | Preview | MVP | 08 | Signed 10-min preview token; Public renders any version `noindex`, `no-store`, ribbon; token for tenant A fails on tenant B host; device-width toggles in CMS. |
 | F-CNT-10 | Menus | MVP | 03 | Header/footer menus: items to page / module route / URL, one nesting level, reorder; unpublished page hidden at render and flagged in CMS; seeded at provisioning; editor allowed. |
 | F-CNT-11 | Redirects | MVP | 03, PUB-02 | Manual redirect CRUD (unique `FromPath`, no loops/chains); slug change on published page prompts and creates redirect; public applies 301 before routing; tests for loop detection. |
-| F-CNT-12 | Theme catalogue, tokens & appearance UI | MVP | 01, PUB-01 | 3 code-defined themes (`orak-base`, `orak-bakery`, `orak-chef`); token whitelist/validation incl. contrast check; `/theme.css?v=` per tenant; switch theme with confirmation; reset to defaults; bundled font licenses verified; owner-only; cache invalidated. |
-| F-CNT-13 | Page version history UI | MVP | 08 | Drawer lists versions (number, state, date, user); restore-as-draft; read-only view of any version. |
+| F-CNT-12 | Theme catalogue, tokens & appearance UI | MVP | 01, PUB-01 | 2 code-defined themes for the launch (`orak-base`, `orak-bakery`; `orak-chef` ships with F-CKT-09); token whitelist/validation incl. contrast check; `/theme.css?v=` per tenant; switch theme with confirmation; reset to defaults; bundled font licenses verified; owner-only; cache invalidated. |
+| F-CNT-13 | Page version history UI | POST | 08 | Drawer lists versions (number, state, date, user); restore-as-draft; read-only view of any version. |
 
 ## F-PUB — Public Site Runtime
 
@@ -85,7 +87,7 @@
 | F-PUB-01 | Public app shell & theme layout | MVP | FND-07, DOM-01 | Tenant middleware ordering per ARCHITECTURE §4; theme layout with header/footer from menus & settings; unknown host → generic 404; no foreign requests; security headers + CSP per SECURITY §5 verified by test. |
 | F-PUB-02 | `PageRenderer` | MVP | CNT-02, PUB-01 | `/` and `/{slug}` render published version only; Draft/Unpublished/missing → 404; block loaders batch queries (query-count test ≤ N per page); broken references render safely. |
 | F-PUB-03 | Module route plumbing | MVP | PUB-01, PLT-08 | Routes `/products…`, `/courses…`, etc. registered only for the tenant's vertical (others 404); shared layout/SEO model. |
-| F-PUB-04 | Output caching & invalidation | MVP | PUB-02 | Cache key host+path+allowed query; tag `tenant:{id}`; publish/entity/settings/theme changes evict; tenant B unaffected; preview/POST never cached; cross-app invalidation strategy per ADR notes (TTL ≤ 60 s for events from CMS app) tested. |
+| F-PUB-04 | Output caching & invalidation | MVP | PUB-02 | Cache key host+path+allowed query; tag `tenant:{id}`; publish/entity/settings/theme changes evict; tenant B unaffected; preview/POST never cached; cross-app invalidation per ADR-0014 (`CacheInvalidations` table + `CacheInvalidationPoller`, change visible on Public ≤ 5 s in an integration test; poller restart starts from `MAX(Id)`; cleanup of rows > 24 h). |
 | F-PUB-05 | Error pages & status pages | MVP | PUB-01 | Themed 404/500; 503 suspended page; `PendingSetup` shows "coming soon"; `noindex` on all of them. |
 | F-PUB-06 | Rate limiting & hardening | MVP | PUB-01 | Limits per SECURITY §6; `ForwardedHeaders` trusted-proxy only (test spoof header ignored); compression enabled. |
 
@@ -99,8 +101,9 @@
 | F-FRM-04 | Requests inbox UI | MVP | 01, IDN-06 | List/filter/search/paging per CMS-UX §3.6; unread badge in nav; detail view renders payload by type; mobile usable; `tel:` links. |
 | F-FRM-05 | Status workflow & notes | MVP | 04 | Actions per transitions; notes timeline; reopen terminal states owner-only; delete owner-only; every change audited. |
 | F-FRM-06 | Email notification outbox | MVP | 01 | Submission + `OutboxMessage` in one transaction; worker sends via `IEmailSender` with retry/back-off (max 8); failed items visible in CMS; PII minimal in email body (reference + link to CMS); disabled when `NotifyByEmail` false or no email; SMTP provider TBD (Q-21) so tests use fake sender. |
-| F-FRM-07 | Form settings UI | MVP | 01 | Owner toggles enable/disable per type, edits success message and `MinLeadDays`; changes reflected on public (cache invalidated). |
+| F-FRM-07 | Form settings UI | MVP | 01 | Owner toggles enable/disable per type, SMS/email notification per type and the notification mobile, edits success message and `MinLeadDays`; changes reflected on public (cache invalidated). |
 | F-FRM-08 | Spam handling & retention hooks | MVP | 05 | `Spam` status hides from default list, counts excluded from badge; bulk mark spam/delete (owner); retention worker present but disabled until Q-15. |
+| F-FRM-09 | SMS notification to owner | MVP | 06, FND-10 | New submission queues an `OutboxMessage(Channel=Sms)` to `SiteSettings.NotificationMobile` when `NotifyBySms`; body = type + `ReferenceCode` + CMS link, **no visitor name/mobile**; counts against `maxSmsPerMonth`, falls back to email/inbox with an owner warning when exceeded; retries like email; tests with fake sender. |
 
 ## F-BAK — Bakery Module
 
@@ -121,29 +124,29 @@
 
 | ID | Feature | Pri | Dep | Acceptance criteria |
 |---|---|---|---|---|
-| F-CKT-01 | Instructor profile | MVP | PLT-08, MED-04, CNT-06 | Single profile per tenant (created at provisioning), edit form, publish toggle; `/instructor` 404 until published and minimally filled; Bakery tenant cannot access. |
-| F-CKT-02 | Specialties & experience | MVP | 01 | Sortable lists CRUD; rendered on `/instructor`; limits (≤ 30 specialties, ≤ 30 experience entries). |
-| F-CKT-03 | Course categories | MVP | PLT-08 | CRUD, slug rules, delete-blocking, status, image. |
-| F-CKT-04 | Courses | MVP | 03 | CRUD with fields per DOMAIN-MODEL; level/format enums; registration-open flag; status; SEO; `maxCourses` enforced; isolation suite green. |
-| F-CKT-05 | Curriculum | MVP | 04 | Sections/items CRUD + reorder within limits (30/50); text only; rendered as accordion; cascade delete with course. |
-| F-CKT-06 | Public course pages | MVP | 01, 04, 05, PUB-03 | `/instructor`, `/courses`, `/courses/{slug}` per COOKING-TEACHER §2; hidden when unpublished; related courses; paging. |
-| F-CKT-07 | Cooking blocks | MVP | 06, CNT-05 | `InstructorBio`, `SpecialtyList`, `ExperienceTimeline`, `CourseGrid`, `CourseCategoryList`; unavailable to Bakery tenants. |
-| F-CKT-08 | Course registration form | MVP | FRM-02, 04 | `CourseRegistrationSchema`; only for published & open courses; duplicate guard (same mobile+course within 24 h returns existing reference code); `/course-registration` page + block; submission carries `RelatedEntityId`. |
-| F-CKT-09 | Cooking starter template | MVP | PLT-03, 07, CNT-10 | Provisioned Cooking tenant gets pages/menus/draft sample content per COOKING-TEACHER §7 and renders without errors after publish. |
-| F-CKT-10 | Cooking structured data | MVP | 06, SEO-04 | `Person`, `Course` (no offers), breadcrumbs; validated by tests. |
+| F-CKT-01 | Instructor profile | R1.1 | PLT-08, MED-04, CNT-06 | Single profile per tenant (created at provisioning), edit form, publish toggle; `/instructor` 404 until published and minimally filled; Bakery tenant cannot access. |
+| F-CKT-02 | Specialties & experience | R1.1 | 01 | Sortable lists CRUD; rendered on `/instructor`; limits (≤ 30 specialties, ≤ 30 experience entries). |
+| F-CKT-03 | Course categories | R1.1 | PLT-08 | CRUD, slug rules, delete-blocking, status, image. |
+| F-CKT-04 | Courses | R1.1 | 03 | CRUD with fields per DOMAIN-MODEL; level/format enums; registration-open flag; status; SEO; `maxCourses` enforced; isolation suite green. |
+| F-CKT-05 | Curriculum | R1.1 | 04 | Sections/items CRUD + reorder within limits (30/50); text only; rendered as accordion; cascade delete with course. |
+| F-CKT-06 | Public course pages | R1.1 | 01, 04, 05, PUB-03 | `/instructor`, `/courses`, `/courses/{slug}` per COOKING-TEACHER §2; hidden when unpublished; related courses; paging. |
+| F-CKT-07 | Cooking blocks | R1.1 | 06, CNT-05 | `InstructorBio`, `SpecialtyList`, `ExperienceTimeline`, `CourseGrid`, `CourseCategoryList`; unavailable to Bakery tenants. |
+| F-CKT-08 | Course registration form | R1.1 | FRM-02, 04 | `CourseRegistrationSchema`; only for published & open courses; duplicate guard (same mobile+course within 24 h returns existing reference code); `/course-registration` page + block; submission carries `RelatedEntityId`. |
+| F-CKT-09 | Cooking starter template | R1.1 | PLT-03, 07, CNT-10 | Provisioned Cooking tenant gets pages/menus/draft sample content per COOKING-TEACHER §7 and renders without errors after publish; `orak-chef` theme added to the catalogue. |
+| F-CKT-10 | Cooking structured data | R1.1 | 06, SEO-04 | `Person`, `Course` (no offers), breadcrumbs; validated by tests. |
 
 ## F-DOM — Domains
 
 | ID | Feature | Pri | Dep | Acceptance criteria |
 |---|---|---|---|---|
-| F-DOM-01 | `TenantDomain` + resolver + cache | MVP | PLT-01, FND-04 | Normalization rules per DOMAIN-MANAGEMENT §1; only `Active` hosts resolve; TTL 60 s + negative cache 15 s; invalidation on change; tests with spoofed forwarded host headers ignored. |
+| F-DOM-01 | `TenantDomain` + resolver + cache | MVP | PLT-01, FND-04 | Normalization rules per DOMAIN-MANAGEMENT §1; only `Active` hosts resolve; TTL 60 s + negative cache 15 s; invalidation on change via ADR-0014 `domains` tag; tests with spoofed forwarded host headers ignored. |
 | F-DOM-02 | Platform subdomain handling | MVP | 01, PUB-01 | `{slug}.{platform-domain}` created at provisioning; reserved labels never resolve to tenants; `cms.` host excluded from tenant resolution; local `orak.localhost` works in dev. |
 | F-DOM-03 | Custom domain add & DNS verification | MVP | 01, IDN-06 | Owner adds domain (plan-gated); instructions with copy buttons; `DomainVerificationWorker` verifies TXT via fake/real `IDnsLookup`; statuses update in UI; 7-day failure; "Check now" rate-limited; duplicate host across tenants rejected; audited. |
 | F-DOM-04 | Primary domain & redirects | MVP | 03, PUB-01 | Owner sets primary among `Active`; other hosts 301 to primary preserving path/query (except ACME/health/internal); canonical/sitemap use primary; platform subdomain `noindex` once custom primary active. |
 | F-DOM-05 | Automated TLS for custom domains | BLOCKED(Q-05,Q-06) | 03 | Proxy "ask" endpoint allows only verified hosts; certificate issued/renewed automatically; status moves to `Active`; abuse test: unknown host gets no cert. |
 | F-DOM-06 | Manual certificate fallback flow | MVP | 03 | Super Admin tool to mark `ProvisioningCertificate → Active` with reason (audited); runbook for installing cert; host unserved until Active. |
-| F-DOM-07 | Domain release & takeover protection | MVP | 03, PLT-05 | Re-verification worker (24 h; 7 failures notify; 30 days `Failed`); removed domains held 30 days before reuse; archiving a tenant disables hosts; tests for takeover scenario. |
-| F-DOM-08 | Super Admin domain overview | MVP | 03, PLT-02 | Cross-tenant list with status/last check/failure reason; force re-check; manual state set (audited). |
+| F-DOM-07 | Domain release & takeover protection | POST | 03, PLT-05 | Re-verification worker (24 h; 7 failures notify; 30 days `Failed`); removed domains held 30 days before reuse; archiving a tenant disables hosts; tests for takeover scenario. |
+| F-DOM-08 | Super Admin domain overview | POST | 03, PLT-02 | Cross-tenant list with status/last check/failure reason; force re-check; manual state set (audited). |
 
 ## F-SEO — SEO
 
@@ -186,7 +189,7 @@
 | F-OPS-03 | Monitoring, alerts, runbooks | MVP | FND-08 | Signals per DEPLOYMENT §7 live; isolation-exception alert tested; runbooks for each alert under `docs/runbooks/`. |
 | F-OPS-04 | Load & performance tests | MVP | PUB-04, BAK-05 | Scripted load for Public (cached/uncached) and CMS; Lighthouse CI on seeded tenants meeting DESIGN-SYSTEM §6 budgets; capacity assumptions (Q-18) updated. |
 | F-OPS-05 | Security verification | MVP | all MVP | SECURITY §11 checklist completed and recorded; fixes done or accepted risks documented. |
-| F-OPS-06 | Pilot onboarding | MVP | all MVP | One Bakery and one Cooking tenant live on production for 2 weeks per MVP-SCOPE §5; feedback logged as new feature ids. |
+| F-OPS-06 | Pilot onboarding | MVP | all MVP | One Bakery tenant live on production for 2 weeks per MVP-SCOPE §5 (a Cooking Teacher pilot follows in R1.1); feedback logged as new feature ids. |
 | F-OPS-07 | Tenant export tool | POST (Q-19) | – | Traceability only. |
 
 ---

@@ -24,9 +24,9 @@
 - Username = mobile number `09xxxxxxxxx` (A-06). Passwords: min 10 chars, no composition rules beyond a deny-list of common passwords (top-N list bundled) and not equal to mobile/name; stored with Identity's default PBKDF2 hasher (iteration count raised to current OWASP guidance).
 - Lockout: 5 failed attempts → 15 min lock (per user), plus IP rate limit on `/account/login` (10/min).
 - Cookie: name `__Host-orak.auth`, `Secure`, `HttpOnly`, `SameSite=Lax`, sliding 8 h, absolute 14 days with "remember me", otherwise session cookie. Security-stamp validation every 5 minutes (also re-checks tenant `Status`, `User.IsActive`).
-- Password reset: no self-service in MVP (needs SMS/email — Q-10/Q-21). `TenantOwner` can reset an editor's password (generates a temporary password, forced change at next login); Super Admin resets owners. Temporary passwords shown once.
+- Password reset: **self-service via SMS OTP** at `/account/forgot-password` ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)): 6-digit code from an Identity TOTP phone token provider, valid 2 min, max 5 attempts per code, max 3 sends per mobile per 15 min, identical response whether or not the mobile exists, security stamp updated (all sessions end), audited. OTP codes are never logged or stored in clear text. Additionally `TenantOwner` can reset an editor's password (temporary password, forced change at next login) and Super Admin can reset owners. Temporary passwords shown once.
 - First login with temporary password forces password change.
-- 2FA/OTP: post-MVP (after Q-10).
+- OTP login and 2FA: post-MVP.
 - Super Admin accounts: created only by seeding CLI; IP allow-list option for `/platform` configurable per environment.
 
 ## 3. Authorization
@@ -36,7 +36,7 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Capability | SuperAdmin | TenantOwner | TenantEditor |
 |---|:-:|:-:|:-:|
 | Manage tenants, plans, subscriptions, platform audit | ✔ | – | – |
-| Enter tenant via support access (audited) | ✔ | – | – |
+| Enter tenant via support access (audited; post-MVP, F-PLT-06) | ✔ | – | – |
 | Manage users of own tenant | – | ✔ | – |
 | Site settings, theme, menus | – | ✔ | settings: ✖, menus: ✔, theme: ✖ |
 | Domains (add/verify/primary) | – | ✔ | – |
@@ -47,7 +47,7 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Products / courses / categories / branches / instructor | – | ✔ | ✔ create/edit; delete ✖ |
 | Submissions: view, change status, notes | – | ✔ | ✔ |
 | Submissions: delete, reopen terminal states | – | ✔ | ✖ |
-| View own-tenant audit log | – | ✔ | – |
+| View own-tenant audit log (post-MVP) | – | ✔ | – |
 
 Matrix is encoded once in `Authorization/Permissions.cs` (policy names → roles); tests assert it row by row. Changing the matrix requires updating this table.
 
@@ -74,6 +74,7 @@ CORS: disabled (same-origin only).
 |---|---|
 | `POST /forms/*` | 5/min per IP per tenant, 100/hour per tenant |
 | `/account/login` | 10/min per IP |
+| `/account/forgot-password` (send OTP) | 3 per mobile per 15 min, 10/hour per IP |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
 | Upload (CMS) | 30/min per user |
 | Everything else public | 300/min per IP |
@@ -82,12 +83,12 @@ CORS: disabled (same-origin only).
 
 - Public pages and CMS load **no** resources from foreign hosts: fonts (Vazirmatn), icons (self-hosted SVG sprite), JS, CSS are served from the app origin. CSP enforces this.
 - No Google Analytics/Tag Manager/reCAPTCHA/Maps/Fonts. Analytics are post-MVP (candidate: self-hosted Matomo/Umami).
-- Outbound services (SMTP, later SMS/payment) are server-side only, configured per environment, behind interfaces (`IEmailSender`, future `ISmsSender`, `IPaymentGateway`).
+- Outbound services (SMTP, SMS, later payment) are server-side only, configured per environment, behind interfaces (`IEmailSender`, future `ISmsSender`, `IPaymentGateway`).
 
 ## 8. Secrets and configuration
 
 - No secrets in the repository. Dev: .NET user-secrets. Staging/Prod: environment variables or a file-based secret store readable only by the service account.
-- Secrets: DB connection string, SMTP credentials, IP-hash salt, (future) gateway keys. Rotation procedure documented in DEPLOYMENT.md.
+- Secrets: DB connection string, SMTP credentials, IP-hash salt, SMS provider API key, (future) gateway keys. Rotation procedure documented in DEPLOYMENT.md.
 - Data Protection keys persisted in DB; optionally protected with a certificate/DPAPI where the platform allows.
 - `IP hash` = `HMACSHA256(salt, ip)` truncated; salt rotated yearly (rate limiting uses raw IP in memory only).
 

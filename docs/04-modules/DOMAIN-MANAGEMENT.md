@@ -39,7 +39,7 @@ stateDiagram-v2
 
 ## 3. Resolution and caching
 
-`IDomainResolver.ResolveAsync(host)` → `TenantInfo?`: in-memory `ConcurrentDictionary`/`IMemoryCache` keyed by host, TTL 60 s, **negative caching 15 s**; invalidated by domain/tenant status changes (in-process event; both apps read the same DB, so the Public app relies on TTL ≤ 60 s — a change made in the CMS app may take up to 60 s to propagate; stated in UI copy). Only `Active` domains of `Active`/`Suspended` tenants resolve.
+`IDomainResolver.ResolveAsync(host)` → `TenantInfo?`: in-memory `ConcurrentDictionary`/`IMemoryCache` keyed by host, TTL 60 s, **negative caching 15 s**; invalidated by domain/tenant status changes via a `domains` tag in `CacheInvalidations` ([ADR-0014](../02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md)), so a change made in the CMS reaches the Public app within ~2 s; the 60 s TTL is only a safety net. Only `Active` domains of `Active`/`Suspended` tenants resolve.
 
 ## 4. Security rules
 
