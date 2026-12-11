@@ -44,7 +44,7 @@ Instructor profile editor (single form; photo via media picker; rich-text bio), 
 
 Fixed columns: `FullName` (req), `Mobile` (req), `Email?`, `Message?`; `RelatedEntityType = Course`, `RelatedEntityId = courseId` (required, must be published and open in this tenant).
 `PayloadJson` (`CourseRegistrationSchema`): `experienceLevel` (`None|Beginner|Intermediate|Advanced`), `participantCount` (1–10, default 1), `preferredFormat?` (`InPerson|Online` if course is `Hybrid`), `howHeardAboutUs?` (≤ 100), `notes?` (≤ 1000).
-Flow identical to bakery requests: success message with `ReferenceCode`, inbox entry `New`, optional email via outbox, statuses `New → InProgress → Contacted → Completed | Cancelled | Spam`. Duplicate guard: same mobile + same course within 24 h returns the existing reference code instead of creating a duplicate (still success message).
+Flow identical to bakery requests: success message with `ReferenceCode`, inbox entry `New`, owner SMS and optional email via outbox, statuses `New → InProgress → Contacted → Completed | Cancelled | Spam`. Duplicate guard: same mobile + same course within 24 h returns the existing reference code instead of creating a duplicate (still success message).
 
 ## 6. Blocks provided
 
@@ -52,7 +52,7 @@ Flow identical to bakery requests: success message with `ReferenceCode`, inbox e
 
 ## 7. Starter template (`CookingTeacherVerticalTemplate : IVerticalTemplate`)
 
-Pages: Home (Hero, InstructorBio compact, CourseGrid featured, FeatureList "چرا این دوره‌ها", Testimonials placeholder (hidden), CallToAction), About, Contact; menus: header (خانه، دوره‌ها، درباره مدرس، تماس)، footer; sample course categories and one sample course as **Draft**, clearly marked placeholder; theme `orak-chef`.
+Pages: Home (Hero, InstructorBio compact, CourseGrid featured, FeatureList "چرا این دوره‌ها", Testimonials placeholder (hidden), CallToAction), About, Contact; menus: header (خانه، دوره‌ها، درباره مدرس، تماس)، footer; sample course categories and one sample course as **Draft**, clearly marked placeholder; theme `orak-chef` (added in R1.1).
 
 ## 8. Out of scope here
 

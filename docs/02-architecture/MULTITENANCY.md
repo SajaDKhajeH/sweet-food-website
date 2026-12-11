@@ -39,7 +39,8 @@ Exactly these call sites may bypass the filter; an architecture test greps for `
 |---|---|
 | `DomainResolver` | Resolve host → tenant before context exists (queries platform tables; no tenant-owned data) |
 | `PlatformTenantQueries` (Platform module) | Super Admin listings/counters across tenants |
-| `OutboxDispatcher` | Worker sends pending emails of all tenants, then processes each in `BeginScope(tenantId)` |
+| `OutboxDispatcher` | Worker sends pending emails/SMS of all tenants, then processes each in `BeginScope(tenantId)` |
+| `CacheInvalidationPoller` (Public) and its cleanup job (CMS) | Read/delete `CacheInvalidations` rows across tenants; evictions are always scoped to the row's `tenant:{TenantId}` ([ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)) |
 | `SubscriptionStatusWorker`, `DomainVerificationWorker` | Platform tables only |
 | `MediaCleanupWorker` | Purge soft-deleted assets across tenants, per-tenant scope for file deletion |
 | `AuditLogReader` | Reads `AuditLog` with explicit predicate |
@@ -50,7 +51,9 @@ Exactly these call sites may bypass the filter; an architecture test greps for `
 *CMS:* cookie → claims → `tenant_id` claim → `ITenantContextAccessor.Set` in an authentication-events hook (and per Blazor circuit: re-established from the authenticated principal when the circuit starts; `CircuitHandler` verifies it every connection).
 *Background job:* explicit `using var _ = tenantContext.BeginScope(id);`.
 
-## 6. Super Admin support access
+## 6. Super Admin support access (post-MVP, F-PLT-06)
+
+During the pilot, support is given by phone/screen-share; the design below is kept for when the feature is scheduled.
 
 SuperAdmin may "enter" a tenant's CMS for support: a banner-marked session whose tenant context is set via `BeginScope` to the chosen tenant; writes allowed; every entry/exit and each write action is audited (`AuditLog.Action = "SupportAccess.*"`). No password sharing; no impersonating a specific user.
 

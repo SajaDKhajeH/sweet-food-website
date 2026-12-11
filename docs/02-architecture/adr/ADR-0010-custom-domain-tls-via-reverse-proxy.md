@@ -4,7 +4,7 @@
 - Date: 2026-12-12
 
 ## Context
-Tenants bring their own domains (A-10). Each needs a valid TLS certificate, issued and renewed automatically.
+Tenants bring their own domains (A-09). Each needs a valid TLS certificate, issued and renewed automatically.
 
 ## Decision (recommended)
 - Terminate TLS at a reverse proxy in front of `Orak.Web.Public` that supports **on-demand ACME** (Caddy recommended). Before issuing a certificate for an unknown hostname, the proxy calls an internal "ask" endpoint on the Public app (`GET /internal/tls-allowed?domain=…`) which returns 200 only if the host is a `TenantDomain` in a state that permits issuance (`Verified` or later). This prevents certificate abuse.

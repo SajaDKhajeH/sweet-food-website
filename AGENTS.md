@@ -23,12 +23,13 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Tables, indexes, migrations | [DATABASE.md](docs/02-architecture/DATABASE.md) |
 | Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
 | Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
-| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0012) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0014) |
 | Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
 | CMS screens & flows | [CMS-UX.md](docs/03-design/CMS-UX.md) |
 | Blocks, publishing, preview | [BLOCK-SYSTEM.md](docs/03-design/BLOCK-SYSTEM.md) |
 | Bakery module | [BAKERY.md](docs/04-modules/BAKERY.md) |
 | Cooking Teacher module | [COOKING-TEACHER.md](docs/04-modules/COOKING-TEACHER.md) |
+| Adding a new vertical | [ADDING-A-VERTICAL.md](docs/04-modules/ADDING-A-VERTICAL.md) |
 | Domains & TLS | [DOMAIN-MANAGEMENT.md](docs/04-modules/DOMAIN-MANAGEMENT.md) |
 | SEO & PWA | [SEO-PWA.md](docs/04-modules/SEO-PWA.md) |
 | Code style & patterns | [CODING-STANDARDS.md](docs/06-development/CODING-STANDARDS.md) |

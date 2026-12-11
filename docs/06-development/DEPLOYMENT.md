@@ -27,7 +27,7 @@ SQL Server (same host or private network)    Media storage root (local disk, bac
 ## 3. Configuration
 
 - `appsettings.json` (non-secret defaults) → `appsettings.{Env}.json` → environment variables → secret store. Options classes validated on startup (`ValidateOnStart`) — app refuses to start on invalid config.
-- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root`, `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only).
+- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root`, `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (provider, API key, sender line), `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only).
 - Secrets never in repo ([SECURITY.md](../02-architecture/SECURITY.md) §8).
 
 ## 4. CI/CD pipeline
@@ -46,7 +46,8 @@ Downtime: brief restart acceptable in MVP (A-11). Zero-downtime blue/green is po
 
 | Worker | Host app | Schedule | Purpose |
 |---|---|---|---|
-| `OutboxDispatcher` | CMS | every 30 s | Send emails, retries with back-off (max 8 attempts) |
+| `OutboxDispatcher` | CMS | every 10 s | Send emails and SMS, retries with back-off (max 8 attempts) |
+| `CacheInvalidationPoller` | **Public** | every 2 s | Evict Public caches from `CacheInvalidations` ([ADR-0014](../02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md)); CMS deletes rows older than 24 h daily |
 | `DomainVerificationWorker` | CMS | 5 min | DNS checks/lifecycle ([DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md)) |
 | `SubscriptionStatusWorker` | CMS | daily + startup | Status transitions ([BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md)) |
 | `MediaVariantWorker` | CMS | on upload (Channel) + startup sweep | Generate variants for `Processing` assets |
@@ -74,16 +75,16 @@ Running workers only in the CMS app (single instance, A-11) avoids double execut
 | Signal | Implementation | Alert |
 |---|---|---|
 | Liveness/readiness | `/health/live`, `/health/ready` (DB reachable, storage writable, migrations current) on both apps | External uptime probe every 1 min from a different network → alert after 3 failures |
-| Per-tenant synthetic check | Probe for 2 reference tenants (one per vertical) incl. a custom domain | Same |
+| Per-tenant synthetic check | Probe for one reference tenant per live vertical (Bakery at launch) incl. a custom domain | Same |
 | Logs | Serilog JSON files, rotation daily, 30-day retention; fields: time, level, `TenantId`, `CorrelationId`, host, route | Error rate threshold; any `TenantIsolationException` → **immediate alert (Sev-1)** |
-| Metrics | .NET runtime/ASP.NET metrics via OpenTelemetry → self-hosted collector/Prometheus **if** hosting allows; otherwise periodic structured log snapshots | p95 latency, 5xx rate, GC/memory, SignalR circuits count |
+| Metrics | MVP: periodic structured log snapshots (request count, p95 latency, 5xx, memory, circuits) every 5 min. OpenTelemetry/Prometheus is post-MVP | p95 latency, 5xx rate, GC/memory, SignalR circuits count |
 | DB | Disk free, backup success/age, long-running queries, deadlocks | Backup older than 26 h → alert; disk > 80 % |
-| Certificates | Days to expiry per active domain | < 14 days |
+| Certificates | Days to expiry per active domain (renewals can fail during international connectivity disruptions in Iran; alert early and keep the manual fallback, ADR-0010) | < 21 days |
 | Queue health | Outbox pending count/oldest age, failed variants | Oldest pending > 15 min |
 | Security | Login failures spikes, lockouts, rate-limit rejections | Spike thresholds |
 | Business | Tenants by status, submissions/day | Dashboard only |
 
-Alert channel: email + (SMS/Telegram bot — to be chosen; Q-10). Error tracking: log search + optional self-hosted Sentry-compatible service (decision later; not required for MVP).
+Alert channel: email + SMS to the operator via the same `ISmsSender` (Q-10). Error tracking: log search + optional self-hosted Sentry-compatible service (decision later; not required for MVP).
 
 ## 8. Incident handling
 

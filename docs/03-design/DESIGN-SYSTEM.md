@@ -31,7 +31,7 @@ Validation: colors `#RRGGBB`; tokens are whitelisted; values never concatenated 
 ## 3. Themes
 
 - Theme = code-defined entry in `IThemeCatalog` + folder `wwwroot/themes/{themeId}/` containing `theme.css`, optional partial overrides (`Header`, `Footer` Razor partials under `Views/Themes/{themeId}`), preview thumbnail, and a **token schema** (which tokens are editable, defaults).
-- MVP themes (3): `orak-base` (neutral; both verticals), `orak-bakery` (warm, imagery-forward; `Bakery`), `orak-chef` (editorial, course-oriented; `CookingTeacher`). Names provisional.
+- Launch themes (2): `orak-base` (neutral; all verticals), `orak-bakery` (warm, imagery-forward; `Bakery`). `orak-chef` (editorial, course-oriented; `CookingTeacher`) ships with R1.1. Names provisional.
 - Themes may differ in layout partials and CSS but **all blocks must render acceptably in every supported theme** (visual regression tests per block × theme, see [TESTING-STRATEGY.md](../06-development/TESTING-STRATEGY.md)).
 - Switching theme keeps content; token overrides reset to the new theme's defaults after confirmation.
 - Theme versioning: `Version` string appended to asset URLs for cache busting; breaking CSS changes ship as a new theme id.

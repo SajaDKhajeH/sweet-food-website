@@ -56,7 +56,7 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | A-03 | **One vertical per tenant**; immutable ([ADR-0006](../02-architecture/adr/ADR-0006-one-vertical-per-tenant.md)). | `Vertical` becomes a set; module enablement table |
 | A-04 | A Cooking Teacher tenant has **one instructor** (`InstructorProfile` 1:1). | Instructor becomes a list; course↔instructor link |
 | A-05 | A user belongs to **exactly one tenant** (SuperAdmin to none). | Membership table, tenant switcher in CMS |
-| A-06 | CMS login identifier is the user's **mobile number + password**; email optional. OTP/2FA via SMS deferred (Q-10). | Auth flow + SMS dependency |
+| A-06 | CMS login identifier is the user's **mobile number + password**; email optional. Self-service password reset via **SMS OTP** is in MVP ([ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md)); OTP login and 2FA are post-MVP. | Auth flow + SMS dependency |
 | A-07 | **Prices are informational text** (`PriceText`); no calculation, cart, or payment. | Would require commerce module |
 | A-08 | In MVP the **Super Admin provisions tenants** (no public self-signup) — pending Q-03. | Public signup funnel, abuse controls, onboarding wizard |
 | A-09 | Tenants **bring their own domains**; the platform does not sell/register domains. | Registrar integration |
@@ -65,7 +65,7 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | A-12 | **Unicode (Persian) slugs allowed** in URLs. | Latin-only slug generator + transliteration |
 | A-13 | Uploads: images only (JPEG/PNG/WebP), **max 10 MB** each. | Config value only |
 | A-14 | CMS editors **auto-save drafts** (page editor every ~15 s and on blur). | UX/implementation detail |
-| A-15 | New-submission notification = **in-CMS inbox badge + optional email**. SMS is post-MVP (Q-10). | Notification channel work |
+| A-15 | New-submission notification = **in-CMS inbox badge + SMS to the owner's notification mobile (default on) + optional email** ([ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md)). | Notification channel work |
 | A-16 | An **expired subscription** keeps the public site online and puts the CMS in read-only mode until renewed (pending Q-02). | Enforcement logic |
 | A-17 | Target availability **99.5 %** monthly; **RPO 24 h, RTO 4 h** for MVP. | Backup/infra cost |
 | A-18 | Platform name/brand is "ORAK"; tenants are **not white-labelled** beyond their own logo/colors (a small "Powered by ORAK" footer link is included; removal = plan-gated, TBD). | Branding rules |
@@ -81,9 +81,9 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | Q-05 | **Hosting provider, OS, data residency** requirements (shared hosting type, Windows/IIS vs Linux, SQL Server hosted where, shell access?) | Deployment doc finalization, ADR-0010 | Kestrel behind a reverse proxy, Linux or Windows; no assumptions on orchestration |
 | Q-06 | **TLS automation for custom domains** feasible in the hosting environment? | F-DOM-05 | Manual provisioning fallback ([ADR-0010](../02-architecture/adr/ADR-0010-custom-domain-tls-via-reverse-proxy.md)) |
 | Q-07 | **Platform domain name** (for `{slug}.{platform-domain}` and `cms.{platform-domain}`) | Config, TLS, cookies | Placeholder `{platform-domain}`; local dev uses `orak.localhost` |
-| Q-08 | **Legal/regulatory**: e-Namad, privacy policy and terms, data protection obligations, content liability, tax/invoice requirements for subscription | Launch gate | Templates for privacy/terms pages are in scope; wording is the owner's responsibility |
-| Q-09 | **Payment gateway** for subscription billing (e.g. a licensed Iranian PSP) | F-SUB gateway integration | Manual payments (A-10) |
-| Q-10 | **SMS provider** for notifications/OTP | SMS features | Email + in-CMS only (A-15) |
+| Q-08 | **Legal/regulatory**: e-Namad (also a prerequisite for any Iranian payment gateway, Q-09 — start the application early, it takes weeks), privacy policy and terms, data protection obligations, content liability, tax/invoice requirements for subscription | Launch gate | Templates for privacy/terms pages are in scope; wording is the owner's responsibility |
+| Q-09 | **Payment gateway** for subscription billing (a licensed Iranian PSP; requires e-Namad, see Q-08) | F-SUB gateway integration | Manual payments (A-10) |
+| Q-10 | **SMS provider** (licensed Iranian provider, dedicated sender line, cost per SMS) for owner notifications and password-reset OTP | Real SMS sending (F-FND-10 adapter) — launch-blocking | Fake `ISmsSender` in dev/tests; everything else is built ([ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md)) |
 | Q-11 | **PWA push notifications**: FCM/web-push may be unreliable in Iran — required in MVP or not? | F-PWA push | Not in MVP; installable + offline only |
 | Q-12 | **Map provider**: Neshan or Balad (or static link-only)? Needs API key/terms. | Map block | Map block shows address + "open in map app" deep links (geo:/Neshan/Balad URL); embedded interactive map deferred |
 | Q-13 | Do tenants need a **Gregorian** date option? | none now | No |

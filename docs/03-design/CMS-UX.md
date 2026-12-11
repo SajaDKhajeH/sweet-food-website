@@ -24,10 +24,10 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Domains | `/domains` | owner | all |
 | Users | `/users` | owner | all |
 | Subscription | `/subscription` | owner | all |
-| Activity log | `/activity` | owner | all |
+| Activity log (post-MVP) | `/activity` | owner | all |
 | Account (profile, password) | `/account` | staff | all |
 
-**Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend/support access), Plans, Subscriptions & payments, Domains overview, Audit log, System status. Visually distinct (colored top bar "مدیریت پلتفرم").
+**Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend), Plans, Subscriptions & payments, Domain certificate activation (F-DOM-06), Audit log, System status. Post-MVP: support access, cross-tenant domains overview. Visually distinct (colored top bar "مدیریت پلتفرم").
 
 Menu items for modules not enabled by `Vertical` are not rendered ([ADR-0006](../02-architecture/adr/ADR-0006-one-vertical-per-tenant.md)).
 
@@ -35,6 +35,9 @@ Menu items for modules not enabled by `Vertical` are not rendered ([ADR-0006](..
 
 ### 3.1 Tenant provisioning (Super Admin)
 Form: business name, slug (live availability + reserved check, preview of `{slug}.{platform-domain}`), vertical, owner name + mobile, plan. Submit → provisioning transaction ([MULTITENANCY.md](../02-architecture/MULTITENANCY.md) §8) → result screen shows owner login URL and **one-time temporary password** (copy button). Tenant remains `PendingSetup` until "Activate" is pressed.
+
+### 3.1a Forgot password
+Login page has a "فراموشی رمز عبور" link → enter mobile → "اگر این شماره ثبت شده باشد، کد ارسال شد" → enter 6-digit code (2-minute countdown, resend after countdown) → set new password → back to login. Rules: [SECURITY.md](../02-architecture/SECURITY.md) §2.
 
 ### 3.2 First-time owner experience
 Login → forced password change → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags.
@@ -57,7 +60,7 @@ List with search, status filter, category filter, drag-sort or sort order field,
 Grid + list toggle, drag-and-drop/multi-upload with per-file progress and errors (type/size), search by name/alt, edit alt text (required prompt for content images), "used in" panel, delete blocked if used with the list of usages. Picker dialog reuses the same component. Shows quota usage bar.
 
 ### 3.6 Requests inbox
-List: unread dot, reference code, type chip, name, mobile (tap-to-call link `tel:`), related item (product/course), submitted date (Jalali + relative), status chip. Filters: status, type, date range, search by name/mobile/code. Detail: all fields (type-specific labeled rows), status stepper with actions (`شروع بررسی`, `تماس گرفته شد`, `تکمیل`, `لغو`, `اسپم`), notes timeline, copy/WhatsApp/Telegram deep-link buttons. Opening marks `IsRead`. New-request badge in nav; email notification per [ADR-0008](../02-architecture/adr/ADR-0008-requests-as-form-submissions.md).
+List: unread dot, reference code, type chip, name, mobile (tap-to-call link `tel:`), related item (product/course), submitted date (Jalali + relative), status chip. Filters: status, type, date range, search by name/mobile/code. Detail: all fields (type-specific labeled rows), status stepper with actions (`شروع بررسی`, `تماس گرفته شد`, `تکمیل`, `لغو`, `اسپم`), notes timeline, copy/WhatsApp/Telegram deep-link buttons. Opening marks `IsRead`. New-request badge in nav; SMS (and optional email) notification per [ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md).
 
 ### 3.7 Domains
 Add custom domain → shows required DNS records (TXT verification + A/CNAME target, values from config) with copy buttons and plain-language steps → "Check now" + auto polling status chips (`PendingVerification → Verified → ProvisioningCertificate → Active`) → set primary → shows redirect behaviour. Details: [DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md).
@@ -71,7 +74,7 @@ Pick theme (cards with previews), edit tokens (color pickers with contrast feedb
 - Validation messages in Persian next to fields; server errors (`Error.Code`) map to message keys.
 - Unsaved-changes guard on navigation.
 - Subscription banners: `PastDue` (warning), `Expired` (read-only notice; publish/create buttons disabled with tooltip) per [BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md).
-- Support access banner (Super Admin inside a tenant): persistent red bar with "خروج از حالت پشتیبانی".
+- Support access banner (post-MVP; Super Admin inside a tenant): persistent red bar with "خروج از حالت پشتیبانی".
 - Keyboard shortcuts: not in MVP.
 - All times shown Jalali; "relative time" for < 7 days.
 

@@ -16,6 +16,7 @@
 | Images | SkiaSharp ([ADR-0009](adr/ADR-0009-media-storage-behind-abstraction.md)) |
 | HTML sanitization | HtmlSanitizer (Ganss.Xss) |
 | Email | MailKit via `IEmailSender` (SMTP provider TBD) |
+| SMS | `ISmsSender` with one Iranian-provider adapter (provider TBD, Q-10) ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)) |
 
 No other framework dependencies without an ADR (no MediatR, AutoMapper, FluentValidation, Hangfire — see [ADR-0012](adr/ADR-0012-plain-application-services.md)).
 
@@ -109,7 +110,7 @@ Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed m
 
 - `PageRenderer` loads the published `PageVersion`, deserializes `BlocksJson` into typed block models via the registry, runs each block's **loader** (resolving referenced products/courses/media in batched, tenant-filtered queries), then renders each block with a **ViewComponent** inside the theme layout.
 - Theme = layout + CSS tokens + optional partial overrides under `wwwroot/themes/{themeId}/`. See [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md), [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md).
-- Caching: full-page output cache per host/path, invalidated by tag on publish, entity change, settings/theme change. TTL 10 minutes as a safety net. `POST` and preview are never cached.
+- Caching: full-page output cache per host/path, invalidated by tag on publish, entity change, settings/theme change. Because these changes happen in the **CMS** process and the cache lives in the **Public** process, invalidation goes through the `CacheInvalidations` table polled by Public every 2 s ([ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)); changes are public within ~2 s. TTL 10 minutes as a safety net. `POST` and preview are never cached.
 - No client framework on public pages. JS is progressive enhancement (gallery lightbox, form submit via fetch with graceful fallback) in one small self-hosted bundle.
 
 ## 6. Cross-cutting concerns
@@ -121,7 +122,7 @@ Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed m
 | Localization | `.resx`, fa-IR, Jalali | [ADR-0007](adr/ADR-0007-persian-rtl-first.md) |
 | Config | `appsettings` + env vars + secrets store; options classes validated at startup | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 | Errors | `Result<T>` for expected failures; global handler logs with correlation id | [CODING-STANDARDS.md](../06-development/CODING-STANDARDS.md) |
-| Background work | `IHostedService`: outbox email sender, domain verification poller, media variant processing queue (`Channel<T>`), subscription status updater | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
+| Background work | `IHostedService`: outbox email/SMS sender, cache invalidation poller (Public, [ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)), domain verification poller, media variant processing queue (`Channel<T>`), subscription status updater | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 | Logging | Serilog enriched with `TenantId`, `CorrelationId`, host; no PII (mobile numbers masked) | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 | Health | `/health/live`, `/health/ready` (DB + storage writable) | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 

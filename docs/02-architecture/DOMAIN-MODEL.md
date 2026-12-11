@@ -16,7 +16,7 @@
 |---|---|
 | `Vertical` | `Bakery`, `CookingTeacher` |
 | `TenantStatus` | `PendingSetup`, `Active`, `Suspended`, `Archived` |
-| `SubscriptionStatus` | `Trialing`, `Active`, `PastDue`, `Expired`, `Canceled` |
+| `SubscriptionStatus` | `Trialing`, `Active`, `PastDue`, `Expired`, `Cancelled` |
 | `DomainKind` | `PlatformSubdomain`, `Custom` |
 | `DomainStatus` | `PendingVerification`, `Verified`, `ProvisioningCertificate`, `Active`, `Failed`, `Disabled` |
 | `PageType` | `Home`, `Standard` |
@@ -45,8 +45,8 @@ Rules: exactly one `IsPrimary` Active domain per tenant; the platform subdomain 
 
 **Plan [P]** — subscription tier. `Code`, `Name`, `IsActive`, `LimitsJson` (keys defined in [BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md); values TBD, Q-01). Pricing fields exist but values are TBD.
 
-**Subscription [P]** — `TenantId` (one current per tenant), `PlanId`, `Status`, `StartedAt`, `TrialEndsAt?`, `CurrentPeriodStart`, `CurrentPeriodEnd`, `CanceledAt?`.
-Transitions: `Trialing → Active | Expired | Canceled`; `Active → PastDue | Canceled`; `PastDue → Active | Expired`; `Expired → Active` (renewal); `Canceled → Active` (reactivation). Effect of `Expired` on the public site = Q-02 (default behaviour until decided: site stays online, CMS read-only — **assumption pending**).
+**Subscription [P]** — `TenantId` (one current per tenant), `PlanId`, `Status`, `StartedAt`, `TrialEndsAt?`, `CurrentPeriodStart`, `CurrentPeriodEnd`, `CancelledAt?`.
+Transitions: `Trialing → Active | Expired | Cancelled`; `Active → PastDue | Cancelled`; `PastDue → Active | Expired`; `Expired → Active` (renewal); `Cancelled → Active` (reactivation). Effect of `Expired` on the public site = Q-02 (default behaviour until decided: site stays online, CMS read-only — **assumption pending**).
 
 **SubscriptionPayment [P]** — `SubscriptionId`, `Amount`, `Currency` (IRR/IRT unit TBD), `Status`, `GatewayReference?`, `PaidAt?`, `Method` (`Manual` | `Gateway`). Gateway integration is blocked on Q-09; `Manual` entry by Super Admin is MVP.
 
@@ -60,7 +60,7 @@ Rules: a user belongs to exactly one tenant (A-05). A tenant has ≥1 active `Te
 
 ### 3.3 Content module (core CMS)
 
-**SiteSettings [T]** (1:1 per tenant) — `BusinessName`, `Tagline?`, `LogoMediaId?`, `FaviconMediaId?`, `Phone?`, `Mobile?`, `Email?`, `Address?`, `Latitude?`, `Longitude?`, `SocialLinksJson` (Instagram, Telegram, WhatsApp, Eitaa, Rubika, Aparat…), `DefaultSeoTitle?`, `DefaultSeoDescription?`, `DefaultOgImageMediaId?`, `ThemeId`, `ThemeTokensJson` (overrides), `AnalyticsSnippetAllowed` (false in MVP), `NotificationEmail?`.
+**SiteSettings [T]** (1:1 per tenant) — `BusinessName`, `Tagline?`, `LogoMediaId?`, `FaviconMediaId?`, `Phone?`, `Mobile?`, `Email?`, `Address?`, `Latitude?`, `Longitude?`, `SocialLinksJson` (Instagram, Telegram, WhatsApp, Eitaa, Rubika, Aparat…), `DefaultSeoTitle?`, `DefaultSeoDescription?`, `DefaultOgImageMediaId?`, `ThemeId`, `ThemeTokensJson` (overrides), `AnalyticsSnippetAllowed` (false in MVP), `NotificationEmail?`, `NotificationMobile?` (`09xxxxxxxxx`, defaults to the owner's mobile at provisioning).
 
 **Theme** — **code-defined catalogue, not a table** (`IThemeCatalog`): `Id` (string key), `Name`, `SupportedVerticals`, `TokenSchema`, `Version`. See [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md).
 
@@ -85,8 +85,10 @@ Rules: an asset in use (referenced by SiteSettings, Product, Course, PageVersion
 **FormSubmission [T]** — see [ADR-0008](adr/ADR-0008-requests-as-form-submissions.md). `ReferenceCode` (human-friendly, unique per tenant, e.g. `CK-231206-4F7Q`), `Type`, `Status`, `FullName`, `Mobile`, `Email?`, `Message?`, `RelatedEntityType?`, `RelatedEntityId?`, `PayloadJson`, `SubmittedAt`, `IpHash`, `UserAgentHash?`, `AssignedToUserId?`, `HandledAt?`, `IsRead`.
 Transitions: `New → InProgress → Contacted → Completed`; any non-terminal → `Cancelled` | `Spam`; `Cancelled`/`Spam`/`Completed` can be reopened to `InProgress` by `TenantOwner`/`TenantEditor` (audited).
 **SubmissionNote [T]** — `SubmissionId`, `Body`, `AuthorUserId`.
-**FormSettings [T]** — per tenant per `SubmissionType`: `IsEnabled`, `SuccessMessage`, `NotifyByEmail`, `MinLeadDays?` (cake/order requests only; technical default 2). (SMS notification: Q-10.)
-**OutboxMessage [T]** — `Channel` (`Email` in MVP), `To`, `Subject`, `Body`, `Status`, `Attempts`, `NextAttemptAt`, `SentAt?`. Written in the same transaction as the submission; sent by a hosted worker.
+**FormSettings [T]** — per tenant per `SubmissionType`: `IsEnabled`, `SuccessMessage`, `NotifyBySms` (default true), `NotifyByEmail` (default false), `MinLeadDays?` (cake/order requests only; technical default 2).
+**OutboxMessage [T]** — `Channel` (`Email` | `Sms`; [ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)), `To`, `Subject`, `Body`, `Status`, `Attempts`, `NextAttemptAt`, `SentAt?`. Written in the same transaction as the submission; sent by a hosted worker.
+
+**CacheInvalidation [T]** (SharedKernel contract, Persistence table) — `Id` (bigint identity), `Tag`, `CreatedAt`. Written via `ICacheInvalidationPublisher` in the same transaction as the change; consumed by the Public app ([ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)).
 
 ### 3.6 Bakery module (tenant `Vertical = Bakery`)
 
@@ -96,7 +98,7 @@ Transitions: `New → InProgress → Contacted → Completed`; any non-terminal 
 **Branch [T]** — `Name`, `Address`, `City`, `Phone?`, `Latitude?`, `Longitude?`, `IsMain`, `SortOrder`, `Status`.
 **BranchOpeningHours [T]** — `BranchId`, `DayOfWeek` (Saturday-first week in UI), `IsClosed`, `OpensAt?`, `ClosesAt?` (local time; one interval per day in MVP; no holidays calendar).
 Business profile = `SiteSettings` + `About` page blocks (no separate entity).
-Requests: `FormSubmission` of type `CakeRequest` (payload: occasion, desired date, servings, flavour, design notes, reference image media ids (max 3), branch) and `OrderRequest` (payload: list of `{productId, quantityText}`, desired date, pickup/delivery text, branch). Details: [BAKERY.md](../04-modules/BAKERY.md).
+Requests: `FormSubmission` of type `CakeRequest` (payload: occasion, desired date, servings, flavour, design notes, pickup/delivery, branch; no visitor image upload in MVP) and `OrderRequest` (payload: list of `{productId, quantityText}`, desired date, pickup/delivery text, branch). Details: [BAKERY.md](../04-modules/BAKERY.md).
 
 ### 3.7 Cooking Teacher module (tenant `Vertical = CookingTeacher`)
 

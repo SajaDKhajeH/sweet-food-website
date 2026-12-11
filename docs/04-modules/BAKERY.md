@@ -62,7 +62,7 @@ Common fields (fixed columns): `FullName` (required, 2–100), `Mobile` (require
 Product detail pages pre-fill one line via query `?product={slug}`.
 
 ### 5.3 After submission
-Visitor sees success message (tenant-configurable in `FormSettings`) with `ReferenceCode`; submission stored `New`; outbox email to `SiteSettings.NotificationEmail` (if enabled); CMS inbox badge. No automatic confirmation SMS/email to visitor in MVP (Q-10).
+Visitor sees success message (tenant-configurable in `FormSettings`) with `ReferenceCode`; submission stored `New`; outbox SMS to `SiteSettings.NotificationMobile` (if `NotifyBySms`) and email to `SiteSettings.NotificationEmail` (if `NotifyByEmail`); CMS inbox badge. No automatic confirmation SMS/email to the visitor in MVP.
 
 ## 6. Blocks provided
 

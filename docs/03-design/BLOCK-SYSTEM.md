@@ -66,7 +66,7 @@ stateDiagram-v2
 
 Rules (names per [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md)):
 1. Editing a `Published` page creates a `Draft` `PageVersion` cloned from the published one (if none exists); the public site keeps serving the Published version.
-2. **Publish:** requires role `TenantOwner`/`TenantEditor`, subscription allows publishing (A-16), full validation passes; in one transaction: draft → `Published` (`PublishedAt/By`), previous published → `Superseded`, `Page.PublishedVersionId` updated, `Page.Status = Published`, `MediaUsage` refreshed, `AuditLog` written; after commit: output-cache tag `tenant:{id}` (or `page:{id}`) evicted, sitemap cache invalidated.
+2. **Publish:** requires role `TenantOwner`/`TenantEditor`, subscription allows publishing (A-16), full validation passes; in one transaction: draft → `Published` (`PublishedAt/By`), previous published → `Superseded`, `Page.PublishedVersionId` updated, `Page.Status = Published`, `MediaUsage` refreshed, `AuditLog` written, `CacheInvalidation` rows for `page:{id}` and `sitemap` added; the Public app evicts them within ~2 s ([ADR-0014](../02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md)).
 3. **Discard draft:** deletes the Draft version (Published untouched).
 4. **Rollback:** pick any `Superseded` version → creates a new `Draft` with its content (not an instant publish); user reviews and publishes.
 5. **Unpublish:** `Page.Status = Unpublished`; public returns 404 (410 if `Redirect` absent after 30 days is *not* implemented); page excluded from sitemap and menus (menu items to unpublished pages are hidden at render and flagged in CMS).
