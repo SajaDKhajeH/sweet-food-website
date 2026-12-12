@@ -4,7 +4,7 @@ using Orak.SharedKernel.Tenancy;
 namespace Orak.Modules.Platform.Domain;
 
 /// <summary>Subscription tier. Limit keys are validated by plan management (F-SUB-01).</summary>
-public sealed class Plan : Entity, IPlatformOwned
+internal sealed class Plan : Entity, IPlatformOwned
 {
     internal const int CodeMaxLength = 200;
     internal const int NameMaxLength = 200;

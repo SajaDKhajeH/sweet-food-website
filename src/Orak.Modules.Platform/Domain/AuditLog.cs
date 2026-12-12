@@ -4,7 +4,7 @@ using Orak.SharedKernel.Tenancy;
 namespace Orak.Modules.Platform.Domain;
 
 /// <summary>Append-only record of a security or business event.</summary>
-public sealed class AuditLog : Entity, IAppendOnly
+internal sealed class AuditLog : Entity, IAppendOnly
 {
     internal const int ActionMaxLength = 200;
     internal const int EntityTypeMaxLength = 200;

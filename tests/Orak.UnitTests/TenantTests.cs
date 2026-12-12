@@ -67,6 +67,17 @@ public sealed class TenantTests
     public void Create_InvalidInput_ReturnsErrorCode(string name, string slug, string code) =>
         Tenant.Create(name, slug, Vertical.Bakery).Error.ShouldNotBeNull().Code.ShouldBe(code);
 
+    [Theory]
+    [InlineData("\u200C")]
+    [InlineData("\u200D")]
+    [InlineData("\u200B")]
+    [InlineData("\u200E\u200F")]
+    [InlineData("\u202B\u202C")]
+    [InlineData(" \u200C \u200C ")]
+    public void Create_NameWithoutLetterOrDigit_IsRefusedAsMissing(string name) =>
+        Tenant.Create(name, "sweet", Vertical.Bakery)
+            .Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.name_required");
+
     [Fact]
     public void Create_NameLength_AllowsTwoHundredAndRefusesMore()
     {

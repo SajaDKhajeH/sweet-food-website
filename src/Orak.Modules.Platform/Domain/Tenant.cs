@@ -1,3 +1,4 @@
+using System.Text;
 using Orak.SharedKernel.Entities;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
@@ -6,7 +7,7 @@ using Orak.SharedKernel.Text;
 namespace Orak.Modules.Platform.Domain;
 
 /// <summary>One customer site.</summary>
-public sealed class Tenant : Entity, IPlatformOwned
+internal sealed class Tenant : Entity, IPlatformOwned
 {
     internal const int NameMaxLength = 200;
     internal const int SuspendedReasonMaxLength = 500;
@@ -35,10 +36,16 @@ public sealed class Tenant : Entity, IPlatformOwned
         }
 
         var normalizedName = PersianText.Normalize(name);
-        if (normalizedName.Length is 0 or > NameMaxLength)
+
+        // Joiners and direction marks survive trimming but display as nothing.
+        if (!normalizedName.EnumerateRunes().Any(Rune.IsLetterOrDigit))
         {
-            return Result.Failure<Tenant>(
-                normalizedName.Length == 0 ? PlatformErrors.NameRequired : PlatformErrors.NameTooLong);
+            return Result.Failure<Tenant>(PlatformErrors.NameRequired);
+        }
+
+        if (normalizedName.Length > NameMaxLength)
+        {
+            return Result.Failure<Tenant>(PlatformErrors.NameTooLong);
         }
 
         var validSlug = TenantSlug.Validate(slug);

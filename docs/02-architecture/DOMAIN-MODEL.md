@@ -38,7 +38,7 @@
 
 **Tenant [P]** — one customer site.
 `Name`, `Slug` (unique, DNS-label safe, immutable after activation), `Vertical`, `Status` (`TenantStatus`), `ActivatedAt?`, `SuspendedReason?`.
-Rules: `Slug` is one DNS label (1–63 characters of `a-z`, `0-9` and `-`, no leading or trailing hyphen, not starting `xn--`); input is normalized (lower case, ASCII digits) but never transliterated or repaired. `Slug` not in reserved list ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)); only the `TenantStatus` transition `PendingSetup → Active` is defined so far, the others are to be decided with F-PLT-05; `Vertical` immutable ([ADR-0006](adr/ADR-0006-one-vertical-per-tenant.md)). Creating a tenant atomically creates: `TenantOwner` user, platform subdomain `TenantDomain`, `SiteSettings`, starter `Page`s/`Menu`s from the vertical template, and a `Subscription`.
+Rules: `Name` contains at least one letter or digit. `Slug` is one DNS label (1–63 characters of `a-z`, `0-9` and `-`, no leading or trailing hyphen, not starting `xn--`); input is normalized (lower case, ASCII digits) but never transliterated or repaired. `Slug` not in reserved list ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)); only the `TenantStatus` transition `PendingSetup → Active` is defined so far, the others are to be decided with F-PLT-05; `Vertical` immutable ([ADR-0006](adr/ADR-0006-one-vertical-per-tenant.md)). Creating a tenant atomically creates: `TenantOwner` user, platform subdomain `TenantDomain`, `SiteSettings`, starter `Page`s/`Menu`s from the vertical template, and a `Subscription`.
 
 **TenantDomain [P]** — a hostname that resolves to a tenant.
 `TenantId`, `Hostname` (unique globally, normalized), `Kind`, `Status`, `IsPrimary`, `VerificationToken`, `VerifiedAt?`, `CertificateExpiresAt?`, `LastCheckAt?`, `FailureReason?`.
@@ -52,6 +52,7 @@ Transitions: `Trialing → Active | Expired | Cancelled`; `Active → PastDue | 
 **SubscriptionPayment [P]** — `SubscriptionId`, `Amount`, `Currency` (IRR/IRT unit TBD), `Status`, `GatewayReference?`, `PaidAt?`, `Method` (`Manual` | `Gateway`). Gateway integration is blocked on Q-09; `Manual` entry by Super Admin is MVP.
 
 **AuditLog [P]** — `TenantId?`, `ActorUserId?`, `Action`, `EntityType`, `EntityId?` (absent when the event has no entity, such as a failed login for an unknown mobile), `DetailsJson`, `At`, `IpHash?`. Append-only. Written for: login events, role/user changes, publish/unpublish, domain changes, status changes of submissions, tenant switches by SuperAdmin, subscription changes. Read via `IAuditLogReader` with an explicit tenant predicate (the single non-filtered exception besides Platform tables).
+`Action` is a stable `Subject.Verb` name, for example `User.Created`.
 
 ### 3.2 Identity module
 

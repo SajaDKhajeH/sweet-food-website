@@ -5,7 +5,7 @@ using Orak.SharedKernel.Tenancy;
 namespace Orak.Modules.Platform.Domain;
 
 /// <summary>The one current subscription of a tenant. Transitions: DOMAIN-MODEL.md §3.1.</summary>
-public sealed class Subscription : Entity, IPlatformOwned
+internal sealed class Subscription : Entity, IPlatformOwned
 {
     private Subscription()
     {
