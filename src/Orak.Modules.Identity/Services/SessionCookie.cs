@@ -39,6 +39,10 @@ internal static class SessionCookie
             return Task.CompletedTask;
         };
         options.Events.OnValidatePrincipal = ValidateAsync;
+
+        // The login page and the logout endpoint redirect by themselves. Left on, the handler would also copy
+        // the decoded ReturnUrl into Location, and Kestrel fails the request on a non-ASCII header value.
+        options.Events.OnRedirectToReturnUrl = _ => Task.CompletedTask;
     }
 
     public static void StampSignIn(AuthenticationProperties properties, DateTimeOffset at) =>
