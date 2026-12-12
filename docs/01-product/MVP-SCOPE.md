@@ -13,11 +13,11 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 | Tenancy | Shared-DB isolation (3 layers), host-based resolution, tenant provisioning by Super Admin, suspend/archive |
 | Auth | Identity login (mobile + password), roles `SuperAdmin`/`TenantOwner`/`TenantEditor`, lockout, password change/reset by admin, **self-service password reset via SMS OTP** ([ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md)), user management for owners |
 | Super Admin | Tenant list/create/edit/suspend, plans, manual subscriptions/payments, platform audit log viewer, manual certificate activation for custom domains |
-| Content | Pages (Home + Standard), block builder (MVP block set in [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md)), draft/publish/unpublish/restore previous version, menus (header/footer), redirects, site settings |
+| Content | Pages (Home + Standard), block builder (MVP block set in [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md)), draft/publish/unpublish/restore previous version, menus (header/footer), redirects, site settings, mobile contact bar (call + one messenger), announcement bar |
 | Themes | Code-defined themes (`orak-base` + `orak-bakery` at launch; `orak-chef` in R1.1), token overrides (colors, font choice among bundled fonts, radius, logo), live preview |
 | Media | Upload, validation, variants (WebP), library with search, alt text, usage tracking, quota |
 | Forms | Contact form + vertical request forms, inbox, status workflow, notes, **SMS notification to the owner** + optional email, anti-spam |
-| Bakery | Categories, products, galleries, branches, opening hours, cake request form, order request form, bakery blocks |
+| Bakery | Categories, products, galleries, availability & dietary badges, branches, opening hours, cake request form, order request form, bakery blocks |
 | Cooking Teacher (**R1.1**, right after launch) | Instructor profile, specialties, experience, course categories, courses, curriculum, registration form, blocks |
 | Domains | Platform subdomain, custom domain add/verify (DNS TXT), primary domain & redirects, TLS (automated if feasible, else operator-assisted) |
 | SEO | Per-page and per-entity meta, Open Graph, canonical, `sitemap.xml`, `robots.txt`, JSON-LD (LocalBusiness/Bakery, Product-lite, Course, Person), clean Unicode URLs |
@@ -49,6 +49,8 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 ## 4. Post-MVP candidates (not committed)
 
 The deferred items in §3 last bullet are the first candidates. Page scheduling · blog module · OTP login / 2FA · web push (after Q-11) · gateway billing (after Q-09) · self-signup (after Q-03) · interactive maps (after Q-12) · third vertical (e.g. restaurant, salon) · tenant export/restore · multi-language · per-tenant analytics dashboard · CDN.
+
+From the 2026-12 feature research (common on strong bakery and cooking-class sites, deliberately not in MVP): confirmation SMS to the visitor with the reference code · visitor request-status lookup by reference code · holiday/special-hours calendar per branch · seasonal collections (Nowruz, Yalda) beyond categories · for Cooking Teacher: structured course sessions with seats left and waitlist, private/corporate class requests, recipe pages (SEO content), video previews from a domestic host (needs an ADR for the embed), student-work gallery per course · gift vouchers (needs payments, ADR-0008).
 
 ## 5. MVP exit criteria
 

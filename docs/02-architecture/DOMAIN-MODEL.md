@@ -28,6 +28,7 @@
 | `CourseLevel` | `Beginner`, `Intermediate`, `Advanced`, `AllLevels` |
 | `CourseFormat` | `InPerson`, `Online`, `Hybrid` |
 | `MenuLocation` | `Header`, `Footer` |
+| `DietaryTag` (products, informational badges) | `SugarFree`, `GlutenFree`, `Vegan`, `EggFree`, `LactoseFree` |
 
 **Roles** (ASP.NET Identity role names, exactly): `SuperAdmin`, `TenantOwner`, `TenantEditor`. (More roles: Q-14.)
 
@@ -60,7 +61,7 @@ Rules: a user belongs to exactly one tenant (A-05). A tenant has ≥1 active `Te
 
 ### 3.3 Content module (core CMS)
 
-**SiteSettings [T]** (1:1 per tenant) — `BusinessName`, `Tagline?`, `LogoMediaId?`, `FaviconMediaId?`, `Phone?`, `Mobile?`, `Email?`, `Address?`, `Latitude?`, `Longitude?`, `SocialLinksJson` (Instagram, Telegram, WhatsApp, Eitaa, Rubika, Aparat…), `DefaultSeoTitle?`, `DefaultSeoDescription?`, `DefaultOgImageMediaId?`, `ThemeId`, `ThemeTokensJson` (overrides), `AnalyticsSnippetAllowed` (false in MVP), `NotificationEmail?`, `NotificationMobile?` (`09xxxxxxxxx`, defaults to the owner's mobile at provisioning).
+**SiteSettings [T]** (1:1 per tenant) — `BusinessName`, `Tagline?`, `LogoMediaId?`, `FaviconMediaId?`, `Phone?`, `Mobile?`, `Email?`, `Address?`, `Latitude?`, `Longitude?`, `SocialLinksJson` (Instagram, Telegram, WhatsApp, Eitaa, Rubika, Aparat…), `DefaultSeoTitle?`, `DefaultSeoDescription?`, `DefaultOgImageMediaId?`, `ThemeId`, `ThemeTokensJson` (overrides), `AnalyticsSnippetAllowed` (false in MVP), `NotificationEmail?`, `NotificationMobile?` (`09xxxxxxxxx`, defaults to the owner's mobile at provisioning), `ContactBarEnabled` (default true) and `ContactBarMessengerKey?` (one key of `SocialLinksJson` shown next to the call button, F-CNT-14), `AnnouncementText?` (≤ 200 chars, plain text), `AnnouncementLink?`, `AnnouncementEndsAtUtc?` (site-wide notice such as holiday closures, F-CNT-15).
 
 **Theme** — **code-defined catalogue, not a table** (`IThemeCatalog`): `Id` (string key), `Name`, `SupportedVerticals`, `TokenSchema`, `Version`. See [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md).
 
@@ -93,7 +94,7 @@ Transitions: `New → InProgress → Contacted → Completed`; any non-terminal 
 ### 3.6 Bakery module (tenant `Vertical = Bakery`)
 
 **ProductCategory [T]** — `Name`, `Slug` (unique per tenant), `Description?`, `ImageMediaId?`, `SortOrder`, `Status`.
-**Product [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription`, `DescriptionHtml` (sanitized), `PriceText?` (informational, e.g. "از ۴۵۰٬۰۰۰ تومان", A-07), `Ingredients?`, `Allergens?`, `Weight/ServingsText?`, `IsFeatured`, `IsCustomizable`, `Status`, `SortOrder`, SEO fields.
+**Product [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription`, `DescriptionHtml` (sanitized), `PriceText?` (informational, e.g. "از ۴۵۰٬۰۰۰ تومان", A-07), `Ingredients?`, `Allergens?`, `Weight/ServingsText?`, `IsFeatured`, `IsCustomizable`, `IsAvailable` (default true; `false` shows an "unavailable" badge and hides the order button, never a stock count, F-BAK-11), `DietaryTags` (set of `DietaryTag`), `Status`, `SortOrder`, SEO fields.
 **ProductImage [T]** — `ProductId`, `MediaAssetId`, `SortOrder`, `IsCover`.
 **Branch [T]** — `Name`, `Address`, `City`, `Phone?`, `Latitude?`, `Longitude?`, `IsMain`, `SortOrder`, `Status`.
 **BranchOpeningHours [T]** — `BranchId`, `DayOfWeek` (Saturday-first week in UI), `IsClosed`, `OpensAt?`, `ClosesAt?` (local time; one interval per day in MVP; no holidays calendar).

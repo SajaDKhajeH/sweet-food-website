@@ -78,6 +78,8 @@
 | F-CNT-10 | Menus | MVP | 03 | Header/footer menus: items to page / module route / URL, one nesting level, reorder; unpublished page hidden at render and flagged in CMS; seeded at provisioning; editor allowed. |
 | F-CNT-11 | Redirects | MVP | 03, PUB-02 | Manual redirect CRUD (unique `FromPath`, no loops/chains); slug change on published page prompts and creates redirect; public applies 301 before routing; tests for loop detection. |
 | F-CNT-12 | Theme catalogue, tokens & appearance UI | MVP | 01, PUB-01 | 2 code-defined themes for the launch (`orak-base`, `orak-bakery`; `orak-chef` ships with F-CKT-09); token whitelist/validation incl. contrast check; `/theme.css?v=` per tenant; switch theme with confirmation; reset to defaults; bundled font licenses verified; owner-only; cache invalidated. |
+| F-CNT-14 | Mobile contact bar (call + messenger) | MVP | 01, PUB-01 | On public pages below 768 px a fixed bottom bar shows a `tel:` call button (`SiteSettings.Mobile`, else `Phone`, else main branch) and at most one messenger button chosen by the owner from `SocialLinksJson` (`ContactBarMessengerKey`); owner can turn it off; no foreign script or icon request (icons self-hosted); does not cover content (page bottom padding added); hidden when no phone and no messenger; accessible labels; renders in all themes; cache invalidated on change. |
+| F-CNT-15 | Announcement bar | MVP | 01, PUB-01 | Owner sets plain text (≤ 200), optional link and optional end date (Jalali picker, stored UTC); shown above the header on every public page until the end date (evaluated at render; cached pages expire by the end date or via tag invalidation); empty text = no bar; text encoded, no HTML; editor allowed; audited. |
 | F-CNT-13 | Page version history UI | POST | 08 | Drawer lists versions (number, state, date, user); restore-as-draft; read-only view of any version. |
 
 ## F-PUB — Public Site Runtime
@@ -118,6 +120,7 @@
 | F-BAK-07 | Cake request form | MVP | FRM-02, 04 | `CakeRequestSchema` per BAKERY §5.1; lead-time rule; `/cake-request` page + `CakeRequestForm` block; creates `CakeRequest` submission with reference code; owner sees full details. |
 | F-BAK-08 | Order request form | MVP | FRM-02, 02 | `OrderRequestSchema` per §5.2; product prefill via `?product=`; line limits; creates `OrderRequest`; no pricing logic anywhere (test asserts no price parsing). |
 | F-BAK-09 | Bakery starter template | MVP | PLT-03, 06, CNT-10 | Provisioning a Bakery tenant yields pages/menus/settings/draft categories per BAKERY §7; a freshly provisioned tenant publishes and renders without errors. |
+| F-BAK-11 | Product availability & dietary badges | MVP | 02, 05 | `Product.IsAvailable` toggle (default true) and `DietaryTags` multi-select (`DietaryTag` enum) in the product editor; unavailable products stay listed with a "فعلاً موجود نیست" badge and no order button, and the order form rejects them (`productId` of an unavailable product → validation error); dietary badges with self-hosted icons and text labels on cards and detail page; quick availability toggle in the product list (one click, audited); no quantities or dates (ADR-0008). |
 | F-BAK-10 | Bakery structured data | MVP | 05, SEO-04 | `Bakery`/`LocalBusiness` with hours, `Product` without offers, breadcrumbs; validated by tests. |
 
 ## F-CKT — Cooking Teacher Module
