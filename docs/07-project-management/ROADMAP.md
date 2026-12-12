@@ -32,11 +32,11 @@ Phase 0, as of 2026-12-12:
 
 | Feature | State | Remaining |
 |---|---|---|
-| F-FND-01 Solution skeleton & CI | Implemented | The GitHub Actions workflow has not run yet (nothing pushed) |
+| F-FND-01 Solution skeleton & CI | Implemented | – (CI green on `main` since f20d32b) |
 | F-FND-02 SharedKernel | Implemented | – |
 | F-FND-03 DbContext & first migration | Implemented | Re-verify collation support on the real host (Q-05) |
 | F-FND-04 Tenancy infrastructure | Implemented | `ITenantCache` (MULTITENANCY §3.5) arrives with the first cache |
-| F-FND-05 Isolation & architecture tests | Implemented | Real tenant-owned entities and HTTP-level IDOR tests arrive with features; "green in CI" pending first run |
+| F-FND-05 Isolation & architecture tests | Implemented | Real tenant-owned entities and HTTP-level IDOR tests arrive with features |
 | F-FND-06 Blazor circuit spike | **Not done** | Needs a manual test from Iranian networks; required before editor UI (Phase 5) |
 | F-FND-07 Localization, RTL, Jalali | Implemented | RTL screenshot checks come with E2E |
 | F-FND-08 Logging, health, error pages | Implemented | `TenantId` in logs is testable once tenants are resolved |

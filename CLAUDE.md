@@ -19,6 +19,10 @@ ORAK Web Platform: multi-tenant website SaaS (Persian/RTL, Iran). Two apps over 
 | Architecture rules as tests | `tests/Orak.ArchitectureTests/` |
 | Isolation release gate | `tests/Orak.IntegrationTests/TenantIsolationTests.cs` |
 
+## Agent workflow
+
+Project subagents live in `.claude/agents/` (`planner`, `implementer`, `tester`, `reviewer`). `/feature F-XXX-NN` (or `/feature next`) runs them in order and opens one PR per feature; see `.claude/skills/feature/SKILL.md`. The PR body follows `.github/pull_request_template.md`. Subagents cannot start other subagents, so the main session always orchestrates.
+
 ## First run on a machine
 
 Needs .NET SDK 10 (`global.json`), SQL Server LocalDB or another SQL Server, and Docker (running) for the integration tests.
