@@ -23,7 +23,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 ### platform
 | Table | Key columns / constraints |
 |---|---|
-| `Tenants` | `Slug` UQ; `Status`; `Vertical` |
+| `Tenants` | `Slug` UQ, 63 (one DNS label; exception to the 200 slug length of §1); `Status`; `Vertical` |
 | `TenantDomains` | `Hostname` UQ (global, lower-case, punycode); IX `(TenantId)`; filtered UQ `(TenantId) WHERE IsPrimary=1 AND Status=Active`; IX `(Status, LastCheckAt)` for poller |
 | `Plans` | `Code` UQ; `LimitsJson` |
 | `Subscriptions` | UQ `(TenantId)` (one current); IX `(Status, CurrentPeriodEnd)` |
@@ -87,7 +87,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 - Single migration history in `Orak.Persistence`; one migration per feature PR that changes schema; migration names `YYYYMMDD_Feature`.
 - **Expand/contract** for any breaking change (add nullable → backfill → switch code → drop in a later release).
 - Production applies a **migration bundle** (`dotnet ef migrations bundle`) in the deployment pipeline before the new app version starts; app startup never migrates in Staging/Production (Development may).
-- Seed data (roles, reserved slugs, default `Plan`, themes are code) via idempotent `IDataSeeder`s run by a CLI command, not migrations.
+- Seed data (roles, default `Plan`) via idempotent `IDataSeeder`s run by a CLI command, not migrations. Themes are code, and so are the reserved tenant slugs (a constant following [ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)), not seed data.
 - Every migration is reviewed for: tenant column, composite keys, indexes prefixed with `TenantId`, CHECK constraints.
 
 ## 4. Performance notes

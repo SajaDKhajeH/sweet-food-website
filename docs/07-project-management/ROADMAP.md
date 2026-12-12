@@ -47,9 +47,10 @@ Phase 1, as of 2026-12-12:
 
 | Feature | State | Remaining |
 |---|---|---|
-| F-IDN-01 Identity setup, roles, seeding CLI | Implemented | Audit entries for user and role changes arrive with `AuditLog` (F-PLT-01) |
+| F-IDN-01 Identity setup, roles, seeding CLI | Implemented | SuperAdmin creation is audited; other user and role changes are audited by their own features |
+| F-PLT-01 Tenant, Plan, Subscription entities & `AuditLog` | Implemented | Deny UPDATE/DELETE on `AuditLogs` to the app login through a database role at deployment |
 
-Next: F-PLT-01, then F-IDN-02. F-IDN-02 requires login audit entries, which need the `AuditLog` of F-PLT-01, although its dependency list omits it; the product owner has not yet confirmed this order.
+Next is F-IDN-02; the product owner confirmed F-PLT-01 before F-IDN-02.
 
 ## Sequencing rationale
 

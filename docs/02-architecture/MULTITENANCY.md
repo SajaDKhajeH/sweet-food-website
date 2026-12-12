@@ -12,6 +12,7 @@ Shared infrastructure, shared database, shared schema, `TenantId` discriminator.
 |---|---|
 | `ITenantOwned` | Marker: entity has `Guid TenantId` (set only by the framework) |
 | `IPlatformOwned` | Marker: platform table, no filter |
+| `IAppendOnly` | `IPlatformOwned` table that is only ever inserted into (`AuditLog`) |
 | `ITenantContext` | `Guid? TenantId`, `bool IsResolved`, `TenantInfo? Tenant`; `IDisposable BeginScope(Guid tenantId)` for jobs/support scope |
 | `ITenantContextAccessor` | Scoped, set by middleware / auth / job scope |
 | `TenantIsolationException` | Thrown by guard; logged at Error with correlation id; never swallowed |
@@ -25,6 +26,7 @@ Shared infrastructure, shared database, shared schema, `TenantId` discriminator.
    - `Added` + `ITenantOwned`: if context unresolved → throw; set `TenantId` (a pre-set different value → throw).
    - `Modified`/`Deleted` + `ITenantOwned`: `TenantId` must equal context, and `TenantId` property must be unmodified.
    - Platform-owned entities may be written only when `ICurrentUser.IsInRole(SuperAdmin)` or inside a `PlatformOperationScope` (provisioning, workers) — otherwise throw.
+   - Exception, `IAppendOnly` entities: any caller may insert them (a login, an operator command and a tenant user's action must all be auditable); updating or deleting one always throws, also for SuperAdmin and inside a `PlatformOperationScope`. This covers EF change tracking only, not `ExecuteUpdate`/`ExecuteDelete` or direct SQL ([DATABASE.md](DATABASE.md) §2).
    - `TenantId` is also an EF concurrency token, so it is part of every `UPDATE`/`DELETE` predicate: an attached stub that claims the current tenant affects no row of another tenant.
    - A DI scope serves one tenant at a time: `Set`/`BeginScope` for a different tenant throws. Jobs use a new DI scope per tenant.
 3. **Database constraints:** composite FKs `(TenantId, ParentId)` and tenant-prefixed unique indexes (see DATABASE.md).
@@ -63,6 +65,7 @@ SuperAdmin may "enter" a tenant's CMS for support: a banner-marked session whose
 
 The `TenantIsolation` integration suite ([TESTING-STRATEGY.md](../06-development/TESTING-STRATEGY.md)) must pass:
 - For **every** `ITenantOwned` entity (found by reflection): create rows for tenants A and B; with context A, queries return only A; context unresolved → empty; updating/deleting a B row by id from context A fails; inserting with explicit B `TenantId` fails.
+- For every `IAppendOnly` entity (found by reflection): inserting without role or scope succeeds; updating and deleting fail even for SuperAdmin in platform scope.
 - Reflection test: every entity with a `TenantId` property implements `ITenantOwned` or `IPlatformOwned`, or is on the explicit allow-list (`ApplicationUser`, whose `TenantId` is nullable and which is only queried through `Identity` services that apply an explicit tenant predicate); every `ITenantOwned` entity has a tenant-prefixed index.
 - HTTP-level tests: for each CMS/Public endpoint family, authenticated tenant A cannot read/modify tenant B resources by guessing ids (expects 404, not 403, to avoid existence leaks).
 - Media: tenant A cannot fetch tenant B asset id via `/media/{id}/{variant}` on A's host.

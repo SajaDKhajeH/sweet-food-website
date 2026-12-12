@@ -102,6 +102,8 @@ ModuleRegistration.cs   AddXxxModule(IServiceCollection)
 
 Platform (provisioning) needs to seed pages/menus: it depends on an `IVerticalTemplate` **interface in SharedKernel**, implemented by Content/Bakery/CookingTeacher and discovered via DI — so Platform does not reference them. Enforced by `Orak.ArchitectureTests`.
 
+Modules write audit entries through `IAuditService`, an interface in SharedKernel implemented by Platform and resolved via DI, so no module references Platform for auditing.
+
 ## 4. Request pipelines
 
 **Public (`Orak.Web.Public`)** — ordered middleware:

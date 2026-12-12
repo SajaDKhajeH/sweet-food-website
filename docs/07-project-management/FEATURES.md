@@ -28,7 +28,7 @@
 | ID | Feature | Pri | Dep | Acceptance criteria |
 |---|---|---|---|---|
 | F-IDN-01 | Identity setup, roles, seeding CLI | MVP | FND-03 | `ApplicationUser` (mobile username, `TenantId?`), roles `SuperAdmin`,`TenantOwner`,`TenantEditor` seeded; CLI command creates first SuperAdmin; password policy per SECURITY §2 incl. deny-list; unique mobile globally. |
-| F-IDN-02 | Login/logout (CMS) | MVP | 01, FND-07 | Static-SSR login page; `__Host-` cookie flags verified; wrong credentials give generic Persian error; successful login redirects by role; logout clears cookie; audit entries for login success/failure. |
+| F-IDN-02 | Login/logout (CMS) | MVP | 01, FND-07, PLT-01 | Static-SSR login page; `__Host-` cookie flags verified; wrong credentials give generic Persian error; successful login redirects by role; logout clears cookie; audit entries for login success/failure. |
 | F-IDN-03 | Lockout & login rate limit | MVP | 02 | 5 failures → 15-min lockout; IP limit 10/min returns 429; tests for both. |
 | F-IDN-04 | Forced password change | MVP | 02 | Users flagged `MustChangePassword` can only reach the change page until done; new password must meet policy and differ from temporary one. |
 | F-IDN-05 | Tenant context from claims + security stamp checks | MVP | 02, FND-04 | CMS sets `ITenantContext` from `tenant_id` claim at request and per Blazor circuit; deactivating user/suspending tenant invalidates session within 5 min (test with fake clock); SuperAdmin has no tenant context by default. |

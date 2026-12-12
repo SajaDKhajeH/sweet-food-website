@@ -33,6 +33,7 @@ stateDiagram-v2
   [*] --> Trialing: tenant provisioned
   Trialing --> Active: payment recorded
   Trialing --> Expired: trial ends
+  Trialing --> Cancelled: owner/admin cancels
   Active --> PastDue: period ended, unpaid
   PastDue --> Active: payment recorded
   PastDue --> Expired: grace period over
