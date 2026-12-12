@@ -52,7 +52,7 @@ Transitions: `Trialing → Active | Expired | Cancelled`; `Active → PastDue | 
 **SubscriptionPayment [P]** — `SubscriptionId`, `Amount`, `Currency` (IRR/IRT unit TBD), `Status`, `GatewayReference?`, `PaidAt?`, `Method` (`Manual` | `Gateway`). Gateway integration is blocked on Q-09; `Manual` entry by Super Admin is MVP.
 
 **AuditLog [P]** — `TenantId?`, `ActorUserId?`, `Action`, `EntityType`, `EntityId?` (absent when the event has no entity, such as a failed login for an unknown mobile), `DetailsJson`, `At`, `IpHash?`. Append-only. Written for: login events, role/user changes, publish/unpublish, domain changes, status changes of submissions, tenant switches by SuperAdmin, subscription changes. Read via `IAuditLogReader` with an explicit tenant predicate (the single non-filtered exception besides Platform tables).
-`Action` is a stable `Subject.Verb` name, for example `User.Created`.
+`Action` is a stable `Subject.Verb` name, for example `User.Created`. Login events are `User.LoginSucceeded` and `User.LoginFailed` (`EntityType` `ApplicationUser`); they carry no `TenantId`, because no tenant context exists at login.
 
 ### 3.2 Identity module
 

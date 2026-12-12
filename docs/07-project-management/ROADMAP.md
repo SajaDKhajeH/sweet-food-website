@@ -49,8 +49,9 @@ Phase 1, as of 2026-12-12:
 |---|---|---|
 | F-IDN-01 Identity setup, roles, seeding CLI | Implemented | SuperAdmin creation is audited; other user and role changes are audited by their own features |
 | F-PLT-01 Tenant, Plan, Subscription entities & `AuditLog` | Implemented | Deny UPDATE/DELETE on `AuditLogs` to the app login through a database role at deployment |
+| F-IDN-02 Login/logout (CMS) | Implemented | Not to be exposed publicly before lockout and rate limiting (F-IDN-03); `__Host-` cookie over `http://localhost` not verified in a browser |
 
-Next is F-IDN-02; the product owner confirmed F-PLT-01 before F-IDN-02.
+Next is F-IDN-03.
 
 ## Sequencing rationale
 
