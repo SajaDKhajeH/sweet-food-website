@@ -1,0 +1,44 @@
+using Microsoft.AspNetCore.Identity;
+using Orak.SharedKernel.Entities;
+
+namespace Orak.Modules.Identity.Domain;
+
+/// <summary>
+/// An account; <see cref="IdentityUser{TKey}.UserName"/> is the normalized mobile number. Not tenant-owned:
+/// the query filter does not apply, so tenant-scoped reads need an explicit <see cref="TenantId"/> predicate.
+/// </summary>
+public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
+{
+    public const int DisplayNameMaxLength = 200;
+
+    private ApplicationUser()
+    {
+    }
+
+    /// <summary>Null only for a SuperAdmin.</summary>
+    public Guid? TenantId { get; private set; }
+
+    public string DisplayName { get; private set; } = string.Empty;
+
+    public bool IsActive { get; private set; }
+
+    public DateTimeOffset? LastLoginAt { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public Guid? CreatedBy { get; private set; }
+
+    public DateTimeOffset? UpdatedAt { get; private set; }
+
+    public Guid? UpdatedBy { get; private set; }
+
+    /// <param name="mobile">Already normalized to <c>09xxxxxxxxx</c>.</param>
+    /// <param name="displayName">Already normalized.</param>
+    internal static ApplicationUser CreateSuperAdmin(string mobile, string displayName) => new()
+    {
+        Id = Guid.CreateVersion7(),
+        UserName = mobile,
+        DisplayName = displayName,
+        IsActive = true,
+    };
+}

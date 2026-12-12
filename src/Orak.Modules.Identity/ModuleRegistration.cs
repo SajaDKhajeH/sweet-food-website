@@ -1,12 +1,44 @@
 using System.Reflection;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Orak.Modules.Identity.Domain;
+using Orak.Modules.Identity.Services;
+using Orak.Persistence;
+using Orak.SharedKernel.Seeding;
 
 namespace Orak.Modules.Identity;
 
 public static class IdentityModuleRegistration
 {
+    internal const int PasswordMinLength = 10;
+
+    // OWASP Password Storage Cheat Sheet, PBKDF2-HMAC-SHA512 (SECURITY.md §2).
+    internal const int PasswordHashIterations = 220_000;
+
     /// <summary>Scanned for this module's entity configurations.</summary>
     public static Assembly Assembly => typeof(IdentityModuleRegistration).Assembly;
 
-    public static IServiceCollection AddIdentityModule(this IServiceCollection services) => services;
+    public static IServiceCollection AddIdentityModule(this IServiceCollection services)
+    {
+        // Core services only: both hosts compose this module and the public one never handles auth (ADR-0004).
+        services.AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.Password.RequiredLength = PasswordMinLength;
+                options.Password.RequiredUniqueChars = 1;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+            })
+            .AddRoles<ApplicationRole>()
+            .AddEntityFrameworkStores<OrakDbContext>()
+            .AddUserValidator<MobileUserValidator>()
+            .AddPasswordValidator<PasswordPolicyValidator>();
+
+        services.Configure<PasswordHasherOptions>(options => options.IterationCount = PasswordHashIterations);
+
+        services.AddScoped<IDataSeeder, RoleSeeder>();
+        services.AddScoped<SuperAdminCreator>();
+        return services;
+    }
 }

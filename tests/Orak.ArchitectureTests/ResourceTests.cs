@@ -13,7 +13,7 @@ public sealed partial class ResourceTests
         .ToHashSet(StringComparer.Ordinal);
 
     private static readonly HashSet<string> Used = RepositoryFiles.Sources
-        .SelectMany(f => LocalizerKey().Matches(f.Content))
+        .SelectMany(f => LocalizerKey().Matches(f.Content).Concat(ErrorMessageKey().Matches(f.Content)))
         .Select(m => m.Groups["key"].Value)
         .ToHashSet(StringComparer.Ordinal);
 
@@ -25,4 +25,11 @@ public sealed partial class ResourceTests
 
     [GeneratedRegex("""\b(L|localizer)\["(?<key>[^"]+)"\]""")]
     private static partial Regex LocalizerKey();
+
+    // Error(Code, MessageKey): the key is localized wherever the error is shown.
+    [GeneratedRegex(
+        """
+        \bnew Error\(\s*"[^"]*",\s*"(?<key>[^"]+)"
+        """)]
+    private static partial Regex ErrorMessageKey();
 }

@@ -16,4 +16,12 @@
   <data name="Error.Page.CorrelationId" xml:space="preserve"><value>کد پیگیری:</value></data>
   <data name="Public.Home.Title" xml:space="preserve"><value>به‌زودی</value></data>
   <data name="Public.Home.Intro" xml:space="preserve"><value>این وب‌سایت در حال آماده‌سازی است.</value></data>
+  <data name="Identity.User.MobileInvalid" xml:space="preserve"><value>شماره موبایل معتبر نیست.</value></data>
+  <data name="Identity.User.MobileTaken" xml:space="preserve"><value>برای این شماره موبایل پیش‌تر حساب ساخته شده است.</value></data>
+  <data name="Identity.User.NameRequired" xml:space="preserve"><value>وارد کردن نام الزامی است.</value></data>
+  <data name="Identity.User.NameTooLong" xml:space="preserve"><value>نام بیش از اندازه طولانی است.</value></data>
+  <data name="Identity.User.CreateFailed" xml:space="preserve"><value>ساخت حساب کاربری انجام نشد. لطفاً دوباره تلاش کنید.</value></data>
+  <data name="Identity.Password.TooShort" xml:space="preserve"><value>گذرواژه باید دست‌کم ۱۰ نویسه باشد.</value></data>
+  <data name="Identity.Password.TooCommon" xml:space="preserve"><value>این گذرواژه بسیار رایج است. گذرواژه دیگری انتخاب کنید.</value></data>
+  <data name="Identity.Password.MatchesIdentity" xml:space="preserve"><value>گذرواژه نباید با شماره موبایل یا نام شما یکسان باشد.</value></data>
 </root>

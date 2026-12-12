@@ -1,5 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Deny-list of SECURITY.md §2; the notice carries its source and license. -->
+    <EmbeddedResource Include="Resources/common-passwords.txt" LogicalName="Orak.Modules.Identity.common-passwords.txt" />
+    <EmbeddedResource Include="Resources/common-passwords.NOTICE.txt" LogicalName="Orak.Modules.Identity.common-passwords.NOTICE.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Orak.UnitTests" />
+    <InternalsVisibleTo Include="Orak.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Orak.SharedKernel/Orak.SharedKernel.csproj" />
     <ProjectReference Include="../Orak.Persistence/Orak.Persistence.csproj" />
   </ItemGroup>
