@@ -204,6 +204,7 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
     [Theory]
     [InlineData(Mobile)]
     [InlineData("+989121234567")]
+    [InlineData("00989121234567")]
     [InlineData("persian")]
     public async Task Create_ExistingMobile_IsRejected(string spelling)
     {
@@ -234,6 +235,45 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
         }));
 
         failure.InnerException.ShouldNotBeNull().Message.ShouldContain("UserNameIndex");
+    }
+
+    [Fact]
+    public async Task Create_ConcurrentSameMobile_LeavesOneAccount()
+    {
+        await using var services = await Ready();
+
+        var attempts = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => Task.Run(
+            async () =>
+            {
+                try
+                {
+                    return (await Create(services)).IsSuccess;
+                }
+                catch (DbUpdateException)
+                {
+                    // A lost race surfaces as the unique index violation rather than as mobile_taken.
+                    return false;
+                }
+            },
+            Ct)));
+
+        attempts.Count(succeeded => succeeded).ShouldBe(1);
+        (await UserCount(services)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task SetUserName_NonCanonicalMobile_IsRejectedByTheUserManager()
+    {
+        await using var services = await Ready();
+        var id = (await Create(services)).Value;
+
+        var result = await InScope(services, async s =>
+        {
+            var users = s.GetRequiredService<UserManager<ApplicationUser>>();
+            return await users.SetUserNameAsync((await users.FindByIdAsync(id.ToString()))!, "+989351112233");
+        });
+
+        result.Errors.Select(e => e.Code).ShouldBe(["identity.user.mobile_invalid"]);
     }
 
     [Fact]
@@ -284,6 +324,37 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
             output.ShouldNotContain("1234567890");
         }
 
+        (await UserCount(services)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Cli_SeedTwice_SucceedsAndLeavesExactlyThreeRoles()
+    {
+        await using var services = Compose();
+        await Migrate(services);
+
+        var first = await Cli(services, null, "seed");
+        var second = await Cli(services, null, "seed");
+
+        first.Exit.ShouldBe(CliRunner.Succeeded);
+        second.Exit.ShouldBe(CliRunner.Succeeded);
+        var roles = await InScope(services, s => s.GetRequiredService<OrakDbContext>().Set<ApplicationRole>()
+            .CountAsync(Ct));
+        roles.ShouldBe(3);
+        (await UserCount(services)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Cli_PromptedPasswordsMatch_CreatesTheAccount()
+    {
+        await using var services = await Ready();
+        using var output = new StringWriter();
+
+        var exit = await new CliRunner(services, TextReader.Null, output, _ => Password)
+            .RunAsync(CreateArguments(), Ct);
+
+        exit.ShouldBe(CliRunner.Succeeded);
+        output.ToString().ShouldNotContain(Password);
         (await UserCount(services)).ShouldBe(1);
     }
 
