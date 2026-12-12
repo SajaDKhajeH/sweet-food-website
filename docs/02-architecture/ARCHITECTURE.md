@@ -47,7 +47,9 @@ Solution name: `OrakWebPlatform.sln`. Root namespace `Orak`.
 ├─ AGENTS.md
 ├─ README.md
 ├─ docs/
+├─ deploy/                        # environment provisioning scripts
 ├─ src/
+│  ├─ Common.Web/                 # not a project: host composition compiled into both web apps
 │  ├─ Orak.SharedKernel/          # base types, ITenantOwned, ITenantContext, Result<T>, Error, clock, slug/phone/digit helpers
 │  ├─ Orak.Persistence/           # OrakDbContext, tenancy filters/interceptors, migrations, Data Protection key store
 │  ├─ Orak.Modules.Platform/      # Tenant, TenantDomain, Plan, Subscription(+Payment), AuditLog, provisioning, domain resolution
@@ -79,6 +81,8 @@ ModuleRegistration.cs   AddXxxModule(IServiceCollection)
 ```
 
 `Orak.Persistence` does not reference modules. Each module's `ModuleRegistration` contributes its configuration assembly; the host passes the list to `AddOrakPersistence(params Assembly[])`, which calls `ApplyConfigurationsFromAssembly` for each. Modules use `OrakDbContext` via `DbSet<T> Set<T>()` (no per-entity `DbSet` properties).
+
+`Common.Web` holds what both hosts must do identically (logging, options validation, health checks, error page, culture, shared strings). It is linked source so that the project set and its reference matrix stay as listed here. The fake SMS sender lives in `Orak.Modules.Forms/Sms`.
 
 ### 3.1 Allowed project references
 

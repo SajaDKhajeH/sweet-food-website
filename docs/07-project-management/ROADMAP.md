@@ -2,7 +2,7 @@
 
 > References feature IDs from [FEATURES.md](FEATURES.md) (single owner of scope and acceptance criteria — **not repeated here**). Each phase ends with a **demoable, tested increment** and exit gate. Within a phase, features are ordered so each is independently testable. No dates are given: the team size and velocity are unknown; estimate after Phase 0.
 >
-> Implementation **must not start** until the documentation package is approved by the product owner.
+> The product owner asked for implementation to start on 2026-12-12.
 
 ## Phase overview
 
@@ -25,6 +25,25 @@
 | **Post-MVP** | — | F-PLT-06, F-CNT-13, F-DOM-07, F-DOM-08, F-PWA-06, F-SUB-06, F-OPS-07, items in MVP-SCOPE §3–4 | Re-plan after pilot |
 
 > F-OPS-01 (CI/CD) should be started with Phase 0 for PR gates and completed (deploy stages) in Phase 11; F-OPS-02/03 may begin as soon as a staging environment exists (earliest after Phase 2). Practical rule: **set up staging by the end of Phase 2.**
+
+## Progress
+
+Phase 0, as of 2026-12-12:
+
+| Feature | State | Remaining |
+|---|---|---|
+| F-FND-01 Solution skeleton & CI | Implemented | The GitHub Actions workflow has not run yet (nothing pushed) |
+| F-FND-02 SharedKernel | Implemented | – |
+| F-FND-03 DbContext & first migration | Implemented | Re-verify collation support on the real host (Q-05) |
+| F-FND-04 Tenancy infrastructure | Implemented | `ITenantCache` (MULTITENANCY §3.5) arrives with the first cache |
+| F-FND-05 Isolation & architecture tests | Implemented | Real tenant-owned entities and HTTP-level IDOR tests arrive with features; "green in CI" pending first run |
+| F-FND-06 Blazor circuit spike | **Not done** | Needs a manual test from Iranian networks; required before editor UI (Phase 5) |
+| F-FND-07 Localization, RTL, Jalali | Implemented | RTL screenshot checks come with E2E |
+| F-FND-08 Logging, health, error pages | Implemented | `TenantId` in logs is testable once tenants are resolved |
+| F-FND-09 Options validation | Implemented | – |
+| F-FND-10 SMS abstraction | Contract and fake sender | Real adapter **BLOCKED(Q-10)** |
+
+Next: Phase 1, starting with F-IDN-01.
 
 ## Sequencing rationale
 

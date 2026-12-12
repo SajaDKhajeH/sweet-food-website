@@ -4,7 +4,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 
 ## Current status
 
-**Documentation phase complete — implementation has NOT started and must not start until the product owner approves.** There is no .NET solution yet. When approved, begin with [Roadmap](docs/07-project-management/ROADMAP.md) Phase 0 and work **one feature id at a time** ([FEATURES.md](docs/07-project-management/FEATURES.md)).
+**Implementation started 2026-12-12** (product owner asked to begin). Phase 0 (Foundation) is mostly done; see [ROADMAP, Progress](docs/07-project-management/ROADMAP.md#progress). Continue **one feature id at a time** ([FEATURES.md](docs/07-project-management/FEATURES.md)).
 
 ## Read order for a new session
 
@@ -65,10 +65,22 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 5. Update docs touched; keep terminology consistent; small PR (Conventional Commits).
 6. Report: what changed, tests run and results, anything blocked or assumed.
 
-## Conventions for the solution (when created)
+## Solution conventions
 
 Solution `OrakWebPlatform.sln`, root namespace `Orak`; projects: `Orak.SharedKernel`, `Orak.Persistence`, `Orak.Modules.{Platform|Identity|Content|Media|Forms|Bakery|CookingTeacher}`, `Orak.Web.Public` (Razor Pages), `Orak.Web.Cms` (Blazor Web App, InteractiveServer), tests under `tests/Orak.{Unit|Integration|Architecture|Component|E2E}Tests`. SQL Server; EF Core 10; migrations in `Orak.Persistence`; Guid v7 keys; UTC times via `TimeProvider`.
 
-## Commands (to be confirmed once the solution exists)
+## Commands (verified)
 
-`dotnet build -warnaserror` · `dotnet test` · `dotnet format --verify-no-changes` · `dotnet ef migrations add <Name> -p src/Orak.Persistence -s src/Orak.Web.Cms`. Do not guess other commands; add verified ones here during F-FND-01.
+```bash
+dotnet tool restore                      # local dotnet-ef
+dotnet restore OrakWebPlatform.sln
+dotnet build OrakWebPlatform.sln -warnaserror
+dotnet test --solution OrakWebPlatform.sln                     # integration tests need Docker running
+dotnet test --project tests/Orak.ArchitectureTests             # a single suite
+dotnet format OrakWebPlatform.sln --verify-no-changes
+dotnet list OrakWebPlatform.sln package --vulnerable --include-transitive
+dotnet ef migrations add <Name> -p src/Orak.Persistence -s src/Orak.Web.Cms
+dotnet ef database update -p src/Orak.Persistence -s src/Orak.Web.Cms   # development only
+```
+
+Do not guess other commands; add verified ones here.

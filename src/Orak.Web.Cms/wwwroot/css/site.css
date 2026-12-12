@@ -1,0 +1,52 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url("../fonts/Vazirmatn-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Vazirmatn, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.4;
+}
+
+.container {
+  max-inline-size: 70rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  padding-block: 2rem;
+}
+
+.reconnect {
+  font-family: Vazirmatn, system-ui, sans-serif;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.reconnect > p,
+.reconnect__reload {
+  display: none;
+}
+
+.reconnect.components-reconnect-show .reconnect__trying,
+.reconnect.components-reconnect-retrying .reconnect__trying,
+.reconnect.components-reconnect-failed .reconnect__failed,
+.reconnect.components-reconnect-rejected .reconnect__rejected {
+  display: block;
+}
+
+.reconnect.components-reconnect-failed .reconnect__reload,
+.reconnect.components-reconnect-rejected .reconnect__reload {
+  display: inline-block;
+}

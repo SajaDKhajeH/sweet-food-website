@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Date.Month.1" xml:space="preserve"><value>فروردین</value></data>
+  <data name="Date.Month.2" xml:space="preserve"><value>اردیبهشت</value></data>
+  <data name="Date.Month.3" xml:space="preserve"><value>خرداد</value></data>
+  <data name="Date.Month.4" xml:space="preserve"><value>تیر</value></data>
+  <data name="Date.Month.5" xml:space="preserve"><value>مرداد</value></data>
+  <data name="Date.Month.6" xml:space="preserve"><value>شهریور</value></data>
+  <data name="Date.Month.7" xml:space="preserve"><value>مهر</value></data>
+  <data name="Date.Month.8" xml:space="preserve"><value>آبان</value></data>
+  <data name="Date.Month.9" xml:space="preserve"><value>آذر</value></data>
+  <data name="Date.Month.10" xml:space="preserve"><value>دی</value></data>
+  <data name="Date.Month.11" xml:space="preserve"><value>بهمن</value></data>
+  <data name="Date.Month.12" xml:space="preserve"><value>اسفند</value></data>
+  <data name="Date.DateTimeFormat" xml:space="preserve"><value>{0}، ساعت {1}</value></data>
+</root>

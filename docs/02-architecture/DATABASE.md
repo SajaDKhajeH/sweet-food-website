@@ -4,9 +4,9 @@
 
 ## 1. Conventions
 
-- SQL Server, one database `OrakWeb`. Collation `Persian_100_CI_AS` is **not** assumed available on all hosts; use database default collation `Latin1_General_100_CI_AS_SC_UTF8` if UTF-8 collation supported, else `Latin1_General_100_CI_AS` with `nvarchar` everywhere. **Always `nvarchar`, never `varchar`.** Verify at F-FND-03 (Q-05).
+- SQL Server, one database `OrakWeb`. Collation `Persian_100_CI_AS` is **not** assumed available on all hosts; use database default collation `Latin1_General_100_CI_AS_SC_UTF8` if UTF-8 collation supported, else `Latin1_General_100_CI_AS` with `nvarchar` everywhere. **Always `nvarchar`, never `varchar`.** The collation is applied when the database is created (`deploy/sql/create-database.sql`), not by a migration. Verified at F-FND-03 on SQL Server 2022 (container) and LocalDB; re-verify on the production host (Q-05).
 - One **schema per module**: `platform`, `identity`, `content`, `media`, `forms`, `bakery`, `cooking`. Table names plural PascalCase (`content.Pages`). Columns PascalCase.
-- PK: `Id uniqueidentifier` (UUIDv7 from code; **clustered index on `Id`** is acceptable because v7 is time-ordered). 
+- PK: `Id uniqueidentifier` (UUIDv7 from code, clustered index on `Id`). Note: SQL Server orders `uniqueidentifier` by its last bytes, so v7 values are **not** inserted sequentially there and the index will fragment. Accepted at the expected volumes (§4); revisit before any high-volume table. 
 - Tenant-owned tables: `TenantId uniqueidentifier NOT NULL`. A **composite unique key `(TenantId, Id)`** is declared on tenant-owned parents so child tables can use composite FKs `(TenantId, ParentId) → (TenantId, Id)`, guaranteeing at DB level that a child can never point at another tenant's parent. Used for all intra-module parent/child relations. Cross-module references are plain `Guid` columns without FK (documented per table).
 - Every index on a tenant-owned table starts with `TenantId`.
 - Audit columns: `CreatedAt datetime2(3)` UTC, `CreatedBy uniqueidentifier NULL`, `UpdatedAt`, `UpdatedBy`. Concurrency: `RowVersion rowversion` where noted.

@@ -1,0 +1,84 @@
+using System.Net;
+using System.Security.Cryptography;
+using Microsoft.Extensions.Options;
+using Orak.Persistence;
+using Orak.SharedKernel.Configuration;
+
+namespace Orak.Web.Common;
+
+/// <summary>Binds DEPLOYMENT.md §3 settings and fails startup on anything invalid.</summary>
+internal static class OrakOptionsRegistration
+{
+    public static void AddOrakOptions(this WebApplicationBuilder builder)
+    {
+        var services = builder.Services;
+        var configuration = builder.Configuration;
+
+        services.AddOptions<PlatformOptions>()
+            .Bind(configuration)
+            .ValidateDataAnnotations()
+            .Validate(o => IsHostName(o.PlatformDomain), "PlatformDomain must be a host name without scheme or port.")
+            .Validate(
+                o => IsHostName(o.CmsHost) && o.CmsHost.EndsWith("." + o.PlatformDomain, StringComparison.OrdinalIgnoreCase),
+                "CmsHost must be a host name below PlatformDomain.")
+            .Validate(o => o.TrustedProxies.All(IsIpAddress), "TrustedProxies must contain IP addresses only.")
+            .Validate(o => o.PlatformPublicIps.All(IsIpAddress), "PlatformPublicIps must contain IP addresses only.")
+            .ValidateOnStart();
+
+        services.AddOptions<StorageOptions>().BindConfiguration(StorageOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+
+        services.AddOptions<SecurityOptions>().BindConfiguration(SecurityOptions.Section)
+            .PostConfigure(o =>
+            {
+                if (string.IsNullOrEmpty(o.IpHashSalt) && builder.Environment.IsDevelopment())
+                {
+                    o.IpHashSalt = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+                }
+            })
+            .ValidateDataAnnotations().ValidateOnStart();
+
+        services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+
+        services.AddOptions<SmsOptions>().BindConfiguration(SmsOptions.Section)
+            .ValidateDataAnnotations()
+            .Validate(
+                o => o.Provider == SmsOptions.FakeProvider,
+                "Sms:Provider must be 'Fake': no real adapter exists until a provider is chosen (Q-10).")
+            .ValidateOnStart();
+
+        services.AddOptions<RateLimitOptions>().BindConfiguration(RateLimitOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+
+        services.AddOptions<MediaOptions>().BindConfiguration(MediaOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+
+        services.AddOptions<FeatureOptions>()
+            .Configure(o =>
+            {
+                foreach (var item in configuration.GetSection(FeatureOptions.Section).GetChildren())
+                {
+                    o.Switches[item.Key] = bool.TryParse(item.Value, out var enabled)
+                        ? enabled
+                        : throw new OptionsValidationException(
+                            nameof(FeatureOptions), typeof(FeatureOptions), [$"Features:{item.Key} must be true or false."]);
+                }
+            })
+            .ValidateOnStart();
+
+        services.AddOptions<ConnectionStringOptions>()
+            .Configure(o => o.Orak = configuration.GetConnectionString(PersistenceRegistration.ConnectionStringName))
+            .Validate(o => !string.IsNullOrWhiteSpace(o.Orak), "ConnectionStrings:Orak is required.")
+            .ValidateOnStart();
+    }
+
+    private static bool IsHostName(string value) => Uri.CheckHostName(value) == UriHostNameType.Dns;
+
+    private static bool IsIpAddress(string value) => IPAddress.TryParse(value, out _);
+
+    private sealed class ConnectionStringOptions
+    {
+        public string? Orak { get; set; }
+    }
+}

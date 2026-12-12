@@ -1,0 +1,31 @@
+@inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
+
+<MudRTLProvider RightToLeft="true">
+  <MudThemeProvider Theme="Theme" />
+  <MudPopoverProvider />
+  <MudDialogProvider />
+  <MudSnackbarProvider />
+
+  <MudLayout>
+    <MudAppBar Elevation="1">
+      <MudText Typo="Typo.h6">@L["App.Brand.Name"]</MudText>
+    </MudAppBar>
+    <MudMainContent>
+      <MudContainer Class="pt-6">
+        @Body
+      </MudContainer>
+    </MudMainContent>
+  </MudLayout>
+</MudRTLProvider>
+
+@code {
+  private static readonly string[] Fonts = ["Vazirmatn", "system-ui", "sans-serif"];
+
+  // Placeholder brand colour (neutral indigo) until brand work exists.
+  private static readonly MudTheme Theme = new()
+  {
+    PaletteLight = new PaletteLight { Primary = "#3f51b5", AppbarBackground = "#3f51b5" },
+    Typography = new Typography { Default = new DefaultTypography { FontFamily = Fonts } },
+  };
+}

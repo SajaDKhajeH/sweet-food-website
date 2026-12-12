@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="App.Brand.Name" xml:space="preserve"><value>ORAK</value></data>
+  <data name="Cms.Home.Title" xml:space="preserve"><value>پنل مدیریت</value></data>
+  <data name="Cms.Home.Intro" xml:space="preserve"><value>زیرساخت سامانه آماده است. امکانات مدیریت به‌زودی در اینجا فعال می‌شوند.</value></data>
+  <data name="Cms.Reconnect.Trying" xml:space="preserve"><value>ارتباط با سرور قطع شد. در حال اتصال دوباره…</value></data>
+  <data name="Cms.Reconnect.Failed" xml:space="preserve"><value>اتصال دوباره ناموفق بود. اتصال اینترنت خود را بررسی کنید.</value></data>
+  <data name="Cms.Reconnect.Rejected" xml:space="preserve"><value>نشست شما پایان یافته است. صفحه را دوباره بارگذاری کنید.</value></data>
+  <data name="Cms.Reconnect.Reload" xml:space="preserve"><value>بارگذاری دوباره</value></data>
+  <data name="Error.Page.Title" xml:space="preserve"><value>خطایی رخ داد</value></data>
+  <data name="Error.Page.Message" xml:space="preserve"><value>متأسفانه در پردازش درخواست شما مشکلی پیش آمد. لطفاً کمی بعد دوباره تلاش کنید.</value></data>
+  <data name="Error.Page.CorrelationId" xml:space="preserve"><value>کد پیگیری:</value></data>
+  <data name="Public.Home.Title" xml:space="preserve"><value>به‌زودی</value></data>
+  <data name="Public.Home.Intro" xml:space="preserve"><value>این وب‌سایت در حال آماده‌سازی است.</value></data>
+</root>

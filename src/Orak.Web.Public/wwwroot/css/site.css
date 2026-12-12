@@ -1,0 +1,28 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url("../fonts/Vazirmatn-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Vazirmatn, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.4;
+}
+
+.container {
+  max-inline-size: 70rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  padding-block: 2rem;
+}

@@ -1,0 +1,27 @@
+@inject IStringLocalizer<SharedResource> L
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <link rel="stylesheet" href="@Assets["_content/MudBlazor/MudBlazor.min.css"]">
+  <link rel="stylesheet" href="@Assets["css/site.css"]">
+  <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+<body>
+  <Routes @rendermode="InteractiveServer" />
+
+  <dialog id="components-reconnect-modal" class="reconnect">
+    <p class="reconnect__trying">@L["Cms.Reconnect.Trying"]</p>
+    <p class="reconnect__failed">@L["Cms.Reconnect.Failed"]</p>
+    <p class="reconnect__rejected">@L["Cms.Reconnect.Rejected"]</p>
+    <a class="reconnect__reload" href="">@L["Cms.Reconnect.Reload"]</a>
+  </dialog>
+
+  <script src="@Assets["_framework/blazor.web.js"]"></script>
+  <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+  <script src="@Assets["js/reconnect.js"]" type="module"></script>
+</body>
+</html>

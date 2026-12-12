@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Orak.SharedKernel/Orak.SharedKernel.csproj" />
+    <ProjectReference Include="../Orak.Persistence/Orak.Persistence.csproj" />
+    <ProjectReference Include="../Orak.Modules.Platform/Orak.Modules.Platform.csproj" />
+    <ProjectReference Include="../Orak.Modules.Identity/Orak.Modules.Identity.csproj" />
+    <ProjectReference Include="../Orak.Modules.Content/Orak.Modules.Content.csproj" />
+    <ProjectReference Include="../Orak.Modules.Media/Orak.Modules.Media.csproj" />
+    <ProjectReference Include="../Orak.Modules.Forms/Orak.Modules.Forms.csproj" />
+    <ProjectReference Include="../Orak.Modules.Bakery/Orak.Modules.Bakery.csproj" />
+    <ProjectReference Include="../Orak.Modules.CookingTeacher/Orak.Modules.CookingTeacher.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Common.Web/**/*.cs" LinkBase="Common" />
+    <EmbeddedResource Include="../Common.Web/SharedResource.resx" Link="Common/SharedResource.resx" LogicalName="Orak.Web.Common.SharedResource.resources" />
+  </ItemGroup>
+</Project>

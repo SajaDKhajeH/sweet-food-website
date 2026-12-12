@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Orak.SharedKernel/Orak.SharedKernel.csproj" />
+    <ProjectReference Include="../../src/Orak.Persistence/Orak.Persistence.csproj" />
+    <ProjectReference Include="../../src/Orak.Modules.Platform/Orak.Modules.Platform.csproj" />
+    <ProjectReference Include="../../src/Orak.Modules.Identity/Orak.Modules.Identity.csproj" />
+    <ProjectReference Include="../../src/Orak.Modules.Content/Orak.Modules.Content.csproj" />
+    <ProjectReference Include="../../src/Orak.Modules.Media/Orak.Modules.Media.csproj" />
+    <ProjectReference Include="../../src/Orak.Modules.Forms/Orak.Modules.Forms.csproj" />
+    <ProjectReference Include="../../src/Orak.Modules.Bakery/Orak.Modules.Bakery.csproj" />
+    <ProjectReference Include="../../src/Orak.Modules.CookingTeacher/Orak.Modules.CookingTeacher.csproj" />
+    <ProjectReference Include="../../src/Orak.Web.Public/Orak.Web.Public.csproj" />
+    <ProjectReference Include="../../src/Orak.Web.Cms/Orak.Web.Cms.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+  </ItemGroup>
+</Project>

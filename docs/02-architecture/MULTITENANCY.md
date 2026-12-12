@@ -25,6 +25,8 @@ Shared infrastructure, shared database, shared schema, `TenantId` discriminator.
    - `Added` + `ITenantOwned`: if context unresolved → throw; set `TenantId` (a pre-set different value → throw).
    - `Modified`/`Deleted` + `ITenantOwned`: `TenantId` must equal context, and `TenantId` property must be unmodified.
    - Platform-owned entities may be written only when `ICurrentUser.IsInRole(SuperAdmin)` or inside a `PlatformOperationScope` (provisioning, workers) — otherwise throw.
+   - `TenantId` is also an EF concurrency token, so it is part of every `UPDATE`/`DELETE` predicate: an attached stub that claims the current tenant affects no row of another tenant.
+   - A DI scope serves one tenant at a time: `Set`/`BeginScope` for a different tenant throws. Jobs use a new DI scope per tenant.
 3. **Database constraints:** composite FKs `(TenantId, ParentId)` and tenant-prefixed unique indexes (see DATABASE.md).
 4. **Storage:** every file path starts with `{TenantId}/`; `IFileStorage` implementations take `tenantId` from `ITenantContext`, never from callers.
 5. **Cache keys:** all cache keys/tags include tenant id (`tenant:{id}:…`). `ITenantCache` wrapper is the only permitted cache API for tenant data.

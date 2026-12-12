@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest # Docker is available for Testcontainers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore
+      - run: dotnet restore OrakWebPlatform.sln
+      - run: dotnet build OrakWebPlatform.sln --no-restore -warnaserror
+      - run: dotnet format OrakWebPlatform.sln --verify-no-changes --no-restore
+      - run: dotnet test --solution OrakWebPlatform.sln --no-build
+      - name: Vulnerable packages
+        run: |
+          report=$(dotnet list OrakWebPlatform.sln package --vulnerable --include-transitive)
+          echo "$report"
+          ! grep -q "has the following vulnerable" <<< "$report"

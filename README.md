@@ -2,7 +2,7 @@
 
 A multi-tenant SaaS platform for creating and managing professional, SEO-friendly, installable (PWA) websites through a central CMS. Target market: **Iran** (Persian, RTL, Jalali). First verticals: **Bakery** (launch) and **Cooking Teacher** (Release 1.1).
 
-> **Status: documentation phase.** No application code exists yet. Implementation starts only after the documentation is approved.
+> **Status: implementation, Phase 0 (Foundation).** Both apps boot with tenancy infrastructure; no business features yet. See [Roadmap progress](docs/07-project-management/ROADMAP.md#progress).
 
 ## Stack
 
@@ -40,6 +40,10 @@ Start with [AGENTS.md](AGENTS.md) (rules and the owning-document map).
 | [0013](docs/02-architecture/adr/ADR-0013-sms-notifications-and-otp.md) | SMS owner notifications + OTP password reset in MVP |
 | [0014](docs/02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md) | Cross-app cache invalidation via DB log |
 
-## Next step
+## Development
 
-Product owner reviews the documentation, answers launch-blocking open questions (Q-01, Q-02, Q-05, Q-07, Q-08, Q-10 in [PRODUCT.md](docs/01-product/PRODUCT.md#assumptions-and-open-questions)), and approves Phase 0 of the [Roadmap](docs/07-project-management/ROADMAP.md).
+Commands: [AGENTS.md](AGENTS.md#commands-verified). First-run setup: [CLAUDE.md](CLAUDE.md#first-run-on-a-machine).
+
+## Open decisions
+
+Launch-blocking questions (Q-01, Q-02, Q-05, Q-07, Q-08, Q-10) are listed in [PRODUCT.md](docs/01-product/PRODUCT.md#assumptions-and-open-questions).

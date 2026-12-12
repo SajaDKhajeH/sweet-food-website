@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Orak.SharedKernel/Orak.SharedKernel.csproj" />
+    <ProjectReference Include="../Orak.Persistence/Orak.Persistence.csproj" />
+    <ProjectReference Include="../Orak.Modules.Content/Orak.Modules.Content.csproj" />
+    <ProjectReference Include="../Orak.Modules.Media/Orak.Modules.Media.csproj" />
+    <ProjectReference Include="../Orak.Modules.Forms/Orak.Modules.Forms.csproj" />
+  </ItemGroup>
+</Project>

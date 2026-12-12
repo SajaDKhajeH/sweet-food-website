@@ -6,7 +6,7 @@
 
 | Env | Purpose | Data | Hosts |
 |---|---|---|---|
-| Local | Dev | Docker SQL Server, seeded sample tenants | `*.orak.localhost`, `cms.orak.localhost` |
+| Local | Dev | LocalDB (default) or Docker SQL Server; seeded sample tenants from Phase 1 | `*.orak.localhost`, `cms.orak.localhost` |
 | CI | Automated tests | Testcontainers | – |
 | Staging | Pre-prod validation, mirrors prod config | Anonymized/sample | `*.staging.{platform-domain}` |
 | Production | Live | Real | `*.{platform-domain}`, `cms.{platform-domain}`, custom domains |
@@ -27,12 +27,12 @@ SQL Server (same host or private network)    Media storage root (local disk, bac
 ## 3. Configuration
 
 - `appsettings.json` (non-secret defaults) → `appsettings.{Env}.json` → environment variables → secret store. Options classes validated on startup (`ValidateOnStart`) — app refuses to start on invalid config.
-- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root`, `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (provider, API key, sender line), `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only).
+- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root`, `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (provider, API key, sender line), `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only), `Logging:FilePath` (default `logs/orak-.json`). `Sms:Provider` accepts only `Fake` until Q-10 is answered.
 - Secrets never in repo ([SECURITY.md](../02-architecture/SECURITY.md) §8).
 
 ## 4. CI/CD pipeline
 
-Provider TBD (self-hosted Gitea/GitLab runner or GitHub Actions — repository host not yet decided). Stages:
+The PR gate is GitHub Actions (`.github/workflows/ci.yml`), assumed because the repository is on GitHub; the deployment provider is still TBD. Before the first deployment of an environment, run `deploy/sql/create-database.sql`. Stages:
 
 1. **Build & test** on every PR ([TESTING-STRATEGY.md](TESTING-STRATEGY.md) §5).
 2. **Publish** artifacts on `main`: `dotnet publish -c Release` for both apps (framework-dependent or self-contained per host), EF **migration bundle**, version stamp (`yyyy.MM.dd.build`).
