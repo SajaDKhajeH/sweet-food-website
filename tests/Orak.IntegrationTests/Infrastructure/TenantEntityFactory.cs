@@ -1,17 +1,22 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Orak.Modules.Platform.Domain;
 using Orak.SharedKernel.Entities;
 using Orak.SharedKernel.Tenancy;
 
 namespace Orak.IntegrationTests.Infrastructure;
 
 /// <summary>
-/// Builds a valid instance of any tenant-owned entity from model metadata, including required
+/// Builds a valid instance of any tenant-owned or append-only entity from model metadata, including required
 /// parents. An entity whose CHECK constraints need more than this gets an entry in Customizations.
 /// </summary>
 internal static class TenantEntityFactory
 {
-    private static readonly Dictionary<Type, Action<object>> Customizations = [];
+    private static readonly Dictionary<Type, Action<object>> Customizations = new()
+    {
+        // ISJSON check constraint.
+        [typeof(AuditLog)] = e => typeof(AuditLog).GetProperty(nameof(AuditLog.DetailsJson))!.SetValue(e, "{}"),
+    };
 
     public static object Add(DbContext db, IEntityType type)
     {

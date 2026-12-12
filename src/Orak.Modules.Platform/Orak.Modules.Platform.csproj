@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <InternalsVisibleTo Include="Orak.UnitTests" />
+    <InternalsVisibleTo Include="Orak.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Orak.SharedKernel/Orak.SharedKernel.csproj" />
     <ProjectReference Include="../Orak.Persistence/Orak.Persistence.csproj" />
   </ItemGroup>

@@ -42,6 +42,10 @@ internal sealed class TenantGuardInterceptor(
             {
                 GuardTenantOwned(entry, context.TenantContext.TenantId);
             }
+            else if (entry.Entity is IAppendOnly)
+            {
+                GuardAppendOnly(entry);
+            }
             else if (entry.Entity is IPlatformOwned
                 && !platformScope.IsActive
                 && !currentUser.IsInRole(Roles.SuperAdmin))
@@ -49,6 +53,19 @@ internal sealed class TenantGuardInterceptor(
                 throw Violation(entry, "platform-owned data may only be written by a platform operation");
             }
         }
+    }
+
+    // Anyone may add (a login or an operator command has no role yet); nobody may change history.
+    private void GuardAppendOnly(EntityEntry entry)
+    {
+        if (entry.State == EntityState.Added)
+        {
+            return;
+        }
+
+        var entity = entry.Metadata.ClrType.Name;
+        logger.LogError("Append-only violation on {Entity} ({State})", entity, entry.State);
+        throw new InvalidOperationException($"{entity} is append-only: it cannot be updated or deleted.");
     }
 
     private void GuardTenantOwned(EntityEntry entry, Guid? tenantId)

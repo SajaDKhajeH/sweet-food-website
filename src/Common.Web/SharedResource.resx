@@ -24,4 +24,10 @@
   <data name="Identity.Password.TooShort" xml:space="preserve"><value>گذرواژه باید دست‌کم ۱۰ نویسه باشد.</value></data>
   <data name="Identity.Password.TooCommon" xml:space="preserve"><value>این گذرواژه بسیار رایج است. گذرواژه دیگری انتخاب کنید.</value></data>
   <data name="Identity.Password.MatchesIdentity" xml:space="preserve"><value>گذرواژه نباید با شماره موبایل یا نام شما یکسان باشد.</value></data>
+  <data name="Platform.Tenant.SlugInvalid" xml:space="preserve"><value>نشانی سایت معتبر نیست. فقط حروف کوچک انگلیسی، رقم و خط تیره (نه در ابتدا یا انتها) و حداکثر ۶۳ نویسه مجاز است.</value></data>
+  <data name="Platform.Tenant.SlugReserved" xml:space="preserve"><value>این نشانی رزرو شده است. نشانی دیگری انتخاب کنید.</value></data>
+  <data name="Platform.Tenant.NameRequired" xml:space="preserve"><value>وارد کردن نام کسب‌وکار الزامی است.</value></data>
+  <data name="Platform.Tenant.NameTooLong" xml:space="preserve"><value>نام کسب‌وکار بیش از اندازه طولانی است.</value></data>
+  <data name="Platform.Tenant.InvalidTransition" xml:space="preserve"><value>این تغییر وضعیت برای سایت ممکن نیست.</value></data>
+  <data name="Platform.Subscription.InvalidTransition" xml:space="preserve"><value>این تغییر وضعیت برای اشتراک ممکن نیست.</value></data>
 </root>

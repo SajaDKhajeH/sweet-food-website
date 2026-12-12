@@ -19,7 +19,10 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
 {
     private readonly ServiceProvider _services;
 
-    public TenancyHost(string connectionString)
+    /// <param name="includeSamples">
+    /// False gives the production model, which is the one the migrations describe.
+    /// </param>
+    public TenancyHost(string connectionString, bool includeSamples = true)
     {
         var services = new ServiceCollection();
         services.AddLogging();
@@ -28,7 +31,8 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
             .Build());
         services.AddSingleton<TimeProvider>(Clock);
         services.AddSingleton<ICurrentUser>(User);
-        services.AddOrakPersistence(ModelAssemblies);
+        services.AddOrakPersistence(includeSamples ? ModelAssemblies : [.. ModelAssemblies.SkipLast(1)]);
+        services.AddPlatformModule();
         _services = services.BuildServiceProvider(validateScopes: true);
     }
 

@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Persistence;
+using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
 
 namespace Orak.IntegrationTests;
@@ -13,12 +15,16 @@ namespace Orak.IntegrationTests;
 public sealed class TenantIsolationTests(TenantIsolationTests.Database database)
     : IClassFixture<TenantIsolationTests.Database>
 {
-    public static TheoryData<string> TenantOwnedEntities()
+    public static TheoryData<string> TenantOwnedEntities() => EntitiesMarked<ITenantOwned>();
+
+    public static TheoryData<string> AppendOnlyEntities() => EntitiesMarked<IAppendOnly>();
+
+    private static TheoryData<string> EntitiesMarked<TMarker>()
     {
         using var host = new TenancyHost("Server=unused");
         var session = host.Open();
         return [.. session.Db.Model.GetEntityTypes()
-            .Where(e => typeof(ITenantOwned).IsAssignableFrom(e.ClrType))
+            .Where(e => typeof(TMarker).IsAssignableFrom(e.ClrType))
             .Select(e => e.Name)];
     }
 
@@ -113,6 +119,48 @@ public sealed class TenantIsolationTests(TenantIsolationTests.Database database)
 
         await Should.ThrowAsync<TenantIsolationException>(
             () => session.Db.SaveChangesAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-01")]
+    public void AppendOnlySuite_IsNotVacuous() => AppendOnlyEntities().Count.ShouldBeGreaterThanOrEqualTo(1);
+
+    [Theory]
+    [Trait("Feature", "F-PLT-01")]
+    [MemberData(nameof(AppendOnlyEntities))]
+    public async Task AppendOnly_CanBeInsertedByAnyoneAndNeverChanged(string entityName)
+    {
+        // No tenant, no role, no platform scope.
+        Guid id;
+        await using (var session = database.Host.Open())
+        {
+            var entity = TenantEntityFactory.Add(session.Db, session.Db.Model.FindEntityType(entityName)!);
+            await session.Db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            id = Id(entity);
+        }
+
+        foreach (var state in new[] { EntityState.Modified, EntityState.Deleted })
+        {
+            await using var session = database.Host.Open();
+            using var platform = session.Services.GetRequiredService<IPlatformOperationScope>().Begin();
+            database.Host.User.Role = Roles.SuperAdmin;
+            try
+            {
+                var stored = (await LoadAsync(session.Db, entityName)).Single(e => Id(e) == id);
+                session.Db.Entry(stored).State = state;
+
+                await Should.ThrowAsync<InvalidOperationException>(
+                    () => session.Db.SaveChangesAsync(TestContext.Current.CancellationToken));
+            }
+            finally
+            {
+                database.Host.User.Role = null;
+            }
+        }
+
+        await using var verification = database.Host.Open();
+        var unchanged = (await LoadAsync(verification.Db, entityName)).Single(e => Id(e) == id);
+        verification.Db.Entry(unchanged).Property("UpdatedAt").CurrentValue.ShouldBeNull();
     }
 
     private static Guid Id(object entity) => (Guid)entity.GetType().GetProperty("Id")!.GetValue(entity)!;
