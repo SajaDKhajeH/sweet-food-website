@@ -267,6 +267,18 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
         (await UserCount(services)).ShouldBe(0);
     }
 
+    [Fact]
+    [Trait("Feature", "F-IDN-02")]
+    public async Task Create_PasswordOverTheCap_ReturnsCodeAndLeavesNoUser()
+    {
+        await using var services = await Ready();
+
+        var result = await Create(services, Mobile, new string('v', 129), "Sara");
+
+        result.Error.ShouldNotBeNull().Code.ShouldBe("identity.password.too_long");
+        (await UserCount(services)).ShouldBe(0);
+    }
+
     [Theory]
     [InlineData(Mobile)]
     [InlineData("+989121234567")]

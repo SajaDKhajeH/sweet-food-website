@@ -325,6 +325,20 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         entry.Action.ShouldBe("User.LoginFailed");
         entry.EntityId.ShouldBeNull();
         entry.DetailsJson.ShouldBe("""{"reason":"input_too_long"}""");
+
+        // The counter is on the login path: an attempt within the caps is hashed.
+        await SignIn(cms.Client(), Mobile, "wrong-password");
+        hasher.Calls.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Login_MobileAtTheCap_SignsIn()
+    {
+        await using var cms = await Ready();
+
+        var response = await SignIn(cms.Client(), Mobile.PadRight(32));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
     }
 
     [Fact]
