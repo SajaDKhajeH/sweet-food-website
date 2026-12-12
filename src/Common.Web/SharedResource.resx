@@ -14,6 +14,8 @@
   <data name="Error.Page.Title" xml:space="preserve"><value>خطایی رخ داد</value></data>
   <data name="Error.Page.Message" xml:space="preserve"><value>متأسفانه در پردازش درخواست شما مشکلی پیش آمد. لطفاً کمی بعد دوباره تلاش کنید.</value></data>
   <data name="Error.Page.CorrelationId" xml:space="preserve"><value>کد پیگیری:</value></data>
+  <data name="Error.TooManyRequests.Title" xml:space="preserve"><value>تعداد درخواست‌ها زیاد است</value></data>
+  <data name="Error.TooManyRequests.Message" xml:space="preserve"><value>از اتصال شما درخواست‌های زیادی رسیده است. لطفاً یک دقیقه دیگر دوباره تلاش کنید.</value></data>
   <data name="Public.Home.Title" xml:space="preserve"><value>به‌زودی</value></data>
   <data name="Public.Home.Intro" xml:space="preserve"><value>این وب‌سایت در حال آماده‌سازی است.</value></data>
   <data name="Identity.User.MobileInvalid" xml:space="preserve"><value>شماره موبایل معتبر نیست.</value></data>

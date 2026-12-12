@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using MudBlazor.Services;
 using Orak.Modules.Identity;
 using Orak.SharedKernel.Configuration;
+using Orak.Web.Cms;
 using Orak.Web.Cms.Cli;
 using Orak.Web.Cms.Components;
 using Orak.Web.Common;
@@ -17,6 +18,7 @@ builder.AddOrakDefaults(writesStorage: true);
 builder.Services.AddIdentitySignIn();
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddLoginRateLimit();
 
 // CMS cookies are __Host-, Secure, HttpOnly and SameSite=Lax (ADR-0004).
 builder.Services.AddAntiforgery(options =>
@@ -41,6 +43,9 @@ if (isCliCommand)
 }
 
 app.UseOrakDefaults();
+
+// Ahead of authentication and antiforgery, so that a refused request costs next to nothing.
+app.UseRateLimiter();
 
 // The CMS owns the media root; Public only reads it and is not ready until it exists.
 var storageRoot = app.Services.GetRequiredService<IOptions<StorageOptions>>().Value.Root;
