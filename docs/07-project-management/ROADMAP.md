@@ -49,7 +49,7 @@ Phase 1, as of 2026-12-12:
 |---|---|---|
 | F-IDN-01 Identity setup, roles, seeding CLI | Implemented | SuperAdmin creation is audited; other user and role changes are audited by their own features |
 | F-PLT-01 Tenant, Plan, Subscription entities & `AuditLog` | Implemented | Deny UPDATE/DELETE on `AuditLogs` to the app login through a database role at deployment |
-| F-IDN-02 Login/logout (CMS) | Implemented | Not to be exposed publicly before lockout and rate limiting (F-IDN-03); `__Host-` cookie over `http://localhost` not verified in a browser; until F-IDN-05 the security stamp is checked at the framework default of 30 minutes, not the 5 of SECURITY §2 |
+| F-IDN-02 Login/logout (CMS) | Implemented | Not to be exposed publicly before lockout and rate limiting (F-IDN-03); `__Host-` cookie over `http://localhost` not verified in a browser; until F-IDN-05: the security stamp is checked at the framework default of 30 minutes, not the 5 of SECURITY §2, deactivated users are not rechecked, and open Blazor circuits are never revalidated. F-IDN-03 first needs `IpHash` and `UseForwardedHeaders` |
 
 Next is F-IDN-03.
 
