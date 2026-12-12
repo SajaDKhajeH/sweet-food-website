@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Identity.Domain;
+using Orak.Modules.Platform.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Security;
 using Orak.Web.Cms;
@@ -80,6 +81,7 @@ public sealed class IdentityCliProcessTests(SqlServerFixture sql)
     }
 
     [Fact]
+    [Trait("Feature", "F-PLT-01")]
     public async Task CmsProcess_CreateSuperAdmin_CreatesOnceAndExitsNonZeroAfterwards()
     {
         var connectionString = sql.ConnectionString(SqlServerFixture.UniqueName("process"));
@@ -118,6 +120,16 @@ public sealed class IdentityCliProcessTests(SqlServerFixture sql)
         var user = (await users.FindByNameAsync(Mobile)).ShouldNotBeNull();
         (await users.CheckPasswordAsync(user, Password)).ShouldBeTrue();
         (await users.GetRolesAsync(user)).ShouldBe([Roles.SuperAdmin]);
+
+        // Both runs together leave one entry. A command has no signed-in actor and no tenant.
+        var audit = (await verification.ServiceProvider.GetRequiredService<OrakDbContext>().Set<AuditLog>()
+            .Where(a => a.Action == "User.Created")
+            .ToListAsync(Ct)).ShouldHaveSingleItem();
+        audit.EntityId.ShouldBe(user.Id);
+        audit.ActorUserId.ShouldBeNull();
+        audit.TenantId.ShouldBeNull();
+        audit.DetailsJson.ShouldNotContain(Mobile);
+        audit.DetailsJson.ShouldNotContain("Sara");
     }
 
     [Fact]

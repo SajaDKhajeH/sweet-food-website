@@ -8,7 +8,10 @@ using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Identity;
 using Orak.Modules.Identity.Domain;
 using Orak.Modules.Identity.Services;
+using Orak.Modules.Platform;
+using Orak.Modules.Platform.Domain;
 using Orak.Persistence;
+using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Seeding;
 using Orak.SharedKernel.Text;
@@ -25,7 +28,7 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     // The production model and the Identity module, as a host composes them.
-    private ServiceProvider Compose()
+    private ServiceProvider Compose(Action<IServiceCollection>? configure = null)
     {
         var services = new ServiceCollection();
         services.AddLogging();
@@ -36,7 +39,9 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
             })
             .Build());
         services.AddOrakPersistence([.. TenancyHost.ModelAssemblies.SkipLast(1)]);
+        services.AddPlatformModule();
         services.AddIdentityModule();
+        configure?.Invoke(services);
         return services.BuildServiceProvider(validateScopes: true);
     }
 
@@ -79,6 +84,53 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
 
     private static Task<int> UserCount(ServiceProvider services) =>
         InScope(services, s => s.GetRequiredService<OrakDbContext>().Set<ApplicationUser>().CountAsync(Ct));
+
+    private static Task<List<AuditLog>> AuditEntries(ServiceProvider services) =>
+        InScope(services, s => s.GetRequiredService<OrakDbContext>().Set<AuditLog>().AsNoTracking().ToListAsync(Ct));
+
+    [Fact]
+    [Trait("Feature", "F-PLT-01")]
+    public async Task Create_Success_WritesOneAuditEntryWithoutPersonalData()
+    {
+        await using var services = await Ready();
+
+        var id = (await Create(services)).Value;
+
+        var entry = (await AuditEntries(services)).ShouldHaveSingleItem();
+        entry.Action.ShouldBe("User.Created");
+        entry.EntityType.ShouldBe(nameof(ApplicationUser));
+        entry.EntityId.ShouldBe(id);
+        entry.TenantId.ShouldBeNull();
+        entry.ActorUserId.ShouldBeNull();
+        entry.DetailsJson.ShouldBe("""{"role":"SuperAdmin"}""");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-01")]
+    public async Task Create_InvalidOrDuplicate_WritesNoFurtherAuditEntry()
+    {
+        await using var services = await Ready();
+
+        (await Create(services, password: "1234567890")).IsSuccess.ShouldBeFalse();
+        (await AuditEntries(services)).ShouldBeEmpty();
+
+        (await Create(services)).IsSuccess.ShouldBeTrue();
+        (await Create(services)).IsSuccess.ShouldBeFalse();
+        (await AuditEntries(services)).ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-01")]
+    public async Task Create_AuditFails_LeavesNoUser()
+    {
+        await using var services = Compose(s => s.AddScoped<IAuditService, FailingAuditService>());
+        await Migrate(services);
+        await Seed(services);
+
+        await Should.ThrowAsync<NotSupportedException>(() => Create(services));
+
+        (await UserCount(services)).ShouldBe(0);
+    }
 
     [Fact]
     public async Task Create_InternationalMobile_PersistsNormalizedPlatformUser()
@@ -398,5 +450,10 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
         result.Exit.ShouldBe(CliRunner.InvalidUsage);
         result.Output.ShouldContain("Usage:");
         result.Output.ShouldNotContain(Password);
+    }
+
+    private sealed class FailingAuditService : IAuditService
+    {
+        public void Record(AuditEntry entry) => throw new NotSupportedException();
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Orak.Modules.Identity.Domain;
 using Orak.Persistence;
+using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Text;
@@ -15,6 +16,7 @@ namespace Orak.Modules.Identity.Services;
 public sealed class SuperAdminCreator(
     OrakDbContext db,
     UserManager<ApplicationUser> users,
+    IAuditService audit,
     ILogger<SuperAdminCreator> logger)
 {
     /// <returns>The new user's id. An existing account is never changed or promoted.</returns>
@@ -45,6 +47,14 @@ public sealed class SuperAdminCreator(
         {
             return Result.Failure<Guid>(ToError(result));
         }
+
+        // No name or mobile: the id is enough to find the account.
+        audit.Record(new AuditEntry(
+            "User.Created",
+            nameof(ApplicationUser),
+            user.Id,
+            new Dictionary<string, string> { ["role"] = Roles.SuperAdmin }));
+        await db.SaveChangesAsync(ct);
 
         await transaction.CommitAsync(ct);
         logger.LogInformation("SuperAdmin {UserId} created", user.Id);
