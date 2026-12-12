@@ -22,12 +22,16 @@
 
 - ASP.NET Core Identity, cookie authentication, **CMS host only** ([ADR-0004](adr/ADR-0004-separate-cms-and-public-hosts.md)).
 - Username = mobile number `09xxxxxxxxx` (A-06). Passwords: min 10 chars, no composition rules beyond a deny-list of common passwords (top-N list bundled) and not equal to mobile/name; stored with Identity's default PBKDF2 hasher (iteration count raised to current OWASP guidance).
+  - Hashing: PBKDF2-HMAC-SHA512 with **220,000 iterations**, checked against the OWASP Password Storage Cheat Sheet on 2026-12-12.
+  - Deny-list: the entries of 10+ characters of `Pwdb_top-100000.txt` from [SecLists](https://github.com/danielmiessler/SecLists) (MIT, commit `91d7294`), matched ignoring case and after converting Persian/Arabic digits. The notice sits next to the list in `Orak.Modules.Identity/Resources`.
+  - "Equal to mobile" covers every accepted spelling of the number (`+98`, `0098`, no leading zero, Persian digits, separators); "equal to name" compares with the display name after Persian normalization, ignoring case.
+  - A password is hashed exactly as typed (no digit or letter normalization), so login must pass the input through unchanged as well.
 - Lockout: 5 failed attempts → 15 min lock (per user), plus IP rate limit on `/account/login` (10/min).
 - Cookie: name `__Host-orak.auth`, `Secure`, `HttpOnly`, `SameSite=Lax`, sliding 8 h, absolute 14 days with "remember me", otherwise session cookie. Security-stamp validation every 5 minutes (also re-checks tenant `Status`, `User.IsActive`).
 - Password reset: **self-service via SMS OTP** at `/account/forgot-password` ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)): 6-digit code from an Identity TOTP phone token provider, valid 2 min, max 5 attempts per code, max 3 sends per mobile per 15 min, identical response whether or not the mobile exists, security stamp updated (all sessions end), audited. OTP codes are never logged or stored in clear text. Additionally `TenantOwner` can reset an editor's password (temporary password, forced change at next login) and Super Admin can reset owners. Temporary passwords shown once.
 - First login with temporary password forces password change.
 - OTP login and 2FA: post-MVP.
-- Super Admin accounts: created only by seeding CLI; IP allow-list option for `/platform` configurable per environment.
+- Super Admin accounts: created only by seeding CLI (`create-superadmin`; the password is prompted for or read from standard input, never a command-line argument); IP allow-list option for `/platform` configurable per environment.
 
 ## 3. Authorization
 

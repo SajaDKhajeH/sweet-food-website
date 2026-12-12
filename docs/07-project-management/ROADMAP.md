@@ -43,7 +43,13 @@ Phase 0, as of 2026-12-12:
 | F-FND-09 Options validation | Implemented | – |
 | F-FND-10 SMS abstraction | Contract and fake sender | Real adapter **BLOCKED(Q-10)** |
 
-Next: Phase 1, starting with F-IDN-01.
+Phase 1, as of 2026-12-12:
+
+| Feature | State | Remaining |
+|---|---|---|
+| F-IDN-01 Identity setup, roles, seeding CLI | Implemented | Audit entries for user and role changes arrive with `AuditLog` (F-PLT-01) |
+
+Next: F-PLT-01, then F-IDN-02. F-IDN-02 requires login audit entries, which need the `AuditLog` of F-PLT-01, although its dependency list omits it; the product owner has not yet confirmed this order.
 
 ## Sequencing rationale
 

@@ -37,10 +37,19 @@ The PR gate is GitHub Actions (`.github/workflows/ci.yml`), assumed because the 
 1. **Build & test** on every PR ([TESTING-STRATEGY.md](TESTING-STRATEGY.md) §5).
 2. **Publish** artifacts on `main`: `dotnet publish -c Release` for both apps (framework-dependent or self-contained per host), EF **migration bundle**, version stamp (`yyyy.MM.dd.build`).
 3. **Deploy to Staging** automatically; smoke tests (`/health/ready`, sample tenant pages, login).
-4. **Deploy to Production** on manual approval: backup DB (differential) → apply migration bundle → deploy Public and CMS (stop/replace/start; app starts fail-fast on bad config) → smoke tests → keep previous release dir for rollback.
+4. **Deploy to Production** on manual approval: backup DB (differential) → apply migration bundle → deploy Public and CMS (stop/replace/start; app starts fail-fast on bad config) → `seed` → smoke tests → keep previous release dir for rollback.
 5. **Rollback:** switch back to previous build; DB rollback = restore from pre-deploy backup only if migration was not backward-compatible → hence **expand/contract migrations** ([DATABASE.md](../02-architecture/DATABASE.md) §3), so the previous app version runs on the new schema.
 
 Downtime: brief restart acceptable in MVP (A-11). Zero-downtime blue/green is post-MVP.
+
+**Operator commands.** Run them from the CMS publish directory, with the CMS configuration (environment variables or `appsettings`), after the migrations:
+
+```bash
+dotnet Orak.Web.Cms.dll seed                 # idempotent; after every migration bundle
+dotnet Orak.Web.Cms.dll create-superadmin --mobile 09xxxxxxxxx --name "<display name>"   # first deployment
+```
+
+`create-superadmin` seeds first, then prompts for the password twice (or reads one line from standard input when redirected). Exit code 0 is success, 1 a failure with an error code, 2 wrong usage. Both commands exit without starting the web server.
 
 ## 5. Background workers (hosted in which app)
 

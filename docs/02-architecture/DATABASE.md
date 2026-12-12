@@ -34,6 +34,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 | Table | Notes |
 |---|---|
 | `Users`, `Roles`, `UserRoles`, `UserClaims`, `UserLogins`, `UserTokens`, `RoleClaims` | ASP.NET Identity standard, schema `identity`, PK `Guid`. `Users.TenantId` nullable, IX `(TenantId)`; UQ normalized `UserName` (global: one account per mobile, A-05) |
+| *(note)* | `UserName` `nvarchar(11)` (canonical mobile), `DisplayName` 200, `Email` 256, `PhoneNumber` 20, login/token key columns 128. Claim, login, token and role-membership rows are pure owned children, so their FKs keep Identity's `CASCADE` |
 | *(note)* | `DataProtectionKeys` lives in the `platform` schema and is shared by both apps ([ADR-0004](adr/ADR-0004-separate-cms-and-public-hosts.md)) |
 
 ### content
