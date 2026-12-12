@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -99,6 +100,12 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
             user.CreatedAt.ShouldNotBe(default);
             user.PasswordHash.ShouldNotBeNull().ShouldNotContain(Password);
             (await users.CheckPasswordAsync(user, Password)).ShouldBeTrue();
+
+            // Identity's v3 header: format marker, then the PRF (2 is HMAC-SHA512) and the iteration count.
+            var hash = Convert.FromBase64String(user.PasswordHash!);
+            hash[0].ShouldBe((byte)0x01);
+            BinaryPrimitives.ReadUInt32BigEndian(hash.AsSpan(1)).ShouldBe(2u);
+            BinaryPrimitives.ReadUInt32BigEndian(hash.AsSpan(5)).ShouldBe(220_000u);
             return true;
         });
     }
