@@ -17,6 +17,15 @@ builder.AddOrakDefaults(writesStorage: true);
 builder.Services.AddIdentitySignIn();
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
+
+// CMS cookies are __Host-, Secure, HttpOnly and SameSite=Lax (ADR-0004).
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.Name = "__Host-orak.antiforgery";
+    options.Cookie.Path = "/";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddMudServices();
 
@@ -40,6 +49,8 @@ if (!string.IsNullOrWhiteSpace(storageRoot))
     Directory.CreateDirectory(Path.GetFullPath(storageRoot, app.Environment.ContentRootPath));
 }
 
+// Secure is added here: AntiforgeryOptions would instead refuse every request that arrives as plain HTTP.
+app.UseCookiePolicy(new CookiePolicyOptions { Secure = CookieSecurePolicy.Always });
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();

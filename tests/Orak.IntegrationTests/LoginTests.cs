@@ -63,6 +63,29 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         html.ShouldNotContain("<!--Blazor:{");
     }
 
+    // ADR-0004. Over HTTP too: development and a TLS-terminating proxy reach the app that way.
+    [Theory]
+    [InlineData("https://localhost")]
+    [InlineData("http://localhost")]
+    public async Task LoginPage_AntiforgeryCookie_HasHostPrefixAndSecureFlags(string baseAddress)
+    {
+        await using var cms = await Ready();
+        var client = cms.Client();
+        client.BaseAddress = new Uri(baseAddress);
+
+        var response = await client.GetAsync(LoginPath, Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var cookie = response.Headers.GetValues("Set-Cookie").ShouldHaveSingleItem()
+            .Split("; ").Select(p => p.ToLowerInvariant()).ToList();
+        cookie[0].ShouldStartWith("__host-orak.antiforgery=");
+        cookie.ShouldContain("secure");
+        cookie.ShouldContain("httponly");
+        cookie.ShouldContain("samesite=lax");
+        cookie.ShouldContain("path=/");
+        cookie.ShouldNotContain(p => p.StartsWith("domain=", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task LoginPost_WithoutAntiforgeryToken_IsRefused()
     {
