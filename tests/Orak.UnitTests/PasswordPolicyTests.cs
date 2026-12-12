@@ -60,5 +60,13 @@ public sealed class PasswordPolicyTests
         (await ErrorFor(password)).ShouldBeNull();
 
     [Fact]
+    [Trait("Feature", "F-IDN-02")]
+    public async Task Validate_PasswordOverTheCap_IsRejected()
+    {
+        (await ErrorFor(new string('v', 129))).ShouldBe("identity.password.too_long");
+        (await ErrorFor(new string('v', 128))).ShouldBeNull();
+    }
+
+    [Fact]
     public void CommonPasswords_EmbeddedList_IsLoaded() => CommonPasswords.Count.ShouldBeGreaterThan(1000);
 }

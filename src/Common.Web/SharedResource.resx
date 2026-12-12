@@ -22,6 +22,7 @@
   <data name="Identity.User.NameTooLong" xml:space="preserve"><value>نام بیش از اندازه طولانی است.</value></data>
   <data name="Identity.User.CreateFailed" xml:space="preserve"><value>ساخت حساب کاربری انجام نشد. لطفاً دوباره تلاش کنید.</value></data>
   <data name="Identity.Password.TooShort" xml:space="preserve"><value>گذرواژه باید دست‌کم ۱۰ نویسه باشد.</value></data>
+  <data name="Identity.Password.TooLong" xml:space="preserve"><value>گذرواژه نباید بیش از ۱۲۸ نویسه باشد.</value></data>
   <data name="Identity.Password.TooCommon" xml:space="preserve"><value>این گذرواژه بسیار رایج است. گذرواژه دیگری انتخاب کنید.</value></data>
   <data name="Identity.Password.MatchesIdentity" xml:space="preserve"><value>گذرواژه نباید با شماره موبایل یا نام شما یکسان باشد.</value></data>
   <data name="Platform.Tenant.SlugInvalid" xml:space="preserve"><value>نشانی سایت معتبر نیست. فقط حروف کوچک انگلیسی، رقم و خط تیره (نه در ابتدا یا انتها) و حداکثر ۶۳ نویسه مجاز است.</value></data>

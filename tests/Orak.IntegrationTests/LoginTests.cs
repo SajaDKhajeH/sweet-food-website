@@ -60,6 +60,8 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         html.ShouldContain("value=\"True\"");
         html.ShouldContain("autocomplete=\"username\"");
         html.ShouldContain("autocomplete=\"current-password\"");
+        html.ShouldContain("maxlength=\"32\"");
+        html.ShouldContain("maxlength=\"128\"");
         html.ShouldNotContain("<!--Blazor:{");
     }
 
@@ -271,6 +273,70 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         var response = await client.GetAsync("/platform", Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task PlatformArea_RefusedRequest_IsLoggedAtWarningWithoutTheQuery()
+    {
+        var logs = Directory.CreateTempSubdirectory("orak-test-").FullName;
+        Guid userId;
+
+        await using (var cms = await Ready(Path.Combine(logs, "log-.json")))
+        {
+            userId = await cms.CreateUser("09120000005", Roles.TenantOwner);
+            var client = cms.Client();
+            await SignIn(client, "09120000005");
+
+            var response = await client.GetAsync("/platform?q=query-marker", Ct);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        }
+
+        var lines = await File.ReadAllLinesAsync(Directory.GetFiles(logs).ShouldHaveSingleItem(), Ct);
+        var line = lines.Where(l => l.Contains("Forbidden request", StringComparison.Ordinal)).ShouldHaveSingleItem();
+        line.ShouldContain("\"@l\":\"Warning\"");
+        line.ShouldContain($"\"UserId\":\"{userId}\"");
+        line.ShouldContain("\"Path\":\"/platform\"");
+        line.ShouldNotContain("query-marker");
+        line.ShouldNotContain("09120000005");
+    }
+
+    [Theory]
+    [InlineData(33, 10)]
+    [InlineData(11, 129)]
+    public async Task Login_OverLongInput_FailsWithoutHashingAndIsAudited(int mobileLength, int passwordLength)
+    {
+        var hasher = new CountingHasher();
+        await using var cms = await Ready(services: services =>
+            services.AddSingleton<IPasswordHasher<ApplicationUser>>(hasher));
+        var password = new string('v', passwordLength);
+        hasher.Calls = 0;
+
+        // A known mobile, padded with separators when it is the mobile that is too long.
+        var response = await SignIn(cms.Client(), Mobile.PadRight(mobileLength), password);
+        var html = await response.Content.ReadAsStringAsync(Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        html.ShouldContain("شماره موبایل یا گذرواژه نادرست است.");
+        html.ShouldNotContain(password);
+        AuthCookie(response).ShouldBeNull();
+        hasher.Calls.ShouldBe(0);
+        var entry = (await cms.LoginEntries()).ShouldHaveSingleItem();
+        entry.Action.ShouldBe("User.LoginFailed");
+        entry.EntityId.ShouldBeNull();
+        entry.DetailsJson.ShouldBe("""{"reason":"input_too_long"}""");
+    }
+
+    [Fact]
+    public async Task Login_PasswordAtTheCap_SignsIn()
+    {
+        await using var cms = await Ready();
+        var password = new string('v', 128);
+        await cms.CreateUser("09120000006", Roles.TenantEditor, password: password);
+
+        var response = await SignIn(cms.Client(), "09120000006", password);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
     }
 
     [Fact]
@@ -601,6 +667,28 @@ public sealed partial class LoginTests(SqlServerFixture sql)
 
     [GeneratedRegex(" value=\"[^\"]*\"")]
     private static partial Regex ValueAttribute();
+
+    private sealed class CountingHasher : IPasswordHasher<ApplicationUser>
+    {
+        private readonly PasswordHasher<ApplicationUser> _inner = new();
+
+        public int Calls { get; set; }
+
+        public string HashPassword(ApplicationUser user, string password)
+        {
+            Calls++;
+            return _inner.HashPassword(user, password);
+        }
+
+        public PasswordVerificationResult VerifyHashedPassword(
+            ApplicationUser user,
+            string hashedPassword,
+            string providedPassword)
+        {
+            Calls++;
+            return _inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
+        }
+    }
 
     private sealed class Cms(WebApplicationFactory<CmsHost> app, FakeTimeProvider clock, Guid superAdminId)
         : IAsyncDisposable

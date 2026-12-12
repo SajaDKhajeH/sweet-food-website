@@ -5,7 +5,7 @@ using Orak.SharedKernel.Text;
 namespace Orak.Modules.Identity.Services;
 
 /// <summary>
-/// The rules of SECURITY.md §2 beyond length. Input is normalized only to compare it; the password that is
+/// The rules of SECURITY.md §2 beyond the minimum length. Input is normalized only to compare it; the password that is
 /// hashed stays exactly as typed.
 /// </summary>
 internal sealed class PasswordPolicyValidator : IPasswordValidator<ApplicationUser>
@@ -21,6 +21,12 @@ internal sealed class PasswordPolicyValidator : IPasswordValidator<ApplicationUs
 
     private static string? Check(ApplicationUser user, string password)
     {
+        // Login refuses anything longer, so such a password could be set and never used.
+        if (password.Length > IdentityModuleRegistration.PasswordMaxLength)
+        {
+            return IdentityErrors.PasswordTooLong.Code;
+        }
+
         if (IsMobile(password, user.UserName) || IsName(password, user.DisplayName))
         {
             return IdentityErrors.PasswordMatchesIdentity.Code;

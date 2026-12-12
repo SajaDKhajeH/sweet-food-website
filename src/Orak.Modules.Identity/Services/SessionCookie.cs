@@ -1,8 +1,11 @@
 using System.Globalization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Orak.Modules.Identity.Services;
 
@@ -35,6 +38,13 @@ internal static class SessionCookie
         // A page the user may not see is indistinguishable from a page that does not exist.
         options.Events.OnRedirectToAccessDenied = context =>
         {
+            // SECURITY.md §10. The path only: a query string may carry anything.
+            context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>()
+                .CreateLogger(typeof(SessionCookie).FullName!)
+                .LogWarning(
+                    "Forbidden request by user {UserId} for {Path}",
+                    context.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier),
+                    context.Request.Path.Value);
             context.Response.StatusCode = StatusCodes.Status404NotFound;
             return Task.CompletedTask;
         };

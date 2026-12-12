@@ -18,11 +18,11 @@
 <EditForm Model="Input" FormName="login" method="post" OnSubmit="SignInAsync" class="login__form">
   <label for="mobile">@L["Cms.Login.Mobile"]</label>
   <InputText id="mobile" class="login__input" type="tel" inputmode="tel" dir="ltr" autocomplete="username"
-             @bind-Value="Input.Mobile" />
+             maxlength="@LoginService.MobileInputMaxLength" @bind-Value="Input.Mobile" />
 
   <label for="password">@L["Cms.Login.Password"]</label>
   <InputText id="password" class="login__input" type="password" autocomplete="current-password"
-             @bind-Value="Input.Password" />
+             maxlength="@LoginService.PasswordInputMaxLength" @bind-Value="Input.Password" />
 
   <label class="login__remember">
     <InputCheckbox @bind-Value="Input.RememberMe" />

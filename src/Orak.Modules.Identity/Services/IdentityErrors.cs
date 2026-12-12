@@ -16,6 +16,8 @@ internal static class IdentityErrors
 
     public static readonly Error PasswordTooShort = new Error("identity.password.too_short", "Identity.Password.TooShort");
 
+    public static readonly Error PasswordTooLong = new Error("identity.password.too_long", "Identity.Password.TooLong");
+
     public static readonly Error PasswordTooCommon = new Error("identity.password.too_common", "Identity.Password.TooCommon");
 
     public static readonly Error PasswordMatchesIdentity =

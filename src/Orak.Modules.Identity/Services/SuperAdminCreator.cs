@@ -68,6 +68,7 @@ public sealed class SuperAdminCreator(
         nameof(IdentityErrorDescriber.PasswordTooShort) or
         nameof(IdentityErrorDescriber.PasswordRequiresUniqueChars) => IdentityErrors.PasswordTooShort,
         var code when code == IdentityErrors.MobileInvalid.Code => IdentityErrors.MobileInvalid,
+        var code when code == IdentityErrors.PasswordTooLong.Code => IdentityErrors.PasswordTooLong,
         var code when code == IdentityErrors.PasswordTooCommon.Code => IdentityErrors.PasswordTooCommon,
         var code when code == IdentityErrors.PasswordMatchesIdentity.Code => IdentityErrors.PasswordMatchesIdentity,
         _ => IdentityErrors.CreateFailed,

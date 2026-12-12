@@ -15,6 +15,9 @@ public static class IdentityModuleRegistration
 {
     internal const int PasswordMinLength = 10;
 
+    // Bounds what an anonymous request can make the hasher process (SECURITY.md §4).
+    internal const int PasswordMaxLength = 128;
+
     // OWASP Password Storage Cheat Sheet, PBKDF2-HMAC-SHA512 (SECURITY.md §2).
     internal const int PasswordHashIterations = 220_000;
 

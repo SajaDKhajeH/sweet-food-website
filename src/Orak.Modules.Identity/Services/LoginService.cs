@@ -19,6 +19,12 @@ public sealed class LoginService(
     TimeProvider timeProvider,
     ILogger<LoginService> logger)
 {
+    /// <summary>Room for any accepted spelling of a mobile number, separators included.</summary>
+    public const int MobileInputMaxLength = 32;
+
+    public const int PasswordInputMaxLength = IdentityModuleRegistration.PasswordMaxLength;
+
+    private const string InputTooLong = "input_too_long";
     private const string UnknownAccount = "unknown_account";
     private const string WrongPassword = "wrong_password";
     private const string Inactive = "inactive";
@@ -28,6 +34,12 @@ public sealed class LoginService(
     /// <returns>The path a user of this role starts at.</returns>
     public async Task<Result<string>> SignInAsync(string mobile, string password, bool rememberMe, CancellationToken ct)
     {
+        // Refused before any lookup or hashing: the answer is as quick for every account, so it names none.
+        if (mobile.Length > MobileInputMaxLength || password.Length > PasswordInputMaxLength)
+        {
+            return await FailAsync(null, InputTooLong, ct);
+        }
+
         var user = MobileNumber.TryNormalize(mobile, out var userName) ? await users.FindByNameAsync(userName) : null;
         if (user is null)
         {
