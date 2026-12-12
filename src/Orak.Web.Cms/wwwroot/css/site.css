@@ -50,3 +50,42 @@ h1, h2, h3, h4 {
 .reconnect.components-reconnect-rejected .reconnect__reload {
   display: inline-block;
 }
+
+.login {
+  max-inline-size: 24rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  padding-block: 3rem;
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.login__input,
+.login__submit {
+  font: inherit;
+  padding-inline: 0.75rem;
+  padding-block: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.login__remember {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.login__submit {
+  color: #fff;
+  background-color: #3f51b5;
+  border-color: #3f51b5;
+  cursor: pointer;
+}
+
+.login__error {
+  color: #b00020;
+}

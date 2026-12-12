@@ -1,0 +1,79 @@
+@page "/account/login"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AccountLayout
+@inject LoginService LoginService
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Login.Title"]</PageTitle>
+
+<h1>@L["Cms.Login.Title"]</h1>
+
+@if (errorKey is not null)
+{
+  <p class="login__error" role="alert">@L[errorKey]</p>
+}
+
+<EditForm Model="Input" FormName="login" method="post" OnSubmit="SignInAsync" class="login__form">
+  <label for="mobile">@L["Cms.Login.Mobile"]</label>
+  <InputText id="mobile" class="login__input" type="tel" inputmode="tel" dir="ltr" autocomplete="username"
+             @bind-Value="Input.Mobile" />
+
+  <label for="password">@L["Cms.Login.Password"]</label>
+  <InputText id="password" class="login__input" type="password" autocomplete="current-password"
+             @bind-Value="Input.Password" />
+
+  <label class="login__remember">
+    <InputCheckbox @bind-Value="Input.RememberMe" />
+    @L["Cms.Login.RememberMe"]
+  </label>
+
+  <button type="submit" class="login__submit">@L["Cms.Login.Submit"]</button>
+</EditForm>
+
+@code {
+  private string? errorKey;
+
+  [SupplyParameterFromForm(FormName = "login")]
+  private LoginInput? Posted { get; set; }
+
+  [SupplyParameterFromQuery]
+  private string? ReturnUrl { get; set; }
+
+  private LoginInput Input { get; set; } = new();
+
+  protected override void OnInitialized() => Input = Posted ?? Input;
+
+  private async Task SignInAsync()
+  {
+    var result = await LoginService.SignInAsync(
+      Input.Mobile ?? string.Empty,
+      Input.Password ?? string.Empty,
+      Input.RememberMe,
+      CancellationToken.None);
+
+    if (result.IsSuccess)
+    {
+      Navigation.NavigateTo(IsLocal(ReturnUrl) ? ReturnUrl! : result.Value);
+      return;
+    }
+
+    // A password input renders its value: never send the password back.
+    Input.Password = null;
+    errorKey = result.Error!.MessageKey;
+  }
+
+  // A path on this site: browsers read "//host" and "/\host" as another site.
+  private static bool IsLocal(string? url) =>
+    url is ['/'] or ['/', not ('/' or '\\'), ..] && !url.Any(char.IsControl);
+
+  private sealed class LoginInput
+  {
+    public string? Mobile { get; set; }
+
+    public string? Password { get; set; }
+
+    public bool RememberMe { get; set; }
+  }
+}

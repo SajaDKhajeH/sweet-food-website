@@ -31,4 +31,12 @@
   <data name="Platform.Tenant.InvalidTransition" xml:space="preserve"><value>این تغییر وضعیت برای سایت ممکن نیست.</value></data>
   <data name="Platform.Subscription.InvalidTransition" xml:space="preserve"><value>این تغییر وضعیت برای اشتراک ممکن نیست.</value></data>
   <data name="Identity.Login.Invalid" xml:space="preserve"><value>شماره موبایل یا گذرواژه نادرست است.</value></data>
+  <data name="Cms.Login.Title" xml:space="preserve"><value>ورود به پنل مدیریت</value></data>
+  <data name="Cms.Login.Mobile" xml:space="preserve"><value>شماره موبایل</value></data>
+  <data name="Cms.Login.Password" xml:space="preserve"><value>گذرواژه</value></data>
+  <data name="Cms.Login.RememberMe" xml:space="preserve"><value>مرا به خاطر بسپار</value></data>
+  <data name="Cms.Login.Submit" xml:space="preserve"><value>ورود</value></data>
+  <data name="Cms.Logout.Submit" xml:space="preserve"><value>خروج</value></data>
+  <data name="Cms.Platform.Title" xml:space="preserve"><value>مدیریت سامانه</value></data>
+  <data name="Cms.Access.Denied" xml:space="preserve"><value>به این بخش دسترسی ندارید.</value></data>
 </root>

@@ -2,7 +2,6 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -10,6 +9,7 @@ using Orak.IntegrationTests.Infrastructure;
 using Orak.Persistence;
 using Orak.Web.Cms;
 using Orak.Web.Public;
+using static Orak.IntegrationTests.Infrastructure.WebHosts;
 
 namespace Orak.IntegrationTests;
 
@@ -20,24 +20,6 @@ public sealed class WebHostTests(SqlServerFixture sql)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static string TemporaryDirectory() => Directory.CreateTempSubdirectory("orak-test-").FullName;
-
-    private static WebApplicationFactory<THost> Host<THost>(
-        string connectionString,
-        string environment = "Development",
-        Action<IWebHostBuilder>? configure = null)
-        where THost : class =>
-        new WebApplicationFactory<THost>().WithWebHostBuilder(builder =>
-        {
-            var root = TemporaryDirectory();
-            builder.UseEnvironment(environment);
-            builder.UseSetting("PlatformDomain", "orak.localhost");
-            builder.UseSetting("CmsHost", "cms.orak.localhost");
-            builder.UseSetting("ConnectionStrings:Orak", connectionString);
-            builder.UseSetting("Storage:Root", root);
-            builder.UseSetting("Security:IpHashSalt", "test-only-salt-0123456789");
-            builder.UseSetting("Logging:FilePath", Path.Combine(root, "log-.json"));
-            configure?.Invoke(builder);
-        });
 
     [Fact]
     [Trait("Feature", "F-FND-01")]
@@ -82,9 +64,14 @@ public sealed class WebHostTests(SqlServerFixture sql)
             await scope.ServiceProvider.GetRequiredService<OrakDbContext>().Database.MigrateAsync(Ct);
         }
 
-        foreach (var (client, text) in new[] { (publicApp.CreateClient(), "به‌زودی"), (cms.CreateClient(), "پنل مدیریت") })
+        // The CMS home page requires sign-in, so the CMS is checked on its login page.
+        foreach (var (client, url, text) in new[]
         {
-            var html = await client.GetStringAsync("/", Ct);
+            (publicApp.CreateClient(), "/", "به‌زودی"),
+            (cms.CreateClient(), "/account/login", "پنل مدیریت"),
+        })
+        {
+            var html = await client.GetStringAsync(url, Ct);
 
             html.ShouldContain("<html lang=\"fa\" dir=\"rtl\">");
             html.ShouldContain(text);

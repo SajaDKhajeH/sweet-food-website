@@ -10,6 +10,11 @@
   <MudLayout>
     <MudAppBar Elevation="1">
       <MudText Typo="Typo.h6">@L["App.Brand.Name"]</MudText>
+      <MudSpacer />
+      <form method="post" action="/account/logout">
+        <AntiforgeryToken />
+        <MudButton ButtonType="ButtonType.Submit" Color="Color.Inherit">@L["Cms.Logout.Submit"]</MudButton>
+      </form>
     </MudAppBar>
     <MudMainContent>
       <MudContainer Class="pt-6">

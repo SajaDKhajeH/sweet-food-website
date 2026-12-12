@@ -1,0 +1,8 @@
+@page "/platform"
+@using Orak.SharedKernel.Security
+@attribute [Authorize(Roles = Roles.SuperAdmin)]
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Platform.Title"]</PageTitle>
+
+<MudText Typo="Typo.h4">@L["Cms.Platform.Title"]</MudText>

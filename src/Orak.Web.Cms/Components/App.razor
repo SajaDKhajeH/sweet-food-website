@@ -8,10 +8,10 @@
   <base href="/">
   <link rel="stylesheet" href="@Assets["_content/MudBlazor/MudBlazor.min.css"]">
   <link rel="stylesheet" href="@Assets["css/site.css"]">
-  <HeadOutlet @rendermode="InteractiveServer" />
+  <HeadOutlet @rendermode="PageRenderMode" />
 </head>
 <body>
-  <Routes @rendermode="InteractiveServer" />
+  <Routes @rendermode="PageRenderMode" />
 
   <dialog id="components-reconnect-modal" class="reconnect">
     <p class="reconnect__trying">@L["Cms.Reconnect.Trying"]</p>
@@ -25,3 +25,11 @@
   <script src="@Assets["js/reconnect.js"]" type="module"></script>
 </body>
 </html>
+
+@code {
+  [CascadingParameter]
+  private HttpContext HttpContext { get; set; } = default!;
+
+  // Account pages are static SSR so that they can write cookies (ADR-0011).
+  private IComponentRenderMode? PageRenderMode => HttpContext.AcceptsInteractiveRouting() ? InteractiveServer : null;
+}

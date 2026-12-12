@@ -1,5 +1,9 @@
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using MudBlazor.Services;
+using Orak.Modules.Identity;
 using Orak.SharedKernel.Configuration;
 using Orak.Web.Cms.Cli;
 using Orak.Web.Cms.Components;
@@ -10,6 +14,9 @@ var isCliCommand = CliRunner.IsCliCommand(args);
 var builder = WebApplication.CreateBuilder(isCliCommand ? [] : args);
 
 builder.AddOrakDefaults(writesStorage: true);
+builder.Services.AddIdentitySignIn();
+builder.Services.AddAuthorization();
+builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddMudServices();
 
@@ -33,9 +40,27 @@ if (!string.IsNullOrWhiteSpace(storageRoot))
     Directory.CreateDirectory(Path.GetFullPath(storageRoot, app.Environment.ContentRootPath));
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+
+// POST only, and the token is checked here: an endpoint without form parameters gets no automatic check.
+app.MapPost("/account/logout", async (HttpContext context, IAntiforgery antiforgery) =>
+{
+    try
+    {
+        await antiforgery.ValidateRequestAsync(context);
+    }
+    catch (AntiforgeryValidationException)
+    {
+        return Results.BadRequest();
+    }
+
+    await context.SignOutAsync(IdentityConstants.ApplicationScheme);
+    return Results.LocalRedirect("/account/login");
+});
 
 await app.RunAsync();
 return 0;

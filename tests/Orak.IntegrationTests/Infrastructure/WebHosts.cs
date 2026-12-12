@@ -1,0 +1,26 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace Orak.IntegrationTests.Infrastructure;
+
+/// <summary>A web application of the solution, in memory, with a valid configuration.</summary>
+internal static class WebHosts
+{
+    public static WebApplicationFactory<THost> Host<THost>(
+        string connectionString,
+        string environment = "Development",
+        Action<IWebHostBuilder>? configure = null)
+        where THost : class =>
+        new WebApplicationFactory<THost>().WithWebHostBuilder(builder =>
+        {
+            var root = Directory.CreateTempSubdirectory("orak-test-").FullName;
+            builder.UseEnvironment(environment);
+            builder.UseSetting("PlatformDomain", "orak.localhost");
+            builder.UseSetting("CmsHost", "cms.orak.localhost");
+            builder.UseSetting("ConnectionStrings:Orak", connectionString);
+            builder.UseSetting("Storage:Root", root);
+            builder.UseSetting("Security:IpHashSalt", "test-only-salt-0123456789");
+            builder.UseSetting("Logging:FilePath", Path.Combine(root, "log-.json"));
+            configure?.Invoke(builder);
+        });
+}
