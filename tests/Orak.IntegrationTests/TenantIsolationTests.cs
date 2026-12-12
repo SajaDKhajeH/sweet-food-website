@@ -149,8 +149,9 @@ public sealed class TenantIsolationTests(TenantIsolationTests.Database database)
                 var stored = (await LoadAsync(session.Db, entityName)).Single(e => Id(e) == id);
                 session.Db.Entry(stored).State = state;
 
-                await Should.ThrowAsync<InvalidOperationException>(
+                var failure = await Should.ThrowAsync<InvalidOperationException>(
                     () => session.Db.SaveChangesAsync(TestContext.Current.CancellationToken));
+                failure.Message.ShouldContain("append-only");
             }
             finally
             {

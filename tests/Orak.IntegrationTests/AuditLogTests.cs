@@ -122,7 +122,8 @@ public sealed class AuditLogTests(PlatformEntitiesTests.Database database)
                 session.Db.Remove(entry);
             }
 
-            await Should.ThrowAsync<InvalidOperationException>(() => session.Db.SaveChangesAsync(Ct));
+            var failure = await Should.ThrowAsync<InvalidOperationException>(() => session.Db.SaveChangesAsync(Ct));
+            failure.Message.ShouldContain("append-only");
         }
         finally
         {
