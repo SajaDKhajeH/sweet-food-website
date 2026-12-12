@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Orak.Modules.Identity.Domain;
 using Orak.Persistence;
@@ -28,6 +29,10 @@ public sealed class LoginService(
     private const string UnknownAccount = "unknown_account";
     private const string WrongPassword = "wrong_password";
     private const string Inactive = "inactive";
+    private const string LockedOut = "locked_out";
+
+    // A save is lost only to another write of the account, and the limit is reached after a few of those.
+    private const int SaveAttempts = IdentityModuleRegistration.MaxFailedAccessAttempts + 2;
 
     /// <param name="mobile">As typed; any accepted spelling of the number.</param>
     /// <param name="password">Exactly as typed, which is how it was hashed.</param>
@@ -48,9 +53,18 @@ public sealed class LoginService(
             return await FailAsync(null, UnknownAccount, ct);
         }
 
+        if (await users.IsLockedOutAsync(user))
+        {
+            // Nothing is verified, but it costs the same, so that timing does not reveal the lock.
+            users.PasswordHasher.HashPassword(ApplicationUser.Nobody(), password);
+            return await FailAsync(user.Id, LockedOut, ct);
+        }
+
+        // Failures are counted below: the check would not notice a count lost to a request made meanwhile.
         var check = await signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: false);
         if (!check.Succeeded)
         {
+            await CountFailureAsync(user, ct);
             return await FailAsync(user.Id, WrongPassword, ct);
         }
 
@@ -68,11 +82,64 @@ public sealed class LoginService(
         var principal = await signInManager.CreateUserPrincipalAsync(user);
         signInManager.Context.User = principal;
 
-        user.RecordLogin(now);
         audit.Record(new AuditEntry("User.LoginSucceeded", nameof(ApplicationUser), user.Id));
-        await db.SaveChangesAsync(ct);
+        await SaveSignInAsync(user, now, ct);
 
         return Result.Success(principal.IsInRole(Roles.SuperAdmin) ? "/platform" : "/");
+    }
+
+    // Other attempts on the account may write it meanwhile, which fails this save as a whole. The session has
+    // been issued by now, so the audit entry must be stored, with the time of the login if that can be.
+    private async Task SaveSignInAsync(ApplicationUser user, DateTimeOffset at, CancellationToken ct)
+    {
+        for (var attempt = 1; attempt <= SaveAttempts; attempt++)
+        {
+            user.RecordLogin(at);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                return;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await db.Entry(user).ReloadAsync(ct);
+            }
+        }
+
+        logger.LogWarning("Last login not recorded for user {UserId}", user.Id);
+        await db.SaveChangesAsync(ct);
+    }
+
+    // Saves at once, so it comes before the audit entry is staged. Leaves the account as stored in every case:
+    // an out-of-date one would make the save of that entry fail.
+    private async Task CountFailureAsync(ApplicationUser user, CancellationToken ct)
+    {
+        var entry = db.Entry(user);
+        for (var attempt = 1; attempt <= SaveAttempts; attempt++)
+        {
+            // An update that lost to another request's leaves the account modified and out of date.
+            if (entry.State != EntityState.Unchanged)
+            {
+                await entry.ReloadAsync(ct);
+                if (await users.IsLockedOutAsync(user))
+                {
+                    return;
+                }
+            }
+
+            if ((await users.AccessFailedAsync(user)).Succeeded)
+            {
+                if (await users.IsLockedOutAsync(user))
+                {
+                    logger.LogWarning("Account locked for user {UserId}", user.Id);
+                }
+
+                return;
+            }
+        }
+
+        await entry.ReloadAsync(ct);
+        logger.LogWarning("Failed login not counted for user {UserId}", user.Id);
     }
 
     private async Task<Result<string>> FailAsync(Guid? userId, string reason, CancellationToken ct)

@@ -18,6 +18,11 @@ public static class IdentityModuleRegistration
     // Bounds what an anonymous request can make the hasher process (SECURITY.md §4).
     internal const int PasswordMaxLength = 128;
 
+    // Lockout, per account (SECURITY.md §2).
+    internal const int MaxFailedAccessAttempts = 5;
+
+    internal static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
+
     // OWASP Password Storage Cheat Sheet, PBKDF2-HMAC-SHA512 (SECURITY.md §2).
     internal const int PasswordHashIterations = 220_000;
 
@@ -35,6 +40,9 @@ public static class IdentityModuleRegistration
                 options.Password.RequireLowercase = false;
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
+                options.Lockout.MaxFailedAccessAttempts = MaxFailedAccessAttempts;
+                options.Lockout.DefaultLockoutTimeSpan = LockoutDuration;
+                options.Lockout.AllowedForNewUsers = true;
             })
             .AddRoles<ApplicationRole>()
             .AddEntityFrameworkStores<OrakDbContext>()
