@@ -1,0 +1,236 @@
+using System.Net;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Orak.IntegrationTests.Infrastructure;
+using Orak.Modules.Identity.Domain;
+using Orak.SharedKernel.Security;
+using static Orak.IntegrationTests.Infrastructure.LoginForm;
+
+namespace Orak.IntegrationTests;
+
+[Trait("Feature", "F-IDN-03")]
+public sealed class LoginLockoutTests(SqlServerFixture sql)
+{
+    private const string WrongPassword = "wrong-password";
+    private const string InvalidMessage = "شماره موبایل یا گذرواژه نادرست است.";
+    private const string WrongPasswordDetails = """{"reason":"wrong_password"}""";
+    private const string LockedOutDetails = """{"reason":"locked_out"}""";
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Login_AfterFourFailures_RightPasswordSignsIn()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+
+        await Fail(cms, 4);
+        var response = await SignIn(cms.Client());
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        AuthCookie(response).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Login_AfterFiveFailures_RightPasswordFailsLikeAnyOtherAttempt()
+    {
+        var logs = Directory.CreateTempSubdirectory("orak-test-").FullName;
+        Guid userId;
+
+        await using (var cms = await CmsApp.StartAsync(sql, Path.Combine(logs, "log-.json")))
+        {
+            userId = cms.SuperAdminId;
+            var before = DateTimeOffset.UtcNow;
+            await Fail(cms, 5);
+
+            // Identity reads the system clock for the lock, not the application's TimeProvider.
+            var lockoutEnd = (await User(cms, userId)).LockoutEnd.ShouldNotBeNull();
+            lockoutEnd.ShouldBeInRange(before.AddMinutes(15), DateTimeOffset.UtcNow.AddMinutes(15));
+
+            var locked = await SignIn(cms.Client());
+            var unknown = await SignIn(cms.Client(), "09129999999");
+
+            locked.StatusCode.ShouldBe(HttpStatusCode.OK);
+            AuthCookie(locked).ShouldBeNull();
+            var html = await locked.Content.ReadAsStringAsync(Ct);
+            html.ShouldContain(InvalidMessage);
+            WithoutPerRequestValues(html)
+                .ShouldBe(WithoutPerRequestValues(await unknown.Content.ReadAsStringAsync(Ct)));
+
+            var own = (await cms.LoginEntries()).Where(a => a.EntityId == userId).ToList();
+            own.Count.ShouldBe(6);
+            own.ShouldAllBe(a => a.Action == "User.LoginFailed");
+            own.Count(a => a.DetailsJson == WrongPasswordDetails).ShouldBe(5);
+            own.Count(a => a.DetailsJson == LockedOutDetails).ShouldBe(1);
+        }
+
+        var lines = (await ReadLog(logs)).Split('\n');
+        var line = lines.Where(l => l.Contains("Account locked", StringComparison.Ordinal)).ShouldHaveSingleItem();
+        line.ShouldContain("\"@l\":\"Warning\"");
+        line.ShouldContain($"\"UserId\":\"{userId}\"");
+        line.ShouldNotContain(Mobile);
+    }
+
+    [Fact]
+    public async Task Login_WhileLocked_CostsOneHashAndDoesNotExtendTheLock()
+    {
+        var hasher = new CountingHasher();
+        await using var cms = await CmsApp.StartAsync(sql, services: services =>
+            services.AddSingleton<IPasswordHasher<ApplicationUser>>(hasher));
+        await Fail(cms, 5);
+        var lockoutEnd = (await User(cms, cms.SuperAdminId)).LockoutEnd;
+
+        foreach (var password in new[] { WrongPassword, Password })
+        {
+            hasher.Calls = 0;
+
+            await SignIn(cms.Client(), password: password);
+
+            hasher.Calls.ShouldBe(1);
+        }
+
+        var user = await User(cms, cms.SuperAdminId);
+        user.LockoutEnd.ShouldBe(lockoutEnd);
+        user.AccessFailedCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Login_AfterTheLockEnded_RightPasswordSignsIn()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        await Fail(cms, 5);
+
+        // The lock follows the system clock, so it is ended in the database rather than by advancing time.
+        await cms.Query(db => db.Set<ApplicationUser>()
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.LockoutEnd, DateTimeOffset.UtcNow.AddSeconds(-1)), Ct));
+        var response = await SignIn(cms.Client());
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+    }
+
+    [Fact]
+    public async Task Login_Success_StartsTheCountAgain()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+
+        for (var round = 0; round < 2; round++)
+        {
+            await Fail(cms, 4);
+            (await User(cms, cms.SuperAdminId)).AccessFailedCount.ShouldBe(4);
+
+            (await SignIn(cms.Client())).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+            var user = await User(cms, cms.SuperAdminId);
+            user.AccessFailedCount.ShouldBe(0);
+            user.LockoutEnd.ShouldBeNull();
+        }
+    }
+
+    [Fact]
+    public async Task Accounts_CreatedByUserManager_CanBeLockedOut()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var editor = await cms.CreateUser("09120000001", Roles.TenantEditor);
+
+        (await User(cms, cms.SuperAdminId)).LockoutEnabled.ShouldBeTrue();
+        (await User(cms, editor)).LockoutEnabled.ShouldBeTrue();
+    }
+
+    // Guesses sent together must count like guesses sent one after another.
+    [Theory]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(12)]
+    public async Task Login_ParallelWrongPasswords_AreAllCounted(int attempts)
+    {
+        var logs = Directory.CreateTempSubdirectory("orak-test-").FullName;
+
+        await using (var cms = await CmsApp.StartAsync(sql, Path.Combine(logs, "log-.json")))
+        {
+            var posts = new List<Func<Task<HttpResponseMessage>>>();
+            for (var i = 0; i < attempts; i++)
+            {
+                posts.Add(await PrepareSignIn(cms.Client(), password: WrongPassword));
+            }
+
+            var responses = await Task.WhenAll(posts.Select(post => Task.Run(post, Ct)));
+
+            foreach (var response in responses)
+            {
+                response.StatusCode.ShouldBe(HttpStatusCode.OK);
+                AuthCookie(response).ShouldBeNull();
+                (await response.Content.ReadAsStringAsync(Ct)).ShouldContain(InvalidMessage);
+            }
+
+            var entries = await cms.LoginEntries();
+            entries.Count.ShouldBe(attempts);
+            var verified = entries.Count(a => a.DetailsJson == WrongPasswordDetails);
+            verified.ShouldBeGreaterThanOrEqualTo(Math.Min(attempts, 5));
+            entries.Count(a => a.DetailsJson == LockedOutDetails).ShouldBe(attempts - verified);
+
+            var user = await User(cms, cms.SuperAdminId);
+            if (attempts < 5)
+            {
+                user.AccessFailedCount.ShouldBe(attempts);
+                user.LockoutEnd.ShouldBeNull();
+            }
+            else
+            {
+                user.AccessFailedCount.ShouldBe(0);
+                user.LockoutEnd.ShouldNotBeNull().ShouldBeGreaterThan(DateTimeOffset.UtcNow.AddMinutes(14));
+            }
+        }
+
+        var log = await ReadLog(logs);
+        log.ShouldContain("Login failed");
+        log.ShouldNotContain("Failed login not counted");
+    }
+
+    // The right password among wrong ones, as when a user signs in while someone else is guessing. Whether it
+    // signs in then depends on the order of the writes, so that is not asserted; no request may fail.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public async Task Login_ParallelRightAndWrongPasswords_AreAllAnsweredAndAudited(int earlierFailures)
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        await Fail(cms, earlierFailures);
+        var posts = new List<Func<Task<HttpResponseMessage>>>();
+        for (var i = 0; i < 8; i++)
+        {
+            posts.Add(await PrepareSignIn(cms.Client(), password: i % 2 == 0 ? Password : WrongPassword));
+        }
+
+        var responses = await Task.WhenAll(posts.Select(post => Task.Run(post, Ct)));
+
+        responses.ShouldAllBe(r => r.StatusCode == HttpStatusCode.OK || r.StatusCode == HttpStatusCode.Redirect);
+        var entries = await cms.LoginEntries();
+        entries.Count.ShouldBe(earlierFailures + 8);
+        entries.Count(a => a.Action == "User.LoginSucceeded")
+            .ShouldBe(responses.Count(r => r.StatusCode == HttpStatusCode.Redirect));
+    }
+
+    // The logger may still hold the file for a moment after requests that were answered together.
+    private static async Task<string> ReadLog(string directory)
+    {
+        await using var file = new FileStream(
+            Directory.GetFiles(directory).ShouldHaveSingleItem(),
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.ReadWrite);
+        using var reader = new StreamReader(file);
+        return await reader.ReadToEndAsync(Ct);
+    }
+
+    private static async Task Fail(CmsApp cms, int times)
+    {
+        for (var i = 0; i < times; i++)
+        {
+            var response = await SignIn(cms.Client(), password: WrongPassword);
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+    }
+
+    private static Task<ApplicationUser> User(CmsApp cms, Guid id) =>
+        cms.Query(db => db.Set<ApplicationUser>().AsNoTracking().SingleAsync(u => u.Id == id, Ct));
+}

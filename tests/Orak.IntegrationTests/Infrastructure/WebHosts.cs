@@ -6,6 +6,8 @@ namespace Orak.IntegrationTests.Infrastructure;
 /// <summary>A web application of the solution, in memory, with a valid configuration.</summary>
 internal static class WebHosts
 {
+    public const string IpHashSalt = "test-only-salt-0123456789";
+
     public static WebApplicationFactory<THost> Host<THost>(
         string connectionString,
         string environment = "Development",
@@ -19,7 +21,7 @@ internal static class WebHosts
             builder.UseSetting("CmsHost", "cms.orak.localhost");
             builder.UseSetting("ConnectionStrings:Orak", connectionString);
             builder.UseSetting("Storage:Root", root);
-            builder.UseSetting("Security:IpHashSalt", "test-only-salt-0123456789");
+            builder.UseSetting("Security:IpHashSalt", IpHashSalt);
             builder.UseSetting("Logging:FilePath", Path.Combine(root, "log-.json"));
             configure?.Invoke(builder);
         });

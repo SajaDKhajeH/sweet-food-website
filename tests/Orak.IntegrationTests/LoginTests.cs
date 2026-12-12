@@ -1,46 +1,33 @@
 using System.Net;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using Microsoft.Extensions.Time.Testing;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Identity.Domain;
 using Orak.Modules.Identity.Services;
 using Orak.Modules.Platform.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Security;
-using Orak.SharedKernel.Seeding;
 using Orak.Web.Cms;
 using Orak.Web.Public;
+using static Orak.IntegrationTests.Infrastructure.LoginForm;
 using static Orak.IntegrationTests.Infrastructure.WebHosts;
 
 namespace Orak.IntegrationTests;
 
 [Trait("Feature", "F-IDN-02")]
-public sealed partial class LoginTests(SqlServerFixture sql)
+public sealed class LoginTests(SqlServerFixture sql)
 {
-    private const string LoginPath = "/account/login";
-    private const string LogoutPath = "/account/logout";
-    private const string CookieName = "__Host-orak.auth";
-
-    // What a browser posts: the names the page renders.
-    private const string MobileField = "Input.Mobile";
-    private const string PasswordField = "Input.Password";
-    private const string RememberMeField = "Input.RememberMe";
-    private const string Mobile = "09121234567";
-    private const string Password = "vlqzkhtwpm";
-
     // Ten characters, the last four of them Persian digits (escaped so that they stay what they are).
     private const string PersianDigitPassword = "qzkhtw\u06F1\u06F2\u06F3\u06F4";
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private Task<CmsApp> Ready(string? logPath = null, Action<IServiceCollection>? services = null) =>
+        CmsApp.StartAsync(sql, logPath, services);
 
     [Fact]
     public async Task LoginPage_Anonymous_IsStaticRightToLeftFormWithAntiforgery()
@@ -551,211 +538,5 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         current.UserId.ShouldBeNull();
         current.IsInRole(Roles.SuperAdmin).ShouldBeFalse();
         accessor.HttpContext = null;
-    }
-
-    private async Task<Cms> Ready(string? logPath = null, Action<IServiceCollection>? services = null)
-    {
-        // Starts at the real time: the client's cookie container judges cookie expiry by it.
-        var clock = new FakeTimeProvider(TimeProvider.System.GetUtcNow());
-        var app = Host<CmsHost>(sql.ConnectionString(SqlServerFixture.UniqueName("login")), configure: builder =>
-        {
-            if (logPath is not null)
-            {
-                builder.UseSetting("Logging:FilePath", logPath);
-            }
-
-            builder.ConfigureTestServices(collection =>
-            {
-                collection.AddSingleton<TimeProvider>(clock);
-                services?.Invoke(collection);
-            });
-        });
-
-        await using var scope = app.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<OrakDbContext>().Database.MigrateAsync(Ct);
-        foreach (var seeder in scope.ServiceProvider.GetServices<IDataSeeder>())
-        {
-            await seeder.SeedAsync(Ct);
-        }
-
-        var created = await scope.ServiceProvider.GetRequiredService<SuperAdminCreator>()
-            .CreateAsync(Mobile, "Sara Ahmadi", Password, Ct);
-
-        return new Cms(app, clock, created.Value);
-    }
-
-    // Posts what the rendered form would, so that a name the page does not render cannot pass.
-    private static async Task<HttpResponseMessage> SignIn(
-        HttpClient client,
-        string mobile = Mobile,
-        string password = Password,
-        bool rememberMe = false,
-        string? returnUrl = null)
-    {
-        var url = returnUrl is null ? LoginPath : $"{LoginPath}?ReturnUrl={Uri.EscapeDataString(returnUrl)}";
-        var page = await client.GetStringAsync(url, Ct);
-
-        var form = PostForm().Match(page);
-        form.Success.ShouldBeTrue("the page renders no post form");
-        var fields = new Dictionary<string, string>();
-        foreach (Match input in InputElement().Matches(form.Value))
-        {
-            var attributes = Attribute().Matches(input.Value).ToDictionary(
-                a => a.Groups["name"].Value,
-                a => WebUtility.HtmlDecode(a.Groups["value"].Value));
-            if (attributes.GetValueOrDefault("type") != "checkbox" || rememberMe)
-            {
-                fields.Add(attributes["name"], attributes.GetValueOrDefault("value", string.Empty));
-            }
-        }
-
-        fields.ShouldContainKey(MobileField);
-        fields.ShouldContainKey(PasswordField);
-        fields.ContainsKey(RememberMeField).ShouldBe(rememberMe);
-        fields[MobileField] = mobile;
-        fields[PasswordField] = password;
-
-        var action = Attribute().Matches(form.Groups["tag"].Value)
-            .SingleOrDefault(a => a.Groups["name"].Value == "action")?.Groups["value"].Value;
-        return await client.PostAsync(
-            action is null ? url : WebUtility.HtmlDecode(action),
-            new FormUrlEncodedContent(fields),
-            Ct);
-    }
-
-    private static FormUrlEncodedContent Form(string mobile, string password) =>
-        new(new Dictionary<string, string>
-        {
-            ["_handler"] = "login",
-            [MobileField] = mobile,
-            [PasswordField] = password,
-        });
-
-    // The antiforgery token, the persisted component state and the echoed mobile.
-    private static string WithoutPerRequestValues(string page)
-    {
-        page = TokenField().Replace(page, "name=\"__RequestVerificationToken\"");
-        page = ComponentState().Replace(page, string.Empty);
-        return MobileInput().Replace(page, input => ValueAttribute().Replace(input.Value, string.Empty));
-    }
-
-    private static FormUrlEncodedContent TokenOnly(string page) =>
-        new(new Dictionary<string, string> { ["__RequestVerificationToken"] = Token(page) });
-
-    private static string Token(string page)
-    {
-        var field = TokenField().Match(page);
-        field.Success.ShouldBeTrue("the page carries no antiforgery token");
-        return WebUtility.HtmlDecode(field.Groups["value"].Value);
-    }
-
-    private static string? AuthCookie(HttpResponseMessage response) =>
-        response.Headers.TryGetValues("Set-Cookie", out var cookies)
-            ? cookies.SingleOrDefault(c => c.StartsWith($"{CookieName}=", StringComparison.Ordinal))
-            : null;
-
-    // The redirect as a path on this site, or in full when it leads elsewhere.
-    private static string Target(HttpResponseMessage response)
-    {
-        var uri = new Uri(new Uri("https://localhost"), response.Headers.Location.ShouldNotBeNull());
-        return uri.Host == "localhost" ? uri.PathAndQuery : uri.ToString();
-    }
-
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"(?<value>[^\"]+)\"")]
-    private static partial Regex TokenField();
-
-    [GeneratedRegex("(?<tag><form\\b[^>]*method=\"post\"[^>]*>).*?</form>", RegexOptions.Singleline)]
-    private static partial Regex PostForm();
-
-    [GeneratedRegex("<input\\b[^>]*>")]
-    private static partial Regex InputElement();
-
-    [GeneratedRegex("(?<name>[\\w-]+)=\"(?<value>[^\"]*)\"")]
-    private static partial Regex Attribute();
-
-    [GeneratedRegex("<!--Blazor-Server-Component-State:[^>]*-->")]
-    private static partial Regex ComponentState();
-
-    [GeneratedRegex("<input id=\"mobile\"[^>]*>")]
-    private static partial Regex MobileInput();
-
-    [GeneratedRegex(" value=\"[^\"]*\"")]
-    private static partial Regex ValueAttribute();
-
-    private sealed class CountingHasher : IPasswordHasher<ApplicationUser>
-    {
-        private readonly PasswordHasher<ApplicationUser> _inner = new();
-
-        public int Calls { get; set; }
-
-        public string HashPassword(ApplicationUser user, string password)
-        {
-            Calls++;
-            return _inner.HashPassword(user, password);
-        }
-
-        public PasswordVerificationResult VerifyHashedPassword(
-            ApplicationUser user,
-            string hashedPassword,
-            string providedPassword)
-        {
-            Calls++;
-            return _inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
-        }
-    }
-
-    private sealed class Cms(WebApplicationFactory<CmsHost> app, FakeTimeProvider clock, Guid superAdminId)
-        : IAsyncDisposable
-    {
-        public FakeTimeProvider Clock => clock;
-
-        public Guid SuperAdminId => superAdminId;
-
-        // HTTPS, because a __Host- cookie is only ever sent over it.
-        public HttpClient Client() => app.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false,
-        });
-
-        // Tenant users have no production factory yet (F-PLT-05, F-IDN-07).
-        public async Task<Guid> CreateUser(string mobile, string role, bool isActive = true, string password = Password)
-        {
-            await using var scope = app.Services.CreateAsyncScope();
-            var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
-            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-
-            var user = ApplicationUser.CreateSuperAdmin(mobile, "Test User");
-            (await users.CreateAsync(user, password)).Succeeded.ShouldBeTrue();
-            (await users.AddToRoleAsync(user, role)).Succeeded.ShouldBeTrue();
-            db.Entry(user).Property(u => u.TenantId).CurrentValue = Guid.CreateVersion7();
-            db.Entry(user).Property(u => u.IsActive).CurrentValue = isActive;
-            await db.SaveChangesAsync(Ct);
-            return user.Id;
-        }
-
-        public TimeSpan SecurityStampInterval =>
-            app.Services.GetRequiredService<IOptions<SecurityStampValidatorOptions>>().Value.ValidationInterval;
-
-        public async Task ChangeSecurityStamp(Guid userId)
-        {
-            await using var scope = app.Services.CreateAsyncScope();
-            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var user = (await users.FindByIdAsync(userId.ToString())).ShouldNotBeNull();
-            (await users.UpdateSecurityStampAsync(user)).Succeeded.ShouldBeTrue();
-        }
-
-        public async Task<T> Query<T>(Func<OrakDbContext, Task<T>> query)
-        {
-            await using var scope = app.Services.CreateAsyncScope();
-            return await query(scope.ServiceProvider.GetRequiredService<OrakDbContext>());
-        }
-
-        public Task<List<AuditLog>> LoginEntries() => Query(db => db.Set<AuditLog>()
-            .AsNoTracking()
-            .Where(a => a.Action.StartsWith("User.Login"))
-            .ToListAsync(Ct));
-
-        public ValueTask DisposeAsync() => app.DisposeAsync();
     }
 }
