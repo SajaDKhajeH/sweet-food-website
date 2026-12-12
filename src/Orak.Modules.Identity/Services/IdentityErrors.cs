@@ -20,4 +20,7 @@ internal static class IdentityErrors
 
     public static readonly Error PasswordMatchesIdentity =
         new Error("identity.password.matches_identity", "Identity.Password.MatchesIdentity");
+
+    // The one answer to every failed login, so that it says nothing about the account.
+    public static readonly Error LoginInvalid = new Error("identity.login.invalid", "Identity.Login.Invalid");
 }

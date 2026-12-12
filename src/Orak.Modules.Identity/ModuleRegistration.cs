@@ -1,9 +1,12 @@
 using System.Reflection;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Orak.Modules.Identity.Domain;
 using Orak.Modules.Identity.Services;
 using Orak.Persistence;
+using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Seeding;
 
 namespace Orak.Modules.Identity;
@@ -39,6 +42,25 @@ public static class IdentityModuleRegistration
 
         services.AddScoped<IDataSeeder, RoleSeeder>();
         services.AddScoped<SuperAdminCreator>();
+        return services;
+    }
+
+    /// <summary>
+    /// Cookie sign-in (SECURITY.md §2). For the CMS host only, after <see cref="AddIdentityModule"/>:
+    /// the public host never handles authentication (ADR-0004).
+    /// </summary>
+    public static IServiceCollection AddIdentitySignIn(this IServiceCollection services)
+    {
+        services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+        new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services).AddSignInManager();
+
+        services.AddHttpContextAccessor();
+        services.Replace(ServiceDescriptor.Scoped<ICurrentUser, HttpCurrentUser>());
+        services.AddScoped<LoginService>();
+
+        services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
+            .Configure<TimeProvider>((options, timeProvider) => options.TimeProvider = timeProvider);
+        services.ConfigureApplicationCookie(SessionCookie.Configure);
         return services;
     }
 }

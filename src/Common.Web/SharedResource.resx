@@ -30,4 +30,5 @@
   <data name="Platform.Tenant.NameTooLong" xml:space="preserve"><value>نام کسب‌وکار بیش از اندازه طولانی است.</value></data>
   <data name="Platform.Tenant.InvalidTransition" xml:space="preserve"><value>این تغییر وضعیت برای سایت ممکن نیست.</value></data>
   <data name="Platform.Subscription.InvalidTransition" xml:space="preserve"><value>این تغییر وضعیت برای اشتراک ممکن نیست.</value></data>
+  <data name="Identity.Login.Invalid" xml:space="preserve"><value>شماره موبایل یا گذرواژه نادرست است.</value></data>
 </root>
