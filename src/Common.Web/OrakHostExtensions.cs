@@ -1,8 +1,11 @@
 using System.Globalization;
+using System.Net;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Orak.Modules.Bakery;
 using Orak.Modules.Content;
@@ -13,6 +16,7 @@ using Orak.Modules.Media;
 using Orak.Modules.Platform;
 using Orak.Persistence;
 using Orak.SharedKernel.Configuration;
+using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Time;
 using Serilog;
 using Serilog.Events;
@@ -50,6 +54,8 @@ internal static class OrakHostExtensions
             .AddBakeryModule()
             .AddCookingTeacherModule();
 
+        services.Replace(ServiceDescriptor.Scoped<IClientIpHashProvider, HttpClientIpHashProvider>());
+
         services.AddLocalization();
         services.AddWebEncoders(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
         services.AddSingleton<IDateFormatter, JalaliDateFormatter>();
@@ -70,6 +76,7 @@ internal static class OrakHostExtensions
     /// <summary>Must be the first middleware of the pipeline.</summary>
     public static void UseOrakDefaults(this WebApplication app)
     {
+        app.UseTrustedForwardedHeaders();
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseSerilogRequestLogging(o => o.EnrichDiagnosticContext =
             (diagnostics, context) => diagnostics.Set("Host", context.Request.Host.Host));
@@ -86,6 +93,33 @@ internal static class OrakHostExtensions
 
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
         app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) });
+    }
+
+    // Takes the client address and scheme from a configured proxy only. X-Forwarded-Host is left alone: the
+    // tenant is resolved from the Host header (ADR-0003). Without a proxy the middleware is not added at all,
+    // because with nothing to compare against it may believe any sender.
+    private static void UseTrustedForwardedHeaders(this WebApplication app)
+    {
+        var proxies = app.Services.GetRequiredService<IOptions<PlatformOptions>>().Value.TrustedProxies;
+        if (proxies.Count == 0)
+        {
+            return;
+        }
+
+        var options = new ForwardedHeadersOptions
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+        };
+
+        // The defaults trust loopback.
+        options.KnownProxies.Clear();
+        options.KnownIPNetworks.Clear();
+        foreach (var proxy in proxies)
+        {
+            options.KnownProxies.Add(IPAddress.Parse(proxy));
+        }
+
+        app.UseForwardedHeaders(options);
     }
 
     private static void AddOrakLogging(this WebApplicationBuilder builder)

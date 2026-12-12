@@ -13,6 +13,7 @@ internal sealed class AuditService(
     OrakDbContext db,
     ITenantContext tenantContext,
     ICurrentUser currentUser,
+    IClientIpHashProvider clientIp,
     TimeProvider timeProvider) : IAuditService
 {
     public void Record(AuditEntry entry)
@@ -30,7 +31,8 @@ internal sealed class AuditService(
             entry.EntityType,
             entry.EntityId,
             details,
-            timeProvider.GetUtcNow()));
+            timeProvider.GetUtcNow(),
+            clientIp.GetIpHash()));
     }
 }
 

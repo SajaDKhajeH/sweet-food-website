@@ -28,6 +28,7 @@ public static class PersistenceRegistration
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
         services.AddScoped<ITenantContextAccessor>(sp => sp.GetRequiredService<TenantContext>());
         services.TryAddScoped<ICurrentUser, AnonymousCurrentUser>();
+        services.TryAddScoped<IClientIpHashProvider, NoClientIpHashProvider>();
         services.TryAddScoped<IPlatformOperationScope, PlatformOperationScope>();
 
         services.AddScoped<AuditStampInterceptor>();

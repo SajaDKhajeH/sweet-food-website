@@ -37,7 +37,8 @@ internal sealed class AuditLog : Entity, IAppendOnly
         string entityType,
         Guid? entityId,
         string detailsJson,
-        DateTimeOffset at)
+        DateTimeOffset at,
+        string? ipHash = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(action);
         ArgumentException.ThrowIfNullOrWhiteSpace(entityType);
@@ -51,6 +52,7 @@ internal sealed class AuditLog : Entity, IAppendOnly
             EntityId = entityId,
             DetailsJson = detailsJson,
             At = at,
+            IpHash = ipHash,
         };
     }
 }
