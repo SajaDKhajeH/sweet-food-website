@@ -27,6 +27,11 @@ public sealed partial class LoginTests(SqlServerFixture sql)
     private const string LoginPath = "/account/login";
     private const string LogoutPath = "/account/logout";
     private const string CookieName = "__Host-orak.auth";
+
+    // What a browser posts: the names the page renders.
+    private const string MobileField = "Input.Mobile";
+    private const string PasswordField = "Input.Password";
+    private const string RememberMeField = "Input.RememberMe";
     private const string Mobile = "09121234567";
     private const string Password = "vlqzkhtwpm";
 
@@ -47,6 +52,10 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         html.ShouldContain("<html lang=\"fa\" dir=\"rtl\">");
         html.ShouldContain("method=\"post\"");
         html.ShouldContain("name=\"__RequestVerificationToken\"");
+        html.ShouldContain($"name=\"{MobileField}\"");
+        html.ShouldContain($"name=\"{PasswordField}\"");
+        html.ShouldContain($"name=\"{RememberMeField}\"");
+        html.ShouldContain("value=\"True\"");
         html.ShouldContain("autocomplete=\"username\"");
         html.ShouldContain("autocomplete=\"current-password\"");
         html.ShouldNotContain("<!--Blazor:{");
@@ -422,12 +431,12 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         var fields = new Dictionary<string, string>
         {
             ["_handler"] = "login",
-            ["Posted.Mobile"] = mobile,
-            ["Posted.Password"] = password,
+            [MobileField] = mobile,
+            [PasswordField] = password,
         };
         if (rememberMe)
         {
-            fields["Posted.RememberMe"] = "True";
+            fields[RememberMeField] = "True";
         }
 
         if (token is not null)

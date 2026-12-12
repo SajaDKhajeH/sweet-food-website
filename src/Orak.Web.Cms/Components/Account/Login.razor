@@ -35,15 +35,14 @@
 @code {
   private string? errorKey;
 
+  // The inputs post as "Input.*", so the binder must fill the property of that name.
   [SupplyParameterFromForm(FormName = "login")]
-  private LoginInput? Posted { get; set; }
+  private LoginInput Input { get; set; } = default!;
 
   [SupplyParameterFromQuery]
   private string? ReturnUrl { get; set; }
 
-  private LoginInput Input { get; set; } = new();
-
-  protected override void OnInitialized() => Input = Posted ?? Input;
+  protected override void OnInitialized() => Input ??= new();
 
   private async Task SignInAsync()
   {
