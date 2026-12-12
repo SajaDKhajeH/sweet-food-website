@@ -29,6 +29,7 @@ SQL Server (same host or private network)    Media storage root (local disk, bac
 - `appsettings.json` (non-secret defaults) → `appsettings.{Env}.json` → environment variables → secret store. Options classes validated on startup (`ValidateOnStart`) — app refuses to start on invalid config.
 - Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root`, `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (provider, API key, sender line), `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only), `Logging:FilePath` (default `logs/orak-.json`). `Sms:Provider` accepts only `Fake` until Q-10 is answered.
 - Secrets never in repo ([SECURITY.md](../02-architecture/SECURITY.md) §8).
+- `TrustedProxies` must list the addresses the reverse proxy connects from. For a proxy on the same host list both `127.0.0.1` and `::1` (`TrustedProxies:0`, `TrustedProxies:1`). If it is empty or wrong, the forwarded headers are ignored: every visitor then appears to be the proxy, so all users share one login rate-limit budget (10 requests a minute in total) and one `IpHash`. Startup validation only checks that the entries are IP addresses, so an empty list is accepted; check it at every deployment. Do not set `ASPNETCORE_FORWARDEDHEADERS_ENABLED`: it adds the framework's own forwarded-headers handling beside this one.
 
 ## 4. CI/CD pipeline
 

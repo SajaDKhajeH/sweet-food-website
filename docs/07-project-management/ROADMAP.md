@@ -43,15 +43,16 @@ Phase 0, as of 2026-12-12:
 | F-FND-09 Options validation | Implemented | – |
 | F-FND-10 SMS abstraction | Contract and fake sender | Real adapter **BLOCKED(Q-10)** |
 
-Phase 1, as of 2026-12-12:
+Phase 1, as of 2026-12-13:
 
 | Feature | State | Remaining |
 |---|---|---|
 | F-IDN-01 Identity setup, roles, seeding CLI | Implemented | SuperAdmin creation is audited; other user and role changes are audited by their own features |
 | F-PLT-01 Tenant, Plan, Subscription entities & `AuditLog` | Implemented | Deny UPDATE/DELETE on `AuditLogs` to the app login through a database role at deployment |
-| F-IDN-02 Login/logout (CMS) | Implemented | Not to be exposed publicly before lockout and rate limiting (F-IDN-03); `__Host-` cookie over `http://localhost` not verified in a browser; until F-IDN-05: the security stamp is checked at the framework default of 30 minutes, not the 5 of SECURITY §2, deactivated users are not rechecked, and open Blazor circuits are never revalidated. F-IDN-03 first needs `IpHash` and `UseForwardedHeaders` |
+| F-IDN-02 Login/logout (CMS) | Implemented | `__Host-` cookie over `http://localhost` not verified in a browser; until F-IDN-05: the security stamp is checked at the framework default of 30 minutes, not the 5 of SECURITY §2, deactivated users are not rechecked, and open Blazor circuits are never revalidated |
+| F-IDN-03 Lockout & login rate limit | Implemented | No unlock tool; a lock does not end open sessions (F-IDN-05). Set `TrustedProxies` at deployment (DEPLOYMENT §3). `ForwardedHeaders`, done here for both apps, covers that part of F-PUB-06 |
 
-Next is F-IDN-03.
+Next is F-IDN-04.
 
 ## Sequencing rationale
 

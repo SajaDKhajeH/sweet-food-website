@@ -26,14 +26,18 @@
   - Deny-list: the entries of 10+ characters of `Pwdb_top-100000.txt` from [SecLists](https://github.com/danielmiessler/SecLists) (MIT, commit `91d7294`), matched ignoring case and after converting Persian/Arabic digits. The notice sits next to the list in `Orak.Modules.Identity/Resources`.
   - "Equal to mobile" covers every accepted spelling of the number (`+98`, `0098`, no leading zero, Persian digits, separators); "equal to name" compares with the display name after Persian normalization, ignoring case.
   - A password is hashed exactly as typed (no digit or letter normalization), so login must pass the input through unchanged as well.
-- Lockout: 5 failed attempts → 15 min lock (per user), plus IP rate limit on `/account/login` (10/min).
+- Lockout: 5 failed attempts → 15 min lock (per user), plus IP rate limit on `/account/login` (10/min, §6).
+  - "5 failed attempts" means wrong passwords since the last successful login, with no time window. A locked account gets the same message as any other failure and its password is not verified; attempts made while it is locked do not extend the lock. A login after the lock has ended works as usual.
+  - Attempts sent at the same moment are each counted. All of them that started before the lock are still verified, so a burst can test more than 5 passwords; the rate limit bounds it. While a count is running, a correct password sent at the same moment as wrong ones can be refused and counted as a failure (the framework refuses a sign-in that could not reset the count).
+  - Known limits: anyone who knows a mobile number can keep that account locked, and there is no unlock tool; a lock does not end sessions that are already open.
 - Cookie: name `__Host-orak.auth`, `Secure`, `HttpOnly`, `SameSite=Lax`, sliding 8 h, absolute 14 days; persistent with "remember me", otherwise session cookie. Security-stamp validation every 5 minutes (also re-checks tenant `Status`, `User.IsActive`).
   - Not built yet (F-IDN-05): the stamp is checked at the framework default of 30 minutes, and tenant `Status` and `User.IsActive` are not rechecked, so a deactivated user's open session goes on.
   - Lifetimes: every session ends after 8 h without a request, and 14 days after sign-in however active it is, as far as HTTP requests go. An open Blazor circuit is never revalidated: it keeps its user after logout elsewhere, after a security-stamp change and past both limits (F-IDN-05). "Remember me" only makes the cookie persistent, so that it survives closing the browser within those limits. Name and flags are the same in every environment.
   - The CMS antiforgery cookie is `__Host-orak.antiforgery` with the same flags. `Secure` is set whatever scheme the request arrived with.
 - Login (`/account/login`, static SSR) and logout (`POST /account/logout`, antiforgery-checked; there is no GET logout). Every failed login gives the same message. `returnUrl` wins over the role's start page (`/platform` for `SuperAdmin`, otherwise `/`). A server request for `/platform` by a signed-in user without the `SuperAdmin` role gets 404 and is logged at Warning (user id and path). When the Blazor circuit reaches such a page without a server request, the app shows its access-denied message instead, and nothing is logged.
   - The login inputs are capped at 32 (mobile) and 128 (password) characters, in the form and again on the server. Longer input gets the same message, is audited with the reason `input_too_long` and no account, and is neither looked up nor hashed.
-  - Each attempt is audited (`User.LoginSucceeded`, `User.LoginFailed` with the reason `unknown_account`, `wrong_password` or `inactive`), never with the mobile or password; failures are also logged at Warning. `IpHash` is not recorded yet: it, and `UseForwardedHeaders` (neither app calls it yet), are prerequisites of F-IDN-03.
+  - Each attempt that reaches the login service is audited (`User.LoginSucceeded`, `User.LoginFailed` with the reason `unknown_account`, `wrong_password`, `inactive` or `locked_out`), never with the mobile or password, and with the `IpHash` of the client (§8); failures are also logged at Warning. The attempt that locks an account is audited as `wrong_password` and additionally logged as "Account locked"; later ones are `locked_out`. Requests refused by the rate limit are only logged, without the address.
+  - The client address and scheme come from `X-Forwarded-For` and `X-Forwarded-Proto` only when the request arrives from an address listed in `TrustedProxies`, and only the last hop is taken. With an empty list the headers are ignored. `X-Forwarded-Host` is never used. Both apps do this.
 - Password reset: **self-service via SMS OTP** at `/account/forgot-password` ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)): 6-digit code from an Identity TOTP phone token provider, valid 2 min, max 5 attempts per code, max 3 sends per mobile per 15 min, identical response whether or not the mobile exists, security stamp updated (all sessions end), audited. OTP codes are never logged or stored in clear text. Additionally `TenantOwner` can reset an editor's password (temporary password, forced change at next login) and Super Admin can reset owners. Temporary passwords shown once.
 - First login with temporary password forces password change.
 - OTP login and 2FA: post-MVP.
@@ -83,11 +87,13 @@ CORS: disabled (same-origin only).
 | Endpoint | Limit (default, configurable) |
 |---|---|
 | `POST /forms/*` | 5/min per IP per tenant, 100/hour per tenant |
-| `/account/login` | 10/min per IP |
+| `/account/login` | 10/min per IP (CMS) |
 | `/account/forgot-password` (send OTP) | 3 per mobile per 15 min, 10/hour per IP |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
 | Upload (CMS) | 30/min per user |
 | Everything else public | 300/min per IP |
+
+Built so far: only `/account/login` (F-IDN-03); the others arrive with their features. It is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
 
 ## 7. Third-party resources policy
 
@@ -100,7 +106,7 @@ CORS: disabled (same-origin only).
 - No secrets in the repository. Dev: .NET user-secrets. Staging/Prod: environment variables or a file-based secret store readable only by the service account.
 - Secrets: DB connection string, SMTP credentials, IP-hash salt, SMS provider API key, (future) gateway keys. Rotation procedure documented in DEPLOYMENT.md.
 - Data Protection keys persisted in DB; optionally protected with a certificate/DPAPI where the platform allows.
-- `IP hash` = `HMACSHA256(salt, ip)` truncated; salt rotated yearly (rate limiting uses raw IP in memory only).
+- `IP hash` = `HMACSHA256(salt, ip)` as hex, truncated to 32 characters (IPv4-mapped IPv6 addresses are hashed as IPv4); salt rotated yearly (rate limiting uses raw IP in memory only). The salt (`Security:IpHashSalt`, at least 16 characters) is required: outside Development the apps do not start without it. In Development each process generates its own when none is set, so hashes differ between runs and between the two apps.
 
 ## 9. Privacy and PII
 
