@@ -1,12 +1,14 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Identity.Domain;
@@ -346,6 +348,72 @@ public sealed partial class LoginTests(SqlServerFixture sql)
     }
 
     [Fact]
+    public async Task Login_Failures_ProduceIdenticalPages()
+    {
+        await using var cms = await Ready();
+        await cms.CreateUser("09120000000", Roles.TenantEditor, isActive: false);
+        var pages = new List<string>();
+
+        foreach (var (mobile, password) in new[]
+        {
+            ("09129999999", Password),
+            ("not-a-number", Password),
+            (Mobile, "wrong-password"),
+            ("09120000000", Password),
+        })
+        {
+            var response = await SignIn(cms.Client(), mobile, password);
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            pages.Add(WithoutPerRequestValues(await response.Content.ReadAsStringAsync(Ct)));
+        }
+
+        pages.ShouldAllBe(page => page == pages[0]);
+    }
+
+    [Fact]
+    public async Task Session_SecurityStampChanged_IsRejectedAtTheNextCheck()
+    {
+        await using var cms = await Ready();
+        var client = cms.Client();
+        await SignIn(client);
+
+        await cms.ChangeSecurityStamp(cms.SuperAdminId);
+        cms.Clock.Advance(cms.SecurityStampInterval + TimeSpan.FromMinutes(1));
+        var response = await client.GetAsync("/", Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+    }
+
+    // Kestrel refuses a non-ASCII header value and the test server does not, so the check is made here.
+    // The return URL is given escaped and unescaped below, so that it reaches the query as Persian text.
+    [Theory]
+    [InlineData("/%D8%AF%D8%B3%D8%AA%D9%87")]
+    [InlineData("/platform?q=%D8%AF%D8%B3%D8%AA%D9%87")]
+    public async Task Login_NonAsciiLocalReturnUrl_SetsOnlyHeadersKestrelAccepts(string escaped)
+    {
+        await using var cms = await Ready(services: services => services.PostConfigure<CookieAuthenticationOptions>(
+            IdentityConstants.ApplicationScheme,
+            options =>
+            {
+                var redirect = options.Events.OnRedirectToReturnUrl;
+                options.Events.OnRedirectToReturnUrl = async context =>
+                {
+                    await redirect(context);
+                    if (context.Response.Headers.Location.ToString().Any(c => !char.IsAscii(c)))
+                    {
+                        throw new InvalidOperationException("Invalid non-ASCII character in header.");
+                    }
+                };
+            }));
+
+        var response = await SignIn(cms.Client(), returnUrl: Uri.UnescapeDataString(escaped));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        response.Headers.NonValidated["Location"].ToString().ShouldAllBe(c => char.IsAscii(c));
+        Target(response).ShouldBe(escaped);
+    }
+
+    [Fact]
     public async Task PublicHost_HasNoSignIn()
     {
         await using var publicApp = Host<PublicHost>(sql.ConnectionString(SqlServerFixture.UniqueName("boundary")));
@@ -382,7 +450,7 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         accessor.HttpContext = null;
     }
 
-    private async Task<Cms> Ready(string? logPath = null)
+    private async Task<Cms> Ready(string? logPath = null, Action<IServiceCollection>? services = null)
     {
         // Starts at the real time: the client's cookie container judges cookie expiry by it.
         var clock = new FakeTimeProvider(TimeProvider.System.GetUtcNow());
@@ -393,7 +461,11 @@ public sealed partial class LoginTests(SqlServerFixture sql)
                 builder.UseSetting("Logging:FilePath", logPath);
             }
 
-            builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(clock));
+            builder.ConfigureTestServices(collection =>
+            {
+                collection.AddSingleton<TimeProvider>(clock);
+                services?.Invoke(collection);
+            });
         });
 
         await using var scope = app.Services.CreateAsyncScope();
@@ -409,6 +481,7 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         return new Cms(app, clock, created.Value);
     }
 
+    // Posts what the rendered form would, so that a name the page does not render cannot pass.
     private static async Task<HttpResponseMessage> SignIn(
         HttpClient client,
         string mobile = Mobile,
@@ -419,32 +492,48 @@ public sealed partial class LoginTests(SqlServerFixture sql)
         var url = returnUrl is null ? LoginPath : $"{LoginPath}?ReturnUrl={Uri.EscapeDataString(returnUrl)}";
         var page = await client.GetStringAsync(url, Ct);
 
-        return await client.PostAsync(url, Form(mobile, password, rememberMe, Token(page)), Ct);
+        var form = PostForm().Match(page);
+        form.Success.ShouldBeTrue("the page renders no post form");
+        var fields = new Dictionary<string, string>();
+        foreach (Match input in InputElement().Matches(form.Value))
+        {
+            var attributes = Attribute().Matches(input.Value).ToDictionary(
+                a => a.Groups["name"].Value,
+                a => WebUtility.HtmlDecode(a.Groups["value"].Value));
+            if (attributes.GetValueOrDefault("type") != "checkbox" || rememberMe)
+            {
+                fields.Add(attributes["name"], attributes.GetValueOrDefault("value", string.Empty));
+            }
+        }
+
+        fields.ShouldContainKey(MobileField);
+        fields.ShouldContainKey(PasswordField);
+        fields.ContainsKey(RememberMeField).ShouldBe(rememberMe);
+        fields[MobileField] = mobile;
+        fields[PasswordField] = password;
+
+        var action = Attribute().Matches(form.Groups["tag"].Value)
+            .SingleOrDefault(a => a.Groups["name"].Value == "action")?.Groups["value"].Value;
+        return await client.PostAsync(
+            action is null ? url : WebUtility.HtmlDecode(action),
+            new FormUrlEncodedContent(fields),
+            Ct);
     }
 
-    private static FormUrlEncodedContent Form(
-        string mobile,
-        string password,
-        bool rememberMe = false,
-        string? token = null)
-    {
-        var fields = new Dictionary<string, string>
+    private static FormUrlEncodedContent Form(string mobile, string password) =>
+        new(new Dictionary<string, string>
         {
             ["_handler"] = "login",
             [MobileField] = mobile,
             [PasswordField] = password,
-        };
-        if (rememberMe)
-        {
-            fields[RememberMeField] = "True";
-        }
+        });
 
-        if (token is not null)
-        {
-            fields["__RequestVerificationToken"] = token;
-        }
-
-        return new FormUrlEncodedContent(fields);
+    // The antiforgery token, the persisted component state and the echoed mobile.
+    private static string WithoutPerRequestValues(string page)
+    {
+        page = TokenField().Replace(page, "name=\"__RequestVerificationToken\"");
+        page = ComponentState().Replace(page, string.Empty);
+        return MobileInput().Replace(page, input => ValueAttribute().Replace(input.Value, string.Empty));
     }
 
     private static FormUrlEncodedContent TokenOnly(string page) =>
@@ -471,6 +560,24 @@ public sealed partial class LoginTests(SqlServerFixture sql)
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"(?<value>[^\"]+)\"")]
     private static partial Regex TokenField();
+
+    [GeneratedRegex("(?<tag><form\\b[^>]*method=\"post\"[^>]*>).*?</form>", RegexOptions.Singleline)]
+    private static partial Regex PostForm();
+
+    [GeneratedRegex("<input\\b[^>]*>")]
+    private static partial Regex InputElement();
+
+    [GeneratedRegex("(?<name>[\\w-]+)=\"(?<value>[^\"]*)\"")]
+    private static partial Regex Attribute();
+
+    [GeneratedRegex("<!--Blazor-Server-Component-State:[^>]*-->")]
+    private static partial Regex ComponentState();
+
+    [GeneratedRegex("<input id=\"mobile\"[^>]*>")]
+    private static partial Regex MobileInput();
+
+    [GeneratedRegex(" value=\"[^\"]*\"")]
+    private static partial Regex ValueAttribute();
 
     private sealed class Cms(WebApplicationFactory<CmsHost> app, FakeTimeProvider clock, Guid superAdminId)
         : IAsyncDisposable
@@ -500,6 +607,17 @@ public sealed partial class LoginTests(SqlServerFixture sql)
             db.Entry(user).Property(u => u.IsActive).CurrentValue = isActive;
             await db.SaveChangesAsync(Ct);
             return user.Id;
+        }
+
+        public TimeSpan SecurityStampInterval =>
+            app.Services.GetRequiredService<IOptions<SecurityStampValidatorOptions>>().Value.ValidationInterval;
+
+        public async Task ChangeSecurityStamp(Guid userId)
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = (await users.FindByIdAsync(userId.ToString())).ShouldNotBeNull();
+            (await users.UpdateSecurityStampAsync(user)).Succeeded.ShouldBeTrue();
         }
 
         public async Task<T> Query<T>(Func<OrakDbContext, Task<T>> query)
