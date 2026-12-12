@@ -37,8 +37,9 @@ Products list/edit, Categories, Branches (with hours editor: 7 rows Saturday→F
 4. `ProductImage`: max 12 per product; exactly one cover (first image becomes cover automatically); all media must belong to the same tenant and be `Ready`; alt text falls back to product name.
 5. `PriceText` is free text, never parsed; may be empty ("تماس بگیرید" rendered if `ShowContactForPrice` is added later — not MVP).
 6. Exactly one `Branch.IsMain` if any branch exists; the main branch's address/phone feed `ContactInfo` defaults when `SiteSettings` fields are blank.
-7. Opening hours: one interval per day (no split shifts or holiday calendar in MVP); `IsClosed` days ignore times; `OpensAt < ClosesAt` (overnight hours not supported in MVP — documented limitation).
-8. "Open now" is computed server-side in `Asia/Tehran` at render; cached pages therefore include a "today" note computed at render time with a **short TTL (≤ 5 min) for branch pages** or the status text is filled by a tiny JS enhancement. Decision at F-BAK-05: prefer JS enhancement with server-rendered weekly table (cache-friendly).
+7. `IsAvailable = false` keeps the product visible with an "unavailable" badge and no order CTA; it is a manual toggle, not stock (ADR-0008). `DietaryTags` are informational badges only.
+8. Opening hours: one interval per day (no split shifts or holiday calendar in MVP); `IsClosed` days ignore times; `OpensAt < ClosesAt` (overnight hours not supported in MVP — documented limitation). Holiday closures are announced with the site announcement bar (F-CNT-15).
+9. "Open now" is computed server-side in `Asia/Tehran` at render; cached pages therefore include a "today" note computed at render time with a **short TTL (≤ 5 min) for branch pages** or the status text is filled by a tiny JS enhancement. Decision at F-BAK-05: prefer JS enhancement with server-rendered weekly table (cache-friendly).
 
 ## 5. Request forms
 
@@ -54,6 +55,8 @@ Common fields (fixed columns): `FullName` (required, 2–100), `Mobile` (require
 | `designNotes` | text ≤ 1500 |
 | `branchId?` | must be a published branch of the tenant |
 | `deliveryOrPickup` | `Pickup` or `Delivery`; delivery address text if `Delivery` |
+| `desiredTimeText?` | text ≤ 50 (e.g. "عصر", "۱۸ تا ۲۰"); free text, no slot logic |
+| `budgetText?` | text ≤ 100; informational, never parsed (A-07) |
 
 > **Visitor image upload is out of MVP** (abuse/storage risk), so the payload has no reference-image field; visitors describe the design in text or the owner follows up by messenger. Revisit post-MVP.
 
@@ -62,7 +65,7 @@ Common fields (fixed columns): `FullName` (required, 2–100), `Mobile` (require
 Product detail pages pre-fill one line via query `?product={slug}`.
 
 ### 5.3 After submission
-Visitor sees success message (tenant-configurable in `FormSettings`) with `ReferenceCode`; submission stored `New`; outbox SMS to `SiteSettings.NotificationMobile` (if `NotifyBySms`) and email to `SiteSettings.NotificationEmail` (if `NotifyByEmail`); CMS inbox badge. No automatic confirmation SMS/email to the visitor in MVP.
+Visitor sees success message (tenant-configurable in `FormSettings`) with `ReferenceCode`; when the contact bar has a messenger (F-CNT-14), the success view also shows "ارسال عکس نمونه در {messenger}" with the reference code to quote, which replaces visitor image upload (§5.1 note); submission stored `New`; outbox SMS to `SiteSettings.NotificationMobile` (if `NotifyBySms`) and email to `SiteSettings.NotificationEmail` (if `NotifyByEmail`); CMS inbox badge. No automatic confirmation SMS/email to the visitor in MVP.
 
 ## 6. Blocks provided
 

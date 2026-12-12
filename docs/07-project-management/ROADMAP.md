@@ -13,9 +13,9 @@
 | **2** | Super Admin UI & tenant lifecycle | F-PLT-02, 04, 05, F-SUB-02, 03, 05, F-DOM-01, 02 | Super Admin manages tenants end-to-end on `*.orak.localhost`; suspend/archive proven |
 | **3** | Media | F-MED-01 → 04, 06 | Owner uploads/organizes images; variants generated; usage tracking; hostile-upload fixtures rejected |
 | **4** | Content engine & public rendering | F-CNT-01, 02, 03, 04, 12 · F-PUB-01, 02, 04, 05, 06 · F-MED-05 · F-SEO-01, 05 | Pages and core-A blocks can be stored; the public renderer serves a published version (seeded by test fixtures/dev seeder), themed, cached and invalidated; editor UI and the publish workflow follow in Phase 5 |
-| **5** | Editor & publishing | F-CNT-05, 06, 07, 08, 09, 10, 11 · F-SEO-02 | Full page lifecycle (edit → preview → publish → rollback) with cache invalidation; public site live per tenant |
+| **5** | Editor & publishing | F-CNT-05, 06, 07, 08, 09, 10, 11, 14, 15 · F-SEO-02 | Full page lifecycle (edit → preview → publish → rollback) with cache invalidation; public site live per tenant |
 | **6** | Forms & inbox | F-FRM-01 → 09 | Contact form → inbox → status → SMS + email (fake senders), anti-spam paths tested |
-| **7** | Bakery vertical | F-BAK-01 → 10 · F-PUB-03 · F-SEO-03, 04 | Bakery pilot site complete on staging: catalog, branches, cake/order requests, SEO |
+| **7** | Bakery vertical | F-BAK-01 → 11 · F-PUB-03 · F-SEO-03, 04 | Bakery pilot site complete on staging: catalog, branches, cake/order requests, SEO |
 | **8** | *(intentionally empty: Cooking Teacher moved to Phase 13, R1.1; numbers kept stable for cross-references)* | – | – |
 | **9** | Domains | F-DOM-03, 04, 06 (F-DOM-05 when unblocked) | Custom domain verified, primary redirect, takeover tests green; TLS automated or manual runbook proven |
 | **10** | PWA | F-PWA-01 → 05 | Lighthouse installable + offline page on pilot tenants |
