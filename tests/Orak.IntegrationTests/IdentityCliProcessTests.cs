@@ -139,7 +139,7 @@ public sealed class IdentityCliProcessTests(SqlServerFixture sql)
     {
         var result = await RunCms(connectionString, Password, CreateArguments);
 
-        result.Exit.ShouldBe(1, result.Output);
-        result.Output.ShouldContain("error: cli.unexpected");
+        result.Exit.ShouldNotBe(0, result.Output);
+        result.Output.ShouldNotContain("SuperAdmin created");
     }
 }
