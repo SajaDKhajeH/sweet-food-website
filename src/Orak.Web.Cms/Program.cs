@@ -1,16 +1,28 @@
 using Microsoft.Extensions.Options;
 using MudBlazor.Services;
 using Orak.SharedKernel.Configuration;
+using Orak.Web.Cms.Cli;
 using Orak.Web.Cms.Components;
 using Orak.Web.Common;
 
-var builder = WebApplication.CreateBuilder(args);
+// Operator commands are not configuration, so they are kept away from the host builder.
+var isCliCommand = CliRunner.IsCliCommand(args);
+var builder = WebApplication.CreateBuilder(isCliCommand ? [] : args);
 
 builder.AddOrakDefaults(writesStorage: true);
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddMudServices();
 
 var app = builder.Build();
+
+if (isCliCommand)
+{
+    // The server is never started; disposing the app flushes the logs.
+    await using (app)
+    {
+        return await CliRunner.RunFromConsoleAsync(app.Services, args);
+    }
+}
 
 app.UseOrakDefaults();
 
@@ -26,3 +38,4 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 await app.RunAsync();
+return 0;

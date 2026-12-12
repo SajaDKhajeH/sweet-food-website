@@ -22,4 +22,7 @@
     <Compile Include="../Common.Web/**/*.cs" LinkBase="Common" />
     <EmbeddedResource Include="../Common.Web/SharedResource.resx" Link="Common/SharedResource.resx" LogicalName="Orak.Web.Common.SharedResource.resources" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Orak.IntegrationTests" />
+  </ItemGroup>
 </Project>
