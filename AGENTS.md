@@ -82,7 +82,7 @@ dotnet list OrakWebPlatform.sln package --vulnerable --include-transitive
 dotnet ef migrations add <Name> -p src/Orak.Persistence -s src/Orak.Web.Cms
 dotnet ef database update -p src/Orak.Persistence -s src/Orak.Web.Cms   # development only
 dotnet run --project src/Orak.Web.Cms -- seed                  # reference data; idempotent
-dotnet run --project src/Orak.Web.Cms -- create-superadmin --mobile <mobile> --name <name>   # prompts for the password
+dotnet run --project src/Orak.Web.Cms -- create-superadmin --mobile <mobile> --name <name>   # password: prompt, or one line on stdin
 ```
 
 Do not guess other commands; add verified ones here.
