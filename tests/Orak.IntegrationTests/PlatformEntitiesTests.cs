@@ -57,6 +57,47 @@ public sealed class PlatformEntitiesTests(PlatformEntitiesTests.Database databas
         }
     }
 
+    // DATABASE.md "platform": the keys and indexes each table must have.
+    [Fact]
+    public async Task Migrate_CreatesTheDocumentedKeysAndColumnSizes()
+    {
+        await using var session = database.Host.Open();
+
+        var indexes = await session.Db.Database
+            .SqlQuery<string>($"""
+                SELECT CONCAT(t.name, IIF(i.is_unique = 1, ' UQ (', ' IX ('),
+                    STRING_AGG(CONCAT(c.name, IIF(ic.is_descending_key = 1, ' DESC', '')), ', ')
+                        WITHIN GROUP (ORDER BY ic.key_ordinal), ')') AS Value
+                FROM sys.tables t
+                JOIN sys.indexes i ON i.object_id = t.object_id AND i.is_primary_key = 0 AND i.type > 0
+                JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal > 0
+                JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                WHERE t.schema_id = SCHEMA_ID('platform')
+                GROUP BY t.name, i.name, i.is_unique
+                """)
+            .ToListAsync(Ct);
+
+        string[] documented =
+        [
+            "Tenants UQ (Slug)",
+            "Plans UQ (Code)",
+            "Subscriptions UQ (TenantId)",
+            "Subscriptions IX (Status, CurrentPeriodEnd)",
+            "AuditLogs IX (TenantId, At DESC)",
+            "AuditLogs IX (ActorUserId, At DESC)",
+        ];
+        foreach (var index in documented)
+        {
+            indexes.ShouldContain(index);
+        }
+
+        // max_length is in bytes: nvarchar(63).
+        var slugBytes = await session.Db.Database
+            .SqlQuery<short>($"SELECT max_length AS Value FROM sys.columns WHERE object_id = OBJECT_ID('platform.Tenants') AND name = 'Slug'")
+            .ToListAsync(Ct);
+        slugBytes.ShouldHaveSingleItem().ShouldBe((short)126);
+    }
+
     [Fact]
     public async Task Save_InPlatformScope_RoundTrips()
     {

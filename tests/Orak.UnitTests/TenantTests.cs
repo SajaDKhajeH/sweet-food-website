@@ -35,6 +35,32 @@ public sealed class TenantTests
     }
 
     [Theory]
+    [InlineData(TenantStatus.Active)]
+    [InlineData(TenantStatus.Suspended)]
+    [InlineData(TenantStatus.Archived)]
+    public void Activate_AnyStatusButPendingSetup_IsRefusedAndChangesNothing(TenantStatus status)
+    {
+        var tenant = Tenant.Create("Sweet", "sweet", Vertical.Bakery).Value;
+
+        // No transition into these states exists yet (F-PLT-05), so it is set directly.
+        typeof(Tenant).GetProperty(nameof(Tenant.Status))!.SetValue(tenant, status);
+
+        var result = tenant.Activate(Now);
+
+        result.Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.invalid_transition");
+        tenant.Status.ShouldBe(status);
+        tenant.ActivatedAt.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Create_NameWithArabicYehAndKaf_StoresPersianLettersAndKeepsZwnj()
+    {
+        var tenant = Tenant.Create("\u0643\u064A\u200C\u0643", "sweet", Vertical.Bakery).Value;
+
+        tenant.Name.ShouldBe("\u06A9\u06CC\u200C\u06A9");
+    }
+
+    [Theory]
     [InlineData("  ", "sweet", "platform.tenant.name_required")]
     [InlineData("Sweet", "not a slug", "platform.tenant.slug_invalid")]
     [InlineData("Sweet", "admin", "platform.tenant.slug_reserved")]

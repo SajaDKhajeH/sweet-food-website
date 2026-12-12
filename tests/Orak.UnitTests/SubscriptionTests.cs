@@ -91,6 +91,7 @@ public sealed class SubscriptionTests
         {
             result.IsSuccess.ShouldBeTrue();
             subscription.Status.ShouldBe(to);
+            subscription.CancelledAt.ShouldBe(to == Cancelled ? CancelTime : null);
         }
         else
         {

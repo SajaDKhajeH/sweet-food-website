@@ -69,6 +69,21 @@ public sealed class AuditLogTests(PlatformEntitiesTests.Database database)
     }
 
     [Fact]
+    public async Task Record_WithoutAnEntityId_StoresNull()
+    {
+        var action = $"Sample.{Guid.NewGuid():N}";
+        await using (var session = database.Host.Open())
+        {
+            session.Services.GetRequiredService<IAuditService>().Record(new AuditEntry(action, "Sample", null));
+            await session.Db.SaveChangesAsync(Ct);
+        }
+
+        await using var verification = database.Host.Open();
+        var entry = await verification.Db.Set<AuditLog>().AsNoTracking().SingleAsync(a => a.Action == action, Ct);
+        entry.EntityId.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Record_WithoutSave_WritesNothing()
     {
         var entityId = Guid.CreateVersion7();

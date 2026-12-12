@@ -133,6 +133,20 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
     }
 
     [Fact]
+    [Trait("Feature", "F-PLT-01")]
+    public async Task Create_AuditRowRejectedByTheDatabase_LeavesNoUser()
+    {
+        await using var services = Compose(s => s.AddScoped<IAuditService, UnsavableAuditService>());
+        await Migrate(services);
+        await Seed(services);
+
+        var failure = await Should.ThrowAsync<DbUpdateException>(() => Create(services));
+
+        failure.InnerException.ShouldNotBeNull().Message.ShouldContain("CK_AuditLogs_DetailsJson");
+        (await UserCount(services)).ShouldBe(0);
+    }
+
+    [Fact]
     public async Task Create_InternationalMobile_PersistsNormalizedPlatformUser()
     {
         await using var services = await Ready();
@@ -455,5 +469,12 @@ public sealed class IdentitySetupTests(SqlServerFixture sql)
     private sealed class FailingAuditService : IAuditService
     {
         public void Record(AuditEntry entry) => throw new NotSupportedException();
+    }
+
+    // Stages successfully and fails only when the caller saves.
+    private sealed class UnsavableAuditService(OrakDbContext db, TimeProvider clock) : IAuditService
+    {
+        public void Record(AuditEntry entry) => db.Add(AuditLog.Create(
+            null, null, entry.Action, entry.EntityType, entry.EntityId, "not json", clock.GetUtcNow()));
     }
 }
