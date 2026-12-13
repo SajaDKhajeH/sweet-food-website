@@ -335,6 +335,63 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
         (await User(cms, cms.SuperAdminId)).AccessFailedCount.ShouldBe(earlierFailures);
     }
 
+    // Earlier than the write: the account has passed the checks made in memory, and its roles are about to be read.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Login_ChangedAfterItsChecksBeforeItIsRecorded_IsRefused(bool locked)
+    {
+        var hook = new BeforeCommand();
+        await using var cms = await StartWith(hook);
+        await Fail(cms, 2);
+        hook.Arm(
+            sql => sql.Contains("[UserRoles]", StringComparison.Ordinal),
+            () => cms.Query(db => db.Set<ApplicationUser>().ExecuteUpdateAsync(
+                s =>
+                {
+                    if (locked)
+                    {
+                        s.SetProperty(u => u.LockoutEnd, DateTimeOffset.UtcNow.AddMinutes(15));
+                    }
+                    else
+                    {
+                        s.SetProperty(u => u.IsActive, false);
+                    }
+                },
+                Ct)));
+
+        var response = await SignIn(cms.Client());
+
+        hook.Hits.ShouldBe(1);
+        await ShouldBeRefused(cms, response, 2, locked ? LockedOutDetails : """{"reason":"inactive"}""");
+    }
+
+    // A right password signs in between the reading and the writing of a failure: the failure came with no
+    // successful login after it that has seen it, so it is counted, from zero.
+    [Fact]
+    public async Task Login_SucceedsWhileAFailureIsBeingCounted_TheFailureIsStillCounted()
+    {
+        var hook = new BeforeCommand();
+        await using var cms = await StartWith(hook);
+        await Fail(cms, 2);
+        var right = await PrepareSignIn(cms.Client());
+        var wrong = await PrepareSignIn(cms.Client(), password: WrongPassword);
+        HttpResponseMessage? signedIn = null;
+        hook.Arm(
+            sql => sql.Contains("UPDATE", StringComparison.Ordinal)
+                && sql.Contains("[AccessFailedCount]", StringComparison.Ordinal),
+            async () => signedIn = await right());
+
+        var refused = await wrong();
+
+        hook.Hits.ShouldBe(1);
+        AuthCookie(signedIn.ShouldNotBeNull()).ShouldNotBeNull();
+        refused.StatusCode.ShouldBe(HttpStatusCode.OK);
+        AuthCookie(refused).ShouldBeNull();
+        (await User(cms, cms.SuperAdminId)).AccessFailedCount.ShouldBe(1);
+        (await cms.LoginEntries()).Count(a => a.DetailsJson == WrongPasswordDetails).ShouldBe(3);
+    }
+
     // Another write of the account, which changes neither its lock nor its state, does not stop the login.
     [Fact]
     public async Task Login_AccountOnlyRewrittenAsItIsRecorded_SignsIn()
