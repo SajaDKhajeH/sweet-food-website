@@ -323,6 +323,68 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
         await ShouldBeRefused(cms, response, earlierFailures, """{"reason":"inactive"}""");
     }
 
+    // Every write is made to lose, so the login is completed without one (SECURITY.md §2). The writes that were
+    // rolled back must leave nothing behind.
+    [Fact]
+    public async Task Login_EveryWriteLost_SignsInWithoutRecordingAndAuditsOnce()
+    {
+        var logs = Directory.CreateTempSubdirectory("orak-test-").FullName;
+        var hasher = new CountingHasher();
+        await using var cms = await CmsApp.StartAsync(sql, Path.Combine(logs, "log-.json"), services =>
+            services.AddSingleton<IPasswordHasher<ApplicationUser>>(hasher));
+        await Fail(cms, 2);
+        var checks = 0;
+
+        void ChangeAccount()
+        {
+            // One write in each of the seven attempts that record the login; the eighth does not write.
+            if (++checks > 7)
+            {
+                return;
+            }
+
+            RunNow(() => cms.Query(db => db.Set<ApplicationUser>().ExecuteUpdateAsync(
+                s => s.SetProperty(u => u.ConcurrencyStamp, Guid.NewGuid().ToString()),
+                Ct)));
+            hasher.AfterVerify = ChangeAccount;
+        }
+
+        hasher.AfterVerify = ChangeAccount;
+
+        var response = await SignIn(cms.Client());
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        AuthCookie(response).ShouldNotBeNull();
+        checks.ShouldBe(8);
+        var entries = await cms.LoginEntries();
+        entries.Count.ShouldBe(3);
+        entries.Count(a => a.Action == "User.LoginSucceeded").ShouldBe(1);
+        var user = await User(cms, cms.SuperAdminId);
+        user.LastLoginAt.ShouldBeNull();
+        user.AccessFailedCount.ShouldBe(2);
+        (await ReadLog(logs)).ShouldContain("Last login not recorded");
+    }
+
+    // The reset of the count and the audit entry are one transaction: when the second fails, neither stays.
+    [Fact]
+    public async Task Login_AuditEntryCannotBeStored_ResetsNothingAndIssuesNoCookie()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        await Fail(cms, 2);
+        await cms.Query(db => db.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE [platform].[AuditLogs] ADD CONSTRAINT [CK_Test] CHECK ([Action] <> N'User.LoginSucceeded')",
+            Ct));
+
+        var response = await SignIn(cms.Client());
+
+        response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+        AuthCookie(response).ShouldBeNull();
+        var user = await User(cms, cms.SuperAdminId);
+        user.AccessFailedCount.ShouldBe(2);
+        user.LastLoginAt.ShouldBeNull();
+        (await cms.LoginEntries()).Count.ShouldBe(2);
+    }
+
     // The hook is synchronous and runs inside a request, which carries the test's synchronization context:
     // waiting there for work that needs that context would never end. The time limit is a last resort.
     private static void RunNow(Func<Task> action) =>
