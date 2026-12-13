@@ -10,9 +10,6 @@ internal sealed class CountingHasher : IPasswordHasher<ApplicationUser>
 
     public int Calls { get; set; }
 
-    /// <summary>Runs once, right after the next password check: between it and whatever follows.</summary>
-    public Action? AfterVerify { get; set; }
-
     public string HashPassword(ApplicationUser user, string password)
     {
         Calls++;
@@ -25,10 +22,6 @@ internal sealed class CountingHasher : IPasswordHasher<ApplicationUser>
         string providedPassword)
     {
         Calls++;
-        var result = _inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
-        var after = AfterVerify;
-        AfterVerify = null;
-        after?.Invoke();
-        return result;
+        return _inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
     }
 }

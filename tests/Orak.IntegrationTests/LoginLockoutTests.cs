@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Identity.Domain;
 using Orak.Persistence;
@@ -241,8 +242,7 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
     [InlineData(4, 8)]
     public async Task Login_RightPasswordSentTwiceAtOnce_SignsInAndDoesNotLock(int earlierFailures, int simultaneous)
     {
-        var logs = Directory.CreateTempSubdirectory("orak-test-").FullName;
-        await using var cms = await CmsApp.StartAsync(sql, Path.Combine(logs, "log-.json"));
+        await using var cms = await CmsApp.StartAsync(sql);
 
         for (var round = 0; round < 5; round++)
         {
@@ -266,103 +266,6 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
         var entries = await cms.LoginEntries();
         entries.Count.ShouldBe(5 * simultaneous);
         entries.ShouldAllBe(a => a.Action == "User.LoginSucceeded" && a.ActorUserId == cms.SuperAdminId);
-
-        // Every one was recorded with the stamp check: none ran out of retries.
-        (await ReadLog(logs)).ShouldNotContain("Last login not recorded");
-    }
-
-    // The account is locked by five real failures after the right password has been checked and before the login
-    // is recorded: the hasher is the point between the two.
-    [Theory]
-    [InlineData(0)]
-    [InlineData(2)]
-    public async Task Login_LockedWhileTheRightPasswordIsChecked_IsRefused(int earlierFailures)
-    {
-        var hasher = new CountingHasher();
-        await using var cms = await CmsApp.StartAsync(sql, services: services =>
-            services.AddSingleton<IPasswordHasher<ApplicationUser>>(hasher));
-        await Fail(cms, earlierFailures);
-        hasher.AfterVerify = () => RunNow(() => cms.InScope(async provider =>
-        {
-            var users = provider.GetRequiredService<UserManager<ApplicationUser>>();
-            var user = (await users.FindByIdAsync(cms.SuperAdminId.ToString())).ShouldNotBeNull();
-            for (var i = earlierFailures; i < 5; i++)
-            {
-                (await users.AccessFailedAsync(user)).Succeeded.ShouldBeTrue();
-            }
-        }));
-
-        var response = await SignIn(cms.Client());
-
-        await ShouldBeRefused(cms, response, earlierFailures, LockedOutDetails);
-        var stored = await User(cms, cms.SuperAdminId);
-        stored.LockoutEnd.ShouldNotBeNull().ShouldBeGreaterThan(DateTimeOffset.UtcNow.AddMinutes(14));
-        stored.AccessFailedCount.ShouldBe(0);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(2)]
-    public async Task Login_DeactivatedWhileTheRightPasswordIsChecked_IsRefused(int earlierFailures)
-    {
-        var hasher = new CountingHasher();
-        await using var cms = await CmsApp.StartAsync(sql, services: services =>
-            services.AddSingleton<IPasswordHasher<ApplicationUser>>(hasher));
-        await Fail(cms, earlierFailures);
-        hasher.AfterVerify = () => RunNow(() => cms.InScope(async provider =>
-        {
-            var db = provider.GetRequiredService<OrakDbContext>();
-            var user = await db.Set<ApplicationUser>().SingleAsync(u => u.Id == cms.SuperAdminId, Ct);
-            db.Entry(user).Property(u => u.IsActive).CurrentValue = false;
-            user.ConcurrencyStamp = Guid.NewGuid().ToString();
-            await db.SaveChangesAsync(Ct);
-        }));
-
-        var response = await SignIn(cms.Client());
-
-        await ShouldBeRefused(cms, response, earlierFailures, """{"reason":"inactive"}""");
-    }
-
-    // Every write is made to lose, so the login is completed without one (SECURITY.md §2). The writes that were
-    // rolled back must leave nothing behind.
-    [Fact]
-    public async Task Login_EveryWriteLost_SignsInWithoutRecordingAndAuditsOnce()
-    {
-        var logs = Directory.CreateTempSubdirectory("orak-test-").FullName;
-        var hasher = new CountingHasher();
-        await using var cms = await CmsApp.StartAsync(sql, Path.Combine(logs, "log-.json"), services =>
-            services.AddSingleton<IPasswordHasher<ApplicationUser>>(hasher));
-        await Fail(cms, 2);
-        var checks = 0;
-
-        void ChangeAccount()
-        {
-            // One write in each of the seven attempts that record the login; the eighth does not write.
-            if (++checks > 7)
-            {
-                return;
-            }
-
-            RunNow(() => cms.Query(db => db.Set<ApplicationUser>().ExecuteUpdateAsync(
-                s => s.SetProperty(u => u.ConcurrencyStamp, Guid.NewGuid().ToString()),
-                Ct)));
-            hasher.AfterVerify = ChangeAccount;
-        }
-
-        hasher.AfterVerify = ChangeAccount;
-
-        var response = await SignIn(cms.Client());
-
-        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
-        AuthCookie(response).ShouldNotBeNull();
-        checks.ShouldBe(8);
-        var entries = await cms.LoginEntries();
-        entries.Count.ShouldBe(3);
-        entries.Count(a => a.Action == "User.LoginSucceeded").ShouldBe(1);
-        var user = await User(cms, cms.SuperAdminId);
-        user.LastLoginAt.ShouldBeNull();
-        user.AccessFailedCount.ShouldBe(2);
-        (await ReadLog(logs)).ShouldContain("Last login not recorded");
     }
 
     // The reset of the count and the audit entry are one transaction: when the second fails, neither stays.
@@ -385,10 +288,108 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
         (await cms.LoginEntries()).Count.ShouldBe(2);
     }
 
-    // The hook is synchronous and runs inside a request, which carries the test's synchronization context:
-    // waiting there for work that needs that context would never end. The time limit is a last resort.
-    private static void RunNow(Func<Task> action) =>
-        Task.Run(action, Ct).WaitAsync(TimeSpan.FromSeconds(60), Ct).GetAwaiter().GetResult();
+    // The account is changed immediately before the write that records the login: after every check of it.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public async Task Login_LockedAsItIsRecorded_IsRefused(int earlierFailures)
+    {
+        var hook = new BeforeCommand();
+        await using var cms = await StartWith(hook);
+        await Fail(cms, earlierFailures);
+        hook.Arm(IsLoginWrite, () => cms.InScope(async provider =>
+        {
+            var users = provider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = (await users.FindByIdAsync(cms.SuperAdminId.ToString())).ShouldNotBeNull();
+            for (var i = earlierFailures; i < 5; i++)
+            {
+                (await users.AccessFailedAsync(user)).Succeeded.ShouldBeTrue();
+            }
+        }));
+
+        var response = await SignIn(cms.Client());
+
+        hook.Hits.ShouldBe(1);
+        await ShouldBeRefused(cms, response, earlierFailures, LockedOutDetails);
+        var stored = await User(cms, cms.SuperAdminId);
+        stored.LockoutEnd.ShouldNotBeNull().ShouldBeGreaterThan(DateTimeOffset.UtcNow.AddMinutes(14));
+        stored.AccessFailedCount.ShouldBe(0);
+    }
+
+    // Deactivation is written without a new concurrency stamp, so that nothing but the account's state can stop it.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public async Task Login_DeactivatedAsItIsRecorded_IsRefused(int earlierFailures)
+    {
+        var hook = new BeforeCommand();
+        await using var cms = await StartWith(hook);
+        await Fail(cms, earlierFailures);
+        hook.Arm(IsLoginWrite, () => cms.Query(db => db.Set<ApplicationUser>()
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsActive, false), Ct)));
+
+        var response = await SignIn(cms.Client());
+
+        hook.Hits.ShouldBe(1);
+        await ShouldBeRefused(cms, response, earlierFailures, """{"reason":"inactive"}""");
+        (await User(cms, cms.SuperAdminId)).AccessFailedCount.ShouldBe(earlierFailures);
+    }
+
+    // Another write of the account, which changes neither its lock nor its state, does not stop the login.
+    [Fact]
+    public async Task Login_AccountOnlyRewrittenAsItIsRecorded_SignsIn()
+    {
+        var hook = new BeforeCommand();
+        await using var cms = await StartWith(hook);
+        await Fail(cms, 2);
+        hook.Arm(IsLoginWrite, () => cms.Query(db => db.Set<ApplicationUser>()
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.ConcurrencyStamp, Guid.NewGuid().ToString()), Ct)));
+
+        var response = await SignIn(cms.Client());
+
+        hook.Hits.ShouldBe(1);
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        AuthCookie(response).ShouldNotBeNull();
+        var user = await User(cms, cms.SuperAdminId);
+        user.AccessFailedCount.ShouldBe(0);
+        user.LastLoginAt.ShouldNotBeNull();
+        (await cms.LoginEntries()).Count(a => a.Action == "User.LoginSucceeded").ShouldBe(1);
+    }
+
+    // The hash is rewritten with the current cost at sign-in; losing that write to another must not fail the login.
+    [Fact]
+    public async Task Login_PasswordRehashLostToAnotherWrite_SignsIn()
+    {
+        var hook = new BeforeCommand();
+        await using var cms = await StartWith(hook);
+        var weak = new PasswordHasher<ApplicationUser>(
+            Options.Create(new PasswordHasherOptions { IterationCount = 1000 }));
+        var user = await User(cms, cms.SuperAdminId);
+        var hash = weak.HashPassword(user, Password);
+        await cms.Query(db => db.Set<ApplicationUser>()
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.PasswordHash, hash), Ct));
+        hook.Arm(
+            sql => sql.Contains("UPDATE", StringComparison.Ordinal)
+                && sql.Contains("[PasswordHash]", StringComparison.Ordinal),
+            () => cms.Query(db => db.Set<ApplicationUser>()
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.ConcurrencyStamp, Guid.NewGuid().ToString()), Ct)));
+
+        var response = await SignIn(cms.Client());
+
+        hook.Hits.ShouldBe(1);
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        var stored = await User(cms, cms.SuperAdminId);
+        stored.PasswordHash.ShouldBe(hash);
+        stored.LastLoginAt.ShouldNotBeNull();
+    }
+
+    private Task<CmsApp> StartWith(BeforeCommand hook) => CmsApp.StartAsync(sql, services: services =>
+        services.ConfigureDbContext<OrakDbContext>(options => options.AddInterceptors(hook)));
+
+    // The statement that records a successful login.
+    private static bool IsLoginWrite(string commandText) =>
+        commandText.Contains("UPDATE", StringComparison.Ordinal)
+        && commandText.Contains("[LastLoginAt]", StringComparison.Ordinal);
 
     private static async Task ShouldBeRefused(
         CmsApp cms,

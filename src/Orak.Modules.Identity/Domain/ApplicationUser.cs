@@ -35,8 +35,6 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
     /// <summary>Stands in where the password hasher needs a user and there is none. Never persisted.</summary>
     internal static ApplicationUser Nobody() => new();
 
-    internal void RecordLogin(DateTimeOffset at) => LastLoginAt = at;
-
     /// <param name="mobile">Already normalized to <c>09xxxxxxxxx</c>.</param>
     /// <param name="displayName">Already normalized.</param>
     internal static ApplicationUser CreateSuperAdmin(string mobile, string displayName) => new()
