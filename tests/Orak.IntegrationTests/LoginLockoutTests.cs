@@ -241,7 +241,8 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
     [InlineData(4, 8)]
     public async Task Login_RightPasswordSentTwiceAtOnce_SignsInAndDoesNotLock(int earlierFailures, int simultaneous)
     {
-        await using var cms = await CmsApp.StartAsync(sql);
+        var logs = Directory.CreateTempSubdirectory("orak-test-").FullName;
+        await using var cms = await CmsApp.StartAsync(sql, Path.Combine(logs, "log-.json"));
 
         for (var round = 0; round < 5; round++)
         {
@@ -265,6 +266,9 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
         var entries = await cms.LoginEntries();
         entries.Count.ShouldBe(5 * simultaneous);
         entries.ShouldAllBe(a => a.Action == "User.LoginSucceeded" && a.ActorUserId == cms.SuperAdminId);
+
+        // Every one was recorded with the stamp check: none ran out of retries.
+        (await ReadLog(logs)).ShouldNotContain("Last login not recorded");
     }
 
     // The account is locked by five real failures after the right password has been checked and before the login
