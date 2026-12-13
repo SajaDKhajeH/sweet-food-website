@@ -95,6 +95,19 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
     }
 
     [Fact]
+    public async Task Login_WhileAnotherAccountIsLocked_RightPasswordSignsIn()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var editor = await cms.CreateUser("09120000001", Roles.TenantEditor);
+
+        await Fail(cms, 5);
+        var response = await SignIn(cms.Client(), "09120000001");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        (await User(cms, editor)).LockoutEnd.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Login_AfterTheLockEnded_RightPasswordSignsIn()
     {
         await using var cms = await CmsApp.StartAsync(sql);
@@ -208,6 +221,35 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
         entries.Count.ShouldBe(earlierFailures + 8);
         entries.Count(a => a.Action == "User.LoginSucceeded")
             .ShouldBe(responses.Count(r => r.StatusCode == HttpStatusCode.Redirect));
+    }
+
+    // A double submit. One of the two requests may be refused, but the other signs in and no lock follows.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public async Task Login_RightPasswordSentTwiceAtOnce_SignsInAndDoesNotLock(int earlierFailures)
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var attempts = 0;
+
+        for (var round = 0; round < 5; round++)
+        {
+            await cms.Query(db => db.Set<ApplicationUser>()
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.AccessFailedCount, earlierFailures), Ct));
+            var posts = new[] { await PrepareSignIn(cms.Client()), await PrepareSignIn(cms.Client()) };
+
+            var responses = await Task.WhenAll(posts.Select(post => Task.Run(post, Ct)));
+            attempts += posts.Length;
+
+            var signedIn = responses.Count(r => r.StatusCode == HttpStatusCode.Redirect);
+            responses.Count(r => r.StatusCode == HttpStatusCode.OK).ShouldBe(2 - signedIn);
+            signedIn.ShouldBeGreaterThanOrEqualTo(earlierFailures == 0 ? 2 : 1);
+            var user = await User(cms, cms.SuperAdminId);
+            user.LockoutEnd.ShouldBeNull();
+        }
+
+        (await cms.LoginEntries()).Count.ShouldBe(attempts);
     }
 
     // The logger may still hold the file for a moment after requests that were answered together.
