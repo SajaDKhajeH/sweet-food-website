@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -53,61 +54,100 @@ public sealed class LoginService(
             return await FailAsync(null, UnknownAccount, ct);
         }
 
-        if (await users.IsLockedOutAsync(user))
-        {
-            // Nothing is verified, but it costs the same, so that timing does not reveal the lock.
-            users.PasswordHasher.HashPassword(ApplicationUser.Nobody(), password);
-            return await FailAsync(user.Id, LockedOut, ct);
-        }
-
-        // Failures are counted below: the check would not notice a count lost to a request made meanwhile.
-        var check = await signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: false);
-        if (!check.Succeeded)
-        {
-            await CountFailureAsync(user, ct);
-            return await FailAsync(user.Id, WrongPassword, ct);
-        }
-
-        if (!user.IsActive)
-        {
-            return await FailAsync(user.Id, Inactive, ct);
-        }
-
         var now = timeProvider.GetUtcNow();
+        var entry = db.Entry(user);
+        var anonymous = signInManager.Context.User;
+        ClaimsPrincipal principal;
+
+        // Repeated only for a right password, when another request wrote the account before the login was recorded.
+        for (var attempt = 1; ; attempt++)
+        {
+            if (entry.State != EntityState.Unchanged)
+            {
+                await entry.ReloadAsync(ct);
+            }
+
+            if (await users.IsLockedOutAsync(user))
+            {
+                // Nothing is verified, but it costs the same, so that timing does not reveal the lock.
+                users.PasswordHasher.HashPassword(ApplicationUser.Nobody(), password);
+                return await FailAsync(user.Id, LockedOut, ct);
+            }
+
+            // Not the sign-in manager's check: it also answers "failed" for a right password when it cannot reset
+            // the count, and that must not count as a failure.
+            if (!await users.CheckPasswordAsync(user, password))
+            {
+                await CountFailureAsync(user, ct);
+                return await FailAsync(user.Id, WrongPassword, ct);
+            }
+
+            if (!user.IsActive)
+            {
+                return await FailAsync(user.Id, Inactive, ct);
+            }
+
+            // The request is now this user's, so the audit entry and the row stamps name them as the actor.
+            principal = await signInManager.CreateUserPrincipalAsync(user);
+            signInManager.Context.User = principal;
+
+            // Past the bound the account is left as it is, so that there is nothing more to lose a write to.
+            if (await TryRecordSignInAsync(user, now, attempt <= SaveAttempts, ct))
+            {
+                break;
+            }
+
+            signInManager.Context.User = anonymous;
+        }
+
+        // Only now, so that no session is issued to an account found locked or inactive.
         var properties = new AuthenticationProperties { IsPersistent = rememberMe };
         SessionCookie.StampSignIn(properties, now);
         await signInManager.SignInAsync(user, properties);
 
-        // The request is now this user's, so the audit entry and the row stamps name them as the actor.
-        var principal = await signInManager.CreateUserPrincipalAsync(user);
-        signInManager.Context.User = principal;
-
-        audit.Record(new AuditEntry("User.LoginSucceeded", nameof(ApplicationUser), user.Id));
-        await SaveSignInAsync(user, now, ct);
-
         return Result.Success(principal.IsInRole(Roles.SuperAdmin) ? "/platform" : "/");
     }
 
-    // Other attempts on the account may write it meanwhile, which fails this save as a whole. The session has
-    // been issued by now, so the audit entry must be stored, with the time of the login if that can be.
-    private async Task SaveSignInAsync(ApplicationUser user, DateTimeOffset at, CancellationToken ct)
+    // The account is written only if nothing has written it since it was read, so a lock made meanwhile cannot be
+    // missed. The audit entry is staged after that write and commits with it.
+    private async Task<bool> TryRecordSignInAsync(
+        ApplicationUser user,
+        DateTimeOffset at,
+        bool onAccount,
+        CancellationToken ct)
     {
-        for (var attempt = 1; attempt <= SaveAttempts; attempt++)
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        if (onAccount)
         {
+            // A new stamp, so that a failure being counted from the old count is counted again from zero.
+            if (user.AccessFailedCount != 0)
+            {
+                user.AccessFailedCount = 0;
+                user.ConcurrencyStamp = Guid.NewGuid().ToString();
+            }
+
             user.RecordLogin(at);
+
+            // Written even when the time is the stored one: the write is what checks the stamp.
+            db.Entry(user).Property(u => u.LastLoginAt).IsModified = true;
             try
             {
                 await db.SaveChangesAsync(ct);
-                return;
             }
             catch (DbUpdateConcurrencyException)
             {
-                await db.Entry(user).ReloadAsync(ct);
+                return false;
             }
         }
+        else
+        {
+            logger.LogWarning("Last login not recorded for user {UserId}", user.Id);
+        }
 
-        logger.LogWarning("Last login not recorded for user {UserId}", user.Id);
+        audit.Record(new AuditEntry("User.LoginSucceeded", nameof(ApplicationUser), user.Id));
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return true;
     }
 
     // Saves at once, so it comes before the audit entry is staged. Leaves the account as stored in every case:

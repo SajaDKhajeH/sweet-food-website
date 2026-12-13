@@ -107,6 +107,12 @@ internal sealed class CmsApp(WebApplicationFactory<CmsHost> app, FakeTimeProvide
         (await users.UpdateSecurityStampAsync(user)).Succeeded.ShouldBeTrue();
     }
 
+    public async Task InScope(Func<IServiceProvider, Task> action)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        await action(scope.ServiceProvider);
+    }
+
     public async Task<T> Query<T>(Func<OrakDbContext, Task<T>> query)
     {
         await using var scope = app.Services.CreateAsyncScope();

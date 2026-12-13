@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Identity.Domain;
+using Orak.Persistence;
 using Orak.SharedKernel.Security;
 using static Orak.IntegrationTests.Infrastructure.LoginForm;
 
@@ -199,8 +200,9 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
         log.ShouldNotContain("Failed login not counted");
     }
 
-    // The right password among wrong ones, as when a user signs in while someone else is guessing. Whether it
-    // signs in then depends on the order of the writes, so that is not asserted; no request may fail.
+    // The right password among wrong ones, as when a user signs in while someone else is guessing. With earlier
+    // failures the account may be locked before a right one is recorded, so which of those sign in depends on the
+    // order of the writes. No request may fail, and a right password is never counted.
     [Theory]
     [InlineData(0)]
     [InlineData(2)]
@@ -221,35 +223,121 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
         entries.Count.ShouldBe(earlierFailures + 8);
         entries.Count(a => a.Action == "User.LoginSucceeded")
             .ShouldBe(responses.Count(r => r.StatusCode == HttpStatusCode.Redirect));
+        entries.Count(a => a.DetailsJson == WrongPasswordDetails).ShouldBeLessThanOrEqualTo(earlierFailures + 4);
+
+        // Four failures do not reach the limit, so without earlier ones every right password signs in.
+        if (earlierFailures == 0)
+        {
+            responses.Count(r => r.StatusCode == HttpStatusCode.Redirect).ShouldBe(4);
+        }
     }
 
-    // A double submit. One of the two requests may be refused, but the other signs in and no lock follows.
+    // A double submit, or several. Every one carries the right password, so none may be refused or counted.
     [Theory]
-    [InlineData(0)]
-    [InlineData(2)]
-    [InlineData(4)]
-    public async Task Login_RightPasswordSentTwiceAtOnce_SignsInAndDoesNotLock(int earlierFailures)
+    [InlineData(0, 2)]
+    [InlineData(2, 2)]
+    [InlineData(4, 2)]
+    [InlineData(2, 8)]
+    [InlineData(4, 8)]
+    public async Task Login_RightPasswordSentTwiceAtOnce_SignsInAndDoesNotLock(int earlierFailures, int simultaneous)
     {
         await using var cms = await CmsApp.StartAsync(sql);
-        var attempts = 0;
 
         for (var round = 0; round < 5; round++)
         {
             await cms.Query(db => db.Set<ApplicationUser>()
                 .ExecuteUpdateAsync(s => s.SetProperty(u => u.AccessFailedCount, earlierFailures), Ct));
-            var posts = new[] { await PrepareSignIn(cms.Client()), await PrepareSignIn(cms.Client()) };
+            var posts = new List<Func<Task<HttpResponseMessage>>>();
+            for (var i = 0; i < simultaneous; i++)
+            {
+                posts.Add(await PrepareSignIn(cms.Client()));
+            }
 
             var responses = await Task.WhenAll(posts.Select(post => Task.Run(post, Ct)));
-            attempts += posts.Length;
 
-            var signedIn = responses.Count(r => r.StatusCode == HttpStatusCode.Redirect);
-            responses.Count(r => r.StatusCode == HttpStatusCode.OK).ShouldBe(2 - signedIn);
-            signedIn.ShouldBeGreaterThanOrEqualTo(earlierFailures == 0 ? 2 : 1);
+            responses.ShouldAllBe(r => r.StatusCode == HttpStatusCode.Redirect);
+            responses.ShouldAllBe(r => AuthCookie(r) != null);
             var user = await User(cms, cms.SuperAdminId);
+            user.AccessFailedCount.ShouldBe(0);
             user.LockoutEnd.ShouldBeNull();
         }
 
-        (await cms.LoginEntries()).Count.ShouldBe(attempts);
+        var entries = await cms.LoginEntries();
+        entries.Count.ShouldBe(5 * simultaneous);
+        entries.ShouldAllBe(a => a.Action == "User.LoginSucceeded" && a.ActorUserId == cms.SuperAdminId);
+    }
+
+    // The account is locked by five real failures after the right password has been checked and before the login
+    // is recorded: the hasher is the point between the two.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public async Task Login_LockedWhileTheRightPasswordIsChecked_IsRefused(int earlierFailures)
+    {
+        var hasher = new CountingHasher();
+        await using var cms = await CmsApp.StartAsync(sql, services: services =>
+            services.AddSingleton<IPasswordHasher<ApplicationUser>>(hasher));
+        await Fail(cms, earlierFailures);
+        hasher.AfterVerify = () => RunNow(() => cms.InScope(async provider =>
+        {
+            var users = provider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = (await users.FindByIdAsync(cms.SuperAdminId.ToString())).ShouldNotBeNull();
+            for (var i = earlierFailures; i < 5; i++)
+            {
+                (await users.AccessFailedAsync(user)).Succeeded.ShouldBeTrue();
+            }
+        }));
+
+        var response = await SignIn(cms.Client());
+
+        await ShouldBeRefused(cms, response, earlierFailures, LockedOutDetails);
+        var stored = await User(cms, cms.SuperAdminId);
+        stored.LockoutEnd.ShouldNotBeNull().ShouldBeGreaterThan(DateTimeOffset.UtcNow.AddMinutes(14));
+        stored.AccessFailedCount.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public async Task Login_DeactivatedWhileTheRightPasswordIsChecked_IsRefused(int earlierFailures)
+    {
+        var hasher = new CountingHasher();
+        await using var cms = await CmsApp.StartAsync(sql, services: services =>
+            services.AddSingleton<IPasswordHasher<ApplicationUser>>(hasher));
+        await Fail(cms, earlierFailures);
+        hasher.AfterVerify = () => RunNow(() => cms.InScope(async provider =>
+        {
+            var db = provider.GetRequiredService<OrakDbContext>();
+            var user = await db.Set<ApplicationUser>().SingleAsync(u => u.Id == cms.SuperAdminId, Ct);
+            db.Entry(user).Property(u => u.IsActive).CurrentValue = false;
+            user.ConcurrencyStamp = Guid.NewGuid().ToString();
+            await db.SaveChangesAsync(Ct);
+        }));
+
+        var response = await SignIn(cms.Client());
+
+        await ShouldBeRefused(cms, response, earlierFailures, """{"reason":"inactive"}""");
+    }
+
+    // The hook is synchronous and runs inside a request, which carries the test's synchronization context:
+    // waiting there for work that needs that context would never end. The time limit is a last resort.
+    private static void RunNow(Func<Task> action) =>
+        Task.Run(action, Ct).WaitAsync(TimeSpan.FromSeconds(60), Ct).GetAwaiter().GetResult();
+
+    private static async Task ShouldBeRefused(
+        CmsApp cms,
+        HttpResponseMessage response,
+        int earlierFailures,
+        string details)
+    {
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        AuthCookie(response).ShouldBeNull();
+        (await response.Content.ReadAsStringAsync(Ct)).ShouldContain(InvalidMessage);
+        var entries = await cms.LoginEntries();
+        entries.Count.ShouldBe(earlierFailures + 1);
+        entries.ShouldAllBe(a => a.Action == "User.LoginFailed" && a.ActorUserId == null);
+        entries.Count(a => a.DetailsJson == details).ShouldBe(1);
+        (await User(cms, cms.SuperAdminId)).LastLoginAt.ShouldBeNull();
     }
 
     // The logger may still hold the file for a moment after requests that were answered together.
