@@ -32,9 +32,6 @@ public sealed class LoginService(
     private const string Inactive = "inactive";
     private const string LockedOut = "locked_out";
 
-    // A count is lost only to another write of the account, and the limit is reached after a few of those.
-    private const int CountAttempts = IdentityModuleRegistration.MaxFailedAccessAttempts + 2;
-
     /// <param name="mobile">As typed; any accepted spelling of the number.</param>
     /// <param name="password">Exactly as typed, which is how it was hashed.</param>
     /// <returns>The path a user of this role starts at.</returns>
@@ -67,7 +64,7 @@ public sealed class LoginService(
         // count, and that must not count as a failure.
         if (!await users.CheckPasswordAsync(user, password))
         {
-            await CountFailureAsync(user, ct);
+            await FailedPasswordCounter.CountAsync(db, users, user, logger, ct);
             return await FailAsync(user.Id, WrongPassword, ct);
         }
 
@@ -97,7 +94,7 @@ public sealed class LoginService(
         SessionCookie.StampSignIn(properties, now);
         await signInManager.SignInAsync(user, properties);
 
-        return Result.Success(principal.IsInRole(Roles.SuperAdmin) ? "/platform" : "/");
+        return Result.Success(StartPage.For(principal));
     }
 
     // One statement both checks the account and writes it, so a lock or deactivation cannot slip between the two.
@@ -136,38 +133,6 @@ public sealed class LoginService(
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return true;
-    }
-
-    // Saves at once, so it comes before the audit entry is staged. Leaves the account as stored in every case:
-    // an out-of-date one would make the save of that entry fail.
-    private async Task CountFailureAsync(ApplicationUser user, CancellationToken ct)
-    {
-        var entry = db.Entry(user);
-        for (var attempt = 1; attempt <= CountAttempts; attempt++)
-        {
-            // An update that lost to another request's leaves the account modified and out of date.
-            if (entry.State != EntityState.Unchanged)
-            {
-                await entry.ReloadAsync(ct);
-                if (await users.IsLockedOutAsync(user))
-                {
-                    return;
-                }
-            }
-
-            if ((await users.AccessFailedAsync(user)).Succeeded)
-            {
-                if (await users.IsLockedOutAsync(user))
-                {
-                    logger.LogWarning("Account locked for user {UserId}", user.Id);
-                }
-
-                return;
-            }
-        }
-
-        await entry.ReloadAsync(ct);
-        logger.LogWarning("Failed login not counted for user {UserId}", user.Id);
     }
 
     private async Task<Result<string>> FailAsync(Guid? userId, string reason, CancellationToken ct)

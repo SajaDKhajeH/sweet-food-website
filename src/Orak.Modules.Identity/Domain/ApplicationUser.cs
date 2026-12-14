@@ -22,6 +22,12 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
 
     public bool IsActive { get; private set; }
 
+    /// <summary>
+    /// The password is a temporary one: the CMS allows nothing but changing it (F-IDN-04). Whoever sets this must
+    /// also change the security stamp, so that sessions already open are ended.
+    /// </summary>
+    public bool MustChangePassword { get; private set; }
+
     public DateTimeOffset? LastLoginAt { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
@@ -31,6 +37,8 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
     public DateTimeOffset? UpdatedAt { get; private set; }
 
     public Guid? UpdatedBy { get; private set; }
+
+    internal void CompletePasswordChange() => MustChangePassword = false;
 
     /// <summary>Stands in where the password hasher needs a user and there is none. Never persisted.</summary>
     internal static ApplicationUser Nobody() => new();

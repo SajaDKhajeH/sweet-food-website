@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Orak.SharedKernel.Results;
 
 namespace Orak.Modules.Identity.Services;
@@ -23,6 +24,33 @@ internal static class IdentityErrors
     public static readonly Error PasswordMatchesIdentity =
         new Error("identity.password.matches_identity", "Identity.Password.MatchesIdentity");
 
+    public static readonly Error PasswordSameAsTemporary =
+        new Error("identity.password.same_as_temporary", "Identity.Password.SameAsTemporary");
+
+    public static readonly Error PasswordCurrentWrong =
+        new Error("identity.password.current_wrong", "Identity.Password.CurrentWrong");
+
+    public static readonly Error PasswordChangeRefused =
+        new Error("identity.password.change_refused", "Identity.Password.ChangeRefused");
+
+    public static readonly Error PasswordChangeFailed =
+        new Error("identity.password.change_failed", "Identity.Password.ChangeFailed");
+
     // The one answer to every failed login, so that it says nothing about the account.
     public static readonly Error LoginInvalid = new Error("identity.login.invalid", "Identity.Login.Invalid");
+
+    /// <summary>The first error of a failed Identity operation, or <paramref name="otherwise"/> if it has no own one.</summary>
+    public static Error From(IdentityResult result, Error otherwise) => result.Errors.First().Code switch
+    {
+        nameof(IdentityErrorDescriber.DuplicateUserName) => MobileTaken,
+        nameof(IdentityErrorDescriber.InvalidUserName) => MobileInvalid,
+        nameof(IdentityErrorDescriber.PasswordMismatch) => PasswordCurrentWrong,
+        nameof(IdentityErrorDescriber.PasswordTooShort) or
+        nameof(IdentityErrorDescriber.PasswordRequiresUniqueChars) => PasswordTooShort,
+        var code when code == MobileInvalid.Code => MobileInvalid,
+        var code when code == PasswordTooLong.Code => PasswordTooLong,
+        var code when code == PasswordTooCommon.Code => PasswordTooCommon,
+        var code when code == PasswordMatchesIdentity.Code => PasswordMatchesIdentity,
+        _ => otherwise,
+    };
 }

@@ -57,9 +57,12 @@ if (!string.IsNullOrWhiteSpace(storageRoot))
 // Secure is added here: AntiforgeryOptions would instead refuse every request that arrives as plain HTTP.
 app.UseCookiePolicy(new CookiePolicyOptions { Secure = CookieSecurePolicy.Always });
 app.UseAuthentication();
+app.UseMiddleware<PasswordChangeGate>();
 app.UseAuthorization();
 app.UseAntiforgery();
-app.MapStaticAssets();
+
+// The pages the gate allows need their style sheets and scripts.
+app.MapStaticAssets().WithMetadata(new AllowBeforePasswordChangeAttribute());
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 // POST only, and the token is checked here: an endpoint without form parameters gets no automatic check.
@@ -76,7 +79,7 @@ app.MapPost("/account/logout", async (HttpContext context, IAntiforgery antiforg
 
     await context.SignOutAsync(IdentityConstants.ApplicationScheme);
     return Results.LocalRedirect("/account/login");
-});
+}).WithMetadata(new AllowBeforePasswordChangeAttribute());
 
 await app.RunAsync();
 return 0;
