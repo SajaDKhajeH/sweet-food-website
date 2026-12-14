@@ -104,6 +104,8 @@ Platform (provisioning) needs to seed pages/menus: it depends on an `IVerticalTe
 
 Modules write audit entries through `IAuditService`, an interface in SharedKernel implemented by Platform and resolved via DI, so no module references Platform for auditing.
 
+In the same way Identity and the CMS host look a tenant up through `ITenantDirectory`, an interface in SharedKernel implemented by Platform.
+
 ## 4. Request pipelines
 
 **Public (`Orak.Web.Public`)** — ordered middleware:
