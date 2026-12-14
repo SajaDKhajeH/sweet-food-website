@@ -89,3 +89,17 @@ h1, h2, h3, h4 {
 .login__error {
   color: #b00020;
 }
+
+.login__logout {
+  margin-block-start: 1rem;
+  text-align: center;
+}
+
+.login__link {
+  font: inherit;
+  color: #3f51b5;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}

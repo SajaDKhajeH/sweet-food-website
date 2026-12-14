@@ -45,7 +45,7 @@ public sealed class SuperAdminCreator(
 
         if (!result.Succeeded)
         {
-            return Result.Failure<Guid>(ToError(result));
+            return Result.Failure<Guid>(IdentityErrors.From(result, IdentityErrors.CreateFailed));
         }
 
         // No name or mobile: the id is enough to find the account.
@@ -60,17 +60,4 @@ public sealed class SuperAdminCreator(
         logger.LogInformation("SuperAdmin {UserId} created", user.Id);
         return Result.Success(user.Id);
     }
-
-    private static Error ToError(IdentityResult result) => result.Errors.First().Code switch
-    {
-        nameof(IdentityErrorDescriber.DuplicateUserName) => IdentityErrors.MobileTaken,
-        nameof(IdentityErrorDescriber.InvalidUserName) => IdentityErrors.MobileInvalid,
-        nameof(IdentityErrorDescriber.PasswordTooShort) or
-        nameof(IdentityErrorDescriber.PasswordRequiresUniqueChars) => IdentityErrors.PasswordTooShort,
-        var code when code == IdentityErrors.MobileInvalid.Code => IdentityErrors.MobileInvalid,
-        var code when code == IdentityErrors.PasswordTooLong.Code => IdentityErrors.PasswordTooLong,
-        var code when code == IdentityErrors.PasswordTooCommon.Code => IdentityErrors.PasswordTooCommon,
-        var code when code == IdentityErrors.PasswordMatchesIdentity.Code => IdentityErrors.PasswordMatchesIdentity,
-        _ => IdentityErrors.CreateFailed,
-    };
 }

@@ -42,4 +42,15 @@
   <data name="Cms.Logout.Submit" xml:space="preserve"><value>خروج</value></data>
   <data name="Cms.Platform.Title" xml:space="preserve"><value>مدیریت سامانه</value></data>
   <data name="Cms.Access.Denied" xml:space="preserve"><value>به این بخش دسترسی ندارید.</value></data>
+  <data name="Identity.Password.SameAsTemporary" xml:space="preserve"><value>گذرواژه جدید باید با گذرواژه موقت متفاوت باشد.</value></data>
+  <data name="Identity.Password.CurrentWrong" xml:space="preserve"><value>گذرواژه فعلی نادرست است.</value></data>
+  <data name="Identity.Password.ChangeRefused" xml:space="preserve"><value>تغییر گذرواژه با این نشست ممکن نیست. خارج شوید و دوباره وارد شوید.</value></data>
+  <data name="Identity.Password.ChangeFailed" xml:space="preserve"><value>تغییر گذرواژه انجام نشد. لطفاً دوباره تلاش کنید.</value></data>
+  <data name="Cms.ChangePassword.Title" xml:space="preserve"><value>تغییر گذرواژه</value></data>
+  <data name="Cms.ChangePassword.Intro" xml:space="preserve"><value>گذرواژه شما موقت است. برای ادامه، گذرواژه‌ای تازه انتخاب کنید.</value></data>
+  <data name="Cms.ChangePassword.Current" xml:space="preserve"><value>گذرواژه فعلی (موقت)</value></data>
+  <data name="Cms.ChangePassword.New" xml:space="preserve"><value>گذرواژه جدید</value></data>
+  <data name="Cms.ChangePassword.Repeat" xml:space="preserve"><value>تکرار گذرواژه جدید</value></data>
+  <data name="Cms.ChangePassword.Submit" xml:space="preserve"><value>ثبت گذرواژه جدید</value></data>
+  <data name="Cms.ChangePassword.RepeatMismatch" xml:space="preserve"><value>گذرواژه جدید و تکرار آن یکسان نیستند.</value></data>
 </root>

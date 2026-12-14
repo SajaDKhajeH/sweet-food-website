@@ -56,8 +56,8 @@ Transitions: `Trialing → Active | Expired | Cancelled`; `Active → PastDue | 
 
 ### 3.2 Identity module
 
-**ApplicationUser [U]** (extends `IdentityUser<Guid>`) — `TenantId?` (null only for `SuperAdmin`), `UserName` = normalized mobile `09xxxxxxxxx` (A-06), `Email?`, `DisplayName`, `IsActive`, `LastLoginAt?`.
-Rules: a user belongs to exactly one tenant (A-05). A tenant has ≥1 active `TenantOwner` at all times (cannot delete/demote the last one). `TenantEditor` cannot manage users, domains, subscription, or settings marked owner-only (see [SECURITY.md](SECURITY.md) §Authorization matrix).
+**ApplicationUser [U]** (extends `IdentityUser<Guid>`) — `TenantId?` (null only for `SuperAdmin`), `UserName` = normalized mobile `09xxxxxxxxx` (A-06), `Email?`, `DisplayName`, `IsActive`, `MustChangePassword`, `LastLoginAt?`.
+Rules: `MustChangePassword` marks a temporary password: until the user replaces it, the CMS allows nothing else ([SECURITY.md](SECURITY.md) §2), and whoever sets it also changes the security stamp. A user belongs to exactly one tenant (A-05). A tenant has ≥1 active `TenantOwner` at all times (cannot delete/demote the last one). `TenantEditor` cannot manage users, domains, subscription, or settings marked owner-only (see [SECURITY.md](SECURITY.md) §Authorization matrix).
 **ApplicationRole** (`IdentityRole<Guid>`) — the three roles above, seeded.
 
 ### 3.3 Content module (core CMS)

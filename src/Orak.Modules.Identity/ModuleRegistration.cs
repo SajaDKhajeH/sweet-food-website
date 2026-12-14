@@ -63,11 +63,14 @@ public static class IdentityModuleRegistration
     public static IServiceCollection AddIdentitySignIn(this IServiceCollection services)
     {
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
-        new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services).AddSignInManager();
+        new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services)
+            .AddSignInManager()
+            .AddClaimsPrincipalFactory<ApplicationUserClaimsPrincipalFactory>();
 
         services.AddHttpContextAccessor();
         services.Replace(ServiceDescriptor.Scoped<ICurrentUser, HttpCurrentUser>());
         services.AddScoped<LoginService>();
+        services.AddScoped<PasswordChangeService>();
 
         services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
             .Configure<TimeProvider>((options, timeProvider) => options.TimeProvider = timeProvider);
