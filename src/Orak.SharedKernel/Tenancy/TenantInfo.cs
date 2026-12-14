@@ -1,3 +1,4 @@
 namespace Orak.SharedKernel.Tenancy;
 
-public sealed record TenantInfo(Guid Id, string Slug, Vertical Vertical, TenantStatus Status, string ThemeId);
+/// <param name="ThemeId">Null until site settings hold a theme (F-CNT-01).</param>
+public sealed record TenantInfo(Guid Id, string Slug, Vertical Vertical, TenantStatus Status, string? ThemeId);

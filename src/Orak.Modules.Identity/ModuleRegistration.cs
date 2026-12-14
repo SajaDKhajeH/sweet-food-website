@@ -23,6 +23,9 @@ public static class IdentityModuleRegistration
 
     internal static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
+    // How long a deactivation or suspension may take to end an open session (SECURITY.md §2).
+    internal static readonly TimeSpan SessionCheckInterval = TimeSpan.FromMinutes(5);
+
     // OWASP Password Storage Cheat Sheet, PBKDF2-HMAC-SHA512 (SECURITY.md §2).
     internal const int PasswordHashIterations = 220_000;
 
@@ -64,17 +67,20 @@ public static class IdentityModuleRegistration
     {
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services)
-            .AddSignInManager()
+            .AddSignInManager<OrakSignInManager>()
             .AddClaimsPrincipalFactory<ApplicationUserClaimsPrincipalFactory>();
 
         services.AddHttpContextAccessor();
+        services.AddScoped<CircuitUser>();
         services.Replace(ServiceDescriptor.Scoped<ICurrentUser, HttpCurrentUser>());
+        services.AddScoped<CircuitSession>();
         services.AddScoped<LoginService>();
         services.AddScoped<PasswordChangeService>();
 
         services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
             .Configure<TimeProvider>((options, timeProvider) => options.TimeProvider = timeProvider);
         services.ConfigureApplicationCookie(SessionCookie.Configure);
+        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = SessionCheckInterval);
         return services;
     }
 }

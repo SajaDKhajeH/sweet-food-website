@@ -14,7 +14,10 @@ internal static class SessionCookie
 {
     public const string Name = "__Host-orak.auth";
 
-    /// <summary>Authentication property holding the sign-in instant; renewals carry it over unchanged.</summary>
+    /// <summary>
+    /// Authentication property holding the sign-in instant; renewals carry it over unchanged. Also the type of the
+    /// claim that hands it to a Blazor circuit, which sees the principal only.
+    /// </summary>
     public const string SignedInAtKey = "orak.signedInAt";
 
     public static readonly TimeSpan IdleLifetime = TimeSpan.FromHours(8);
@@ -72,5 +75,11 @@ internal static class SessionCookie
         }
 
         await SecurityStampValidator.ValidatePrincipalAsync(context);
+
+        // After the stamp check, which may have replaced the principal. A rejected one is null.
+        if (context.Principal?.Identity is ClaimsIdentity identity && !identity.HasClaim(c => c.Type == SignedInAtKey))
+        {
+            identity.AddClaim(new Claim(SignedInAtKey, signedInAt.ToString("O", CultureInfo.InvariantCulture)));
+        }
     }
 }

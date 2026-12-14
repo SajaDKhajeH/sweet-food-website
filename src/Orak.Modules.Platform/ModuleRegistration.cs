@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Auditing;
+using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Platform;
 
@@ -13,6 +14,7 @@ public static class PlatformModuleRegistration
     public static IServiceCollection AddPlatformModule(this IServiceCollection services)
     {
         services.AddScoped<IAuditService, AuditService>();
+        services.AddScoped<ITenantDirectory, TenantDirectory>();
         return services;
     }
 }
