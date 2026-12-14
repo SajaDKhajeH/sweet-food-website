@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
@@ -10,6 +11,7 @@ using Orak.Modules.Identity.Services;
 using Orak.Modules.Platform.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Security;
+using Orak.Web.Cms;
 using static Orak.IntegrationTests.Infrastructure.LoginForm;
 
 namespace Orak.IntegrationTests;
@@ -72,6 +74,12 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
     [InlineData(Roles.TenantOwner, "/")]
     [InlineData(Roles.TenantEditor, "/no-such-page")]
     [InlineData(Roles.TenantEditor, "/account/login")]
+    [InlineData(Roles.SuperAdmin, "/PLATFORM")]
+    [InlineData(Roles.SuperAdmin, "/platform/")]
+    [InlineData(Roles.SuperAdmin, "https://localhost//platform")]
+    [InlineData(Roles.TenantOwner, "/Account/Login")]
+    [InlineData(Roles.TenantOwner, "/account/change-password-other")]
+    [InlineData(Roles.TenantOwner, "/healthz")]
     public async Task Get_FlaggedUser_IsRedirectedToTheChangePage(string role, string path)
     {
         await using var cms = await CmsApp.StartAsync(sql);
@@ -94,6 +102,16 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
     [InlineData("GET", "/_blazor/initializers")]
     [InlineData("POST", "/")]
     [InlineData("POST", "/account/login")]
+    [InlineData("GET", "/_BLAZOR/negotiate")]
+    [InlineData("HEAD", "/_blazor")]
+    [InlineData("POST", "/_blazor/disconnect")]
+    [InlineData("POST", "/_Blazor/negotiate/?negotiateVersion=1")]
+    [InlineData("POST", "https://localhost//_blazor/negotiate?negotiateVersion=1")]
+    [InlineData("OPTIONS", "/")]
+    [InlineData("OPTIONS", "/account/change-password")]
+    [InlineData("PUT", "/account/change-password")]
+    [InlineData("DELETE", "/account/logout")]
+    [InlineData("PATCH", "/platform")]
     public async Task OtherRequests_FlaggedUser_AreForbidden(string method, string path)
     {
         await using var cms = await CmsApp.StartAsync(sql);
@@ -104,6 +122,44 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
         var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Theory]
+    [InlineData("/account/change-password/")]
+    [InlineData("/Account/Change-Password")]
+    public async Task ChangePage_OtherSpelling_IsServedWithoutARedirectLoop(string path)
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        await Flagged(cms, Roles.TenantOwner);
+        var client = cms.Client();
+        await SignIn(client, UserMobile, Temporary);
+
+        var response = await client.GetAsync(path, Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await Html(response)).ShouldContain($"name=\"{CurrentField}\"");
+    }
+
+    // An endpoint added later is closed unless someone marks it: this list has to be changed on purpose.
+    [Fact]
+    public async Task Endpoints_OpenBeforeThePasswordChange_AreTheChangePageLogoutAndAssets()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var open = new List<string>();
+
+        await cms.InScope(provider =>
+        {
+            open.AddRange(provider.GetRequiredService<EndpointDataSource>().Endpoints
+                .OfType<RouteEndpoint>()
+                .Where(e => e.Metadata.GetMetadata<AllowBeforePasswordChangeAttribute>() is not null)
+                .Select(e => "/" + e.RoutePattern.RawText!.TrimStart('/')));
+            return Task.CompletedTask;
+        });
+
+        // Static assets are the ones with a file name.
+        open.Where(route => !Path.HasExtension(route)).Distinct().Order(StringComparer.Ordinal)
+            .ShouldBe(["/account/change-password", "/account/logout"]);
+        open.ShouldContain("/css/site.css");
     }
 
     [Fact]
@@ -196,6 +252,38 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
     }
 
     [Fact]
+    public async Task ChangePost_UnflaggedUser_ChangesNothing()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var client = cms.Client();
+        await SignIn(client);
+        var page = await client.GetStringAsync("/account/login", Ct);
+        var hash = (await User(cms, cms.SuperAdminId)).PasswordHash;
+
+        var response = await client.PostAsync(ChangePath, HandMade(Token(page), Password, Chosen), Ct);
+
+        AuthCookie(response).ShouldBeNull();
+        (await User(cms, cms.SuperAdminId)).PasswordHash.ShouldBe(hash);
+        (await cms.Query(db => db.Set<AuditLog>().CountAsync(a => a.Action == "User.PasswordChanged", Ct)))
+            .ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task ChangePost_Anonymous_ChangesNothing()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var userId = await Flagged(cms, Roles.TenantOwner);
+        var client = cms.Client();
+        var page = await client.GetStringAsync("/account/login", Ct);
+
+        var response = await client.PostAsync(ChangePath, HandMade(Token(page), Temporary, Chosen), Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        Target(response).ShouldStartWith($"{LoginPath}?");
+        await ShouldBeUnchanged(cms, userId);
+    }
+
+    [Fact]
     public async Task ChangePost_WithoutAntiforgeryToken_IsRefused()
     {
         await using var cms = await CmsApp.StartAsync(sql);
@@ -225,6 +313,9 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
     [InlineData("+98 912 000 0010", MatchesIdentity)]
     [InlineData(UserName, MatchesIdentity)]
     [InlineData("maryam karimi", MatchesIdentity)]
+    [InlineData("00989120000010", MatchesIdentity)]
+    [InlineData("\u06F0\u06F9\u06F1\u06F2\u06F0\u06F0\u06F0\u06F0\u06F0\u06F1\u06F0", MatchesIdentity)]
+    [InlineData("\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9\u06F0", TooCommon)]
     public async Task Change_PasswordAgainstThePolicy_IsRejected(string password, string message)
     {
         await using var cms = await CmsApp.StartAsync(sql);
@@ -252,6 +343,41 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
 
         await ShouldBeRejected(response, TooLong, Temporary, password);
         await ShouldBeUnchanged(cms, userId);
+    }
+
+    [Fact]
+    public async Task Change_OwnPersianNameTypedWithArabicLetters_IsRejected()
+    {
+        // The stored name has Persian yeh and kaf; an Arabic keyboard types the other code points.
+        const string Name = "\u0645\u0631\u06CC\u0645 \u06A9\u0631\u06CC\u0645\u06CC";
+        const string Typed = "\u0645\u0631\u064A\u0645 \u0643\u0631\u064A\u0645\u064A";
+        await using var cms = await CmsApp.StartAsync(sql);
+        var userId = await Flagged(cms, Roles.TenantOwner, Name);
+        var client = cms.Client();
+        await SignIn(client, UserMobile, Temporary);
+
+        var response = await Change(client, Temporary, Typed);
+
+        await ShouldBeRejected(response, MatchesIdentity, Temporary, Typed);
+        await ShouldBeUnchanged(cms, userId);
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(128)]
+    public async Task Change_PasswordAtTheLengthLimits_IsAccepted(int length)
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var userId = await Flagged(cms, Roles.TenantOwner);
+        var client = cms.Client();
+        await SignIn(client, UserMobile, Temporary);
+        var password = string.Concat(Enumerable.Repeat("vlqzkhtwpm", 13))[..length];
+
+        var response = await Change(client, Temporary, password);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        (await User(cms, userId)).MustChangePassword.ShouldBeFalse();
+        (await SignIn(cms.Client(), UserMobile, password)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
     }
 
     [Theory]
@@ -290,6 +416,152 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
         await ShouldBeRejected(response, CurrentWrong, Temporary, Chosen);
         await ShouldBeUnchanged(cms, userId);
         (await User(cms, userId)).LockoutEnd.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Login_AfterFiveWrongCurrentPasswords_IsRefusedWithTheRightOne()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        await Flagged(cms, Roles.TenantOwner);
+        var client = cms.Client();
+        await SignIn(client, UserMobile, Temporary);
+        for (var i = 0; i < 5; i++)
+        {
+            await Change(client, "wrong-password", Chosen);
+        }
+
+        var response = await SignIn(cms.Client(), UserMobile, Temporary);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        AuthCookie(response).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Change_FailuresAtLoginAndOnThePage_CountTogether()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var userId = await Flagged(cms, Roles.TenantOwner);
+        var client = cms.Client();
+        await SignIn(client, UserMobile, Temporary);
+        for (var i = 0; i < 3; i++)
+        {
+            await SignIn(cms.Client(), UserMobile, "wrong-password");
+        }
+
+        await Change(client, "wrong-password", Chosen);
+        (await User(cms, userId)).LockoutEnd.ShouldBeNull();
+        await Change(client, "wrong-password", Chosen);
+
+        (await User(cms, userId)).LockoutEnd.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Change_AccountLockedAtLogin_IsRefusedUntilTheLockEnds()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var userId = await Flagged(cms, Roles.TenantOwner);
+        var client = cms.Client();
+        await SignIn(client, UserMobile, Temporary);
+        for (var i = 0; i < 5; i++)
+        {
+            await SignIn(cms.Client(), UserMobile, "wrong-password");
+        }
+
+        var whileLocked = await Change(client, Temporary, Chosen);
+
+        await ShouldBeRejected(whileLocked, CurrentWrong, Temporary, Chosen);
+        await ShouldBeUnchanged(cms, userId);
+
+        // The lock follows the system clock, so it is ended in the database rather than by advancing time.
+        await cms.Query(db => db.Set<ApplicationUser>()
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.LockoutEnd, DateTimeOffset.UtcNow.AddSeconds(-1)), Ct));
+        (await Change(client, Temporary, Chosen)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        (await User(cms, userId)).MustChangePassword.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Change_ParallelWrongCurrentPasswords_AreCountedAndLock()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var userId = await Flagged(cms, Roles.TenantOwner);
+        var client = cms.Client();
+        await SignIn(client, UserMobile, Temporary);
+        var posts = new List<Func<Task<HttpResponseMessage>>>();
+        for (var i = 0; i < 8; i++)
+        {
+            posts.Add(await PrepareChange(client, "wrong-password", Chosen));
+        }
+
+        var responses = await Task.WhenAll(posts.Select(post => Task.Run(post, Ct)));
+
+        foreach (var response in responses)
+        {
+            await ShouldBeRejected(response, CurrentWrong, "wrong-password", Chosen);
+        }
+
+        (await User(cms, userId)).LockoutEnd.ShouldNotBeNull();
+        await ShouldBeUnchanged(cms, userId);
+    }
+
+    // The second request runs from start to end while the first is about to write.
+    [Fact]
+    public async Task Change_OvertakenByAnotherChange_OnlyTheOtherOneTakesEffect()
+    {
+        var hook = new BeforeCommand();
+        await using var cms = await StartWith(hook);
+        var userId = await Flagged(cms, Roles.TenantOwner);
+        var client = cms.Client();
+        await SignIn(client, UserMobile, Temporary);
+        const string Other = "qdmzrkwvbh";
+        var first = await PrepareChange(client, Temporary, Chosen);
+        var second = await PrepareChange(client, Temporary, Other);
+        HttpStatusCode? overtaking = null;
+        hook.Arm(
+            command => command.Contains("UPDATE", StringComparison.Ordinal)
+                && command.Contains("[PasswordHash]", StringComparison.Ordinal),
+            async () => overtaking = (await second()).StatusCode);
+
+        var response = await first();
+
+        overtaking.ShouldBe(HttpStatusCode.Redirect);
+        await ShouldBeRejected(response, Failed, Temporary, Chosen);
+        await ShouldHaveChangedTo(cms, userId, Other);
+    }
+
+    [Fact]
+    public async Task Change_SentTwiceAtOnce_ChangesThePasswordOnce()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var userId = await Flagged(cms, Roles.TenantOwner);
+        var client = cms.Client();
+        await SignIn(client, UserMobile, Temporary);
+        string[] chosen = [Chosen, "qdmzrkwvbh"];
+        var first = await PrepareChange(client, Temporary, chosen[0]);
+        var second = await PrepareChange(client, Temporary, chosen[1]);
+
+        var responses = await Task.WhenAll(Task.Run(first, Ct), Task.Run(second, Ct));
+
+        responses.Select(r => r.StatusCode).Order().ShouldBe([HttpStatusCode.OK, HttpStatusCode.Redirect]);
+        var winner = responses[0].StatusCode == HttpStatusCode.Redirect ? 0 : 1;
+        await ShouldHaveChangedTo(cms, userId, chosen[winner]);
+    }
+
+    [Fact]
+    public async Task Change_OtherOpenSession_EndsAtItsNextStampCheck()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        await Flagged(cms, Roles.TenantOwner);
+        var first = cms.Client();
+        var second = cms.Client();
+        await SignIn(first, UserMobile, Temporary);
+        await SignIn(second, UserMobile, Temporary);
+        await Change(first, Temporary, Chosen);
+
+        cms.Clock.Advance(cms.SecurityStampInterval + TimeSpan.FromMinutes(1));
+        var response = await second.GetAsync("/", Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        Target(response).ShouldStartWith($"{LoginPath}?");
     }
 
     [Theory]
@@ -451,18 +723,29 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
     [GeneratedRegex("(?<name>[\\w-]+)=\"(?<value>[^\"]*)\"")]
     private static partial Regex Attribute();
 
-    private static Task<Guid> Flagged(CmsApp cms, string role) => cms.CreateUser(
+    private static Task<Guid> Flagged(CmsApp cms, string role, string displayName = UserName) => cms.CreateUser(
         UserMobile,
         role,
         password: Temporary,
         mustChangePassword: true,
-        displayName: UserName);
+        displayName: displayName);
 
     private Task<CmsApp> StartWith(BeforeCommand hook) => CmsApp.StartAsync(sql, services: services =>
         services.ConfigureDbContext<OrakDbContext>(options => options.AddInterceptors(hook)));
 
-    // Posts what the rendered form would, so that a name the page does not render cannot pass.
     private static async Task<HttpResponseMessage> Change(
+        HttpClient client,
+        string current,
+        string chosen,
+        string? repeat = null)
+    {
+        var post = await PrepareChange(client, current, chosen, repeat);
+        return await post();
+    }
+
+    // Posts what the rendered form would, so that a name the page does not render cannot pass. The page is
+    // fetched here and posted by the caller, so that several posts can be sent at the same moment.
+    private static async Task<Func<Task<HttpResponseMessage>>> PrepareChange(
         HttpClient client,
         string current,
         string chosen,
@@ -484,7 +767,27 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
         fields[CurrentField] = current;
         fields[NewField] = chosen;
         fields[RepeatField] = repeat ?? chosen;
-        return await client.PostAsync(ChangePath, new FormUrlEncodedContent(fields), Ct);
+        return () => client.PostAsync(ChangePath, new FormUrlEncodedContent(fields), Ct);
+    }
+
+    // For a session that is not shown the form: the same names, with a token from another page.
+    private static FormUrlEncodedContent HandMade(string token, string current, string chosen) =>
+        new(new Dictionary<string, string>
+        {
+            ["_handler"] = "change-password",
+            ["__RequestVerificationToken"] = token,
+            [CurrentField] = current,
+            [NewField] = chosen,
+            [RepeatField] = chosen,
+        });
+
+    private static async Task ShouldHaveChangedTo(CmsApp cms, Guid userId, string password)
+    {
+        var user = await User(cms, userId);
+        user.MustChangePassword.ShouldBeFalse();
+        (await cms.Query(db => db.Set<AuditLog>().CountAsync(a => a.Action == "User.PasswordChanged", Ct)))
+            .ShouldBe(1);
+        (await SignIn(cms.Client(), UserMobile, password)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
     }
 
     private static async Task<string> Html(HttpResponseMessage response) =>
