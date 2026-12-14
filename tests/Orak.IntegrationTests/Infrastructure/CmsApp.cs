@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
@@ -13,7 +14,9 @@ using Orak.Modules.Identity.Domain;
 using Orak.Modules.Identity.Services;
 using Orak.Modules.Platform.Domain;
 using Orak.Persistence;
+using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Seeding;
+using Orak.SharedKernel.Tenancy;
 using Orak.Web.Cms;
 
 namespace Orak.IntegrationTests.Infrastructure;
@@ -82,15 +85,23 @@ internal sealed class CmsApp(WebApplicationFactory<CmsHost> app, FakeTimeProvide
         AllowAutoRedirect = false,
     });
 
-    // Tenant users have no production factory yet (F-PLT-05, F-IDN-07).
+    // Tenant users have no production factory yet (F-PLT-05, F-IDN-07). Every user but a SuperAdmin belongs to
+    // a tenant: the given one, or else one of their own.
     public async Task<Guid> CreateUser(
         string mobile,
         string role,
         bool isActive = true,
         string password = LoginForm.Password,
         bool mustChangePassword = false,
-        string displayName = "Test User")
+        string displayName = "Test User",
+        TenantStatus tenantStatus = TenantStatus.Active,
+        Guid? tenantId = null)
     {
+        if (role != Roles.SuperAdmin)
+        {
+            tenantId ??= await CreateTenant(tenantStatus);
+        }
+
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
@@ -98,11 +109,63 @@ internal sealed class CmsApp(WebApplicationFactory<CmsHost> app, FakeTimeProvide
         var user = ApplicationUser.CreateSuperAdmin(mobile, displayName);
         (await users.CreateAsync(user, password)).Succeeded.ShouldBeTrue();
         (await users.AddToRoleAsync(user, role)).Succeeded.ShouldBeTrue();
-        db.Entry(user).Property(u => u.TenantId).CurrentValue = Guid.CreateVersion7();
+        db.Entry(user).Property(u => u.TenantId).CurrentValue = tenantId;
         db.Entry(user).Property(u => u.IsActive).CurrentValue = isActive;
         db.Entry(user).Property(u => u.MustChangePassword).CurrentValue = mustChangePassword;
         await db.SaveChangesAsync(Ct);
         return user.Id;
+    }
+
+    // Tenants have no production factory either (F-PLT-05), and only Activate has a transition yet.
+    public async Task<Guid> CreateTenant(TenantStatus status = TenantStatus.Active)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        using var platform = scope.ServiceProvider.GetRequiredService<IPlatformOperationScope>().Begin();
+        var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
+
+        var tenant = Tenant.Create("Sweet", $"t{Guid.NewGuid():N}", Vertical.Bakery).Value;
+        db.Add(tenant);
+        if (status == TenantStatus.Active)
+        {
+            tenant.Activate(clock.GetUtcNow()).IsSuccess.ShouldBeTrue();
+        }
+        else
+        {
+            db.Entry(tenant).Property(t => t.Status).CurrentValue = status;
+        }
+
+        await db.SaveChangesAsync(Ct);
+        return tenant.Id;
+    }
+
+    public async Task SetTenantStatus(Guid tenantId, TenantStatus status)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        using var platform = scope.ServiceProvider.GetRequiredService<IPlatformOperationScope>().Begin();
+        var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
+
+        var tenant = await db.Set<Tenant>().SingleAsync(t => t.Id == tenantId, Ct);
+        db.Entry(tenant).Property(t => t.Status).CurrentValue = status;
+        await db.SaveChangesAsync(Ct);
+    }
+
+    public async Task<Guid> TenantOf(Guid userId) => (await Query(db => db.Set<ApplicationUser>()
+        .AsNoTracking()
+        .Where(u => u.Id == userId)
+        .Select(u => u.TenantId)
+        .SingleAsync(Ct))).ShouldNotBeNull();
+
+    public async Task UpdateUser<TValue>(
+        Guid userId,
+        Expression<Func<ApplicationUser, TValue>> property,
+        TValue value)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
+
+        var user = await db.Set<ApplicationUser>().SingleAsync(u => u.Id == userId, Ct);
+        db.Entry(user).Property(property).CurrentValue = value;
+        await db.SaveChangesAsync(Ct);
     }
 
     // The session inside the cookie that a response sets.
@@ -113,6 +176,21 @@ internal sealed class CmsApp(WebApplicationFactory<CmsHost> app, FakeTimeProvide
             .Get(IdentityConstants.ApplicationScheme)
             .TicketDataFormat.Unprotect(Uri.UnescapeDataString(value))
             .ShouldNotBeNull();
+    }
+
+    // A cookie holding the given session, as the holder of the server's keys would write it. Sent by hand.
+    public (HttpClient Client, string Cookie) ClientWith(AuthenticationTicket ticket)
+    {
+        var value = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+            .Get(IdentityConstants.ApplicationScheme)
+            .TicketDataFormat.Protect(ticket);
+        var client = app.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+            HandleCookies = false,
+        });
+        return (client, $"{LoginForm.CookieName}={Uri.EscapeDataString(value)}");
     }
 
     public TimeSpan SecurityStampInterval =>

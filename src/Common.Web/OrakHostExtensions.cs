@@ -78,8 +78,13 @@ internal static class OrakHostExtensions
     {
         app.UseTrustedForwardedHeaders();
         app.UseMiddleware<CorrelationIdMiddleware>();
-        app.UseSerilogRequestLogging(o => o.EnrichDiagnosticContext =
-            (diagnostics, context) => diagnostics.Set("Host", context.Request.Host.Host));
+        app.UseSerilogRequestLogging(o =>
+        {
+            // The static logger is left alone (AddOrakLogging), and it is the one used unless this one is named.
+            o.Logger = app.Services.GetRequiredService<Serilog.ILogger>();
+            o.EnrichDiagnosticContext =
+                (diagnostics, context) => diagnostics.Set("Host", context.Request.Host.Host);
+        });
         app.UseExceptionHandler(_ => { });
 
         var culture = new CultureInfo(Culture);

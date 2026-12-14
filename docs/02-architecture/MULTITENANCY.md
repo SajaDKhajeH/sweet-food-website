@@ -33,7 +33,7 @@ Shared infrastructure, shared database, shared schema, `TenantId` discriminator.
 4. **Storage:** every file path starts with `{TenantId}/`; `IFileStorage` implementations take `tenantId` from `ITenantContext`, never from callers.
 5. **Cache keys:** all cache keys/tags include tenant id (`tenant:{id}:…`). `ITenantCache` wrapper is the only permitted cache API for tenant data.
 6. **Logging:** `TenantId` is a log property; never log other tenants' data.
-7. **Authorization:** CMS tenant comes from the user's claim; a user's `TenantId` claim is verified against the `Users.TenantId` DB value when the security stamp is validated (every 5 minutes) so reassignment/suspension takes effect.
+7. **Authorization:** CMS tenant comes from the user's claim; a user's `TenantId` claim is verified against the `Users.TenantId` DB value whenever the session is checked (every 5 minutes, [SECURITY.md](SECURITY.md) §2) so reassignment/suspension takes effect.
 
 ## 4. Permitted exceptions (`IgnoreQueryFilters()` allow-list)
 
@@ -52,7 +52,8 @@ Exactly these call sites may bypass the filter; an architecture test greps for `
 ## 5. Lifecycle of a request
 
 *Public:* host → `DomainResolver` → `TenantInfo` (Id, Slug, Vertical, Status, ThemeId) → `ITenantContextAccessor.Set` → rest of pipeline. Failure → 404/503 before any module code runs.
-*CMS:* cookie → claims → `tenant_id` claim → `ITenantContextAccessor.Set` in an authentication-events hook (and per Blazor circuit: re-established from the authenticated principal when the circuit starts; `CircuitHandler` verifies it every connection).
+*CMS:* cookie → claims → `tenant_id` claim → `TenantContextMiddleware` looks the tenant up (`ITenantDirectory`) and calls `ITenantContextAccessor.Set`. There is no context on endpoints open to anonymous users (so a login is never a tenant's), on `/health`, for a claim without a tenant row, or for a `SuperAdmin`, who has no claim.
+*CMS Blazor circuit:* a circuit has its own DI scope. `TenantCircuitHandler` hands its authenticated principal to `CircuitSession`, which sets the tenant context and `ICurrentUser` there when the circuit opens, and checks the session on every connection and, once 5 minutes have passed, before processing what the browser sends ([SECURITY.md](SECURITY.md) §2).
 *Background job:* explicit `using var _ = tenantContext.BeginScope(id);`.
 
 ## 6. Super Admin support access (post-MVP, F-PLT-06)

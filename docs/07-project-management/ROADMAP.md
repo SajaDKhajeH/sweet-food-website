@@ -39,7 +39,7 @@ Phase 0, as of 2026-12-12:
 | F-FND-05 Isolation & architecture tests | Implemented | Real tenant-owned entities and HTTP-level IDOR tests arrive with features |
 | F-FND-06 Blazor circuit spike | **Not done** | Needs a manual test from Iranian networks; required before editor UI (Phase 5) |
 | F-FND-07 Localization, RTL, Jalali | Implemented | RTL screenshot checks come with E2E |
-| F-FND-08 Logging, health, error pages | Implemented | `TenantId` in logs is testable once tenants are resolved |
+| F-FND-08 Logging, health, error pages | Implemented | CMS request logs carry `TenantId` (tested with F-IDN-05); the public app follows with host resolution |
 | F-FND-09 Options validation | Implemented | – |
 | F-FND-10 SMS abstraction | Contract and fake sender | Real adapter **BLOCKED(Q-10)** |
 
@@ -49,11 +49,12 @@ Phase 1, as of 2026-12-14:
 |---|---|---|
 | F-IDN-01 Identity setup, roles, seeding CLI | Implemented | SuperAdmin creation is audited; other user and role changes are audited by their own features |
 | F-PLT-01 Tenant, Plan, Subscription entities & `AuditLog` | Implemented | Deny UPDATE/DELETE on `AuditLogs` to the app login through a database role at deployment |
-| F-IDN-02 Login/logout (CMS) | Implemented | `__Host-` cookie over `http://localhost` not verified in a browser; until F-IDN-05: the security stamp is checked at the framework default of 30 minutes, not the 5 of SECURITY §2, deactivated users are not rechecked, and open Blazor circuits are never revalidated |
-| F-IDN-03 Lockout & login rate limit | Implemented | No unlock tool; a lock does not end open sessions (F-IDN-05). Set `TrustedProxies` at deployment (DEPLOYMENT §3). `ForwardedHeaders`, done here for both apps, covers that part of F-PUB-06 |
-| F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); open sessions meet it at their next stamp check, open circuits not at all (F-IDN-05); the `User.PasswordChanged` entry of a tenant user carries no `TenantId` until F-IDN-05; the change page has not been checked in a real browser (RTL at 360 px and desktop) |
+| F-IDN-02 Login/logout (CMS) | Implemented | `__Host-` cookie over `http://localhost` checked in headless Edge only |
+| F-IDN-03 Lockout & login rate limit | Implemented | No unlock tool; a lock does not end open sessions. Set `TrustedProxies` at deployment (DEPLOYMENT §3). `ForwardedHeaders`, done here for both apps, covers that part of F-PUB-06 |
+| F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); the change page has not been checked in a real browser (RTL at 360 px and desktop) |
+| F-IDN-05 Tenant context from claims & session checks | Implemented | Blocking the login of a suspended tenant is F-PLT-05. The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
 
-Next is F-IDN-05.
+Next is F-IDN-06.
 
 ## Sequencing rationale
 

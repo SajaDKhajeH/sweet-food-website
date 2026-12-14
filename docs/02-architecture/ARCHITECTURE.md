@@ -104,13 +104,15 @@ Platform (provisioning) needs to seed pages/menus: it depends on an `IVerticalTe
 
 Modules write audit entries through `IAuditService`, an interface in SharedKernel implemented by Platform and resolved via DI, so no module references Platform for auditing.
 
+In the same way Identity and the CMS host look a tenant up through `ITenantDirectory`, an interface in SharedKernel implemented by Platform.
+
 ## 4. Request pipelines
 
 **Public (`Orak.Web.Public`)** — ordered middleware:
 1. `ForwardedHeaders` (trusted proxy only) → 2. exception handler (generic Persian error page) → 3. `TenantResolutionMiddleware` ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)) → 4. HTTPS/primary-domain redirect, `Redirect` table lookup → 5. security headers → 6. rate limiter → 7. response compression → 8. OutputCache (vary by host + path + query allow-list; tagged `tenant:{id}`) → 9. routing → Razor Pages / endpoints.
 Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed module routes (`/products`, `/products/{slug}`, `/branches`, `/cake-request`, `/order-request`, `/courses`, `/courses/{slug}`, `/course-registration`, `/instructor`); `GET /forms/token`, `POST /forms/{type}`; `/media/{id}/{variant}`; `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/sw.js`, `/offline`; `/__preview/{token}`; `/health`.
 
-**CMS (`Orak.Web.Cms`)** — `ForwardedHeaders` (trusted proxy only) → exception handler → login rate limiter → cookie auth → antiforgery → authorization policies → tenant context from claim → Blazor endpoints. Account endpoints (login/logout) are static SSR.
+**CMS (`Orak.Web.Cms`)** — `ForwardedHeaders` (trusted proxy only) → exception handler → login rate limiter → cookie auth → password change gate → authorization policies → tenant context from claim → antiforgery → Blazor endpoints. Account endpoints (login/logout) are static SSR.
 
 ## 5. Public rendering model
 
