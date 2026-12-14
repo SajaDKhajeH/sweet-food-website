@@ -51,8 +51,7 @@ Phase 1, as of 2026-12-14:
 | F-PLT-01 Tenant, Plan, Subscription entities & `AuditLog` | Implemented | Deny UPDATE/DELETE on `AuditLogs` to the app login through a database role at deployment |
 | F-IDN-02 Login/logout (CMS) | Implemented | `__Host-` cookie over `http://localhost` not verified in a browser; until F-IDN-05: the security stamp is checked at the framework default of 30 minutes, not the 5 of SECURITY §2, deactivated users are not rechecked, and open Blazor circuits are never revalidated |
 | F-IDN-03 Lockout & login rate limit | Implemented | No unlock tool; a lock does not end open sessions (F-IDN-05). Set `TrustedProxies` at deployment (DEPLOYMENT §3). `ForwardedHeaders`, done here for both apps, covers that part of F-PUB-06 |
-
-| F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); open sessions meet it at their next stamp check, open circuits not at all (F-IDN-05); the `User.PasswordChanged` entry of a tenant user carries no `TenantId` until F-IDN-05 |
+| F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); open sessions meet it at their next stamp check, open circuits not at all (F-IDN-05); the `User.PasswordChanged` entry of a tenant user carries no `TenantId` until F-IDN-05; the change page has not been checked in a real browser (RTL at 360 px and desktop) |
 
 Next is F-IDN-05.
 
