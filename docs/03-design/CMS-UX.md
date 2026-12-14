@@ -26,6 +26,7 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Subscription | `/subscription` | owner | all |
 | Activity log (post-MVP) | `/activity` | owner | all |
 | Account (profile, password) | `/account` | staff | all |
+| Change temporary password | `/account/change-password` | any user with a temporary password | not in the menu; the only page such a user can open |
 
 **Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend), Plans, Subscriptions & payments, Domain certificate activation (F-DOM-06), Audit log, System status. Post-MVP: support access, cross-tenant domains overview. Visually distinct (colored top bar "مدیریت پلتفرم").
 
@@ -40,7 +41,7 @@ Form: business name, slug (live availability + reserved check, preview of `{slug
 Login page has a "فراموشی رمز عبور" link → enter mobile → "اگر این شماره ثبت شده باشد، کد ارسال شد" → enter 6-digit code (2-minute countdown, resend after countdown) → set new password → back to login. Rules: [SECURITY.md](../02-architecture/SECURITY.md) §2.
 
 ### 3.2 First-time owner experience
-Login → forced password change → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags.
+Login → forced password change (temporary password, new password, new password again; a logout button; no other navigation) → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags.
 
 ### 3.3 Page editing
 Page list (title, status chip `پیش‌نویس/منتشر شده/لغو انتشار`, "unpublished changes" dot, updated at). Editor layout:
