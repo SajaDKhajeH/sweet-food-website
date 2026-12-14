@@ -50,7 +50,7 @@ Unit tests for digit/Arabic-letter normalization and Jalali conversion (incl. le
 5. Draft vs published: edit published page, public unchanged until publish; rollback.
 6. Custom domain add → fake DNS verify → active → primary redirect (using test hostnames mapped via host-resolver rules).
 7. Tenant A user cannot reach tenant B data via URL manipulation.
-8. PWA: install criteria met; offline navigation shows `/offline`.
+8. PWA: per-tenant manifest is valid (offline navigation to `/offline` is checked once F-PWA-03/04 are built, post-MVP).
 
 ## 4. Test data
 

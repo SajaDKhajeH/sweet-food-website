@@ -18,11 +18,11 @@
 | **7** | Bakery vertical | F-BAK-01 → 11 · F-PUB-03 · F-SEO-03, 04 | Bakery pilot site complete on staging: catalog, branches, cake/order requests, SEO |
 | **8** | *(intentionally empty: Cooking Teacher moved to Phase 13, R1.1; numbers kept stable for cross-references)* | – | – |
 | **9** | Domains | F-DOM-03, 04, 06 (F-DOM-05 when unblocked) | Custom domain verified, primary redirect, takeover tests green; TLS automated or manual runbook proven |
-| **10** | PWA | F-PWA-01 → 05 | Lighthouse installable + offline page on pilot tenants |
-| **11** | Subscription enforcement & hardening | F-SUB-04, F-MED-07, F-OPS-01 → 05 | Limits enforced, backups/monitoring live, load/perf and security checklist done |
+| **10** | PWA | F-PWA-01, 02 | Valid manifest and icons on pilot tenants (service worker/offline/install hint are post-MVP) |
+| **11** | Subscription enforcement & hardening | F-SUB-04, F-MED-07, F-OPS-01, 02, 03, 05 | Limits enforced, backups/monitoring live, security checklist done (load tests F-OPS-04 post-MVP) |
 | **12** | Bakery pilot & launch | F-OPS-06 | MVP exit criteria in MVP-SCOPE §5 met |
 | **13** | Cooking Teacher vertical (R1.1) | F-CKT-01 → 10 | Cooking pilot tenant live on production for 2 weeks; follows [ADDING-A-VERTICAL.md](../04-modules/ADDING-A-VERTICAL.md) as its first real test |
-| **Post-MVP** | — | F-PLT-06, F-CNT-13, F-DOM-07, F-DOM-08, F-PWA-06, F-SUB-06, F-OPS-07, items in MVP-SCOPE §3–4 | Re-plan after pilot |
+| **Post-MVP** | — | F-PLT-06, F-CNT-13, F-CNT-16, F-PWA-03, 04, 05, F-OPS-04, F-DOM-07, F-DOM-08, F-PWA-06, F-SUB-06, F-OPS-07, items in MVP-SCOPE §3–4 | Re-plan after pilot |
 
 > F-OPS-01 (CI/CD) should be started with Phase 0 for PR gates and completed (deploy stages) in Phase 11; F-OPS-02/03 may begin as soon as a staging environment exists (earliest after Phase 2). Practical rule: **set up staging by the end of Phase 2.**
 
