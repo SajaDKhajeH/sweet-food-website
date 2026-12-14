@@ -178,6 +178,21 @@ internal sealed class CmsApp(WebApplicationFactory<CmsHost> app, FakeTimeProvide
             .ShouldNotBeNull();
     }
 
+    // A cookie holding the given session, as the holder of the server's keys would write it. Sent by hand.
+    public (HttpClient Client, string Cookie) ClientWith(AuthenticationTicket ticket)
+    {
+        var value = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+            .Get(IdentityConstants.ApplicationScheme)
+            .TicketDataFormat.Protect(ticket);
+        var client = app.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+            HandleCookies = false,
+        });
+        return (client, $"{LoginForm.CookieName}={Uri.EscapeDataString(value)}");
+    }
+
     public TimeSpan SecurityStampInterval =>
         app.Services.GetRequiredService<IOptions<SecurityStampValidatorOptions>>().Value.ValidationInterval;
 
