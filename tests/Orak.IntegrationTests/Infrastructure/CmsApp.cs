@@ -1,4 +1,6 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -81,19 +83,36 @@ internal sealed class CmsApp(WebApplicationFactory<CmsHost> app, FakeTimeProvide
     });
 
     // Tenant users have no production factory yet (F-PLT-05, F-IDN-07).
-    public async Task<Guid> CreateUser(string mobile, string role, bool isActive = true, string password = LoginForm.Password)
+    public async Task<Guid> CreateUser(
+        string mobile,
+        string role,
+        bool isActive = true,
+        string password = LoginForm.Password,
+        bool mustChangePassword = false,
+        string displayName = "Test User")
     {
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-        var user = ApplicationUser.CreateSuperAdmin(mobile, "Test User");
+        var user = ApplicationUser.CreateSuperAdmin(mobile, displayName);
         (await users.CreateAsync(user, password)).Succeeded.ShouldBeTrue();
         (await users.AddToRoleAsync(user, role)).Succeeded.ShouldBeTrue();
         db.Entry(user).Property(u => u.TenantId).CurrentValue = Guid.CreateVersion7();
         db.Entry(user).Property(u => u.IsActive).CurrentValue = isActive;
+        db.Entry(user).Property(u => u.MustChangePassword).CurrentValue = mustChangePassword;
         await db.SaveChangesAsync(Ct);
         return user.Id;
+    }
+
+    // The session inside the cookie that a response sets.
+    public AuthenticationTicket Ticket(HttpResponseMessage response)
+    {
+        var value = LoginForm.AuthCookie(response).ShouldNotBeNull().Split(';')[0][(LoginForm.CookieName.Length + 1)..];
+        return app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+            .Get(IdentityConstants.ApplicationScheme)
+            .TicketDataFormat.Unprotect(Uri.UnescapeDataString(value))
+            .ShouldNotBeNull();
     }
 
     public TimeSpan SecurityStampInterval =>
