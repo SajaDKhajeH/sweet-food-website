@@ -4,7 +4,7 @@
 
 ## 1. MVP definition
 
-The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provision a Bakery tenant; each tenant's owner can log into their own isolated CMS, build and publish pages from blocks, manage vertical content, upload media, receive and process visitor requests; the public site is reachable on a platform subdomain and a custom domain, is SEO-ready and installable as a PWA; and subscription status can be managed. The **Cooking Teacher** vertical is committed for **Release 1.1**, right after launch, on the same engine (`R1.1` in FEATURES.md). Rationale: reach the first paying customer sooner and let pilot feedback correct the shared core before a second vertical depends on it.
+The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provision a Bakery tenant; each tenant's owner can log into their own isolated CMS, build and publish pages from blocks, manage vertical content, upload media, receive and process visitor requests; the public site is reachable on a platform subdomain and a custom domain, is SEO-ready and has a per-tenant web manifest; and subscription status can be managed. The **Cooking Teacher** vertical is committed for **Release 1.1**, right after launch, on the same engine (`R1.1` in FEATURES.md). Rationale: reach the first paying customer sooner and let pilot feedback correct the shared core before a second vertical depends on it.
 
 ## 2. In scope
 
@@ -13,7 +13,7 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 | Tenancy | Shared-DB isolation (3 layers), host-based resolution, tenant provisioning by Super Admin, suspend/archive |
 | Auth | Identity login (mobile + password), roles `SuperAdmin`/`TenantOwner`/`TenantEditor`, lockout, password change/reset by admin, **self-service password reset via SMS OTP** ([ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md)), user management for owners |
 | Super Admin | Tenant list/create/edit/suspend, plans, manual subscriptions/payments, platform audit log viewer, manual certificate activation for custom domains |
-| Content | Pages (Home + Standard), block builder (MVP block set in [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md)), draft/publish/unpublish/restore previous version, menus (header/footer), redirects, site settings, mobile contact bar (call + one messenger), announcement bar |
+| Content | Pages (Home + Standard), block builder (MVP block set in [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md)), draft/publish/unpublish/restore previous version, menus (header/footer), automatic redirects on slug change, site settings, mobile contact bar (call + one messenger), announcement bar |
 | Themes | Code-defined themes (`orak-base` + `orak-bakery` at launch; `orak-chef` in R1.1), token overrides (colors, font choice among bundled fonts, radius, logo), live preview |
 | Media | Upload, validation, variants (WebP), library with search, alt text, usage tracking, quota |
 | Forms | Contact form + vertical request forms, inbox, status workflow, notes, **SMS notification to the owner** + optional email, anti-spam |
@@ -21,7 +21,7 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 | Cooking Teacher (**R1.1**, right after launch) | Instructor profile, specialties, experience, course categories, courses, curriculum, registration form, blocks |
 | Domains | Platform subdomain, custom domain add/verify (DNS TXT), primary domain & redirects, TLS (automated if feasible, else operator-assisted) |
 | SEO | Per-page and per-entity meta, Open Graph, canonical, `sitemap.xml`, `robots.txt`, JSON-LD (LocalBusiness/Bakery, Product-lite, Course, Person), clean Unicode URLs |
-| PWA | Per-tenant dynamic manifest, icons from logo, service worker with static/asset caching and offline page, install prompt hint |
+| PWA | Per-tenant dynamic manifest and icons from logo, so the site can be added to the home screen (service worker, offline page and install hint are post-MVP, decided 2026-12-14) |
 | Subscriptions | Plans with limit dimensions, subscription status, manual payment records, limit enforcement, expiry behaviour (A-16) |
 | Ops | Health checks, structured logs, backups, deployment pipeline, monitoring/alerts |
 | Language | Persian only (A-01) |
@@ -44,6 +44,7 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 - Horizontal scaling, CDN, multi-region.
 - Super Admin "support access" into a tenant CMS (F-PLT-06), tenant-facing activity log, page version history UI (F-CNT-13), domain re-verification/takeover hold (F-DOM-07), cross-tenant domain overview (F-DOM-08), OpenTelemetry metrics pipeline.
 - Page scheduling (publish at future time).
+- Deferred on 2026-12-14 to reach launch sooner: service worker, offline page and install hint (F-PWA-03/04/05), manual redirect management UI (F-CNT-16; automatic slug-change redirects stay in MVP), scripted load and performance tests (F-OPS-04; Lighthouse budgets are still checked manually per §5).
 - Visual drag-and-drop on a live canvas (the editor is a structured list-based block editor with live preview — see [CMS-UX.md](../03-design/CMS-UX.md)).
 
 ## 4. Post-MVP candidates (not committed)
@@ -58,5 +59,5 @@ From the 2026-12 feature research (common on strong bakery and cooking-class sit
 2. Tenant isolation test suite is green and a manual penetration checklist ([SECURITY.md](../02-architecture/SECURITY.md) §Pre-launch checklist) is signed off.
 3. One Bakery pilot tenant runs on production infrastructure for 2 weeks without Sev-1 incidents (a Cooking Teacher pilot is the R1.1 exit criterion).
 4. Backup restore has been rehearsed successfully ([DEPLOYMENT.md](../06-development/DEPLOYMENT.md)).
-5. Lighthouse (mobile, throttled) on pilot public pages: Performance ≥ 90, SEO ≥ 95, Accessibility ≥ 90, PWA installable.
+5. Lighthouse (mobile, throttled) on pilot public pages: Performance ≥ 90, SEO ≥ 95, Accessibility ≥ 90 (manual run); valid per-tenant web manifest.
 6. Open questions Q-01, Q-02, Q-05, Q-07, Q-08, Q-10 are answered (launch-blocking); the rest may remain open.

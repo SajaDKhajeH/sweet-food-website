@@ -76,10 +76,11 @@
 | F-CNT-08 | Draft/publish/unpublish/rollback | MVP | 07, PUB-02 | Behaviour exactly per BLOCK-SYSTEM §5: published stays live while draft edited; publish validates & is transactional; supersede, rollback-as-draft (a simple "restore previous published version" action; full history UI is F-CNT-13, post-MVP), unpublish → 404; retention 20; roles per matrix; audit; cache invalidated; state-machine tests incl. concurrency conflict. |
 | F-CNT-09 | Preview | MVP | 08 | Signed 10-min preview token; Public renders any version `noindex`, `no-store`, ribbon; token for tenant A fails on tenant B host; device-width toggles in CMS. |
 | F-CNT-10 | Menus | MVP | 03 | Header/footer menus: items to page / module route / URL, one nesting level, reorder; unpublished page hidden at render and flagged in CMS; seeded at provisioning; editor allowed. |
-| F-CNT-11 | Redirects | MVP | 03, PUB-02 | Manual redirect CRUD (unique `FromPath`, no loops/chains); slug change on published page prompts and creates redirect; public applies 301 before routing; tests for loop detection. |
+| F-CNT-11 | Slug-change redirects | MVP | 03, PUB-02 | Slug change on a published page asks for confirmation and creates a `Redirect` from the old path (unique `FromPath`; an existing chain is collapsed so no loops/chains arise); public applies 301 before routing; tests for loop/chain prevention. Manual redirect management UI is F-CNT-16 (post-MVP). |
 | F-CNT-12 | Theme catalogue, tokens & appearance UI | MVP | 01, PUB-01 | 2 code-defined themes for the launch (`orak-base`, `orak-bakery`; `orak-chef` ships with F-CKT-09); token whitelist/validation incl. contrast check; `/theme.css?v=` per tenant; switch theme with confirmation; reset to defaults; bundled font licenses verified; owner-only; cache invalidated. |
 | F-CNT-14 | Mobile contact bar (call + messenger) | MVP | 01, PUB-01 | On public pages below 768 px a fixed bottom bar shows a `tel:` call button (`SiteSettings.Mobile`, else `Phone`, else main branch) and at most one messenger button chosen by the owner from `SocialLinksJson` (`ContactBarMessengerKey`); owner can turn it off; no foreign script or icon request (icons self-hosted); does not cover content (page bottom padding added); hidden when no phone and no messenger; accessible labels; renders in all themes; cache invalidated on change. |
 | F-CNT-15 | Announcement bar | MVP | 01, PUB-01 | Owner sets plain text (≤ 200), optional link and optional end date (Jalali picker, stored UTC); shown above the header on every public page until the end date (evaluated at render; cached pages expire by the end date or via tag invalidation); empty text = no bar; text encoded, no HTML; editor allowed; audited. |
+| F-CNT-16 | Manual redirect management UI | POST | 11 | Owner lists, adds, edits and deletes redirects (unique `FromPath`, no loops/chains) with loop detection tests. Deferred from MVP on 2026-12-14. |
 | F-CNT-13 | Page version history UI | POST | 08 | Drawer lists versions (number, state, date, user); restore-as-draft; read-only view of any version. |
 
 ## F-PUB — Public Site Runtime
@@ -167,9 +168,9 @@
 |---|---|---|---|---|
 | F-PWA-01 | Dynamic manifest | MVP | CNT-12, PUB-01 | `/manifest.webmanifest` per tenant host with values per SEO-PWA §2.1; valid JSON; reflects settings changes within 1 h (cache invalidated on change). |
 | F-PWA-02 | App icons from logo | MVP | MED-02, CNT-01 | 192/512/maskable variants generated on logo change; monogram fallback with no logo; served via `/media`. |
-| F-PWA-03 | Service worker | MVP | 01 | `/sw.js` strategies per §2.2; per-tenant cache name/version; bypass rules; Playwright test: visited pages available offline, forms never cached. |
-| F-PWA-04 | Offline page | MVP | 03 | `/offline` themed page with business name/phone/address; shown for uncached navigations when offline (Playwright). |
-| F-PWA-05 | Install hint | MVP | 03 | Optional dismissible footer hint on `beforeinstallprompt`; remembered dismissal; CSP-safe; Lighthouse installable check passes on pilot tenant. |
+| F-PWA-03 | Service worker | POST | 01 | `/sw.js` strategies per §2.2; per-tenant cache name/version; bypass rules; Playwright test: visited pages available offline, forms never cached. |
+| F-PWA-04 | Offline page | POST | 03 | `/offline` themed page with business name/phone/address; shown for uncached navigations when offline (Playwright). |
+| F-PWA-05 | Install hint | POST | 03 | Optional dismissible footer hint on `beforeinstallprompt`; remembered dismissal; CSP-safe; Lighthouse installable check passes on pilot tenant. |
 | F-PWA-06 | Web push notifications | POST (Q-11) | – | Not in MVP; listed for traceability. |
 
 ## F-SUB — Subscriptions
@@ -190,7 +191,7 @@
 | F-OPS-01 | CI/CD pipeline | MVP | FND-05 | PR gates per TESTING-STRATEGY §5; publish artifacts + migration bundle; staging auto-deploy; prod manual approval; documented rollback. |
 | F-OPS-02 | Backups & restore rehearsal | MVP | OPS-01 | Schedules per DEPLOYMENT §6 running; encrypted offsite copy; restore rehearsal passes with measured RTO ≤ 4 h and recorded in runbook. |
 | F-OPS-03 | Monitoring, alerts, runbooks | MVP | FND-08 | Signals per DEPLOYMENT §7 live; isolation-exception alert tested; runbooks for each alert under `docs/runbooks/`. |
-| F-OPS-04 | Load & performance tests | MVP | PUB-04, BAK-05 | Scripted load for Public (cached/uncached) and CMS; Lighthouse CI on seeded tenants meeting DESIGN-SYSTEM §6 budgets; capacity assumptions (Q-18) updated. |
+| F-OPS-04 | Load & performance tests | POST | PUB-04, BAK-05 | Scripted load for Public (cached/uncached) and CMS; Lighthouse CI on seeded tenants meeting DESIGN-SYSTEM §6 budgets; capacity assumptions (Q-18) updated. |
 | F-OPS-05 | Security verification | MVP | all MVP | SECURITY §11 checklist completed and recorded; fixes done or accepted risks documented. |
 | F-OPS-06 | Pilot onboarding | MVP | all MVP | One Bakery tenant live on production for 2 weeks per MVP-SCOPE §5 (a Cooking Teacher pilot follows in R1.1); feedback logged as new feature ids. |
 | F-OPS-07 | Tenant export tool | POST (Q-19) | – | Traceability only. |

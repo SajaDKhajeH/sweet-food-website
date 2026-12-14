@@ -36,7 +36,7 @@ Budgets in the design system; SSR HTML; image `srcset`; cache headers (`ETag`/`L
 
 ## 2. PWA
 
-Goal: public site is **installable** and **degrades gracefully offline**. Push notifications are *not* in MVP (Q-11).
+Goal: public site is **installable** and **degrades gracefully offline**. Push notifications are *not* in MVP (Q-11). **MVP ships §2.1 only** (manifest and icons, F-PWA-01/02); §2.2 service worker, the offline page and §2.3 install hint (F-PWA-03/04/05) were moved post-MVP on 2026-12-14 and stay specified here for when they are built.
 
 ### 2.1 Manifest — `GET /manifest.webmanifest` (dynamic per tenant host)
 `name` = BusinessName, `short_name` = trimmed (≤ 12), `description`, `lang: "fa"`, `dir: "rtl"`, `start_url: "/?source=pwa"`, `scope: "/"`, `display: "standalone"`, `theme_color` = `--color-primary`, `background_color` = `--color-bg`, `icons`: 192, 512 and maskable 512 PNGs generated from the tenant logo (centered on `--color-primary`/white background if non-square; fallback to generated monogram icon when no logo). Cached 1 h; invalidated on settings/theme change. Icons served via `/media/{id}/icon-192|icon-512|icon-512-maskable` variants created on logo change (`MediaVariant`).
