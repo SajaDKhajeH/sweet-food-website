@@ -36,7 +36,8 @@ internal static partial class SiteSettingsValidator
             Text(input.DefaultSeoDescription, SiteSettingsInput.TextMaxLength, nameof(input.DefaultSeoDescription)),
             SiteSettingsJson.Write(Tokens()),
             Email(input.NotificationEmail, nameof(input.NotificationEmail)),
-            Mobile(input.NotificationMobile, nameof(input.NotificationMobile)));
+            Mobile(input.NotificationMobile, nameof(input.NotificationMobile)),
+            input.LogoMediaId);
 
         return error is null ? Result.Success(values) : Result.Failure<SiteSettingsValues>(error);
 

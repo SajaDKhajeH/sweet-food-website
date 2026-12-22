@@ -1,3 +1,5 @@
+using Orak.Modules.Media.Services;
+
 namespace Orak.Modules.Content.Services;
 
 /// <summary>What the public site shows of the site settings.</summary>
@@ -10,4 +12,5 @@ public sealed record SiteProfile(
     string? Email = null,
     string? Address = null,
     IReadOnlyList<SocialLink>? SocialLinks = null,
-    string? PrimaryColor = null);
+    string? PrimaryColor = null,
+    MediaImage? Logo = null);

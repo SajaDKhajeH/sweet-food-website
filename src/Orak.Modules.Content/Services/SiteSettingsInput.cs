@@ -12,6 +12,9 @@ public sealed class SiteSettingsInput
 
     public string? Tagline { get; set; }
 
+    /// <summary>An image uploaded through the media module.</summary>
+    public Guid? LogoMediaId { get; set; }
+
     public string? Phone { get; set; }
 
     public string? Mobile { get; set; }

@@ -10,11 +10,11 @@ namespace Orak.IntegrationTests.Infrastructure;
 /// <summary>Makes <c>localhost</c> the address of one tenant, without a database.</summary>
 internal sealed class KnownHost(SiteProfile site) : IDomainResolver, ISiteProfileReader
 {
-    private readonly TenantInfo _tenant =
+    public TenantInfo Tenant { get; } =
         new(Guid.CreateVersion7(), "sweet", site.BusinessName, Vertical.Bakery, TenantStatus.Active, null);
 
     public Task<TenantInfo?> ResolveAsync(string? host, CancellationToken ct) =>
-        Task.FromResult(host == "localhost" ? _tenant : null);
+        Task.FromResult(host == "localhost" ? Tenant : null);
 
     public Task<SiteProfile> GetAsync(CancellationToken ct) => Task.FromResult(site);
 

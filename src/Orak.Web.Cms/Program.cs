@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using MudBlazor.Services;
 using Orak.Modules.Identity;
+using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Configuration;
 using Orak.Web.Cms;
 using Orak.Web.Cms.Cli;
@@ -66,6 +67,8 @@ app.UseAntiforgery();
 // The pages the gate allows need their style sheets and scripts.
 app.MapStaticAssets().WithMetadata(new AllowBeforePasswordChangeAttribute());
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+
+app.MapMedia("private").RequireAuthorization(Policies.RequireTenantStaff);
 
 // POST only, and the token is checked here: an endpoint without form parameters gets no automatic check.
 app.MapPost("/account/logout", async (HttpContext context, IAntiforgery antiforgery) =>

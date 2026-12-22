@@ -7,7 +7,6 @@ using Orak.Modules.Media.Services;
 using Orak.Modules.Media.Storage;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
-using SkiaSharp;
 
 namespace Orak.IntegrationTests;
 
@@ -147,11 +146,5 @@ public sealed class MediaUploadTests(PlatformEntitiesTests.Database database)
     private static Task<Result<Guid>> UploadAsync(TenantSession session, string name, byte[] content) =>
         session.Services.GetRequiredService<IMediaService>().UploadAsync(name, new MemoryStream(content), Ct);
 
-    private static byte[] Photo()
-    {
-        using var bitmap = new SKBitmap(1000, 500);
-        bitmap.Erase(SKColors.Teal);
-        using var data = bitmap.Encode(SKEncodedImageFormat.Jpeg, 90);
-        return data.ToArray();
-    }
+    private static byte[] Photo() => TestImages.Jpeg(1000, 500);
 }

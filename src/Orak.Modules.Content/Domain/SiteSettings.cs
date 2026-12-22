@@ -18,6 +18,9 @@ internal sealed class SiteSettings : Entity, ITenantOwned
 
     public string? Tagline { get; private set; }
 
+    /// <summary>An image of the media module.</summary>
+    public Guid? LogoMediaId { get; private set; }
+
     public string? Phone { get; private set; }
 
     public string? Mobile { get; private set; }
@@ -53,6 +56,7 @@ internal sealed class SiteSettings : Entity, ITenantOwned
     {
         BusinessName = values.BusinessName;
         Tagline = values.Tagline;
+        LogoMediaId = values.LogoMediaId;
         Phone = values.Phone;
         Mobile = values.Mobile;
         Email = values.Email;

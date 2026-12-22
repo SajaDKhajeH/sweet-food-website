@@ -1,6 +1,7 @@
 @page "/settings"
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
 @inject SiteSettingsService SettingsService
+@inject IMediaService MediaService
 @inject ISnackbar Snackbar
 @inject IScrollManager ScrollManager
 @inject IStringLocalizer<SharedResource> L
@@ -25,6 +26,39 @@ else if (_input is not null)
         <MudTextField @bind-Value="_input.Tagline" Label="@L["Cms.Settings.Tagline"]"
                       MaxLength="SiteSettingsInput.NameMaxLength"
                       Error="@IsWrong(nameof(_input.Tagline))" ErrorText="@_fieldError" data-field="@nameof(_input.Tagline)" />
+        <div class="settings__logo" data-field="@nameof(_input.LogoMediaId)">
+          <MudText Typo="Typo.subtitle2">@L["Cms.Settings.Logo"]</MudText>
+          @if (_input.LogoMediaId is { } logo)
+          {
+            <img src="@MediaEndpoint.AddressOf(logo, "thumb")" alt="@L["Cms.Settings.LogoPreview"]" />
+          }
+          <div class="settings__logo-actions">
+            <MudFileUpload T="IBrowserFile" Accept="image/jpeg,image/png,image/webp" FilesChanged="UploadLogoAsync" Disabled="_uploading">
+              <CustomContent Context="picker">
+                <MudButton Variant="Variant.Outlined" Disabled="_uploading" OnClick="@picker.OpenFilePickerAsync">
+                  @L["Cms.Settings.ChooseLogo"]
+                </MudButton>
+              </CustomContent>
+              @* The preview shows what was chosen; the component would add the file name as a chip. *@
+              <SelectedTemplate Context="chosen"></SelectedTemplate>
+            </MudFileUpload>
+            @if (_input.LogoMediaId is not null)
+            {
+              <MudButton Variant="Variant.Text" Disabled="_uploading" OnClick="@(() => _input.LogoMediaId = null)">
+                @L["Cms.Settings.RemoveLogo"]
+              </MudButton>
+            }
+            @if (_uploading)
+            {
+              <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+            }
+          </div>
+          <MudText Typo="Typo.caption">@L["Cms.Settings.LogoHelp"]</MudText>
+          @if (IsWrong(nameof(_input.LogoMediaId)))
+          {
+            <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@_fieldError</MudText>
+          }
+        </div>
       </MudPaper>
 
       <MudPaper Class="pa-4">
@@ -84,7 +118,7 @@ else if (_input is not null)
     </MudStack>
 
     <div class="save-bar">
-      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_saving">
+      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_saving || _uploading">
         @L["Cms.Settings.Save"]
       </MudButton>
       @if (_saving)

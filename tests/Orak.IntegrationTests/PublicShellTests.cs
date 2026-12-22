@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Content.Services;
+using Orak.Modules.Media.Services;
 using Orak.Web.Public;
 
 namespace Orak.IntegrationTests;
@@ -40,6 +41,21 @@ public sealed partial class PublicShellTests
         html.ShouldContain("Sweet &lt;b&gt;&amp;&lt;/b&gt; Sons</title>");
         html.ShouldNotContain("<b>");
         Regex.Count(html, "<h1").ShouldBe(1);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-CNT-01")]
+    public async Task KnownHost_WithALogo_ShowsItInPlaceOfTheName()
+    {
+        var logo = new MediaImage(Guid.Parse("0193b7c0-0000-7000-8000-0000000000ff"), 300, 100, string.Empty);
+        await using var app = WebHosts.Host<PublicHost>(
+            Unreachable, configure: new KnownHost(new SiteProfile(SiteName, Logo: logo)).AddTo);
+
+        var html = await app.CreateClient().GetStringAsync("/", Ct);
+
+        html.ShouldContain(
+            "src=\"/media/0193b7c00000700080000000000000ff/thumb\" width=\"300\" height=\"100\" "
+            + "alt=\"Sweet &lt;b&gt;&amp;&lt;/b&gt; Sons\"");
     }
 
     [Theory]

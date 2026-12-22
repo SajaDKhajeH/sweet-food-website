@@ -96,15 +96,16 @@ Phase 1, as of 2026-12-14:
 | F-IDN-05 Tenant context from claims & session checks | Implemented | Blocking the login of a suspended tenant is F-PLT-05. The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
 | F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
 | F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. |
-| F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. No menus; the logo comes with F-MED-05. The home page is still the placeholder; themed 404/500, the 503 page and `noindex` for "coming soon" are F-PUB-05. The CMS security headers are not built |
+| F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. No menus. The home page is still the placeholder; themed 404/500, the 503 page and `noindex` for "coming soon" are F-PUB-05. The CMS security headers are not built |
 | F-DOM-02 Platform subdomain handling | Implemented | — |
 | F-MED-01 `IFileStorage` & local disk | Implemented | Checked on Linux only |
-| F-MED-02 Upload pipeline & variants | Implemented | No screen uploads yet: the first are the logo (with F-MED-05) and the product form (F-SHP-02). Variants are made during the upload, not by a worker (ADR-0016). `og` and icon variants come with F-SEO-01 and F-PWA-02. Checked on Linux only |
-| F-CNT-01 Site settings | Implemented (Shop pilot slice) | No logo, favicon or share image (F-MED-05). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
+| F-MED-02 Upload pipeline & variants | Implemented | Variants are made during the upload, not by a worker (ADR-0016). `og` and icon variants come with F-SEO-01 and F-PWA-02. Checked on Linux only |
+| F-MED-05 Public media endpoint | Implemented | Also in the CMS, for signed-in staff. The rate limit of `/media/*` comes with F-PUB-06 |
+| F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Step S1 of the Shop pilot is complete. Step S2 is under way: F-MED-01 and F-MED-02 are done, next is F-MED-05.
+Step S1 of the Shop pilot is complete. Step S2 is under way: F-MED-01, F-MED-02 and F-MED-05 are done, next is F-CNT-06.
 
 ## Sequencing rationale
 

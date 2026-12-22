@@ -181,6 +181,9 @@ namespace Orak.Persistence.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<Guid?>("LogoMediaId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Mobile")
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");

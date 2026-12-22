@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Content.Domain;
+using Orak.Modules.Media.Services;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
@@ -13,7 +14,8 @@ public sealed class SiteSettingsService(
     OrakDbContext db,
     ITenantContext tenantContext,
     IPermissionGuard guard,
-    IAuditService audit)
+    IAuditService audit,
+    IMediaReader media)
 {
     /// <summary>Key in the details of a validation error: the property or social network that caused it.</summary>
     public const string ErrorField = "field";
@@ -46,6 +48,14 @@ public sealed class SiteSettingsService(
         if (!values.IsSuccess)
         {
             return Result.Failure<SiteSettingsInput>(values.Error!);
+        }
+
+        if (values.Value.LogoMediaId is { } logo && (await media.FindAsync([logo], ct)).Count == 0)
+        {
+            return Result.Failure<SiteSettingsInput>(ContentErrors.LogoNotFound with
+            {
+                Details = new Dictionary<string, string> { [ErrorField] = nameof(SiteSettingsInput.LogoMediaId) },
+            });
         }
 
         // A circuit keeps one context for its whole life: without this, a row read earlier or a save that failed
@@ -99,6 +109,7 @@ public sealed class SiteSettingsService(
     {
         BusinessName = settings.BusinessName,
         Tagline = settings.Tagline,
+        LogoMediaId = settings.LogoMediaId,
         Phone = settings.Phone,
         Mobile = settings.Mobile,
         Email = settings.Email,

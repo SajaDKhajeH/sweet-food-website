@@ -65,6 +65,12 @@
   <data name="Content.SiteSettings.SocialLinkInvalid" xml:space="preserve"><value>این شناسه یا نشانی معتبر نیست.</value></data>
   <data name="Content.SiteSettings.ColorInvalid" xml:space="preserve"><value>این رنگ معتبر نیست.</value></data>
   <data name="Content.SiteSettings.ColorUnreadable" xml:space="preserve"><value>این رنگ روی زمینه سفید خوانا نیست. رنگ تیره‌تری انتخاب کنید.</value></data>
+  <data name="Content.SiteSettings.LogoNotFound" xml:space="preserve"><value>عکس لوگو پیدا نشد. آن را دوباره انتخاب کنید.</value></data>
+  <data name="Cms.Settings.Logo" xml:space="preserve"><value>لوگو</value></data>
+  <data name="Cms.Settings.LogoPreview" xml:space="preserve"><value>لوگوی انتخاب‌شده</value></data>
+  <data name="Cms.Settings.ChooseLogo" xml:space="preserve"><value>انتخاب عکس لوگو</value></data>
+  <data name="Cms.Settings.RemoveLogo" xml:space="preserve"><value>حذف لوگو</value></data>
+  <data name="Cms.Settings.LogoHelp" xml:space="preserve"><value>عکس JPEG، PNG یا WebP. بعد از انتخاب، دکمه ذخیره را بزنید تا در سایت دیده شود. بدون لوگو، نام کسب‌وکار در بالای سایت می‌آید.</value></data>
   <data name="Content.SiteSettings.Conflict" xml:space="preserve"><value>این تنظیمات در جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید و تغییرات خود را از نو وارد کنید.</value></data>
   <data name="Media.Upload.TooLarge" xml:space="preserve"><value>حجم این عکس بیش از حد مجاز است. عکس کوچک‌تری انتخاب کنید.</value></data>
   <data name="Media.Upload.TypeNotAllowed" xml:space="preserve"><value>این فایل عکس JPEG، PNG یا WebP نیست.</value></data>

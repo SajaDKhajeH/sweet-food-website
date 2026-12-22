@@ -117,7 +117,7 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 | Upload (CMS) | 30/min per user; counted in the media service, because an upload arrives through the circuit |
 | Everything else public | 300/min per IP |
 
-Built so far: only `/account/login` (F-IDN-03); the others arrive with their features. It is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
+Built so far: `/account/login` (F-IDN-03) and the CMS upload (F-MED-02, in memory, per CMS process); the others arrive with their features. For the login page it is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
 
 ## 7. Third-party resources policy
 

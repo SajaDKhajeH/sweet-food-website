@@ -13,6 +13,7 @@ app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<TenantResolutionMiddleware>();
 app.MapStaticAssets();
 app.MapTenantStylesheet();
+app.MapMedia("public");
 app.MapRazorPages();
 
 await app.RunAsync();

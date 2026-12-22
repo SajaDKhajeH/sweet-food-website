@@ -108,6 +108,25 @@ h1, h2, h3, h4 {
   max-inline-size: 48rem;
 }
 
+.settings__logo {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-block-start: 1rem;
+}
+
+.settings__logo img {
+  max-inline-size: 12rem;
+  max-block-size: 6rem;
+}
+
+.settings__logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .save-bar {
   position: sticky;
   inset-block-end: 0;

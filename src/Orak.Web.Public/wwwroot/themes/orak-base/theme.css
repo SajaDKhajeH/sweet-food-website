@@ -69,6 +69,13 @@ main {
   overflow-wrap: anywhere;
 }
 
+.site-name__logo {
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 12rem;
+  max-block-size: 3.5rem;
+}
+
 .site-footer {
   color: var(--color-muted);
   background: var(--color-surface);

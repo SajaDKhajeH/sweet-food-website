@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Content.Domain;
 using Orak.Modules.Content.Services;
+using Orak.Modules.Media.Services;
 using Orak.Modules.Platform.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Results;
@@ -35,7 +36,7 @@ public sealed class SiteSettingsTests(PlatformEntitiesTests.Database database, S
 
     public ValueTask DisposeAsync()
     {
-        database.Host.User.Role = null;
+        (database.Host.User.Role, database.Host.User.UserId) = (null, null);
         return ValueTask.CompletedTask;
     }
 
@@ -140,6 +141,32 @@ public sealed class SiteSettingsTests(PlatformEntitiesTests.Database database, S
             (await service.SaveAsync(reloaded, Ct)).IsSuccess.ShouldBeTrue();
             return true;
         });
+    }
+
+    [Fact]
+    public async Task Save_Logo_IsKeptOnlyIfItIsAnImageOfTheTenant()
+    {
+        var other = _tenant with { Id = Guid.CreateVersion7(), Slug = "other" };
+        database.Host.User.UserId = Guid.CreateVersion7();
+        Task<Result<Guid>> Upload(TenantInfo tenant) => InTenant(tenant, s => s.GetRequiredService<IMediaService>()
+            .UploadAsync("logo.png", new MemoryStream(TestImages.Png(300, 100)), Ct));
+        var (mine, foreign) = ((await Upload(_tenant)).Value, (await Upload(other)).Value);
+        var input = (await Load()).Value;
+
+        foreach (var wrong in new[] { foreign, Guid.CreateVersion7() })
+        {
+            input.LogoMediaId = wrong;
+            var error = (await Save(input)).Error.ShouldNotBeNull();
+            error.Code.ShouldBe("content.site_settings.logo_not_found");
+            error.Details.ShouldNotBeNull()[SiteSettingsService.ErrorField].ShouldBe("LogoMediaId");
+        }
+
+        input.LogoMediaId = mine;
+        (await Save(input)).IsSuccess.ShouldBeTrue();
+
+        (await Load()).Value.LogoMediaId.ShouldBe(mine);
+        var site = await InTenant(_tenant, s => s.GetRequiredService<ISiteProfileReader>().GetAsync(Ct));
+        site.Logo.ShouldBe(new MediaImage(mine, 300, 100, string.Empty));
     }
 
     [Theory]
