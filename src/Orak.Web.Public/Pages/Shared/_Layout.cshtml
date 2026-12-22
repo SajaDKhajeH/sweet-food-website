@@ -1,8 +1,9 @@
 @using Orak.SharedKernel.Tenancy
-@inject ISiteProfileReader Sites
+@inject CurrentSite Sites
 @inject ITenantContext TenantContext
 @inject StorePageReader StorePages
 @inject ShopCartReader Carts
+@inject TrustBadgeReader Badges
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
   var siteName = site.BusinessName;
@@ -11,6 +12,11 @@
   var isShop = isReady && TenantContext.Tenant?.Vertical == Vertical.Shop;
   var pages = isShop ? await StorePages.ListFooterAsync(Context.RequestAborted) : [];
   var hasCart = isShop && await Carts.IsOrderingEnabledAsync(Context.RequestAborted);
+  var badge = isShop ? await Badges.FindAsync(Context.RequestAborted) : null;
+  if (badge is not null)
+  {
+    TrustBadgeAddress.Allow(Context);
+  }
   var tenantStylesheet = TenantStylesheet.AddressFor(site);
 }
 <!DOCTYPE html>
@@ -112,6 +118,13 @@
             <li><a href="@link.Url" rel="noopener">@SocialNetworkNames.For(L, link.Network)</a></li>
           }
         </ul>
+      }
+      @if (badge is not null)
+      {
+        @* The other side checks the domain that asks, so it is told. *@
+        <a class="site-footer__badge" href="@TrustBadgeAddress.Page(badge)" target="_blank" rel="noopener" referrerpolicy="origin">
+          <img src="@TrustBadgeAddress.Image(badge)" alt="@L["Public.Layout.TrustBadge"]" width="100" height="110" loading="lazy" referrerpolicy="origin">
+        </a>
       }
       <p class="site-footer__powered">@L["Public.Layout.PoweredBy"]</p>
     </div>

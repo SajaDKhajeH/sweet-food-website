@@ -129,6 +129,10 @@ main {
   list-style: none;
 }
 
+.site-footer__badge {
+  align-self: start;
+}
+
 .site-footer__powered {
   inline-size: 100%;
   font-size: 0.875rem;

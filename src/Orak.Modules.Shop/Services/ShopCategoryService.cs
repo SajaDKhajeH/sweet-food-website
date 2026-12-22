@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 
 namespace Orak.Modules.Shop.Services;
@@ -13,7 +15,8 @@ public sealed class ShopCategoryService(
     OrakDbContext db,
     IPermissionGuard guard,
     IAuditService audit,
-    IMediaReader media)
+    IMediaReader media,
+    Redirects redirects)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = ShopErrors.Field;
@@ -103,6 +106,12 @@ public sealed class ShopCategoryService(
         }
 
         var before = id is null ? (object)"-" : category.Status;
+        if (id is not null && category.Status != PublishStatus.Draft && category.Slug != values.Slug)
+        {
+            // Visitors and search engines may know it.
+            await redirects.AddMoveAsync(ShopPath.Category + category.Slug, ShopPath.Category + values.Slug, ct);
+        }
+
         category.Apply(values);
         if (!before.Equals(category.Status))
         {

@@ -126,7 +126,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
             Cards(related, images));
     }
 
-    private static IQueryable<ShopCategory> PublishedCategories(OrakDbContext db) =>
+    internal static IQueryable<ShopCategory> PublishedCategories(OrakDbContext db) =>
         db.Set<ShopCategory>().AsNoTracking().Where(c => c.Status == PublishStatus.Published);
 
     private static IQueryable<ShopProduct> Sorted(IQueryable<ShopProduct> products, ShopProductSort sort)

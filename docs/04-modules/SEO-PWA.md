@@ -1,6 +1,6 @@
 # SEO and PWA
 
-> **Module placement:** SEO helpers in `Orak.Modules.Content` (`ISeoService`), rendering in `Orak.Web.Public`. Features: `F-SEO-*`, `F-PWA-*`. Design budgets: [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md) §6.
+> **Module placement:** SEO is built in `Orak.Web.Public` (`SeoModel`, `StructuredData`, `SearchEngineFiles`) from what the readers of the modules return. Features: `F-SEO-*`, `F-PWA-*`. Design budgets: [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md) §6.
 
 ## 1. SEO
 
@@ -14,8 +14,8 @@ Rendered by a single `_SeoHead` partial from an `SeoModel`:
 - `<html lang="fa" dir="rtl">`. No `hreflang` (single language).
 
 ### 1.2 Sitemap and robots
-- `/sitemap.xml` per host (primary domain only; other hosts redirect): home, published standard pages (`ShowInSitemap` and not `NoIndex`), published products/categories (Bakery), instructor/courses/categories (Cooking), products/categories/pages (Shop), branches page. `lastmod` from `UpdatedAt`. Max 50 000 URLs (far above plan limits). Cached per tenant, invalidated by publish/entity-change tags.
-- `/robots.txt` generated: `User-agent: *`, `Allow: /`, `Disallow: /__preview/`, `Disallow: /forms/`, `Sitemap: https://{primary}/sitemap.xml`; for `PendingSetup`/non-primary hosts → `Disallow: /`.
+- `/sitemap.xml` per host (primary domain only; other hosts redirect): home, published standard pages (`ShowInSitemap` and not `NoIndex`), published products/categories (Bakery), instructor/courses/categories (Cooking), products/categories/pages (Shop), branches page. `lastmod` from `UpdatedAt`. Max 50 000 URLs (far above plan limits). Made for each request until the output cache exists (F-PUB-04); then cached per tenant, invalidated by publish/entity-change tags.
+- `/robots.txt` generated: `User-agent: *`, `Allow: /`, `Disallow: /__preview/`, `Disallow: /forms/`, `Sitemap: https://{primary}/sitemap.xml`; for `PendingSetup` → `Disallow: /` and no sitemap. A non-primary host answers both with its 301 like any other page: a `Disallow` there would hide the redirects from search engines. Cart, checkout and order pages are kept out by `noindex`, which a crawler must be able to read, so they are not listed here.
 
 ### 1.3 Structured data (JSON-LD, generated server-side)
 | Where | Type |
@@ -30,7 +30,7 @@ Rendered by a single `_SeoHead` partial from an `SeoModel`:
 Only properties that exist in tenant data are emitted; no fabricated ratings/prices. Validate with unit tests against schema expectations.
 
 ### 1.4 URLs and redirects
-Unicode slugs allowed (A-12), emitted percent-encoded in `href`/sitemap and shown decoded in CMS. Trailing slash policy: **no trailing slash**; `/x/` → 301 `/x`. Lower-case Latin only enforced in generated slugs. HTTP → HTTPS and non-primary host → primary: 301. Slug changes create `Redirect` rows (loop and chain detection on save: no cycles; chains collapsed). 404 page: themed, `noindex`, links home, HTTP 404.
+Unicode slugs allowed (A-12), emitted percent-encoded in `href`/sitemap and shown decoded in CMS. Trailing slash policy: **no trailing slash**; `/x/` → 301 `/x`. Lower-case Latin only enforced in generated slugs. HTTP → HTTPS and non-primary host → primary: 301. Changing the slug of something that is or was published creates a `Redirect` row (no cycles; chains collapsed). It is looked up only when nothing is found at an address, so a page always wins over a redirect. 404 page: themed, `noindex`, links home, HTTP 404.
 
 ### 1.5 Performance as SEO
 Budgets in the design system; SSR HTML; image `srcset`; cache headers (`ETag`/`Last-Modified` for pages through output cache + conditional GET); compression (Brotli/gzip).

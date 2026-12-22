@@ -92,7 +92,7 @@ Product pages emit `Product` with an `Offer` (`price`, `priceCurrency: IRR`, `av
 
 ## 7. Trust badge (e-Namad)
 
-The badge needs a link and an image served from the e-Namad host, which the CSP (SECURITY §5, §7) blocks. Only for Shop tenants with `ENamadId` set, the CSP `img-src` allows that one host, and the footer renders the badge from the validated id. The owner enters the id and code, never HTML. The exact markup and host are confirmed when the first tenant receives its code.
+The badge needs a link and an image served from the e-Namad host, which the CSP (SECURITY §5, §7) blocks. Only for Shop tenants with `ENamadId` set, the CSP `img-src` allows that one host, and the footer renders the badge from the validated id. The owner enters the id and code, never HTML. Built as a link to `https://trustseal.enamad.ir/?id=…&Code=…` with the image `/logo.aspx` of the same host; the CSP is widened only on pages that show it. **The exact markup and host are to be confirmed when the first tenant receives its code**: the site of e-Namad could not be reached from the build environment.
 
 ## 8. Starter template (`ShopVerticalTemplate : IVerticalTemplate`)
 

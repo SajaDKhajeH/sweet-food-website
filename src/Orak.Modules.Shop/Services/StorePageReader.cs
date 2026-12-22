@@ -14,7 +14,9 @@ public sealed class StorePageReader(OrakDbContext db)
     /// <inheritdoc cref="TermsSlug"/>
     public const string ReturnsSlug = "returns";
 
-    private IQueryable<StorePage> Pages =>
+    private IQueryable<StorePage> Pages => Published(db);
+
+    internal static IQueryable<StorePage> Published(OrakDbContext db) =>
         db.Set<StorePage>().AsNoTracking().Where(p => p.Status == PublishStatus.Published);
 
     public Task<StorePageDetails?> FindAsync(string slug, CancellationToken ct) =>

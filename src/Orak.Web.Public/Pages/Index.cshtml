@@ -1,7 +1,11 @@
 @page
 @model IndexModel
+@inject CurrentSite Sites
 @{
-  new SeoModel(Model.Shop is null ? L["Public.Home.Title"].Value : null, Image: Model.Shop?.HeroImage).AddTo(ViewData);
+  new SeoModel(Model.Shop is null ? L["Public.Home.Title"].Value : null, Image: Model.Shop?.HeroImage)
+  {
+    Data = Model.Shop is null ? [] : [new StructuredData(Request.Origin()).Store(await Sites.GetAsync(HttpContext.RequestAborted))],
+  }.AddTo(ViewData);
 }
 
 @if (Model.Shop is { } shop)

@@ -1,0 +1,105 @@
+using System.Text.Json.Nodes;
+using Orak.Modules.Content.Services;
+using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Services;
+using Orak.Web.Common;
+
+namespace Orak.Web.Public;
+
+/// <summary>
+/// What pages tell search engines in the words of schema.org (SEO-PWA.md §1.3): only what the tenant entered, nothing
+/// made up. Written into a page by <see cref="SafeHtml.JsonLd"/>.
+/// </summary>
+/// <param name="origin">Of the site, for absolute addresses.</param>
+internal sealed class StructuredData(string origin)
+{
+    private const int RialPerToman = 10;
+
+    // The UN/CEFACT code.
+    private const string Metre = "MTR";
+
+    public JsonObject Store(SiteProfile site) => Page("Store", new()
+    {
+        ["@id"] = $"{origin}/#store",
+        ["name"] = site.BusinessName,
+        ["url"] = $"{origin}/",
+        ["description"] = site.DefaultSeoDescription ?? site.Tagline,
+        ["logo"] = site.Logo is { } logo ? Address(logo) : null,
+        ["image"] = site.Logo is { } image ? Address(image) : null,
+        ["telephone"] = International(site.Phone ?? site.Mobile),
+        ["email"] = site.Email,
+        ["address"] = site.Address is null ? null : Node("PostalAddress", new()
+        {
+            ["streetAddress"] = site.Address,
+            ["addressCountry"] = "IR",
+        }),
+        ["sameAs"] = Array((site.SocialLinks ?? []).Where(l => l.Network != SocialNetwork.WhatsApp).Select(l => l.Url)),
+    });
+
+    /// <summary>The price is that of the page, in Rial, because the Toman has no currency code.</summary>
+    public JsonObject Product(ShopProductDetails product)
+    {
+        var price = product.PriceToman * RialPerToman;
+        return Page("Product", new()
+        {
+            ["name"] = product.Name,
+            ["url"] = origin + ShopAddress.Product(product.Slug),
+            ["description"] = product.ShortDescription ?? product.SeoDescription,
+            ["category"] = product.CategoryName,
+            ["material"] = product.Composition,
+            ["image"] = Array(product.Images.Select(Address)),
+            ["offers"] = Node("Offer", new()
+            {
+                ["url"] = origin + ShopAddress.Product(product.Slug),
+                ["price"] = price,
+                ["priceCurrency"] = "IRR",
+                ["availability"] = $"https://schema.org/{(product.Variants.Any(v => v.IsAvailable) ? "InStock" : "OutOfStock")}",
+                ["itemCondition"] = "https://schema.org/NewCondition",
+                ["priceSpecification"] = product.SaleUnit != SaleUnit.Metre ? null : Node("UnitPriceSpecification", new()
+                {
+                    ["price"] = price,
+                    ["priceCurrency"] = "IRR",
+                    ["referenceQuantity"] = Node("QuantitativeValue", new()
+                    {
+                        ["value"] = 1,
+                        ["unitCode"] = Metre,
+                    }),
+                }),
+            }),
+        });
+    }
+
+    /// <param name="steps">The names and paths of the way to the page, itself included.</param>
+    public JsonObject Breadcrumb(params IEnumerable<(string Name, string Path)> steps) => Page("BreadcrumbList", new()
+    {
+        ["itemListElement"] = new JsonArray(
+        [
+            .. steps.Select((step, i) => Node("ListItem", new()
+            {
+                ["position"] = i + 1,
+                ["name"] = step.Name,
+                ["item"] = origin + step.Path,
+            })),
+        ]),
+    });
+
+    private static JsonObject Page(string type, Dictionary<string, JsonNode?> properties)
+    {
+        var page = Node(type, properties);
+        page.Insert(0, "@context", "https://schema.org");
+        return page;
+    }
+
+    /// <summary>What is null is left out.</summary>
+    private static JsonObject Node(string type, Dictionary<string, JsonNode?> properties) =>
+        new([KeyValuePair.Create<string, JsonNode?>("@type", type), .. properties.Where(p => p.Value is not null)]);
+
+    private static JsonArray? Array(IEnumerable<string> values) =>
+        values.Select(v => (JsonNode)v).ToArray() is { Length: > 0 } nodes ? new JsonArray(nodes) : null;
+
+    private string Address(MediaImage image) => origin + MediaEndpoint.AddressOf(image.Id, "lg");
+
+    private static string? International(string? number) =>
+        number is ['0', not '0', ..] ? $"+98{number[1..]}" : number;
+}

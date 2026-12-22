@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
@@ -15,6 +16,9 @@ namespace Orak.Web.Public;
 internal sealed record SeoModel(
     string? Title, string? Description = null, string? Path = null, MediaImage? Image = null, bool NoIndex = false)
 {
+    /// <summary>For search engines, made by <see cref="StructuredData"/>.</summary>
+    public IReadOnlyList<JsonObject> Data { get; init; } = [];
+
     public static SeoModel From(ViewDataDictionary viewData) => viewData[nameof(SeoModel)] as SeoModel ?? new(Title: null);
 
     public void AddTo(ViewDataDictionary viewData) => viewData[nameof(SeoModel)] = this;

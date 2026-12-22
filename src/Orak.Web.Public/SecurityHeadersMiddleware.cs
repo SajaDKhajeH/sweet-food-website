@@ -3,16 +3,13 @@ namespace Orak.Web.Public;
 /// <summary>The headers of every response, error pages included (SECURITY.md §5).</summary>
 internal sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
-    private const string ContentSecurityPolicy =
-        "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'";
-
     public Task InvokeAsync(HttpContext context)
     {
         // Set as the response starts: the exception handler clears whatever was there before.
         context.Response.OnStarting(() =>
         {
             var headers = context.Response.Headers;
-            headers.ContentSecurityPolicy = ContentSecurityPolicy;
+            headers.ContentSecurityPolicy = Policy(TrustBadgeAddress.IsAllowed(context) ? $" {TrustBadgeAddress.Origin}" : null);
             headers.XContentTypeOptions = "nosniff";
 
             // A page may ask for a stricter one.
@@ -28,4 +25,8 @@ internal sealed class SecurityHeadersMiddleware(RequestDelegate next)
 
         return next(context);
     }
+
+    /// <param name="images">Another host for images, after a space.</param>
+    private static string Policy(string? images) =>
+        $"default-src 'self'; img-src 'self' data:{images}; style-src 'self'; script-src 'self'; frame-ancestors 'none'";
 }

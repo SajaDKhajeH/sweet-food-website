@@ -8,7 +8,14 @@
   new SeoModel(
     isFirstPage ? title : L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)],
     isFirstPage ? category.SeoDescription : null,
-    Model.List.CanonicalPath).AddTo(ViewData);
+    Model.List.CanonicalPath)
+  {
+    Data =
+    [
+      new StructuredData(Request.Origin()).Breadcrumb(
+        (L["Public.Shop.Title"], ShopAddress.All), (category.Name, ShopAddress.Category(category.Slug))),
+    ],
+  }.AddTo(ViewData);
 }
 
 <nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">

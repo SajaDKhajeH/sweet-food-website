@@ -1,5 +1,5 @@
 @model ShopHome
-@inject ISiteProfileReader Sites
+@inject CurrentSite Sites
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
 }

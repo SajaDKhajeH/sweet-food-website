@@ -4,11 +4,22 @@
   var product = Model.Product;
   var name = FaDigits.ToPersian(product.Name);
   var unit = SaleUnitNames.For(L, product.SaleUnit);
+  var data = new StructuredData(Request.Origin());
   new SeoModel(
     FaDigits.ToPersian(product.SeoTitle ?? product.Name),
     product.SeoDescription ?? product.ShortDescription,
     ShopAddress.Product(product.Slug),
-    product.Images.FirstOrDefault()).AddTo(ViewData);
+    product.Images.FirstOrDefault())
+  {
+    Data =
+    [
+      data.Product(product),
+      data.Breadcrumb(
+        (L["Public.Shop.Title"], ShopAddress.All),
+        (product.CategoryName, ShopAddress.Category(product.CategorySlug)),
+        (product.Name, ShopAddress.Product(product.Slug))),
+    ],
+  }.AddTo(ViewData);
   var facts = new (string Name, string? Value)[]
   {
     (L["Public.Product.Width"], product.WidthCm is { } width ? L["Public.Product.Centimetres", FaDigits.ToPersian(width)].Value : null),

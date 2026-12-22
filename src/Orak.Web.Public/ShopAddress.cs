@@ -24,9 +24,9 @@ internal static class ShopAddress
 
     public static string Pay(string accessToken) => $"/order/{accessToken}?handler=Pay";
 
-    public static string Category(string slug) => $"{All}/c/{Uri.EscapeDataString(slug)}";
+    public static string Category(string slug) => $"{ShopPath.Category}{Uri.EscapeDataString(slug)}";
 
-    public static string Product(string slug) => $"{All}/p/{Uri.EscapeDataString(slug)}";
+    public static string Product(string slug) => $"{ShopPath.Product}{Uri.EscapeDataString(slug)}";
 
     public static string Color(string slug, Guid variant) => $"{Product(slug)}?color={variant:N}";
 
@@ -34,7 +34,7 @@ internal static class ShopAddress
     public static string Quantity(string slug, Guid variant, string? quantity) =>
         $"{Color(slug, variant)}&quantity={Uri.EscapeDataString(quantity ?? string.Empty)}";
 
-    public static string Page(string slug) => $"/p/{Uri.EscapeDataString(slug)}";
+    public static string Page(string slug) => $"{ShopPath.Page}{Uri.EscapeDataString(slug)}";
 
     /// <param name="path">The address of a list.</param>
     /// <param name="sort">Null for the order the list has by itself.</param>

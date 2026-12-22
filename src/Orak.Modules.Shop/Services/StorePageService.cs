@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Orak.Modules.Content.Services;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
@@ -12,7 +13,8 @@ namespace Orak.Modules.Shop.Services;
 public sealed class StorePageService(
     OrakDbContext db,
     IPermissionGuard guard,
-    IAuditService audit)
+    IAuditService audit,
+    Redirects redirects)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = ShopErrors.Field;
@@ -99,6 +101,12 @@ public sealed class StorePageService(
 
         var before = id is null ? (object)"-" : page.Status;
         var wasNeeded = OnlineOrdering.IsPage(page);
+        if (id is not null && page.Status != PublishStatus.Draft && page.Slug != values.Slug)
+        {
+            // Visitors and search engines may know it.
+            await redirects.AddMoveAsync(ShopPath.Page + page.Slug, ShopPath.Page + values.Slug, ct);
+        }
+
         page.Apply(values);
         if (wasNeeded && !OnlineOrdering.IsPage(page) && await OnlineOrdering.IsEnabledAsync(db, ct))
         {

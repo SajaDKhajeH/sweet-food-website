@@ -102,7 +102,7 @@ The matrix is encoded once, in `src/Orak.SharedKernel/Authorization/Permissions.
 ## 5. HTTP security headers and policies
 
 Public and CMS: `Strict-Transport-Security` (1 year, includeSubDomains once all hosts HTTPS), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (deny camera/mic/geolocation), `X-Frame-Options: DENY` (CMS) / CSP `frame-ancestors 'none'` (both; preview embedded only in CMS via `frame-ancestors https://cms.{platform-domain}` on `/__preview`).
-**CSP (public):** `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'` — no inline scripts or styles; theme tokens are emitted as a `<link>` to a per-tenant CSS endpoint (`/theme.css?v={hash}`) rather than inline `<style>`. Nonces are used only if unavoidable.
+**CSP (public):** `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'` — no inline scripts or styles; theme tokens are emitted as a `<link>` to a per-tenant CSS endpoint (`/theme.css?v={hash}`) rather than inline `<style>`. Nonces are used only if unavoidable. One exception: pages of a shop with a trust badge add `https://trustseal.enamad.ir` to `img-src` ([SHOP.md](../04-modules/SHOP.md) §7).
 **CSP (CMS):** `default-src 'self'; script-src 'self'; connect-src 'self' wss://cms.{platform-domain}`; MudBlazor may require `style-src 'self' 'unsafe-inline'` — accepted for the CMS only (authenticated, no tenant-authored markup rendered unsanitized), documented as an accepted risk.
 CORS: disabled (same-origin only).
 

@@ -102,13 +102,13 @@ Phase 1, as of 2026-12-14:
 | F-MED-02 Upload pipeline & variants | Implemented | Variants are made during the upload, not by a worker (ADR-0016). `og` and icon variants come with F-SEO-01 and F-PWA-02. Checked on Linux only |
 | F-MED-05 Public media endpoint | Implemented | Also in the CMS, for signed-in staff. |
 | F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category form (F-SHP-01); No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
-| F-SHP-01 Shop module & categories | Implemented | `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. A changed slug makes no redirect, because `Redirect` does not exist yet; the form warns. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
-| F-SHP-02 Products, colours, stock and images | Implemented | No bulk archive and no warning about unsaved changes. A changed slug makes no redirect yet (F-SHP-13). Checked in headless Chromium only |
+| F-SHP-01 Shop module & categories | Implemented | `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
+| F-SHP-02 Products, colours, stock and images | Implemented | No bulk archive and no warning about unsaved changes. Checked in headless Chromium only |
 | F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. – |
 | F-SHP-03 Public catalogue | Implemented | No output cache (F-PUB-04). Checked in headless Chromium only, with JavaScript off |
 | F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The legal texts are the owner's to write (Q-08, Q-26) |
 | F-SHP-04 Cart | Implemented | — |
-| F-SHP-05 Shop settings and shipping methods | Implemented | One merchant code; a gateway that needs more fields (Q-23) changes the form with F-SHP-07. The badge is not shown on the site yet. Online ordering can be switched on only where a gateway is configured |
+| F-SHP-05 Shop settings and shipping methods | Implemented | One merchant code; a gateway that needs more fields (Q-23) changes the form with F-SHP-07. Online ordering can be switched on only where a gateway is configured |
 | F-SHP-06 Checkout and order creation | Implemented | Checked in headless Chromium only |
 | F-SHP-07 Payment gateway contract and adapter | Contract and fake implemented | The real adapter waits for Q-23. To try payments on the test host: `Payments:Provider = Fake`, with `ASPNETCORE_ENVIRONMENT` other than Production |
 | F-SHP-08 Payment return, verification and reconciliation | Implemented | The worker runs in the CMS app, so that app has to be running all the time (IIS: `AlwaysRunning`, no idle time-out). An order whose payment stays unclear keeps its stock until the gateway answers or the owner cancels it. |
@@ -119,15 +119,19 @@ Phase 1, as of 2026-12-14:
 | F-PUB-06 Rate limiting & hardening | Implemented | The limits of forms and checkout come with them (F-FRM-02). `ForwardedHeaders` was done in F-IDN-03. Limits are per process |
 | F-PUB-05 Error pages & status pages | Implemented | The 500 page stays the plain one without the layout, because the cause may be in the layout or the database. While a tenant is `PendingSetup` nobody can see the site, its owner included (no preview yet): run `activate-tenant` to look at it. Nothing suspends a tenant yet (F-PLT-05) |
 | F-SEO-01 Head metadata | Implemented (Shop pilot slice) | Preview images use the `lg` size, no 1200×630 variant. No `CanonicalUrl` or `NoIndex` fields to edit |
+| F-SEO-03 Sitemap & robots | Implemented (Shop pilot slice) | Shop only; the pages of other verticals join with their features. Made for each request (F-PUB-04). Not yet given to Google: the owner adds the domain in Search Console after launch |
+| F-SEO-04 JSON-LD builders | Implemented (Shop pilot slice) | `Store`, `Product` with `Offer`, `BreadcrumbList`. Not checked with the test tool of Google, which needs a public address |
+| F-SHP-13 Shop SEO | Implemented | Redirects for products, categories and store pages; F-CNT-11 reuses the table and lookup for pages |
+| F-SHP-14 Trust badge | Implemented | Address and markup of e-Namad are from general knowledge: compare them with the code the customer receives |
 | F-SEO-05 Clean URLs | Implemented (Shop pilot slice) | HTTP to HTTPS is left to the web server; HSTS is sent on HTTPS |
 | F-DOM-04 Primary domain & redirects | Implemented (Shop pilot slice) | The primary domain is set with `set-domain`; owners cannot choose it yet. A change takes up to 60 s |
 | F-OPS-01 CI/CD pipeline | Partly (Shop pilot slice) | The test host is deployed from `stage` ([DEPLOYMENT §12](../06-development/DEPLOYMENT.md)), with a migration script instead of a bundle. Production sites on the same server are not set up yet (ADR-0017) |
-| F-OPS-02 Backups & restore rehearsal | Not done | Unblocked (ADR-0017). Needs a second place for the copies |
+| F-OPS-02 Backups & restore rehearsal | Script ready, not running | `deploy/windows/backup.ps1` was tested with PowerShell on Linux and SQL Server 2022, not on the Windows host. To do there: the scheduled task, a second place for the copies, and one restore rehearsal |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is complete except for the real gateway: F-SHP-04, F-SHP-05, F-PUB-06, F-SHP-06, F-SHP-07 (without the real gateway, Q-23), F-SHP-08, F-SHP-11 and F-SHP-09 are done. Step S5 is under way: F-FRM-06, F-FND-10 and F-SHP-10 (SMS) are done; next are F-SEO-03 and F-SEO-04.
+Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is complete except for the real gateway: F-SHP-04, F-SHP-05, F-PUB-06, F-SHP-06, F-SHP-07 (without the real gateway, Q-23), F-SHP-08, F-SHP-11 and F-SHP-09 are done. Step S5 is under way: F-FRM-06, F-FND-10 and F-SHP-10 (SMS), F-SEO-03, F-SEO-04, F-SHP-13 and F-SHP-14 are done; next are F-OPS-03 and F-OPS-05 (pilot slices) and the production part of S3 (F-OPS-01, F-OPS-02).
 
 ## Sequencing rationale
 

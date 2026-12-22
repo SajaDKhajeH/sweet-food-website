@@ -121,7 +121,7 @@
   <data name="Cms.Catalog.StatusHelp" xml:space="preserve"><value>فقط موارد منتشر شده در سایت دیده می‌شوند.</value></data>
   <data name="Cms.Catalog.Seo" xml:space="preserve"><value>نشانی و موتورهای جستجو</value></data>
   <data name="Cms.Catalog.Slug" xml:space="preserve"><value>نشانی صفحه</value></data>
-  <data name="Cms.Catalog.SlugHelp" xml:space="preserve"><value>اگر خالی بماند از روی نام ساخته می‌شود. بعد از انتشار آن را تغییر ندهید، چون پیوندهای قبلی از کار می‌افتند.</value></data>
+  <data name="Cms.Catalog.SlugHelp" xml:space="preserve"><value>اگر خالی بماند از روی نام ساخته می‌شود. اگر بعد از انتشار تغییر کند، نشانی قبلی خودکار به نشانی تازه می‌رود.</value></data>
   <data name="Cms.Catalog.SeoTitle" xml:space="preserve"><value>عنوان در نتایج جستجو</value></data>
   <data name="Cms.Catalog.SeoTitleHelp" xml:space="preserve"><value>اگر خالی بماند از نام استفاده می‌شود. حدود ۶۰ حرف مناسب است.</value></data>
   <data name="Cms.Catalog.SeoDescription" xml:space="preserve"><value>توضیح در نتایج جستجو</value></data>
@@ -459,4 +459,5 @@
   <data name="Cms.Order.SlipSender" xml:space="preserve"><value>فرستنده</value></data>
   <data name="Cms.Order.SlipRecipient" xml:space="preserve"><value>گیرنده</value></data>
   <data name="Sms.Error.NotSent" xml:space="preserve"><value>پیامک ارسال نشد.</value></data>
+  <data name="Public.Layout.TrustBadge" xml:space="preserve"><value>نماد اعتماد الکترونیکی</value></data>
 </root>

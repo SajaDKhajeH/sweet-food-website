@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
@@ -15,7 +16,8 @@ public sealed class ShopProductService(
     OrakDbContext db,
     IPermissionGuard guard,
     IAuditService audit,
-    IMediaReader media)
+    IMediaReader media,
+    Redirects redirects)
 {
     public const int PageSize = 25;
 
@@ -158,6 +160,12 @@ public sealed class ShopProductService(
         }
 
         var before = id is null ? "-" : product.Status.ToString();
+        if (id is not null && product.Status != PublishStatus.Draft && product.Slug != values.Slug)
+        {
+            // Visitors and search engines may know it.
+            await redirects.AddMoveAsync(ShopPath.Product + product.Slug, ShopPath.Product + values.Slug, ct);
+        }
+
         product.Apply(values);
         if (id is not null)
         {

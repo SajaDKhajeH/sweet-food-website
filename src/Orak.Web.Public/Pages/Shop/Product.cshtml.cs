@@ -7,7 +7,7 @@ using Orak.SharedKernel.Text;
 
 namespace Orak.Web.Public.Pages.Shop;
 
-public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts, ISiteProfileReader sites) : PageModel
+public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts, CurrentSite sites) : PageModel
 {
     private static readonly SocialNetwork[] MessengerNetworks =
         [SocialNetwork.WhatsApp, SocialNetwork.Telegram, SocialNetwork.Eitaa, SocialNetwork.Rubika];

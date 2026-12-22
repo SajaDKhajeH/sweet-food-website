@@ -15,6 +15,8 @@ public static class ContentModuleRegistration
         services.AddScoped<SiteSettingsService>();
         services.AddScoped<ITenantDefaults, SiteSettingsDefaults>();
         services.AddScoped<ISiteProfileReader, SiteProfileReader>();
+        services.AddScoped<Redirects>();
+        services.AddScoped<IMovedPageReader>(sp => sp.GetRequiredService<Redirects>());
         services.AddScoped<IOwnerContactReader, OwnerContactReader>();
         return services;
     }

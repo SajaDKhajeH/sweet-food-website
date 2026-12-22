@@ -8,6 +8,7 @@ builder.AddOrakDefaults(writesStorage: false);
 builder.Services.AddRazorPages();
 builder.Services.AddPublicRateLimit();
 builder.Services.AddScoped<FormTokens>();
+builder.Services.AddScoped<CurrentSite>();
 
 // Compressing over HTTPS is safe here: no page shows a secret beside something a visitor typed.
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
@@ -23,10 +24,12 @@ app.UseResponseCompression();
 app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseMiddleware<CanonicalAddressMiddleware>();
 app.UseStatusCodePagesWithReExecute(ErrorModel.Path);
+app.UseMiddleware<MovedPageMiddleware>();
 
 // Files of the app cost next to nothing.
 app.MapStaticAssets().DisableRateLimiting();
 app.MapTenantStylesheet();
+app.MapSearchEngineFiles();
 app.MapMedia("public");
 app.MapRazorPages();
 

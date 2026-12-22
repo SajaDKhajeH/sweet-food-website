@@ -1,13 +1,13 @@
 @model SeoModel
 @using Orak.SharedKernel.Tenancy
-@inject ISiteProfileReader Sites
+@inject CurrentSite Sites
 @inject ITenantContext TenantContext
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
   var request = Context.Request;
 
   // A request on another host was redirected before it got here, so this is the primary one.
-  var origin = $"{request.Scheme}://{request.Host.ToUriComponent()}";
+  var origin = request.Origin();
   var address = origin + (Model.Path ?? request.Path.ToUriComponent());
   var description = Model.DescriptionFor(site);
   var image = Model.Image ?? site.Logo;
@@ -38,4 +38,8 @@ else
     <meta property="og:image" content="@(origin + MediaEndpoint.AddressOf(image.Id, "lg"))">
   }
   <meta name="twitter:card" content="@(Model.Image is null ? "summary" : "summary_large_image")">
+  @foreach (var data in Model.Data)
+  {
+    @SafeHtml.JsonLd(data)
+  }
 }
