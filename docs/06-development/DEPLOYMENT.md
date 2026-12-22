@@ -119,6 +119,16 @@ Then start the apps of the test site with this database and with a copy of the `
 | Security | Login failures spikes, lockouts, rate-limit rejections | Spike thresholds |
 | Business | Tenants by status, submissions/day | Dashboard only |
 
+**On the Windows host** `deploy/windows/watch.ps1` is the pilot version of this table. It runs every five minutes as a scheduled task, checks `/health/ready` of the sites, new errors and `TenantIsolationException` in the logs, the age of the backup and the free space, and tells Telegram when something begins and ends. What to do for each message: [runbook](../runbooks/WINDOWS-HOST.md). Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as machine variables, then in an elevated PowerShell:
+
+```powershell
+$action = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File D:\orak\watch.ps1 -HealthUrl https://cms.example.ir/health/ready,https://shop.example.ir/health/ready -LogFolder D:\orak\cms\logs,D:\orak\public\logs -BackupFolder D:\orak-backup -StateFile D:\orak\watch.json'
+$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+Register-ScheduledTask -TaskName 'ORAK watch' -Action $action -Trigger $trigger -User 'SYSTEM' -RunLevel Highest
+```
+
+Two limits: it cannot report that the server itself is off, which takes a probe from another network, and **it needs a way from the server to `api.telegram.org`**, which many networks in Iran block. Try it once by hand; exit code 2 means that Telegram was not reached.
+
 Alert channel: email + SMS to the operator via the same `ISmsSender` (Q-10). Error tracking: log search + optional self-hosted Sentry-compatible service (decision later; not required for MVP).
 
 ## 8. Incident handling

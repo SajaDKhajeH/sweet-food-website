@@ -10,7 +10,7 @@ Decided by the product owner on 2026-12-22: a fabric shop with online payment go
 
 ### Is a month enough?
 
-It is tight. The list has 40 items. 14 features are implemented so far. Six of them (F-IDN-01 to 05 and F-PLT-01) took 12 to 15 December, about two per working day, and nothing was merged from then until 22 December. At the pace of the active days the list fits with little room; at the average pace of the last ten days it does not. It therefore needs work on nearly every day, quick merges, and the checkpoints below taken seriously. e-Namad and the gateway contract run on other people's schedules and can be late even if the code is not.
+On 2026-12-22 the code for all items of the list is written, except the adapter of the real gateway (Q-23). What decides the date now is outside the code: e-Namad and the gateway contract, the domain, the content of the shop, and the setup of the Windows host. They run on other people's schedules, so the checkpoints below stay in force.
 
 ### Order of work
 
@@ -127,11 +127,12 @@ Phase 1, as of 2026-12-14:
 | F-DOM-04 Primary domain & redirects | Implemented (Shop pilot slice) | The primary domain is set with `set-domain`; owners cannot choose it yet. A change takes up to 60 s |
 | F-OPS-01 CI/CD pipeline | Partly (Shop pilot slice) | The test host is deployed from `stage` ([DEPLOYMENT §12](../06-development/DEPLOYMENT.md)), with a migration script instead of a bundle. Production sites on the same server are not set up yet (ADR-0017) |
 | F-OPS-02 Backups & restore rehearsal | Script ready, not running | `deploy/windows/backup.ps1` was tested with PowerShell on Linux and SQL Server 2022, not on the Windows host. To do there: the scheduled task, a second place for the copies, and one restore rehearsal |
+| F-OPS-03 Monitoring, alerts, runbooks | Script ready, not running (Shop pilot slice) | `deploy/windows/watch.ps1` was tested with PowerShell on Linux, not on the Windows host. To do there: the scheduled task and a try with Telegram. No probe from another network yet |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is complete except for the real gateway: F-SHP-04, F-SHP-05, F-PUB-06, F-SHP-06, F-SHP-07 (without the real gateway, Q-23), F-SHP-08, F-SHP-11 and F-SHP-09 are done. Step S5 is under way: F-FRM-06, F-FND-10 and F-SHP-10 (SMS), F-SEO-03, F-SEO-04, F-SHP-13 and F-SHP-14 are done; next are F-OPS-03 and F-OPS-05 (pilot slices) and the production part of S3 (F-OPS-01, F-OPS-02).
+Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is complete except for the real gateway: F-SHP-04, F-SHP-05, F-PUB-06, F-SHP-06, F-SHP-07 (without the real gateway, Q-23), F-SHP-08, F-SHP-11 and F-SHP-09 are done. Step S5 is under way: F-FRM-06, F-FND-10 and F-SHP-10 (SMS), F-SEO-03, F-SEO-04, F-SHP-13 and F-SHP-14 are done; F-OPS-03 and F-OPS-05 are done as far as they can be without the host. Left are the real gateway (Q-23) and the work on the host itself: production sites (F-OPS-01), backup and watch tasks, one restore rehearsal.
 
 ## Sequencing rationale
 
