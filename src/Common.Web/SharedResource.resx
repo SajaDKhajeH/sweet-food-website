@@ -419,4 +419,43 @@
   <data name="Public.FakeGateway.Pay" xml:space="preserve"><value>پرداخت موفق</value></data>
   <data name="Public.FakeGateway.Cancel" xml:space="preserve"><value>انصراف از پرداخت</value></data>
   <data name="Public.FakeGateway.NoAnswer" xml:space="preserve"><value>درگاه جواب روشنی ندهد</value></data>
+  <data name="Shop.Order.NotFound" xml:space="preserve"><value>این سفارش پیدا نشد.</value></data>
+  <data name="Shop.Order.Conflict" xml:space="preserve"><value>وضعیت این سفارش در این فاصله تغییر کرده است. وضعیت تازه را ببینید و دوباره تصمیم بگیرید.</value></data>
+  <data name="Shop.Order.TrackingCodeInvalid" xml:space="preserve"><value>کد رهگیری مرسوله را وارد کنید (حداکثر ۵۰ نویسه).</value></data>
+  <data name="Shop.Order.RefundReferenceInvalid" xml:space="preserve"><value>شماره پیگیری واریز را وارد کنید (حداکثر ۵۰ نویسه).</value></data>
+  <data name="Public.Order.TrackingCode" xml:space="preserve"><value>کد رهگیری</value></data>
+  <data name="Public.Order.Refunded" xml:space="preserve"><value>مبلغ این سفارش به شما برگردانده شده است.</value></data>
+  <data name="Cms.Nav.Orders" xml:space="preserve"><value>سفارش‌ها</value></data>
+  <data name="Cms.Orders.Title" xml:space="preserve"><value>سفارش‌ها</value></data>
+  <data name="Cms.Orders.Search" xml:space="preserve"><value>کد سفارش یا موبایل</value></data>
+  <data name="Cms.Orders.Status" xml:space="preserve"><value>وضعیت</value></data>
+  <data name="Cms.Orders.Period" xml:space="preserve"><value>زمان ثبت</value></data>
+  <data name="Cms.Orders.Today" xml:space="preserve"><value>امروز</value></data>
+  <data name="Cms.Orders.Week" xml:space="preserve"><value>۷ روز اخیر</value></data>
+  <data name="Cms.Orders.Month" xml:space="preserve"><value>۳۰ روز اخیر</value></data>
+  <data name="Cms.Orders.Empty" xml:space="preserve"><value>هنوز سفارشی ثبت نشده است.</value></data>
+  <data name="Cms.Orders.RefundDue" xml:space="preserve"><value>نیاز به برگشت وجه</value></data>
+  <data name="Cms.Order.Title" xml:space="preserve"><value>سفارش {0}</value></data>
+  <data name="Cms.Order.PaidAt" xml:space="preserve"><value>زمان پرداخت</value></data>
+  <data name="Cms.Order.Mobile" xml:space="preserve"><value>موبایل</value></data>
+  <data name="Cms.Order.Lines" xml:space="preserve"><value>کالاها</value></data>
+  <data name="Cms.Order.Payments" xml:space="preserve"><value>پرداخت‌ها</value></data>
+  <data name="Cms.Order.BankReference" xml:space="preserve"><value>شماره پیگیری بانک: {0}</value></data>
+  <data name="Cms.Order.Advance" xml:space="preserve"><value>تغییر وضعیت به «{0}»</value></data>
+  <data name="Cms.Order.TrackingCode" xml:space="preserve"><value>کد رهگیری مرسوله</value></data>
+  <data name="Cms.Order.TrackingCodeHelp" xml:space="preserve"><value>خریدار این کد را در صفحه سفارش خود می‌بیند.</value></data>
+  <data name="Cms.Order.Changed" xml:space="preserve"><value>وضعیت سفارش تغییر کرد.</value></data>
+  <data name="Cms.Order.Cancel" xml:space="preserve"><value>لغو سفارش</value></data>
+  <data name="Cms.Order.CancelQuestion" xml:space="preserve"><value>سفارش {0} لغو شود؟ کالاها به موجودی برمی‌گردد. اگر پولی پرداخت شده باشد، باید خودتان آن را به خریدار برگردانید و اینجا ثبت کنید.</value></data>
+  <data name="Cms.Order.CancelConfirm" xml:space="preserve"><value>بله، لغو شود</value></data>
+  <data name="Cms.Order.RefundHelp" xml:space="preserve"><value>این مبلغ باید به خریدار برگردد. بعد از واریز، شماره پیگیری آن را اینجا ثبت کنید.</value></data>
+  <data name="Cms.Order.RefundReference" xml:space="preserve"><value>شماره پیگیری واریز</value></data>
+  <data name="Cms.Order.RefundNote" xml:space="preserve"><value>یادداشت (فقط برای فروشگاه)</value></data>
+  <data name="Cms.Order.RefundSave" xml:space="preserve"><value>ثبت برگشت وجه</value></data>
+  <data name="Cms.Order.RefundOwnerOnly" xml:space="preserve"><value>ثبت برگشت وجه با مدیر فروشگاه است.</value></data>
+  <data name="Cms.Order.RefundDone" xml:space="preserve"><value>در {0} برگردانده شد. شماره پیگیری: {1}</value></data>
+  <data name="Cms.Order.Slip" xml:space="preserve"><value>برگه ارسال</value></data>
+  <data name="Cms.Order.SlipPrint" xml:space="preserve"><value>چاپ</value></data>
+  <data name="Cms.Order.SlipSender" xml:space="preserve"><value>فرستنده</value></data>
+  <data name="Cms.Order.SlipRecipient" xml:space="preserve"><value>گیرنده</value></data>
 </root>

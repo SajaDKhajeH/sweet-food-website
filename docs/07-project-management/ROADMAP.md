@@ -109,9 +109,11 @@ Phase 1, as of 2026-12-14:
 | F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The legal texts are the owner's to write (Q-08, Q-26) |
 | F-SHP-04 Cart | Implemented | — |
 | F-SHP-05 Shop settings and shipping methods | Implemented | One merchant code; a gateway that needs more fields (Q-23) changes the form with F-SHP-07. The badge is not shown on the site yet. Online ordering can be switched on only where a gateway is configured |
-| F-SHP-06 Checkout and order creation | Implemented | `/order/{accessToken}` is the plain page; F-SHP-11 completes it. Checked in headless Chromium only |
+| F-SHP-06 Checkout and order creation | Implemented | Checked in headless Chromium only |
 | F-SHP-07 Payment gateway contract and adapter | Contract and fake implemented | The real adapter waits for Q-23. To try payments on the test host: `Payments:Provider = Fake`, with `ASPNETCORE_ENVIRONMENT` other than Production |
-| F-SHP-08 Payment return, verification and reconciliation | Implemented | The worker runs in the CMS app, so that app has to be running all the time (IIS: `AlwaysRunning`, no idle time-out). An order whose payment stays unclear keeps its stock until the owner can cancel it (F-SHP-09). SMS messages come with F-SHP-10 |
+| F-SHP-08 Payment return, verification and reconciliation | Implemented | The worker runs in the CMS app, so that app has to be running all the time (IIS: `AlwaysRunning`, no idle time-out). An order whose payment stays unclear keeps its stock until the gateway answers or the owner cancels it. SMS messages come with F-SHP-10 |
+| F-SHP-11 Buyer order page | Implemented | The page of an order never expires (retention: Q-15) |
+| F-SHP-09 Order management (CMS) | Implemented | No editing of an order and no partial refunds. The date filter has fixed periods, no date picker. Checked in headless Chromium only; the slip was not printed on paper |
 | F-PUB-06 Rate limiting & hardening | Implemented | The limits of forms and checkout come with them (F-FRM-02). `ForwardedHeaders` was done in F-IDN-03. Limits are per process |
 | F-PUB-05 Error pages & status pages | Implemented | The 500 page stays the plain one without the layout, because the cause may be in the layout or the database. While a tenant is `PendingSetup` nobody can see the site, its owner included (no preview yet): run `activate-tenant` to look at it. Nothing suspends a tenant yet (F-PLT-05) |
 | F-SEO-01 Head metadata | Implemented (Shop pilot slice) | Preview images use the `lg` size, no 1200×630 variant. No `CanonicalUrl` or `NoIndex` fields to edit |
@@ -123,7 +125,7 @@ Phase 1, as of 2026-12-14:
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is under way: F-SHP-04, F-SHP-05, F-PUB-06, F-SHP-06, F-SHP-07 (without the real gateway) and F-SHP-08 are done, next are F-SHP-11 and F-SHP-09.
+Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is under way: F-SHP-04, F-SHP-05, F-PUB-06, F-SHP-06, F-SHP-07 (without the real gateway, Q-23), F-SHP-08, F-SHP-11 and F-SHP-09 are done. Next is step S5, starting with F-FRM-06, F-FND-10 and F-SHP-10 (SMS).
 
 ## Sequencing rationale
 

@@ -27,6 +27,7 @@
           <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">@L["Cms.Nav.Home"]</MudNavLink>
           @if (Existing.Exists("/shop"))
           {
+            <MudNavLink Href="/shop/orders" Icon="@Icons.Material.Filled.ReceiptLong">@L["Cms.Nav.Orders"]</MudNavLink>
             <MudNavLink Href="/shop/products" Icon="@Icons.Material.Filled.Inventory2">@L["Cms.Nav.Products"]</MudNavLink>
             <MudNavLink Href="/shop/categories" Icon="@Icons.Material.Filled.Category">@L["Cms.Nav.Categories"]</MudNavLink>
             <MudNavLink Href="/shop/pages" Icon="@Icons.Material.Filled.Article">@L["Cms.Nav.Pages"]</MudNavLink>

@@ -220,6 +220,13 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
             (await baker.GetAsync(page, Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound, page);
         }
 
+        foreach (var client in new[] { owner, editor })
+        {
+            (await client.GetAsync("/shop/orders", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+            (await client.GetAsync($"/shop/orders/{Guid.CreateVersion7()}", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+
+        (await baker.GetAsync("/shop/orders", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await owner.GetStringAsync("/", Ct)).ShouldContain("href=\"/shop/settings\"");
         (await editor.GetStringAsync("/", Ct)).ShouldNotContain("href=\"/shop/settings\"");
     }

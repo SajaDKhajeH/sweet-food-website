@@ -1,0 +1,71 @@
+@page "/shop/orders"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject OrderService OrderService
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Orders.Title"]</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.Orders.Title"]</MudText>
+
+@if (_error is not null)
+{
+  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_orders is not null)
+{
+  <div class="list-filter">
+    <MudTextField T="string" Value="Search" ValueChanged="@(value => Show(value, Status, Period, 1))" Label="@L["Cms.Orders.Search"]"
+                  DebounceInterval="400" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+    <MudSelect T="OrderStatus?" Value="ChosenStatus" ValueChanged="@(value => Show(Search, (int?)value, Period, 1))"
+               Label="@L["Cms.Orders.Status"]" ToStringFunc="StatusName">
+      <MudSelectItem T="OrderStatus?" Value="null">@L["Cms.List.All"]</MudSelectItem>
+      @foreach (var status in Enum.GetValues<OrderStatus>())
+      {
+        <MudSelectItem T="OrderStatus?" Value="status">@OrderStatusNames.For(L, status)</MudSelectItem>
+      }
+    </MudSelect>
+    <MudSelect T="OrderPeriod" Value="ChosenPeriod" ValueChanged="@(value => Show(Search, Status, (int)value, 1))"
+               Label="@L["Cms.Orders.Period"]" ToStringFunc="PeriodName">
+      @foreach (var period in Enum.GetValues<OrderPeriod>())
+      {
+        <MudSelectItem T="OrderPeriod" Value="period">@PeriodName(period)</MudSelectItem>
+      }
+    </MudSelect>
+  </div>
+
+  @if (_orders.TotalCount == 0)
+  {
+    <MudAlert Severity="Severity.Info">@(IsFiltered ? L["Cms.List.NoMatch"] : L["Cms.Orders.Empty"])</MudAlert>
+  }
+  else
+  {
+    <ul class="item-list">
+      @foreach (var order in _orders.Items)
+      {
+        <li @key="order.Id" class="item-list__item">
+          <div class="item-list__name">
+            <a href="/shop/orders/@order.Id"><bdi dir="ltr">@order.ReferenceCode</bdi></a>
+            <MudText Typo="Typo.body2">@order.FullName</MudText>
+            <MudText Typo="Typo.body2">@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</MudText>
+            <MudText Typo="Typo.body2">@Dates.FormatDateTime(order.PlacedAt)</MudText>
+          </div>
+          @if (order.IsRefundDue)
+          {
+            <MudChip T="string" Size="Size.Small" Color="Color.Error">@L["Cms.Orders.RefundDue"]</MudChip>
+          }
+          <MudChip T="string" Size="Size.Small" Color="@(order.Status == OrderStatus.Paid ? Color.Success : Color.Default)">
+            @OrderStatusNames.For(L, order.Status)
+          </MudChip>
+        </li>
+      }
+    </ul>
+    @if (PageCount > 1)
+    {
+      <nav aria-label="@L["Cms.List.Pages"]">
+        <MudPagination Count="PageCount" Selected="@(PageNumber ?? 1)" SelectedChanged="@(page => Show(Search, Status, Period, page))" />
+      </nav>
+    }
+  }
+}

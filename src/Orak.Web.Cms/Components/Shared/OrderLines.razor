@@ -1,0 +1,36 @@
+@inject IStringLocalizer<SharedResource> L
+
+<table class="order-lines">
+  <tbody>
+    @foreach (var line in Order.Lines)
+    {
+      <tr>
+        <td>@line.ProductName @line.ColorName</td>
+        <td>@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</td>
+        @if (ShowPrices)
+        {
+          <td>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</td>
+        }
+      </tr>
+    }
+    @if (ShowPrices)
+    {
+      <tr>
+        <td colspan="2">@Order.ShippingMethodName</td>
+        <td>@ShippingPriceNames.For(L, Order.ShippingPriceToman, Order.IsShippingPaidToCarrier)</td>
+      </tr>
+      <tr>
+        <th scope="row" colspan="2">@L["Public.Checkout.Total"]</th>
+        <th>@L["Shop.Price.Amount", PersianNumber.Format(Order.TotalToman)]</th>
+      </tr>
+    }
+  </tbody>
+</table>
+
+@code {
+  [Parameter, EditorRequired]
+  public OrderDetails Order { get; set; } = null!;
+
+  [Parameter]
+  public bool ShowPrices { get; set; } = true;
+}

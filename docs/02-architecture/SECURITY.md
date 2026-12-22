@@ -75,6 +75,8 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Products / courses / categories / branches / instructor: create/edit | `EditCatalog` | – | ✔ | ✔ |
 | Products / courses / categories / branches / instructor: delete | `DeleteCatalog` | – | ✔ | – |
 | Shop: settings, gateway credentials, online ordering, shipping methods | `EditShopSettings` | – | ✔ | – |
+| Shop orders: view, change status | `HandleOrders` | – | ✔ | ✔ |
+| Shop orders: cancel, record a refund | `CancelOrders` | – | ✔ | – |
 | Submissions: view, change status, notes | `HandleSubmissions` | – | ✔ | ✔ |
 | Submissions: delete | `DeleteSubmissions` | – | ✔ | – |
 | Submissions: reopen terminal states | `ReopenSubmissions` | – | ✔ | – |

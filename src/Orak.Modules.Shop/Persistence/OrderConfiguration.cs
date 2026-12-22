@@ -32,6 +32,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.ShippingPriceRial).HasPrecision(18, 0);
         builder.Property(o => o.ItemsTotalRial).HasPrecision(18, 0);
         builder.Property(o => o.TotalRial).HasPrecision(18, 0);
+        builder.Property(o => o.TrackingCode).HasMaxLength(OrderService.TrackingCodeMaxLength);
         builder.Property(o => o.IpHash).HasMaxLength(64);
         builder.Property(o => o.RowVersion).IsRowVersion();
 

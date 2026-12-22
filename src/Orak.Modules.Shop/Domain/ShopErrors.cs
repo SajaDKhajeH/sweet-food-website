@@ -137,6 +137,18 @@ internal static class ShopErrors
     public static readonly Error CheckoutTermsRequired =
         new Error("shop.checkout.terms_required", "Shop.Checkout.TermsRequired");
 
+    public static readonly Error OrderNotFound =
+        new Error("shop.order.not_found", "Shop.Order.NotFound");
+
+    public static readonly Error OrderConflict =
+        new Error("shop.order.conflict", "Shop.Order.Conflict");
+
+    public static readonly Error TrackingCodeInvalid =
+        new Error("shop.order.tracking_code_invalid", "Shop.Order.TrackingCodeInvalid");
+
+    public static readonly Error RefundReferenceInvalid =
+        new Error("shop.order.refund_reference_invalid", "Shop.Order.RefundReferenceInvalid");
+
     internal static Error For(this Error error, string field) =>
         error with { Details = new Dictionary<string, string> { [Field] = field } };
 }

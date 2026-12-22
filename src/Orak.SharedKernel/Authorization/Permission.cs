@@ -18,6 +18,8 @@ public enum Permission
     EditCatalog,
     DeleteCatalog,
     EditShopSettings,
+    HandleOrders,
+    CancelOrders,
     HandleSubmissions,
     DeleteSubmissions,
     ReopenSubmissions,

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Payments;
+using Orak.Modules.Shop.Services;
 using Orak.Persistence;
 
 namespace Orak.Modules.Shop.Persistence;
@@ -18,6 +19,9 @@ internal sealed class OrderPaymentConfiguration : IEntityTypeConfiguration<Order
         builder.Property(p => p.GatewayReference).HasMaxLength(PaymentStart.MaxReferenceLength).IsRequired();
         builder.Property(p => p.AmountRial).HasPrecision(18, 0);
         builder.Property(p => p.BankReference).HasMaxLength(PaymentVerification.MaxBankReferenceLength);
+
+        builder.Property(p => p.RefundReference).HasMaxLength(OrderService.TrackingCodeMaxLength);
+        builder.Property(p => p.RefundNote).HasMaxLength(OrderService.TextMaxLength);
 
         // Money is not deleted with an order.
         builder.HasOne<Order>()

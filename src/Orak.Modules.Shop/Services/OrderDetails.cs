@@ -5,6 +5,7 @@ namespace Orak.Modules.Shop.Services;
 /// <summary>An order as its buyer sees it. The mobile number is masked: the link may be forwarded.</summary>
 /// <param name="CanBePaid">It waits for a payment and its time is not over.</param>
 /// <param name="IsRefundDue">Money arrived that the shop has to give back.</param>
+/// <param name="IsRefunded">All of that was given back.</param>
 public sealed record OrderDetails(
     string ReferenceCode,
     OrderStatus Status,
@@ -12,6 +13,8 @@ public sealed record OrderDetails(
     DateTimeOffset ReservedUntil,
     bool CanBePaid,
     bool IsRefundDue,
+    bool IsRefunded,
+    string? TrackingCode,
     string FullName,
     string MaskedMobile,
     string Province,

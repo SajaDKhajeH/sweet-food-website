@@ -48,11 +48,25 @@ internal sealed class Order : Entity, ITenantOwned
 
     public DateTimeOffset? PaidAt { get; private set; }
 
+    /// <summary>Of the parcel; needed to become <see cref="OrderStatus.Shipped"/>.</summary>
+    public string? TrackingCode { get; private set; }
+
     public string? IpHash { get; private set; }
 
     public byte[] RowVersion { get; private set; } = [];
 
     public ICollection<OrderLine> Lines { get; } = [];
+
+    /// <summary>The one step the staff can take from here.</summary>
+    public OrderStatus? NextStatus => Status switch
+    {
+        OrderStatus.Paid => OrderStatus.Preparing,
+        OrderStatus.Preparing => OrderStatus.Shipped,
+        OrderStatus.Shipped => OrderStatus.Delivered,
+        _ => null,
+    };
+
+    public bool CanBeCancelled => Status is OrderStatus.PendingPayment or OrderStatus.Paid or OrderStatus.Preparing;
 
     /// <summary>A new order that waits for its payment.</summary>
     public static Order Place(
@@ -92,5 +106,28 @@ internal sealed class Order : Entity, ITenantOwned
 
         order.TotalRial = order.ItemsTotalRial + order.ShippingPriceRial;
         return order;
+    }
+
+    public bool TryAdvance(OrderStatus to, string? trackingCode)
+    {
+        if (NextStatus != to)
+        {
+            return false;
+        }
+
+        Status = to;
+        TrackingCode ??= trackingCode;
+        return true;
+    }
+
+    public bool TryCancel()
+    {
+        if (!CanBeCancelled)
+        {
+            return false;
+        }
+
+        Status = OrderStatus.Cancelled;
+        return true;
     }
 }

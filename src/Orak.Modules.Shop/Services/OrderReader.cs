@@ -15,20 +15,30 @@ public sealed class OrderReader(OrakDbContext db, TimeProvider clock)
             return null;
         }
 
-        const int rial = ShopProductValidator.RialPerToman;
-        if (await db.Set<Order>().AsNoTracking().Include(o => o.Lines)
-            .SingleOrDefaultAsync(o => o.AccessToken == accessToken, ct) is not { } order)
-        {
-            return null;
-        }
+        return await db.Set<Order>().AsNoTracking().Include(o => o.Lines)
+            .SingleOrDefaultAsync(o => o.AccessToken == accessToken, ct) is { } order
+            ? await DescribeAsync(order, ct)
+            : null;
+    }
 
+    /// <param name="order">With its lines.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    internal async Task<OrderDetails> DescribeAsync(Order order, CancellationToken ct)
+    {
+        const int rial = ShopProductValidator.RialPerToman;
+        var refunds = await db.Set<OrderPayment>()
+            .Where(p => p.OrderId == order.Id && p.RequiresRefund)
+            .Select(p => p.RefundedAt)
+            .ToListAsync(ct);
         return new OrderDetails(
             order.ReferenceCode,
             order.Status,
             order.CreatedAt,
             order.ReservedUntil,
             order.Status == OrderStatus.PendingPayment && order.ReservedUntil > clock.GetUtcNow(),
-            await db.Set<OrderPayment>().AnyAsync(p => p.OrderId == order.Id && p.RequiresRefund, ct),
+            refunds.Contains(null),
+            refunds.Count > 0 && !refunds.Contains(null),
+            order.TrackingCode,
             order.FullName,
             LogRedaction.MaskMobiles(order.Mobile),
             order.Province,

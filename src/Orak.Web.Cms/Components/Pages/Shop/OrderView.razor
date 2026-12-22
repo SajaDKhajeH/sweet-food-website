@@ -1,0 +1,142 @@
+@page "/shop/orders/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject OrderService OrderService
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<SharedResource> L
+
+@if (_error is not null)
+{
+  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_file is not null)
+{
+  var order = _file.Details;
+  <PageTitle>@L["Cms.Order.Title", order.ReferenceCode]</PageTitle>
+
+  <div class="page-header">
+    <MudText Typo="Typo.h4">@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></MudText>
+    <MudButton Href="@($"/shop/orders/{Id}/slip")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print">@L["Cms.Order.Slip"]</MudButton>
+  </div>
+
+  <MudStack Spacing="4" Class="settings">
+    <MudPaper Class="pa-4">
+      <dl class="order-facts">
+        <dt>@L["Cms.Orders.Status"]</dt>
+        <dd><strong>@OrderStatusNames.For(L, order.Status)</strong></dd>
+        <dt>@L["Public.Order.PlacedAt"]</dt>
+        <dd>@Dates.FormatDateTime(order.PlacedAt)</dd>
+        @if (_file.PaidAt is { } paidAt)
+        {
+          <dt>@L["Cms.Order.PaidAt"]</dt>
+          <dd>@Dates.FormatDateTime(paidAt)</dd>
+        }
+        @if (order.Status == OrderStatus.PendingPayment)
+        {
+          <dt>@L["Public.Order.ReservedUntil"]</dt>
+          <dd>@Dates.FormatDateTime(order.ReservedUntil)</dd>
+        }
+        @if (order.TrackingCode is not null)
+        {
+          <dt>@L["Public.Order.TrackingCode"]</dt>
+          <dd><bdi dir="ltr">@order.TrackingCode</bdi></dd>
+        }
+      </dl>
+      @if (_file.NextStatus is { } next)
+      {
+        @if (next == OrderStatus.Shipped)
+        {
+          <MudTextField @bind-Value="_trackingCode" Label="@L["Cms.Order.TrackingCode"]" HelperText="@L["Cms.Order.TrackingCodeHelp"]"
+                        MaxLength="OrderService.TrackingCodeMaxLength" Required="true"
+                        Error="@IsWrong(nameof(order.TrackingCode))" ErrorText="@_fieldError" />
+        }
+        <MudButton Class="mt-4" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="@(() => AdvanceAsync(next))">
+          @L["Cms.Order.Advance", OrderStatusNames.For(L, next)]
+        </MudButton>
+      }
+    </MudPaper>
+
+    <MudPaper Class="pa-4">
+      <MudText Typo="Typo.h6">@L["Cms.Order.Lines"]</MudText>
+      <OrderLines Order="order" />
+    </MudPaper>
+
+    <MudPaper Class="pa-4">
+      <MudText Typo="Typo.h6">@L["Public.Checkout.Recipient"]</MudText>
+      <dl class="order-facts">
+        <dt>@L["Public.Checkout.FullName"]</dt>
+        <dd>@order.FullName</dd>
+        <dt>@L["Cms.Order.Mobile"]</dt>
+        <dd><a href="tel:@_file.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></a></dd>
+        <dt>@L["Public.Checkout.Address"]</dt>
+        <dd>@L["Public.Order.Address", order.Province, order.City, FaDigits.ToPersian(order.Address)]</dd>
+        <dt>@L["Public.Checkout.PostalCode"]</dt>
+        <dd>@FaDigits.ToPersian(order.PostalCode)</dd>
+        @if (order.BuyerNote is not null)
+        {
+          <dt>@L["Public.Checkout.Note"]</dt>
+          <dd>@order.BuyerNote</dd>
+        }
+      </dl>
+    </MudPaper>
+
+    @if (_file.Payments.Count > 0)
+    {
+      <MudPaper Class="pa-4">
+        <MudText Typo="Typo.h6">@L["Cms.Order.Payments"]</MudText>
+        @foreach (var payment in _file.Payments)
+        {
+          <div @key="payment.Id">
+            <MudText>
+              @L["Shop.Price.Amount", PersianNumber.Format(payment.AmountToman)]
+              @if (payment.VerifiedAt is { } verifiedAt)
+              {
+                <span>&nbsp;(@Dates.FormatDateTime(verifiedAt))</span>
+              }
+            </MudText>
+            @if (payment.BankReference is not null)
+            {
+              <MudText Typo="Typo.body2">@L["Cms.Order.BankReference", payment.BankReference]</MudText>
+            }
+            @if (payment.RefundedAt is { } refundedAt)
+            {
+              <MudText Typo="Typo.body2">@L["Cms.Order.RefundDone", Dates.FormatDateTime(refundedAt), payment.RefundReference ?? string.Empty]</MudText>
+              <MudText Typo="Typo.body2">@payment.RefundNote</MudText>
+            }
+            else if (payment.IsRefundDue)
+            {
+              <MudAlert Severity="Severity.Warning" Class="my-2">@L["Cms.Order.RefundHelp"]</MudAlert>
+              <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
+                <Authorized>
+                  <MudTextField @bind-Value="_refund[payment.Id].Reference" Label="@L["Cms.Order.RefundReference"]" Required="true"
+                                MaxLength="OrderService.TrackingCodeMaxLength"
+                                Error="@IsWrong(nameof(payment.RefundReference))" ErrorText="@_fieldError" />
+                  <MudTextField @bind-Value="_refund[payment.Id].Note" Label="@L["Cms.Order.RefundNote"]" Lines="2"
+                                MaxLength="OrderService.TextMaxLength"
+                                Error="@IsWrong(nameof(payment.RefundNote))" ErrorText="@_fieldError" />
+                  <MudButton Class="mt-4" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="@(() => RefundAsync(payment.Id))">
+                    @L["Cms.Order.RefundSave"]
+                  </MudButton>
+                </Authorized>
+                <NotAuthorized>
+                  <MudText Typo="Typo.body2">@L["Cms.Order.RefundOwnerOnly"]</MudText>
+                </NotAuthorized>
+              </AuthorizeView>
+            }
+          </div>
+        }
+      </MudPaper>
+    }
+
+    <div>
+      <MudButton Href="/shop/orders" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
+      @if (_file.CanBeCancelled)
+      {
+        <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
+          <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="CancelAsync">@L["Cms.Order.Cancel"]</MudButton>
+        </AuthorizeView>
+      }
+    </div>
+  </MudStack>
+}

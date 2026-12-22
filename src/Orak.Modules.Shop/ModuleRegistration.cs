@@ -22,6 +22,7 @@ public static class ShopModuleRegistration
         services.AddScoped<ShopCartReader>();
         services.AddScoped<CheckoutService>();
         services.AddScoped<OrderReader>();
+        services.AddScoped<OrderService>();
         services.AddScoped<PaymentService>();
         services.AddSingleton<PaymentReconciliation>();
         services.AddSingleton<IPaymentGateway>(sp =>

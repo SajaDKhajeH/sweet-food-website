@@ -1,0 +1,82 @@
+@page "/shop/orders/{Id:guid}/slip"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject OrderService OrderService
+@inject ISiteProfileReader Profile
+@using Microsoft.JSInterop
+@inject IJSRuntime Script
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Order.Slip"]</PageTitle>
+
+@if (_error is not null)
+{
+  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_file is not null)
+{
+  var order = _file.Details;
+  <div class="page-header no-print">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" OnClick="PrintAsync">
+      @L["Cms.Order.SlipPrint"]
+    </MudButton>
+    <MudButton Href="@($"/shop/orders/{Id}")" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
+  </div>
+
+  <MudStack Spacing="4" Class="settings">
+    <MudText Typo="Typo.h5">@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></MudText>
+    <div>
+      <MudText Typo="Typo.h6">@L["Cms.Order.SlipSender"]</MudText>
+      <MudText>@_sender?.BusinessName</MudText>
+      <MudText>@_sender?.Address</MudText>
+      <MudText>@FaDigits.ToPersian(_sender?.Phone ?? _sender?.Mobile)</MudText>
+    </div>
+    <div>
+      <MudText Typo="Typo.h6">@L["Cms.Order.SlipRecipient"]</MudText>
+      <MudText>@order.FullName</MudText>
+      <MudText>@L["Public.Order.Address", order.Province, order.City, FaDigits.ToPersian(order.Address)]</MudText>
+      <MudText>@L["Public.Checkout.PostalCode"]: @FaDigits.ToPersian(order.PostalCode)</MudText>
+      <MudText>@L["Cms.Order.Mobile"]: <bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></MudText>
+    </div>
+    <OrderLines Order="order" ShowPrices="false" />
+    <MudText>@order.ShippingMethodName</MudText>
+    @if (order.BuyerNote is not null)
+    {
+      <MudText>@L["Public.Checkout.Note"]: @order.BuyerNote</MudText>
+    }
+  </MudStack>
+}
+
+@code {
+  private OrderFile? _file;
+  private SiteProfile? _sender;
+  private string? _error;
+
+  [Parameter]
+  public Guid Id { get; set; }
+
+  protected override async Task OnInitializedAsync()
+  {
+    var result = await OrderService.GetAsync(Id, CancellationToken.None);
+    if (!result.IsSuccess)
+    {
+      _error = L[result.Error!.MessageKey];
+      return;
+    }
+
+    _sender = await Profile.GetAsync(CancellationToken.None);
+    _file = result.Value;
+  }
+
+  private async Task PrintAsync()
+  {
+    try
+    {
+      // The call lasts as long as the dialog is open.
+      await Script.InvokeVoidAsync("print", Timeout.InfiniteTimeSpan);
+    }
+    catch (JSDisconnectedException)
+    {
+      // Closed, or open for so long that the connection was given up; the page reconnects by itself.
+    }
+  }
+}

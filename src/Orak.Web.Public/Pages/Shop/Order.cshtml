@@ -11,6 +11,10 @@
 {
   <p class="notice" role="status">@L["Public.Order.RefundDue"]</p>
 }
+else if (order.IsRefunded)
+{
+  <p class="notice" role="status">@L["Public.Order.Refunded"]</p>
+}
 @switch (Model.Notice)
 {
   case PaymentNotice.NotPaid:
@@ -33,6 +37,10 @@
   @if (order.Status == OrderStatus.PendingPayment)
   {
     <div><dt>@L["Public.Order.ReservedUntil"]</dt><dd>@Dates.FormatDateTime(order.ReservedUntil)</dd></div>
+  }
+  @if (order.TrackingCode is not null)
+  {
+    <div><dt>@L["Public.Order.TrackingCode"]</dt><dd><bdi dir="ltr">@order.TrackingCode</bdi></dd></div>
   }
 </dl>
 @* Nobody should pay twice while the first payment is not clear. *@
