@@ -17,6 +17,7 @@ public sealed class ShopProductService(
     IPermissionGuard guard,
     IAuditService audit,
     IMediaReader media,
+    IMediaUsageWriter mediaUsage,
     Redirects redirects)
 {
     public const int PageSize = 25;
@@ -189,6 +190,13 @@ public sealed class ShopProductService(
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        if (!await mediaUsage.SetAsync(
+            nameof(ShopProduct), product.Id, [.. ImagesOf(values), .. RichText.ImageIds(values.DescriptionHtml)], ct))
+        {
+            // Those of the gallery and the colours were there a moment ago, so it is most likely one in the text.
+            return Result.Failure<Guid>(ShopErrors.ImageNotFound.For(nameof(input.DescriptionHtml)));
+        }
+
         try
         {
             await db.SaveChangesAsync(ct);
@@ -252,12 +260,16 @@ public sealed class ShopProductService(
             return Result.Failure(ShopErrors.ProductOrdered);
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await mediaUsage.SetAsync(nameof(ShopProduct), id, [], ct);
+
         // The database deletes the variants and images with it.
         db.Remove(product);
         audit.Record(new AuditEntry("ShopProduct.Deleted", nameof(ShopProduct), id));
         try
         {
             await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -266,6 +278,7 @@ public sealed class ShopProductService(
         catch (DbUpdateException)
         {
             // Somebody may have ordered it since that was checked.
+            await transaction.RollbackAsync(ct);
             db.ChangeTracker.Clear();
             if (await IsOrderedAsync(id, ct))
             {
@@ -399,6 +412,10 @@ public sealed class ShopProductService(
         static string Invariant(decimal value) => FormattableString.Invariant($"{value:0.##}");
     }
 
+    /// <summary>Of the gallery and the colours.</summary>
+    private static IEnumerable<Guid> ImagesOf(ShopProductValues values) =>
+        [.. values.ImageIds, .. values.Variants.Select(v => v.ImageMediaId).OfType<Guid>()];
+
     private async Task<Error?> FindMissingReferenceAsync(ShopProductValues values, CancellationToken ct)
     {
         if (!await db.Set<ShopCategory>().AnyAsync(c => c.Id == values.CategoryId, ct))
@@ -406,8 +423,7 @@ public sealed class ShopProductService(
             return ShopErrors.CategoryNotFound.For(nameof(ShopProductInput.CategoryId));
         }
 
-        Guid[] images = [.. values.ImageIds, .. values.Variants.Select(v => v.ImageMediaId).OfType<Guid>()];
-        var found = await media.FindAsync([.. images.Distinct()], ct);
+        var found = await media.FindAsync([.. ImagesOf(values).Distinct()], ct);
         if (values.ImageIds.Any(id => !found.ContainsKey(id)))
         {
             return ShopErrors.ImageNotFound.For(nameof(ShopProductInput.ImageIds));

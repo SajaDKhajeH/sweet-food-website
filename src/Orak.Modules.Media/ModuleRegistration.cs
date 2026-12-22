@@ -18,6 +18,9 @@ public static class MediaModuleRegistration
         services.AddSingleton<UploadRateLimit>();
         services.AddScoped<IMediaService, MediaService>();
         services.AddScoped<IMediaReader, MediaReader>();
+        services.AddScoped<IMediaLibrary, MediaLibrary>();
+        services.AddScoped<IMediaUsageWriter, MediaUsageWriter>();
+        services.AddSingleton<MediaCleanup>();
         return services;
     }
 }

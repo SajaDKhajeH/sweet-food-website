@@ -71,6 +71,24 @@ public sealed class LocalDiskFileStorageTests : IDisposable
     }
 
     [Fact]
+    [Trait("Feature", "F-MED-06")]
+    public async Task DeleteFolderOf_RemovesTheWholeAssetAndNothingElse()
+    {
+        var (storage, other) = (For(TenantA), For(TenantB));
+        var neighbour = StoragePath.For(new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero), Guid.CreateVersion7(), "thumb", "webp");
+        await storage.SaveAsync(SomePath, Content("one"), Ct);
+        await storage.SaveAsync(SomePath.Replace("thumb", "md", StringComparison.Ordinal), Content("two"), Ct);
+        await storage.SaveAsync(neighbour, Content("three"), Ct);
+        await other.SaveAsync(SomePath, Content("four"), Ct);
+
+        storage.DeleteFolderOf(SomePath);
+        storage.DeleteFolderOf(SomePath);
+
+        Files().Order().ShouldBe(new[] { $"{TenantA:D}/{neighbour}", $"{TenantB:D}/{SomePath}" }.Order());
+        Should.Throw<ArgumentException>(() => storage.DeleteFolderOf("2026/12"));
+    }
+
+    [Fact]
     public async Task Delete_ExistingFile_IsGoneAndASecondDeleteFindsNothing()
     {
         var storage = For(TenantA);

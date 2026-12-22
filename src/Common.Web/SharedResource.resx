@@ -77,7 +77,7 @@
   <data name="Content.SiteSettings.LogoNotFound" xml:space="preserve"><value>عکس لوگو پیدا نشد. آن را دوباره انتخاب کنید.</value></data>
   <data name="Cms.Settings.Logo" xml:space="preserve"><value>لوگو</value></data>
   <data name="Cms.Image.Preview" xml:space="preserve"><value>عکس انتخاب‌شده</value></data>
-  <data name="Cms.Image.Choose" xml:space="preserve"><value>انتخاب عکس</value></data>
+  <data name="Cms.Image.Choose" xml:space="preserve"><value>بارگذاری عکس</value></data>
   <data name="Cms.Image.Remove" xml:space="preserve"><value>حذف عکس</value></data>
   <data name="Cms.Settings.LogoHelp" xml:space="preserve"><value>عکس JPEG، PNG یا WebP. بعد از انتخاب، دکمه ذخیره را بزنید تا در سایت دیده شود. بدون لوگو، نام کسب‌وکار در بالای سایت می‌آید.</value></data>
   <data name="Cms.RichText.Toolbar" xml:space="preserve"><value>ابزار قالب‌بندی متن</value></data>
@@ -206,7 +206,7 @@
   <data name="Shop.Stock.Amount" xml:space="preserve"><value>موجودی: {0} {1}</value></data>
   <data name="Shop.Stock.SoldOut" xml:space="preserve"><value>ناموجود</value></data>
   <data name="Cms.Nav.Products" xml:space="preserve"><value>محصولات</value></data>
-  <data name="Cms.Images.Choose" xml:space="preserve"><value>افزودن عکس</value></data>
+  <data name="Cms.Images.Choose" xml:space="preserve"><value>بارگذاری عکس</value></data>
   <data name="Cms.Images.Cover" xml:space="preserve"><value>عکس اصلی</value></data>
   <data name="Cms.Images.Number" xml:space="preserve"><value>عکس {0}</value></data>
   <data name="Cms.Images.UploadFailed" xml:space="preserve"><value>{0}: {1}</value></data>
@@ -630,4 +630,51 @@
   <data name="Cms.Audit.User.Deactivated" xml:space="preserve"><value>غیرفعال کردن کاربر</value></data>
   <data name="Cms.Audit.User.Activated" xml:space="preserve"><value>فعال کردن دوباره کاربر</value></data>
   <data name="Cms.Audit.User.PasswordRecovered" xml:space="preserve"><value>بازیابی گذرواژه با پیامک</value></data>
+  <data name="Cms.Nav.Media" xml:space="preserve"><value>کتابخانه عکس</value></data>
+  <data name="Cms.Media.Title" xml:space="preserve"><value>کتابخانه عکس</value></data>
+  <data name="Cms.Image.Library" xml:space="preserve"><value>انتخاب از کتابخانه</value></data>
+  <data name="Cms.RichText.Image" xml:space="preserve"><value>افزودن عکس به متن</value></data>
+  <data name="Cms.Media.Upload" xml:space="preserve"><value>عکس‌ها را اینجا رها کنید یا برای انتخاب بزنید</value></data>
+  <data name="Cms.Media.UploadHelp" xml:space="preserve"><value>JPEG، PNG یا WebP. می‌توانید چند عکس را با هم انتخاب کنید.</value></data>
+  <data name="Cms.Media.Uploads" xml:space="preserve"><value>عکس‌های در حال ارسال</value></data>
+  <data name="Cms.Media.UploadCount" xml:space="preserve"><value>{0} از {1} عکس اضافه شد</value></data>
+  <data name="Cms.Media.UploadsClose" xml:space="preserve"><value>بستن فهرست ارسال</value></data>
+  <data name="Cms.Media.UploadWaiting" xml:space="preserve"><value>در نوبت</value></data>
+  <data name="Cms.Media.UploadPaused" xml:space="preserve"><value>تعداد عکس‌ها در یک دقیقه زیاد شد. ارسال تا چند لحظه دیگر خودش ادامه پیدا می‌کند.</value></data>
+  <data name="Cms.Media.UploadProcessing" xml:space="preserve"><value>در حال آماده‌سازی اندازه‌ها</value></data>
+  <data name="Cms.Media.UploadBroken" xml:space="preserve"><value>ارسال این عکس قطع شد. دوباره امتحان کنید.</value></data>
+  <data name="Cms.Media.Retry" xml:space="preserve"><value>تلاش دوباره</value></data>
+  <data name="Cms.Media.Search" xml:space="preserve"><value>جستجو در نام و توضیح عکس</value></data>
+  <data name="Cms.Media.View" xml:space="preserve"><value>شکل نمایش</value></data>
+  <data name="Cms.Media.ViewGrid" xml:space="preserve"><value>نمایش شبکه‌ای</value></data>
+  <data name="Cms.Media.ViewList" xml:space="preserve"><value>نمایش فهرستی</value></data>
+  <data name="Cms.Media.Empty" xml:space="preserve"><value>هنوز عکسی در کتابخانه نیست.</value></data>
+  <data name="Cms.Media.NoAltText" xml:space="preserve"><value>بدون توضیح</value></data>
+  <data name="Cms.Media.Dimensions" xml:space="preserve"><value>{0} در {1} پیکسل</value></data>
+  <data name="Cms.Media.Used" xml:space="preserve"><value>استفاده شده</value></data>
+  <data name="Cms.Media.Unused" xml:space="preserve"><value>بدون استفاده</value></data>
+  <data name="Cms.Media.Storage" xml:space="preserve"><value>{0} عکس، {1} فضا</value></data>
+  <data name="Cms.Media.Megabytes" xml:space="preserve"><value>{0} مگابایت</value></data>
+  <data name="Cms.Media.Kilobytes" xml:space="preserve"><value>{0} کیلوبایت</value></data>
+  <data name="Cms.Media.OpenOriginal" xml:space="preserve"><value>دیدن عکس در اندازه اصلی</value></data>
+  <data name="Cms.Media.AltText" xml:space="preserve"><value>توضیح عکس</value></data>
+  <data name="Cms.Media.AltTextHelp" xml:space="preserve"><value>آنچه در عکس دیده می‌شود، در یک جمله کوتاه. گوگل و نابینایان عکس را با همین متن می‌شناسند.</value></data>
+  <data name="Cms.Media.AltTextNeeded" xml:space="preserve"><value>برای عکس داخل متن لازم است: در یک جمله کوتاه بنویسید چه چیزی در عکس دیده می‌شود.</value></data>
+  <data name="Cms.Media.UsedIn" xml:space="preserve"><value>استفاده شده در</value></data>
+  <data name="Cms.Media.NoUses" xml:space="preserve"><value>این عکس جایی استفاده نشده است.</value></data>
+  <data name="Cms.Media.DeleteBlocked" xml:space="preserve"><value>تا وقتی عکس استفاده می‌شود، حذف نمی‌شود. اول آن را از این جاها بردارید.</value></data>
+  <data name="Cms.Media.DeleteTitle" xml:space="preserve"><value>حذف عکس</value></data>
+  <data name="Cms.Media.DeleteQuestion" xml:space="preserve"><value>عکس «{0}» از کتابخانه حذف شود؟ این کار برگشت ندارد.</value></data>
+  <data name="Cms.Media.Pick" xml:space="preserve"><value>انتخاب</value></data>
+  <data name="Cms.Media.PickCount" xml:space="preserve"><value>افزودن {0} عکس</value></data>
+  <data name="Cms.Media.PickLimit" xml:space="preserve"><value>حداکثر {0} عکس دیگر می‌توانید انتخاب کنید.</value></data>
+  <data name="Cms.Media.Use.Product" xml:space="preserve"><value>محصول «{0}»</value></data>
+  <data name="Cms.Media.Use.Category" xml:space="preserve"><value>دسته «{0}»</value></data>
+  <data name="Cms.Media.Use.Page" xml:space="preserve"><value>صفحه «{0}»</value></data>
+  <data name="Cms.Media.Use.ShopSettings" xml:space="preserve"><value>عکس بالای صفحه اصلی</value></data>
+  <data name="Cms.Media.Use.SiteSettings" xml:space="preserve"><value>لوگوی سایت</value></data>
+  <data name="Cms.Audit.MediaAsset.Deleted" xml:space="preserve"><value>حذف عکس</value></data>
+  <data name="Media.Asset.NotFound" xml:space="preserve"><value>این عکس پیدا نشد. شاید همکارتان آن را حذف کرده است.</value></data>
+  <data name="Media.Asset.InUse" xml:space="preserve"><value>این عکس استفاده شده است و حذف نمی‌شود. اول آن را از جایی که استفاده شده بردارید.</value></data>
+  <data name="Media.Asset.AltTextTooLong" xml:space="preserve"><value>توضیح عکس بلند است. آن را کوتاه‌تر کنید.</value></data>
 </root>

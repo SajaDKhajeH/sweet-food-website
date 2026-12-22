@@ -33,6 +33,11 @@ public static partial class RichText
             : body.InnerHtml.Trim();
     }
 
+    /// <returns>The images of the media library that a sanitized text shows.</returns>
+    public static IReadOnlyCollection<Guid> ImageIds(string? sanitizedHtml) => sanitizedHtml is null
+        ? []
+        : [.. ImageSource().Matches(sanitizedHtml).Select(m => Guid.ParseExact(m.Groups["id"].Value, "N")).Distinct()];
+
     private static HtmlSanitizer Create()
     {
         var sanitizer = new HtmlSanitizer(new HtmlSanitizerOptions
@@ -75,4 +80,8 @@ public static partial class RichText
 
     [GeneratedRegex(@"\A/media/[0-9a-f]{32}/(thumb|md|lg)\z", RegexOptions.CultureInvariant)]
     private static partial Regex MediaAddress();
+
+    // The sanitizer has written the attributes, always in double quotes.
+    [GeneratedRegex(@"\ssrc=""/media/(?<id>[0-9a-f]{32})/", RegexOptions.CultureInvariant)]
+    private static partial Regex ImageSource();
 }

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 namespace Orak.Web.Cms.Components.Shared;
 
 /// <summary>
-/// One image of a form. A chosen file is stored at once and gives the form its asset id; the form decides with its
+/// One image of a form, from a file or from the library. A chosen file is stored at once and gives the form its asset id; the form decides with its
 /// own save whether the id is used.
 /// </summary>
 public sealed partial class ImageUpload : IDisposable
@@ -80,6 +80,15 @@ public sealed partial class ImageUpload : IDisposable
         finally
         {
             await SetUploadingAsync(false);
+        }
+    }
+
+    private async Task PickAsync()
+    {
+        _uploadError = null;
+        if (await MediaPicker.OpenAsync(Dialogs, L["Cms.Image.Library"]) is [var image])
+        {
+            await ValueChanged.InvokeAsync(image.Id);
         }
     }
 

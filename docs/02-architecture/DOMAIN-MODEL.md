@@ -85,6 +85,8 @@ Rules: at most one `Draft` and one `Published` version per page; `Published`/`Su
 **MediaAsset [T]** — `OriginalFileName`, `ContentType`, `SizeBytes` (all stored files together), `Width`, `Height`, `AltText`, `Title?`, `Sha256` (of the upload), `StoragePath` (the stored original), `Status` (`Processing`|`Ready`; an interrupted upload stays `Processing` and is never shown), `IsDeleted` (soft delete).
 **MediaVariant [T]** — `MediaAssetId`, `Name` (`thumb`|`md`|`lg`|`original`|`og`|`icon-192`|`icon-512`|`icon-512-maskable`; the last four are generated on demand for logo/OG use), `Format` (`webp`|`jpeg`|`png`), `Width`, `Height`, `SizeBytes`, `StoragePath`.
 Rules: an asset in use (referenced by SiteSettings, Product, Course, PageVersion block, etc.) cannot be hard-deleted; deletion is soft and blocked while referenced from a *published* version or published entity (usage lookup scans known reference columns + `BlocksJson` of Draft/Published versions via a `MediaUsage` index table **[T]** (`MediaAssetId`, `OwnerType`, `OwnerId`) maintained on save/publish).
+**MediaUsage [T]** — `MediaAssetId`, `OwnerType` (the entity: `ShopProduct`, `ShopCategory`, `StorePage`, `ShopSettings`, `SiteSettings`), `OwnerId`.
+As built (F-MED-06): any reference blocks the deletion, also that of a draft. The service that saves the owner reports its images through `IMediaUsageWriter` in the same transaction, those inside a rich text included, and refuses the save if one of them was deleted meanwhile. Every new reference to an image needs such a call, and a name for its owner in `IMediaOwnerNames` and `MediaUseName.razor`.
 
 ### 3.5 Forms module
 

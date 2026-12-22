@@ -17,4 +17,10 @@ internal interface IFileStorage
 
     /// <summary>Whether there was a file to delete.</summary>
     bool Delete(string path);
+
+    /// <summary>
+    /// Deletes the folder of the asset that a file belongs to, with every size and whatever an interrupted upload left
+    /// in it. Nothing happens when it is gone already.
+    /// </summary>
+    void DeleteFolderOf(string path);
 }

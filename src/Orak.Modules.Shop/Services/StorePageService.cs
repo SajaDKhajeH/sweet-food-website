@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Content.Services;
+using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
@@ -14,6 +15,7 @@ public sealed class StorePageService(
     OrakDbContext db,
     IPermissionGuard guard,
     IAuditService audit,
+    IMediaUsageWriter mediaUsage,
     Redirects redirects)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
@@ -123,13 +125,21 @@ public sealed class StorePageService(
                 new Dictionary<string, string> { ["from"] = before.ToString()!, ["to"] = page.Status.ToString() }));
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        if (!await mediaUsage.SetAsync(nameof(StorePage), page.Id, RichText.ImageIds(page.BodyHtml), ct))
+        {
+            return Result.Failure<Guid>(ShopErrors.ImageNotFound.For(nameof(input.BodyHtml)));
+        }
+
         try
         {
             await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
         }
         catch (DbUpdateException)
         {
             // Somebody else may have taken the slug since it was checked.
+            await transaction.RollbackAsync(ct);
             db.ChangeTracker.Clear();
             if (await IsSlugTakenAsync(values.Slug, page.Id, ct))
             {
@@ -187,9 +197,12 @@ public sealed class StorePageService(
             return Result.Failure(ShopErrors.PageNeeded);
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await mediaUsage.SetAsync(nameof(StorePage), id, [], ct);
         db.Remove(page);
         audit.Record(new AuditEntry("StorePage.Deleted", nameof(StorePage), id));
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
         return Result.Success();
     }
 

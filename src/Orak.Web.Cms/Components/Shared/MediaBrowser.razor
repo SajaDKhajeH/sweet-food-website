@@ -1,0 +1,141 @@
+@inject IStringLocalizer<SharedResource> L
+@inject IMediaLibrary Library
+@inject IMediaService MediaService
+@inject IDateFormatter Dates
+@inject TimeProvider Clock
+@inject ILogger<MediaBrowser> Logger
+
+<div class="media-browser">
+  @* The input covers the whole area: a click, the keyboard and files dropped on it all work without a script. *@
+  <div class="@($"media-drop {(_uploading ? "media-drop--busy" : null)}")">
+    <MudIcon Icon="@Icons.Material.Filled.CloudUpload" />
+    <MudText Typo="Typo.subtitle1">@L["Cms.Media.Upload"]</MudText>
+    <MudText Typo="Typo.caption">@L["Cms.Media.UploadHelp"]</MudText>
+    <InputFile @key="_inputKey" OnChange="UploadAsync" multiple accept="image/jpeg,image/png,image/webp"
+               disabled="@_uploading" aria-label="@L["Cms.Media.Upload"]" />
+  </div>
+
+  @if (_uploads.Count > 0)
+  {
+    <section class="media-uploads" aria-label="@L["Cms.Media.Uploads"]">
+      <div class="media-uploads__header">
+        <MudText Typo="Typo.subtitle2" role="status">
+          @L["Cms.Media.UploadCount", FaDigits.ToPersian(_uploads.Count(u => u.State == MediaUploadState.Done)), FaDigits.ToPersian(_uploads.Count)]
+        </MudText>
+        @if (!_uploading)
+        {
+          <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-label="@L["Cms.Media.UploadsClose"]" OnClick="_uploads.Clear" />
+        }
+      </div>
+      <ul>
+        @foreach (var upload in _uploads.Where(u => u.State != MediaUploadState.Done))
+        {
+          <li @key="upload">
+            <span class="media-uploads__name"><bdi>@upload.File.Name</bdi></span>
+            @switch (upload.State)
+            {
+              case MediaUploadState.Failed:
+                <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@upload.Error</MudText>
+                break;
+              case MediaUploadState.Paused:
+                <MudText Typo="Typo.body2">@L["Cms.Media.UploadPaused"]</MudText>
+                break;
+              case MediaUploadState.Sending when upload.Percent == 100:
+                <MudText Typo="Typo.body2">@L["Cms.Media.UploadProcessing"]</MudText>
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="@upload.File.Name" />
+                break;
+              case MediaUploadState.Sending:
+                <MudProgressLinear Value="upload.Percent" Color="Color.Primary" aria-label="@upload.File.Name" />
+                break;
+              default:
+                <MudText Typo="Typo.body2">@L["Cms.Media.UploadWaiting"]</MudText>
+                break;
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (_error is not null)
+  {
+    <MudAlert Severity="Severity.Error">
+      @_error <MudButton Variant="Variant.Text" OnClick="ReloadAsync">@L["Cms.Media.Retry"]</MudButton>
+    </MudAlert>
+  }
+  else if (_page is null)
+  {
+    <div class="media-items" aria-hidden="true">
+      @for (var i = 0; i < 6; i++)
+      {
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="11rem" />
+      }
+    </div>
+  }
+  else
+  {
+    <div class="media-tools">
+      <MudTextField T="string" Value="_search" ValueChanged="SearchAsync" Label="@L["Cms.Media.Search"]" Disabled="_uploading"
+                    DebounceInterval="400" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+      <div class="media-tools__view" role="group" aria-label="@L["Cms.Media.View"]">
+        <MudIconButton Icon="@Icons.Material.Filled.GridView" Color="@(_asList ? Color.Default : Color.Primary)"
+                       aria-label="@L["Cms.Media.ViewGrid"]" title="@L["Cms.Media.ViewGrid"]" aria-pressed="@(_asList ? "false" : "true")" OnClick="@(() => _asList = false)" />
+        <MudIconButton Icon="@Icons.Material.Filled.ViewList" Color="@(_asList ? Color.Primary : Color.Default)"
+                       aria-label="@L["Cms.Media.ViewList"]" title="@L["Cms.Media.ViewList"]" aria-pressed="@(_asList ? "true" : "false")" OnClick="@(() => _asList = true)" />
+      </div>
+    </div>
+
+    @if (_page.TotalCount == 0)
+    {
+      <MudAlert Severity="Severity.Info">@(string.IsNullOrWhiteSpace(_search) ? L["Cms.Media.Empty"] : L["Cms.List.NoMatch"])</MudAlert>
+    }
+    else
+    {
+      <ul class="@($"media-items {(_asList ? "media-items--list" : null)}")">
+        @foreach (var item in _page.Items)
+        {
+          <li @key="item.Id">
+            <button type="button" class="media-item" aria-pressed="@Pressed(item)" disabled="@(_uploading && IsSelected is null)"
+                    @onclick="@(() => ClickAsync(item))">
+              <img src="@MediaEndpoint.AddressOf(item.Id, "thumb")" alt="@item.AltText" loading="lazy" />
+              <span class="media-item__text">
+                <span class="media-item__name"><bdi>@item.FileName</bdi></span>
+                @if (item.AltText.Length == 0)
+                {
+                  <span class="media-item__missing">@L["Cms.Media.NoAltText"]</span>
+                }
+                else
+                {
+                  <span class="media-item__alt">@item.AltText</span>
+                }
+                <span class="media-item__facts">
+                  @L["Cms.Media.Dimensions", FaDigits.ToPersian(item.Width), FaDigits.ToPersian(item.Height)]
+                  · @FileSizeText.For(L, item.SizeBytes)
+                  · @Dates.FormatDate(item.CreatedAt)
+                  · @(item.IsUsed ? L["Cms.Media.Used"] : L["Cms.Media.Unused"])
+                </span>
+              </span>
+              @if (IsSelected?.Invoke(item.Id) == true)
+              {
+                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Primary" Class="media-item__check" />
+              }
+            </button>
+          </li>
+        }
+      </ul>
+      @if (PageCount > 1)
+      {
+        <nav aria-label="@L["Cms.List.Pages"]">
+          <MudPagination Count="PageCount" Selected="_pageNumber" SelectedChanged="GoToAsync" Disabled="_uploading" />
+        </nav>
+      }
+    }
+
+    @if (_storage is { Count: > 0 } storage)
+    {
+      <MudText Typo="Typo.caption">
+        @L["Cms.Media.Storage", PersianNumber.Format(storage.Count), FileSizeText.For(L, storage.SizeBytes)]
+      </MudText>
+    }
+  }
+</div>

@@ -60,6 +60,16 @@ internal sealed class LocalDiskFileStorage(ITenantContext tenantContext, IOption
         return true;
     }
 
+    public void DeleteFolderOf(string path)
+    {
+        // The path has the shape {yyyy}/{MM}/{assetId}/{file}, so this is the folder of one asset and nothing above it.
+        var folder = Path.GetDirectoryName(Resolve(path))!;
+        if (Directory.Exists(folder))
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     private string Resolve(string path)
     {
         var tenantId = tenantContext.TenantId

@@ -120,6 +120,19 @@ public sealed class RichTextTests
     public void Sanitize_LongerThanAnyServiceAccepts_Throws() =>
         Should.Throw<ArgumentOutOfRangeException>(() => RichText.Sanitize(new string('a', RichText.MaxLength + 1)));
 
+    [Fact]
+    [Trait("Feature", "F-MED-06")]
+    public void ImageIds_FindsTheImagesOfTheSanitizedTextOnce()
+    {
+        var (first, second) = (Guid.CreateVersion7(), Guid.CreateVersion7());
+        var html = RichText.Sanitize(
+            $"<p>a</p><img alt='x' src='/media/{first:N}/md'><blockquote><img width=1 src=/media/{second:N}/lg></blockquote>"
+            + $"<img src=\"/media/{first:N}/thumb\"><p>src=\"/media/ {Guid.CreateVersion7():N}</p><img src=\"https://a.example/media/{Guid.CreateVersion7():N}/md\">");
+
+        RichText.ImageIds(html).ShouldBe([first, second]);
+        RichText.ImageIds(null).ShouldBeEmpty();
+    }
+
     private static readonly string[] AllowedTags =
     [
         "p", "br", "strong", "em", "u", "ul", "ol", "li", "h2", "h3", "h4", "a", "blockquote", "img",

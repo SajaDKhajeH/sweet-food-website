@@ -570,6 +570,49 @@ namespace Orak.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Orak.Modules.Media.Domain.MediaUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MediaAssetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("OwnerType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OwnerType", "OwnerId");
+
+                    b.HasIndex("TenantId", "MediaAssetId", "OwnerType", "OwnerId")
+                        .IsUnique();
+
+                    b.ToTable("MediaUsages", "media");
+                });
+
             modelBuilder.Entity("Orak.Modules.Media.Domain.MediaVariant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1725,6 +1768,16 @@ namespace Orak.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orak.Modules.Media.Domain.MediaUsage", b =>
+                {
+                    b.HasOne("Orak.Modules.Media.Domain.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MediaAssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

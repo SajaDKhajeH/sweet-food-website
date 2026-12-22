@@ -1,5 +1,6 @@
 @inject IStringLocalizer<SharedResource> L
 @inject IMediaService MediaService
+@inject IDialogService Dialogs
 
 <div class="image-gallery" @attributes="Attributes">
   @if (Images.Count > 0)
@@ -37,6 +38,7 @@
       @* The list shows what was chosen; the component would add the file names as chips. *@
       <SelectedTemplate Context="chosen"></SelectedTemplate>
     </MudFileUpload>
+    <MudButton Variant="Variant.Text" Disabled="@(IsBusy || IsFull)" OnClick="PickAsync">@L["Cms.Image.Library"]</MudButton>
     @if (_uploading)
     {
       <MudProgressCircular Indeterminate="true" Size="Size.Small" />

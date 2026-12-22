@@ -29,7 +29,7 @@ On 2026-12-22 the code for all items of the list is written; the adapter for Zar
 - F-FRM-06: the `OutboxMessage` table and its worker, for SMS; no form submissions. The signed form token of F-FRM-02 is built with F-SHP-06.
 - F-OPS-01: build artifact, migration bundle and a documented manual deployment. F-OPS-03: uptime probe, error and backup alerts. F-OPS-05: the SECURITY §11 items that apply to the pilot.
 
-**Deferred until after the pilot:** the block editor and pages (F-CNT-02 to 05, 07 to 12), output cache (F-PUB-02, 04; one shop does not need it), media library (F-MED-03, 04, 06, 07; no media deletion until 06), staff users and self-service reset (F-IDN-07 to 09; the CLI covers it), forms and inbox, subscriptions, self-service domains, PWA, and the whole Bakery vertical.
+**Deferred until after the pilot:** the block editor and pages (F-CNT-02 to 05, 07 to 12), output cache (F-PUB-02, 04; one shop does not need it), storage quota (F-MED-07), forms and inbox, subscriptions, self-service domains, PWA, and the whole Bakery vertical.
 
 ### Checkpoints
 
@@ -100,8 +100,12 @@ Phase 1, as of 2026-12-14:
 | F-DOM-02 Platform subdomain handling | Implemented | — |
 | F-MED-01 `IFileStorage` & local disk | Implemented | Checked on Linux only |
 | F-MED-02 Upload pipeline & variants | Implemented | Variants are made during the upload, not by a worker (ADR-0016). `og` and icon variants come with F-SEO-01 and F-PWA-02. Checked on Linux only |
+| F-MED-03 Media library UI | Implemented | No sorting and no selection of several images to delete. Checked in headless Chromium only |
+| F-MED-04 Media picker component | Implemented | Used by the logo, the hero, categories, colours, product images and the rich text editor |
+| F-MED-06 Usage tracking & delete rules | Implemented | For what exists so far: settings, shop settings, categories, products and store pages. A deleted image cannot be restored in the CMS, although its files stay for 30 days |
+| F-MED-07 Storage quota | Not started, except for the space in use | The library shows how much space the images take. The limit waits for F-SUB-01 and Q-01 |
 | F-MED-05 Public media endpoint | Implemented | Also in the CMS, for signed-in staff. |
-| F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category form (F-SHP-01); No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
+| F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category, product and page forms. The editor was checked in headless Chromium only, not on a real phone keyboard |
 | F-SHP-01 Shop module & categories | Implemented | `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
 | F-SHP-02 Products, colours, stock and images | Implemented | No bulk archive and no warning about unsaved changes. Checked in headless Chromium only |
 | F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. – |
@@ -129,7 +133,7 @@ Phase 1, as of 2026-12-14:
 | F-OPS-02 Backups & restore rehearsal | Script ready, not running | `deploy/windows/backup.ps1` was tested with PowerShell on Linux and SQL Server 2022, not on the Windows host. To do there: the scheduled task and one restore rehearsal. The product owner downloads the backups every night; a second place on another machine comes later |
 | F-OPS-03 Monitoring, alerts, runbooks | Script ready, not running (Shop pilot slice) | `deploy/windows/watch.ps1` was tested with PowerShell on Linux, not on the Windows host. To do there: the scheduled task and a try with Telegram. No probe from another network yet |
 | F-OPS-05 Security verification | Partly (Shop pilot slice) | CMS security headers built; no package with a known vulnerability on 2026-12-22. Left of SECURITY §11: scan of the live hosts, limits under load, restore rehearsal, secrets of production, one real payment and refund |
-| F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
+| F-CNT-01 Site settings | Implemented (Shop pilot slice) | No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: `TenantManagement` adds it for the CMS. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 | F-PLT-02 Super Admin shell | Implemented | The menu has no entries for features that do not exist yet. Checked in headless Chromium only |

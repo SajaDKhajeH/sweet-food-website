@@ -1,0 +1,33 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* Whatever shows an image, with a link for those who may open it. *@
+@if (_policy is null)
+{
+  <a href="@_address">@_name</a>
+}
+else
+{
+  <AuthorizeView Policy="@_policy">
+    <Authorized><a href="@_address">@_name</a></Authorized>
+    <NotAuthorized>@_name</NotAuthorized>
+  </AuthorizeView>
+}
+
+@code {
+  private string _name = string.Empty;
+  private string? _address;
+  private string? _policy;
+
+  [Parameter, EditorRequired]
+  public MediaUse Use { get; set; } = null!;
+
+  protected override void OnParametersSet() => (_name, _address, _policy) = Use.OwnerType switch
+  {
+    "ShopProduct" => (L["Cms.Media.Use.Product", Use.Name ?? string.Empty].Value, $"/shop/products/{Use.OwnerId}", null),
+    "ShopCategory" => (L["Cms.Media.Use.Category", Use.Name ?? string.Empty].Value, $"/shop/categories/{Use.OwnerId}", null),
+    "StorePage" => (L["Cms.Media.Use.Page", Use.Name ?? string.Empty].Value, $"/shop/pages/{Use.OwnerId}", null),
+    "ShopSettings" => (L["Cms.Media.Use.ShopSettings"].Value, "/shop/settings", Permissions.PolicyFor(Permission.EditShopSettings)),
+    "SiteSettings" => (L["Cms.Media.Use.SiteSettings"].Value, "/settings", Permissions.PolicyFor(Permission.EditSiteSettings)),
+    _ => (Use.Name ?? Use.OwnerType, (string?)null, (string?)null),
+  };
+}

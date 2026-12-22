@@ -2,6 +2,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Orak.UnitTests" />
     <InternalsVisibleTo Include="Orak.IntegrationTests" />
+    <InternalsVisibleTo Include="Orak.ComponentTests" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

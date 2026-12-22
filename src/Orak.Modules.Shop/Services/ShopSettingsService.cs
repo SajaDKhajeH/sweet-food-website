@@ -18,6 +18,7 @@ public sealed class ShopSettingsService(
     IPermissionGuard guard,
     IAuditService audit,
     IMediaReader media,
+    IMediaUsageWriter mediaUsage,
     IDataProtectionProvider protection,
     IPaymentGateway gateway)
 {
@@ -108,9 +109,18 @@ public sealed class ShopSettingsService(
                 ["onlineOrdering"] = settings.IsOnlineOrderingEnabled.ToString(),
             }));
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        Guid[] images = settings.HeroMediaId is { } shown ? [shown] : [];
+        if (!await mediaUsage.SetAsync(nameof(ShopSettings), settings.Id, images, ct))
+        {
+            // Deleted since that was checked.
+            return Result.Failure<ShopSettingsInput>(ShopErrors.ImageNotFound.For(nameof(input.HeroMediaId)));
+        }
+
         try
         {
             await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
         {

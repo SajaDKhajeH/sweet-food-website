@@ -35,6 +35,7 @@ builder.Services.AddScoped<CmsRoutes>();
 builder.Services.AddMudServices();
 builder.Services.AddHostedService<PaymentReconciliationWorker>();
 builder.Services.AddHostedService<OutboxWorker>();
+builder.Services.AddHostedService<MediaCleanupWorker>();
 
 var app = builder.Build();
 

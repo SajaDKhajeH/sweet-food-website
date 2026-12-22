@@ -26,5 +26,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Orak.IntegrationTests" />
     <InternalsVisibleTo Include="Orak.ArchitectureTests" />
+    <InternalsVisibleTo Include="Orak.ComponentTests" />
   </ItemGroup>
 </Project>

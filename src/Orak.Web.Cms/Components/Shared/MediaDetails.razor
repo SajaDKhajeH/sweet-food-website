@@ -1,0 +1,52 @@
+@inject IStringLocalizer<SharedResource> L
+@inject IMediaLibrary Library
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IDateFormatter Dates
+
+<MudDialog Class="media-dialog">
+  <DialogContent>
+    <div class="media-details">
+      <a href="@MediaEndpoint.AddressOf(Item.Id, "original")" target="_blank" title="@L["Cms.Media.OpenOriginal"]">
+        <img src="@MediaEndpoint.AddressOf(Item.Id, "md")" alt="@Item.AltText" />
+      </a>
+      <div>
+        <MudText Typo="Typo.body2">
+          @L["Cms.Media.Dimensions", FaDigits.ToPersian(Item.Width), FaDigits.ToPersian(Item.Height)]
+          · @FileSizeText.For(L, Item.SizeBytes)
+          · @Dates.FormatDate(Item.CreatedAt)
+        </MudText>
+        <MudTextField @bind-Value="_altText" Label="@L["Cms.Media.AltText"]" HelperText="@L["Cms.Media.AltTextHelp"]" Lines="2"
+                      MaxLength="MediaLibraryLimits.AltTextMaxLength" Error="@(_error is not null)" ErrorText="@_error" Class="mt-4" />
+
+        <MudText Typo="Typo.subtitle2" Class="mt-4">@L["Cms.Media.UsedIn"]</MudText>
+        @if (_uses is null)
+        {
+          <MudProgressCircular Indeterminate="true" Size="Size.Small" aria-label="@L["Cms.Media.UsedIn"]" />
+        }
+        else if (_uses.Count == 0)
+        {
+          <MudText Typo="Typo.body2">@L["Cms.Media.NoUses"]</MudText>
+        }
+        else
+        {
+          <ul class="media-details__uses">
+            @foreach (var use in _uses)
+            {
+              <li @key="use"><MediaUseName Use="use" /></li>
+            }
+          </ul>
+          <MudText Typo="Typo.caption">@L["Cms.Media.DeleteBlocked"]</MudText>
+        }
+      </div>
+    </div>
+  </DialogContent>
+  <DialogActions>
+    <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="@(_busy || _uses is not { Count: 0 })" OnClick="DeleteAsync">
+      @L["Cms.Form.Delete"]
+    </MudButton>
+    <MudSpacer />
+    <MudButton Variant="Variant.Text" OnClick="Close">@L["Cms.Form.Cancel"]</MudButton>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="SaveAsync">@L["Cms.Form.Save"]</MudButton>
+  </DialogActions>
+</MudDialog>

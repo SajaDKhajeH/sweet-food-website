@@ -1,5 +1,6 @@
 /*! Contains Tiptap (https://tiptap.dev) and ProseMirror (https://prosemirror.net), both under the MIT license. */
 import { Editor } from "@tiptap/core";
+import Image from "@tiptap/extension-image";
 import StarterKit from "@tiptap/starter-kit";
 
 const commands = {
@@ -19,6 +20,12 @@ function toHref(text) {
   const address = text.trim();
   return address === "" || /^(https?:|tel:|mailto:|\/|#)/i.test(address) ? address : `https://${address}`;
 }
+
+// Only images of the media library: the server removes any other, so the editor does not show it in the first place.
+const LibraryImage = Image.extend({
+  parseHTML: () => [{ tag: 'img[src^="/media/"]' }],
+  addInputRules: () => [],
+});
 
 /** Takes over a RichTextEditor component. The server sanitizes whatever read() returns. */
 export function create(root, html, label) {
@@ -41,6 +48,7 @@ export function create(root, html, label) {
         strike: false,
         link: { openOnClick: false, protocols: ["tel", "mailto"], HTMLAttributes: { rel: null, target: null } },
       }),
+      LibraryImage,
     ],
     onTransaction: ({ editor }) => showState(editor),
   });
@@ -118,6 +126,13 @@ export function create(root, html, label) {
     // As a stream: a long text does not fit into one message of the circuit. An empty one is "<p></p>", never "",
     // because Blazor refuses a stream without content.
     read: (maxLength) => new TextEncoder().encode(editor.getHTML().slice(0, maxLength + 1)),
+    // After the selection, which an image must not replace.
+    insertImage: (src, alt, width, height) => {
+      editor.chain().focus().insertContentAt(editor.state.selection.to, { type: "image", attrs: { src, alt, width, height } }).run();
+
+      // On to the text behind it: the image is selected now, and the next letter would replace it.
+      editor.commands.setTextSelection(editor.state.selection.to + 1);
+    },
     destroy: () => editor.destroy(),
   };
 }

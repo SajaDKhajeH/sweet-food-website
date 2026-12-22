@@ -15,7 +15,8 @@ public sealed class SiteSettingsService(
     ITenantContext tenantContext,
     IPermissionGuard guard,
     IAuditService audit,
-    IMediaReader media)
+    IMediaReader media,
+    IMediaUsageWriter mediaUsage)
 {
     /// <summary>Key in the details of a validation error: the property or social network that caused it.</summary>
     public const string ErrorField = "field";
@@ -52,10 +53,7 @@ public sealed class SiteSettingsService(
 
         if (values.Value.LogoMediaId is { } logo && (await media.FindAsync([logo], ct)).Count == 0)
         {
-            return Result.Failure<SiteSettingsInput>(ContentErrors.LogoNotFound with
-            {
-                Details = new Dictionary<string, string> { [ErrorField] = nameof(SiteSettingsInput.LogoMediaId) },
-            });
+            return LogoNotFound();
         }
 
         // A circuit keeps one context for its whole life: without this, a row read earlier or a save that failed
@@ -93,9 +91,18 @@ public sealed class SiteSettingsService(
             settings.Id,
             new Dictionary<string, string> { ["fields"] = changed }));
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        Guid[] images = settings.LogoMediaId is { } shown ? [shown] : [];
+        if (!await mediaUsage.SetAsync(nameof(SiteSettings), settings.Id, images, ct))
+        {
+            // Deleted since that was checked.
+            return LogoNotFound();
+        }
+
         try
         {
             await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -104,6 +111,12 @@ public sealed class SiteSettingsService(
 
         return Result.Success(ToInput(settings));
     }
+
+    private static Result<SiteSettingsInput> LogoNotFound() =>
+        Result.Failure<SiteSettingsInput>(ContentErrors.LogoNotFound with
+        {
+            Details = new Dictionary<string, string> { [ErrorField] = nameof(SiteSettingsInput.LogoMediaId) },
+        });
 
     private static SiteSettingsInput ToInput(SiteSettings settings) => new()
     {

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 namespace Orak.Web.Cms.Components.Shared;
 
 /// <summary>
-/// The images of a form in their order. Chosen files are stored at once, one after the other, and their asset ids
+/// The images of a form in their order, from files or from the library. Chosen files are stored at once, one after the other, and their asset ids
 /// added to the list; the form decides with its own save whether the ids are used.
 /// </summary>
 public sealed partial class ImageGallery : IDisposable
@@ -96,6 +96,15 @@ public sealed partial class ImageGallery : IDisposable
         {
             await SetUploadingAsync(false);
         }
+    }
+
+    private async Task PickAsync()
+    {
+        _uploadErrors.Clear();
+        var chosen = await MediaPicker.OpenAsync(Dialogs, L["Cms.Image.Library"], MaxCount - Images.Count);
+
+        // One that is here already stays where it is.
+        Images.AddRange(chosen.Select(image => image.Id).Except(Images));
     }
 
     private void Move(int from, int to) => (Images[from], Images[to]) = (Images[to], Images[from]);

@@ -46,8 +46,9 @@ Exactly these call sites may bypass the filter; an architecture test greps for `
 | `OutboxDispatcher` | Worker sends pending emails/SMS of all tenants, then processes each in `BeginScope(tenantId)` |
 | `CacheInvalidationPoller` (Public) and its cleanup job (CMS) | Read/delete `CacheInvalidations` rows across tenants; evictions are always scoped to the row's `tenant:{TenantId}` ([ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)) |
 | `SubscriptionStatusWorker`, `DomainVerificationWorker` | Platform tables only |
-| `MediaCleanupWorker` | Purge soft-deleted assets across tenants, per-tenant scope for file deletion |
 | `AuditLogReader` | Reads `AuditLog` with explicit predicate |
+
+`MediaCleanup` needs no exception: it gets the tenant ids from `ITenantDirectory` and opens a scope for each.
 
 ## 5. Lifecycle of a request
 

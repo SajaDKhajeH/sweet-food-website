@@ -64,6 +64,8 @@ internal sealed class MediaAsset : Entity, ITenantOwned
         Status = MediaStatus.Ready;
     }
 
+    internal void Describe(string altText) => AltText = altText;
+
     /// <summary>The last part of a path from any system, without control characters, cut to fit.</summary>
     internal static string CleanFileName(string fileName)
     {

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using MudBlazor;
 using Orak.Modules.Content.Services;
+using Orak.Web.Common;
 
 namespace Orak.Web.Cms.Components.Shared;
 
@@ -77,6 +78,19 @@ public sealed partial class RichTextEditor(IJSRuntime js) : IAsyncDisposable
             _module = await js.InvokeAsync<IJSObjectReference>("import", $"./{Assets["js/rich-text-editor.js"]}");
             _editor = await _module.InvokeAsync<IJSObjectReference>("create", _root, InitialHtml ?? string.Empty, Label);
         }
+    }
+
+    private async Task InsertImageAsync()
+    {
+        if (_editor is null
+            || await MediaPicker.OpenAsync(Dialogs, L["Cms.RichText.Image"], requireAltText: true) is not [var image])
+        {
+            return;
+        }
+
+        // The numbers only tell the browser the proportions before the image has arrived.
+        await _editor.InvokeVoidAsync(
+            "insertImage", MediaEndpoint.AddressOf(image.Id, "md"), image.AltText, image.Width, image.Height);
     }
 
     private (string Command, string Name, string Icon)[] Commands() =>

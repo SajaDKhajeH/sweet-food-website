@@ -16,6 +16,7 @@ public sealed class ShopCategoryService(
     IPermissionGuard guard,
     IAuditService audit,
     IMediaReader media,
+    IMediaUsageWriter mediaUsage,
     Redirects redirects)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
@@ -122,13 +123,24 @@ public sealed class ShopCategoryService(
                 new Dictionary<string, string> { ["from"] = before.ToString()!, ["to"] = category.Status.ToString() }));
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var images = RichText.ImageIds(category.DescriptionHtml);
+        if (!await mediaUsage.SetAsync(
+            nameof(ShopCategory), category.Id, category.ImageMediaId is { } shown ? [shown, .. images] : images, ct))
+        {
+            // The image of the category was there a moment ago, so it is most likely one in the text.
+            return Result.Failure<Guid>(ShopErrors.ImageNotFound.For(nameof(input.DescriptionHtml)));
+        }
+
         try
         {
             await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
         }
         catch (DbUpdateException)
         {
             // Somebody else may have taken the slug since it was checked.
+            await transaction.RollbackAsync(ct);
             db.ChangeTracker.Clear();
             if (await IsSlugTakenAsync(values.Slug, category.Id, ct))
             {
@@ -186,15 +198,19 @@ public sealed class ShopCategoryService(
             return Result.Failure(ShopErrors.CategoryHasProducts);
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await mediaUsage.SetAsync(nameof(ShopCategory), id, [], ct);
         db.Remove(category);
         audit.Record(new AuditEntry("ShopCategory.Deleted", nameof(ShopCategory), id));
         try
         {
             await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
         }
         catch (DbUpdateException)
         {
             // Somebody else may have added a product since that was checked.
+            await transaction.RollbackAsync(ct);
             db.ChangeTracker.Clear();
             if (await HasProductsAsync(id, ct))
             {

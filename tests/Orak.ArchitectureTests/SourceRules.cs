@@ -15,7 +15,6 @@ internal static partial class SourceRules
         "CacheInvalidationCleanupJob.cs",
         "SubscriptionStatusWorker.cs",
         "DomainVerificationWorker.cs",
-        "MediaCleanupWorker.cs",
         "AuditLogReader.cs",
     ];
 

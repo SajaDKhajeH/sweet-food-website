@@ -1,0 +1,22 @@
+@page "/media"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject IDialogService Dialogs
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Media.Title"]</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.Media.Title"]</MudText>
+
+<MediaBrowser @ref="_browser" ItemClicked="OpenAsync" />
+
+@code {
+  private MediaBrowser? _browser;
+
+  private async Task OpenAsync(MediaItem item)
+  {
+    if (await MediaDetails.OpenAsync(Dialogs, item))
+    {
+      await _browser!.ReloadAsync();
+    }
+  }
+}

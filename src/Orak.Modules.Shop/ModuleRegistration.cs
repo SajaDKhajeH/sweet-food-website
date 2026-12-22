@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Configuration;
@@ -17,6 +18,7 @@ public static class ShopModuleRegistration
     public static IServiceCollection AddShopModule(this IServiceCollection services)
     {
         services.AddScoped<IVerticalTemplate, ShopVerticalTemplate>();
+        services.AddScoped<IMediaOwnerNames, ShopMediaOwnerNames>();
         services.AddScoped<ShopCategoryService>();
         services.AddScoped<ShopProductService>();
         services.AddScoped<ShopCatalogReader>();

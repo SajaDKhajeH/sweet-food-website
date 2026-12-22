@@ -1,5 +1,6 @@
 @inject IStringLocalizer<SharedResource> L
 @inject IMediaService MediaService
+@inject IDialogService Dialogs
 
 <div class="image-upload" @attributes="Attributes">
   <MudText Typo="Typo.subtitle2">@Label</MudText>
@@ -17,6 +18,7 @@
       @* The preview shows what was chosen; the component would add the file name as a chip. *@
       <SelectedTemplate Context="chosen"></SelectedTemplate>
     </MudFileUpload>
+    <MudButton Variant="Variant.Text" Disabled="IsBusy" OnClick="PickAsync">@L["Cms.Image.Library"]</MudButton>
     @if (Value is not null)
     {
       <MudButton Variant="Variant.Text" Disabled="IsBusy" OnClick="RemoveAsync">@L["Cms.Image.Remove"]</MudButton>
