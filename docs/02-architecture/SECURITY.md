@@ -83,7 +83,7 @@ Note 1: a media asset that is in use cannot be deleted. That is a rule about the
 The matrix is encoded once, in `src/Orak.SharedKernel/Authorization/Permissions.cs` (permission → policy → roles); tests compare it with this table row by row, so a change to one requires the same change to the other. The rows marked post-MVP have no behaviour yet.
 
 - **Services** call `IPermissionGuard.Require(Permission)` before anything else and return its failure (`identity.access.denied`). A refusal is logged at Warning with the user id and the permission. Without a signed-in user, as on the public host, everything is refused.
-- **Pages** carry the policy: `[Authorize(Policy = Policies.…)]`. The policies are registered on the CMS host only, from the same map. They check the role, not the tenant: without a tenant context tenant data stays closed by itself (§2).
+- **Pages** carry the policy: `[Authorize(Policy = Policies.…)]`. The account pages do not: login is anonymous, and the temporary-password page is open to any signed-in user. The policies are registered on the CMS host only, from the same map. They check the role, not the tenant: without a tenant context tenant data stays closed by itself (§2).
 
 ## 4. Input and output safety
 
