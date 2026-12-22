@@ -29,15 +29,28 @@ internal sealed class TenantResolutionMiddleware(
 
         if (await domains.ResolveAsync(context.Request.Host.Host, context.RequestAborted) is not { } tenant)
         {
-            context.Response.StatusCode = StatusCodes.Status404NotFound;
-            context.Response.Headers["X-Robots-Tag"] = "noindex";
-            await PlainPage.WriteAsync(
-                context.Response,
-                encoder,
+            await RefuseAsync(
+                context,
+                StatusCodes.Status404NotFound,
                 localizer["Error.UnknownHost.Title"],
-                [encoder.Encode(localizer["Error.UnknownHost.Message"])],
-                context.RequestAborted);
+                localizer["Error.UnknownHost.Message"]);
             return;
+        }
+
+        if (tenant.Status == TenantStatus.Suspended)
+        {
+            await RefuseAsync(
+                context,
+                StatusCodes.Status503ServiceUnavailable,
+                localizer["Error.Suspended.Title"],
+                localizer["Error.Suspended.Message"]);
+            return;
+        }
+
+        // Not ready for visitors: the layout shows "coming soon" in place of every page.
+        if (tenant.Status == TenantStatus.PendingSetup)
+        {
+            context.Response.Headers["X-Robots-Tag"] = "noindex";
         }
 
         tenantContext.Set(tenant);
@@ -48,6 +61,14 @@ internal sealed class TenantResolutionMiddleware(
         }
 
         await next(context);
+    }
+
+    private Task RefuseAsync(HttpContext context, int status, string title, string message)
+    {
+        context.Response.StatusCode = status;
+        context.Response.Headers["X-Robots-Tag"] = "noindex";
+        return PlainPage.WriteAsync(
+            context.Response, encoder, title, [encoder.Encode(message)], context.RequestAborted);
     }
 
     // Health probes must answer without a database. The files shipped with the app are the same for every tenant,

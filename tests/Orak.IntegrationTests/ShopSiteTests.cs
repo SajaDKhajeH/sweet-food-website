@@ -294,6 +294,65 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         (await site.Client.GetAsync($"{bakery}/p/about-us-2", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    [Trait("Feature", "F-PUB-05")]
+    public async Task MissingPage_IsA404InTheLayoutOfTheSite()
+    {
+        foreach (var path in new[] { "/none", "/shop/p/none", "/shop?page=9", "/error" })
+        {
+            var response = await site.Client.GetAsync(_address + path, Ct);
+            response.StatusCode.ShouldBe(HttpStatusCode.NotFound, path);
+            response.Headers.GetValues("X-Robots-Tag").ShouldBe(["noindex"]);
+            response.Headers.CacheControl.ShouldNotBeNull().NoStore.ShouldBeTrue();
+            var html = await response.Content.ReadAsStringAsync(Ct);
+            html.ShouldContain("<title>صفحه پیدا نشد | Test shop</title>");
+            html.ShouldContain("<header class=\"site-header\">");
+        }
+
+        // No page takes a form yet; the refusal of the antiforgery check has a page as well.
+        var refused = await site.Client.PostAsync(_address + "/shop", null, Ct);
+        refused.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await refused.Content.ReadAsStringAsync(Ct)).ShouldContain("<title>خطایی رخ داد | Test shop</title>");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PUB-05")]
+    public async Task TenantInSetup_ShowsComingSoonOnEveryPage()
+    {
+        (_address, _tenant) = await AddTenant(Vertical.Shop, TenantStatus.PendingSetup);
+        await AddProduct(await AddCategory("Curtain"), "Velvet");
+
+        foreach (var path in new[] { "/", "/shop", "/shop/p/velvet" })
+        {
+            var response = await site.Client.GetAsync(_address + path, Ct);
+            response.StatusCode.ShouldBe(HttpStatusCode.OK, path);
+            response.Headers.GetValues("X-Robots-Tag").ShouldBe(["noindex"]);
+            var html = await response.Content.ReadAsStringAsync(Ct);
+            html.ShouldContain("<title>به‌زودی | Test shop</title>");
+            html.ShouldNotContain("Velvet");
+            html.ShouldNotContain("href=\"/shop\"");
+        }
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PUB-05")]
+    public async Task SuspendedTenant_IsUnavailableAndArchivedIsUnknown()
+    {
+        var (suspended, _) = await AddTenant(Vertical.Shop, TenantStatus.Suspended);
+        var (archived, _) = await AddTenant(Vertical.Shop, TenantStatus.Archived);
+
+        foreach (var path in new[] { "/", "/shop", "/theme.css" })
+        {
+            var response = await site.Client.GetAsync(suspended + path, Ct);
+            response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, path);
+            response.Headers.GetValues("X-Robots-Tag").ShouldBe(["noindex"]);
+            response.Headers.CacheControl.ShouldNotBeNull().NoStore.ShouldBeTrue();
+            (await response.Content.ReadAsStringAsync(Ct)).ShouldContain("موقتاً در دسترس نیست");
+        }
+
+        (await site.Client.GetAsync(archived, Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
     private static string Chosen(string html) =>
         Regex.Match(html, "aria-current=\"true\"[^>]*>(.*?)</a>", RegexOptions.Singleline).Groups[1].Value is var link
             ? Regex.Replace(link, "<svg.*?</svg>|<span.*?</span>", string.Empty, RegexOptions.Singleline).Trim()
@@ -312,14 +371,20 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         return site.Commands.Count - before;
     }
 
-    private async Task<(string Address, Guid Id)> AddTenant(Vertical vertical)
+    private async Task<(string Address, Guid Id)> AddTenant(Vertical vertical, TenantStatus status = TenantStatus.Active)
     {
         var slug = $"site{Interlocked.Increment(ref _tenants)}";
         await using var scope = site.App.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
         using var _ = scope.ServiceProvider.GetRequiredService<IPlatformOperationScope>().Begin();
         var tenant = Tenant.Create("Test shop", slug, vertical).Value;
+        if (status == TenantStatus.Active)
+        {
+            tenant.Activate(DateTimeOffset.UnixEpoch).Error.ShouldBeNull();
+        }
+
         db.AddRange(tenant, TenantDomain.ForPlatform(tenant, "orak.localhost"));
+        db.Entry(tenant).Property(t => t.Status).CurrentValue = status;
         await db.SaveChangesAsync(Ct);
         return ($"http://{slug}.orak.localhost", tenant.Id);
     }

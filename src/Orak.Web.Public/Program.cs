@@ -1,5 +1,6 @@
 using Orak.Web.Common;
 using Orak.Web.Public;
+using Orak.Web.Public.Pages;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,7 @@ var app = builder.Build();
 app.UseOrakDefaults();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<TenantResolutionMiddleware>();
+app.UseStatusCodePagesWithReExecute(ErrorModel.Path);
 app.MapStaticAssets();
 app.MapTenantStylesheet();
 app.MapMedia("public");

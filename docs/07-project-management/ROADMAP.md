@@ -96,7 +96,7 @@ Phase 1, as of 2026-12-14:
 | F-IDN-05 Tenant context from claims & session checks | Implemented | Blocking the login of a suspended tenant is F-PLT-05. The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
 | F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
 | F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. |
-| F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. No menus. The home page is still the placeholder; themed 404/500, the 503 page and `noindex` for "coming soon" are F-PUB-05. The CMS security headers are not built |
+| F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. No menus. The CMS security headers are not built |
 | F-DOM-02 Platform subdomain handling | Implemented | — |
 | F-MED-01 `IFileStorage` & local disk | Implemented | Checked on Linux only |
 | F-MED-02 Upload pipeline & variants | Implemented | Variants are made during the upload, not by a worker (ADR-0016). `og` and icon variants come with F-SEO-01 and F-PWA-02. Checked on Linux only |
@@ -104,14 +104,15 @@ Phase 1, as of 2026-12-14:
 | F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category form (F-SHP-01); No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
 | F-SHP-01 Shop module & categories | Implemented | `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. A changed slug makes no redirect, because `Redirect` does not exist yet; the form warns. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
 | F-SHP-02 Products, colours, stock and images | Implemented | "Archive instead of delete once ordered" comes with orders (F-SHP-06), which also has to keep a colour that was ordered. No bulk archive and no warning about unsaved changes. A changed slug makes no redirect yet (F-SHP-13). Checked in headless Chromium only |
-| F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path; it is still the empty one until F-PUB-05. `SeoModel` has title and description; the rest comes with F-SEO-01 |
+| F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. `SeoModel` has title and description; the rest comes with F-SEO-01 |
 | F-SHP-03 Public catalogue | Implemented | Catalogue mode is the only mode until F-SHP-05: every product page shows call and messenger buttons, and no quantity field or live total (F-SHP-04). The hero shows the business name until its form exists (F-SHP-05). No output cache (F-PUB-04). `rel=canonical` for the `sort` and `color` addresses comes with F-SEO-01. Checked in headless Chromium only, with JavaScript off |
 | F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The inactive shipping method of SHOP §8 comes with its entity (F-SHP-05). The legal texts are the owner's to write (Q-08, Q-26) |
+| F-PUB-05 Error pages & status pages | Implemented | The 500 page stays the plain one without the layout, because the cause may be in the layout or the database. While a tenant is `PendingSetup` nobody can see the site, its owner included (no preview yet): run `activate-tenant` to look at it. Nothing suspends a tenant yet (F-PLT-05) |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Steps S1 and S2 of the Shop pilot are complete. Step S3 is under way: F-SHP-12 is done, next is F-PUB-05.
+Steps S1 and S2 of the Shop pilot are complete. Step S3 is under way: F-SHP-12 and F-PUB-05 are done, next is F-SEO-01.
 
 ## Sequencing rationale
 

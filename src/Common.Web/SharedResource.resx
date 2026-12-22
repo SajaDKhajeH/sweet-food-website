@@ -294,4 +294,9 @@
   <data name="Cms.Page.DeleteTitle" xml:space="preserve"><value>حذف صفحه</value></data>
   <data name="Cms.Page.DeleteQuestion" xml:space="preserve"><value>صفحه «{0}» حذف شود؟ این کار برگشت ندارد.</value></data>
   <data name="Public.Layout.FooterMenu" xml:space="preserve"><value>صفحه‌های سایت</value></data>
+  <data name="Error.Suspended.Title" xml:space="preserve"><value>این وب‌سایت موقتاً در دسترس نیست</value></data>
+  <data name="Error.Suspended.Message" xml:space="preserve"><value>لطفاً بعداً دوباره سر بزنید.</value></data>
+  <data name="Public.NotFound.Title" xml:space="preserve"><value>صفحه پیدا نشد</value></data>
+  <data name="Public.NotFound.Message" xml:space="preserve"><value>شاید نشانی اشتباه نوشته شده یا این صفحه برداشته شده باشد.</value></data>
+  <data name="Public.NotFound.Home" xml:space="preserve"><value>رفتن به صفحه اصلی</value></data>
 </root>

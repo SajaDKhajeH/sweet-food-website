@@ -5,8 +5,9 @@
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
   var siteName = site.BusinessName;
-  var seo = SeoModel.From(ViewData);
-  var isShop = TenantContext.Tenant?.Vertical == Vertical.Shop;
+  var isReady = TenantContext.Tenant?.Status != TenantStatus.PendingSetup;
+  var seo = isReady ? SeoModel.From(ViewData) : new SeoModel(L["Public.Home.Title"]);
+  var isShop = isReady && TenantContext.Tenant?.Vertical == Vertical.Shop;
   var pages = isShop ? await StorePages.ListFooterAsync(Context.RequestAborted) : [];
   var tenantStylesheet = TenantStylesheet.AddressFor(site);
 }
@@ -51,7 +52,15 @@
     </div>
   </header>
   <main id="content" class="container">
-    @RenderBody()
+    @if (isReady)
+    {
+      @RenderBody()
+    }
+    else
+    {
+      IgnoreBody();
+      <partial name="_ComingSoon" />
+    }
   </main>
   <footer class="site-footer">
     <div class="container">

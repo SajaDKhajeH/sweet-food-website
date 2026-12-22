@@ -1,0 +1,10 @@
+@page "/error"
+@model ErrorModel
+@{
+  var title = (Model.IsNotFound ? L["Public.NotFound.Title"] : L["Error.Page.Title"]).Value;
+  new SeoModel(title).AddTo(ViewData);
+}
+
+<h1>@title</h1>
+<p>@(Model.IsNotFound ? L["Public.NotFound.Message"] : L["Error.Page.Message"])</p>
+<p><a class="button" href="/">@L["Public.NotFound.Home"]</a></p>

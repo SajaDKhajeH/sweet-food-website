@@ -17,6 +17,7 @@ internal sealed class ErrorPageExceptionHandler(
         logger.Log(level, exception, "Unhandled exception (correlation id {CorrelationId})", httpContext.TraceIdentifier);
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        httpContext.Response.Headers["X-Robots-Tag"] = "noindex";
         await PlainPage.WriteAsync(
             httpContext.Response,
             encoder,
