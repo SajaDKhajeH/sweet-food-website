@@ -57,7 +57,7 @@
 | ID | Feature | Pri | Dep | Acceptance criteria |
 |---|---|---|---|---|
 | F-MED-01 | `IFileStorage` + local disk implementation | MVP | FND-04 | Save/open/delete/exists under `{root}/{TenantId}/…`; server-generated paths; traversal attempts rejected; tenant taken from context; unit + integration tests; backup path documented. |
-| F-MED-02 | Upload pipeline & variants | MVP | 01 | JPEG/PNG/WebP ≤ 10 MB accepted; magic-byte + decode validation; dimension cap; EXIF stripped; variants `thumb/md/lg/original` (+WebP) created; polyglot/oversized/wrong-type fixtures rejected with Persian errors; image library license verified & recorded in ADR-0009 addendum. |
+| F-MED-02 | Upload pipeline & variants | MVP | 01 | JPEG/PNG/WebP ≤ 10 MB accepted; magic-byte + decode validation; dimension cap; EXIF stripped; variants `thumb/md/lg/original` (+WebP) created; oversized, wrong-type and disguised fixtures rejected with Persian errors; what a polyglot appends to a real image is not stored; image library license verified & recorded in ADR-0016. |
 | F-MED-03 | Media library UI | MVP | 02, IDN-06 | Grid/list, multi-upload with progress/errors, search, alt-text edit, soft delete; mobile usable at 360 px. |
 | F-MED-04 | Media picker component | MVP | 03 | Reusable single/multi picker dialog returning asset ids; used by settings/logo (CNT-01) first; component tests. |
 | F-MED-05 | Public media endpoint | MVP | 02, PUB-01 | `/media/{id}/{variant}` serves only assets of the resolved tenant (other tenant id → 404); immutable cache headers, `ETag`; `Processing`/deleted → 404; no directory listing. |

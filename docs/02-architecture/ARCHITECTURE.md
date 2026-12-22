@@ -13,7 +13,7 @@
 | Auth | ASP.NET Core Identity (cookie auth, CMS host only) |
 | Logging | Serilog (structured, file sink; console in dev) |
 | Tests | xUnit, Shouldly, Testcontainers (SQL Server), bUnit, Playwright, NetArchTest |
-| Images | SkiaSharp ([ADR-0009](adr/ADR-0009-media-storage-behind-abstraction.md)) |
+| Images | SkiaSharp ([ADR-0016](adr/ADR-0016-image-processing.md)) |
 | HTML sanitization | HtmlSanitizer (Ganss.Xss) |
 | Email | MailKit via `IEmailSender` (SMTP provider TBD) |
 | SMS | `ISmsSender` with one Iranian-provider adapter (provider TBD, Q-10) ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)) |
@@ -136,7 +136,7 @@ Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed m
 | Localization | `.resx`, fa-IR, Jalali | [ADR-0007](adr/ADR-0007-persian-rtl-first.md) |
 | Config | `appsettings` + env vars + secrets store; options classes validated at startup | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 | Errors | `Result<T>` for expected failures; global handler logs with correlation id | [CODING-STANDARDS.md](../06-development/CODING-STANDARDS.md) |
-| Background work | `IHostedService`: outbox email/SMS sender, cache invalidation poller (Public, [ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)), domain verification poller, shop payment reconciliation (CMS), media variant processing queue (`Channel<T>`), subscription status updater | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
+| Background work | `IHostedService`: outbox email/SMS sender, cache invalidation poller (Public, [ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)), domain verification poller, shop payment reconciliation (CMS), subscription status updater | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 | Logging | Serilog enriched with `TenantId`, `CorrelationId`, host; no PII (mobile numbers masked) | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 | Health | `/health/live`, `/health/ready` (DB + storage writable) | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 

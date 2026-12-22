@@ -23,7 +23,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Tables, indexes, migrations | [DATABASE.md](docs/02-architecture/DATABASE.md) |
 | Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
 | Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
-| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0015) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0016) |
 | Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
 | CMS screens & flows | [CMS-UX.md](docs/03-design/CMS-UX.md) |
 | Blocks, publishing, preview | [BLOCK-SYSTEM.md](docs/03-design/BLOCK-SYSTEM.md) |

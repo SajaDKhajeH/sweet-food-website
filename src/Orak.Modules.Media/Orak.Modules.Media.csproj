@@ -4,6 +4,13 @@
     <InternalsVisibleTo Include="Orak.IntegrationTests" />
   </ItemGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Orak.SharedKernel/Orak.SharedKernel.csproj" />
     <ProjectReference Include="../Orak.Persistence/Orak.Persistence.csproj" />
   </ItemGroup>

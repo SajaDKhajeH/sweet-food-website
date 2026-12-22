@@ -66,7 +66,6 @@ dotnet Orak.Web.Cms.dll reset-owner-password --mobile 09xxxxxxxxx
 | `CacheInvalidationPoller` | **Public** | every 2 s | Evict Public caches from `CacheInvalidations` ([ADR-0014](../02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md)); CMS deletes rows older than 24 h daily |
 | `DomainVerificationWorker` | CMS | 5 min | DNS checks/lifecycle ([DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md)) |
 | `SubscriptionStatusWorker` | CMS | daily + startup | Status transitions ([BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md)) |
-| `MediaVariantWorker` | CMS | on upload (Channel) + startup sweep | Generate variants for `Processing` assets |
 | `MediaCleanupWorker` | CMS | daily | Purge soft-deleted assets older than 30 days |
 | `RetentionWorker` | CMS | daily | Apply Q-15 policy (disabled until decided) |
 

@@ -94,7 +94,7 @@ The matrix is encoded once, in `src/Orak.SharedKernel/Authorization/Permissions.
 - **CSRF:** CMS (Blazor + account endpoints) uses ASP.NET antiforgery. Public forms are anonymous and the public site has no auth cookies, so classic CSRF has no victim session; they are protected by (a) `Origin`/`Referer` must match the request host, (b) a signed, short-lived **form token** (tenant id + form type + issued-at, Data Protection–signed) fetched by the page's small JS from `GET /forms/token` (`Cache-Control: no-store`) — this also provides the minimum-fill-time check (≥ 3 s) — and (c) honeypot + rate limits. Pages stay fully cacheable. Without JS the form shows a "please enable JavaScript" note (accepted trade-off, revisit at F-FRM-03).
 - **SQL injection:** EF Core parameterization only; raw SQL allowed only via `FromSqlInterpolated`/parameters and reviewed.
 - **Open redirect:** `returnUrl` must be local.
-- **Uploads:** see [ADR-0009](adr/ADR-0009-media-storage-behind-abstraction.md); allowed MIME JPEG/PNG/WebP; size ≤ 10 MB (A-13); decode with image library (rejects polyglots); pixel dimension cap (e.g. 8000×8000) to prevent decompression bombs; per-user upload rate limit.
+- **Uploads:** see [ADR-0009](adr/ADR-0009-media-storage-behind-abstraction.md); allowed MIME JPEG/PNG/WebP; size ≤ 10 MB (A-13); the type is decided by content and proven by a full decode; every stored file is encoded anew, so metadata and anything appended to the image are dropped ([ADR-0016](adr/ADR-0016-image-processing.md)); cap of 64 million pixels (8000×8000 or as many in another shape) and 16,383 on a side, read from the header to prevent decompression bombs; per-user upload rate limit.
 
 ## 5. HTTP security headers and policies
 
@@ -114,7 +114,7 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 | `/account/forgot-password` (send OTP) | 3 per mobile per 15 min, 10/hour per IP |
 | `/checkout` (POST, Shop) and payment retry | 5/min per IP |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
-| Upload (CMS) | 30/min per user |
+| Upload (CMS) | 30/min per user; counted in the media service, because an upload arrives through the circuit |
 | Everything else public | 300/min per IP |
 
 Built so far: only `/account/login` (F-IDN-03); the others arrive with their features. It is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.

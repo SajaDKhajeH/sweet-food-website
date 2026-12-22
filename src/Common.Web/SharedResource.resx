@@ -66,6 +66,11 @@
   <data name="Content.SiteSettings.ColorInvalid" xml:space="preserve"><value>این رنگ معتبر نیست.</value></data>
   <data name="Content.SiteSettings.ColorUnreadable" xml:space="preserve"><value>این رنگ روی زمینه سفید خوانا نیست. رنگ تیره‌تری انتخاب کنید.</value></data>
   <data name="Content.SiteSettings.Conflict" xml:space="preserve"><value>این تنظیمات در جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید و تغییرات خود را از نو وارد کنید.</value></data>
+  <data name="Media.Upload.TooLarge" xml:space="preserve"><value>حجم این عکس بیش از حد مجاز است. عکس کوچک‌تری انتخاب کنید.</value></data>
+  <data name="Media.Upload.TypeNotAllowed" xml:space="preserve"><value>این فایل عکس JPEG، PNG یا WebP نیست.</value></data>
+  <data name="Media.Upload.Unreadable" xml:space="preserve"><value>این عکس خراب یا ناقص است و باز نمی‌شود. عکس دیگری انتخاب کنید.</value></data>
+  <data name="Media.Upload.TooManyPixels" xml:space="preserve"><value>ابعاد این عکس بیش از حد بزرگ است. عکس باید حداکثر ۶۴ مگاپیکسل باشد.</value></data>
+  <data name="Media.Upload.TooMany" xml:space="preserve"><value>تعداد عکس‌های ارسالی در یک دقیقه زیاد بود. کمی صبر کنید و دوباره ادامه دهید.</value></data>
   <data name="Social.Network.Instagram" xml:space="preserve"><value>اینستاگرام</value></data>
   <data name="Social.Network.Telegram" xml:space="preserve"><value>تلگرام</value></data>
   <data name="Social.Network.WhatsApp" xml:space="preserve"><value>واتساپ</value></data>

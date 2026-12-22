@@ -82,7 +82,7 @@ Rules: at most one `Draft` and one `Published` version per page; `Published`/`Su
 
 ### 3.4 Media module
 
-**MediaAsset [T]** — `OriginalFileName`, `ContentType`, `SizeBytes`, `Width`, `Height`, `AltText`, `Title?`, `Sha256`, `StoragePath`, `Status` (`Processing`|`Ready`|`Failed`), `IsDeleted` (soft delete).
+**MediaAsset [T]** — `OriginalFileName`, `ContentType`, `SizeBytes` (all stored files together), `Width`, `Height`, `AltText`, `Title?`, `Sha256` (of the upload), `StoragePath` (the stored original), `Status` (`Processing`|`Ready`; an interrupted upload stays `Processing` and is never shown), `IsDeleted` (soft delete).
 **MediaVariant [T]** — `MediaAssetId`, `Name` (`thumb`|`md`|`lg`|`original`|`og`|`icon-192`|`icon-512`|`icon-512-maskable`; the last four are generated on demand for logo/OG use), `Format` (`webp`|`jpeg`|`png`), `Width`, `Height`, `SizeBytes`, `StoragePath`.
 Rules: an asset in use (referenced by SiteSettings, Product, Course, PageVersion block, etc.) cannot be hard-deleted; deletion is soft and blocked while referenced from a *published* version or published entity (usage lookup scans known reference columns + `BlocksJson` of Draft/Published versions via a `MediaUsage` index table **[T]** (`MediaAssetId`, `OwnerType`, `OwnerId`) maintained on save/publish).
 
