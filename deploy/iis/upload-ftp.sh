@@ -32,6 +32,7 @@ run_lftp() {
   {
     cat <<EOF
 set cmd:fail-exit true
+${LFTP_DEBUG:+debug $LFTP_DEBUG}
 set net:timeout 30
 set net:max-retries 4
 set net:reconnect-interval-base 5
@@ -48,9 +49,15 @@ EOF
 
 # IIS stops the app while app_offline.htm exists; until then its DLLs are locked.
 echo "Taking the app offline"
-run_lftp <<EOF
+if ! run_lftp <<EOF
 put $(q "$here/app_offline.htm")
 EOF
+then
+  # Only the TLS offer and refusals: the rest of the dialogue has no place in a public log.
+  echo "What the server answered:"
+  LFTP_DEBUG=4 run_lftp 2>&1 <<< "" | grep -E '^<--- +(AUTH|[45][0-9][0-9])' || echo "(it neither offered TLS nor refused anything)"
+  exit 1
+fi
 sleep "${OFFLINE_WAIT:-15}"
 
 # mirror_app [extra mirror options]. libSkiaSharp.pdb is 100 MB of symbols that the app does not need.
