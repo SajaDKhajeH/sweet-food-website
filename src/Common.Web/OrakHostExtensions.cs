@@ -67,7 +67,6 @@ internal static class OrakHostExtensions
                 "storage",
                 sp => new StorageHealthCheck(
                     sp.GetRequiredService<IOptions<StorageOptions>>(),
-                    sp.GetRequiredService<IHostEnvironment>(),
                     writesStorage),
                 failureStatus: null,
                 tags: [ReadyTag]));

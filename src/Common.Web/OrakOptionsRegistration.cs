@@ -28,6 +28,14 @@ internal static class OrakOptionsRegistration
             .ValidateOnStart();
 
         services.AddOptions<StorageOptions>().BindConfiguration(StorageOptions.Section)
+            .PostConfigure(o =>
+            {
+                // Relative to the app, not to the directory the process was started in.
+                if (!string.IsNullOrWhiteSpace(o.Root))
+                {
+                    o.Root = Path.GetFullPath(o.Root, builder.Environment.ContentRootPath);
+                }
+            })
             .ValidateDataAnnotations().ValidateOnStart();
 
         services.AddOptions<SecurityOptions>().BindConfiguration(SecurityOptions.Section)

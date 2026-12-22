@@ -52,7 +52,7 @@ app.UseRateLimiter();
 var storageRoot = app.Services.GetRequiredService<IOptions<StorageOptions>>().Value.Root;
 if (!string.IsNullOrWhiteSpace(storageRoot))
 {
-    Directory.CreateDirectory(Path.GetFullPath(storageRoot, app.Environment.ContentRootPath));
+    Directory.CreateDirectory(storageRoot);
 }
 
 // Secure is added here: AntiforgeryOptions would instead refuse every request that arrives as plain HTTP.

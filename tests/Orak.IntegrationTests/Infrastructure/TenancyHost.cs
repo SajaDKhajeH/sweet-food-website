@@ -40,7 +40,9 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
             o.PlatformDomain = "orak.localhost";
             o.CmsHost = "cms.orak.localhost";
         });
+        services.Configure<StorageOptions>(o => o.Root = StorageRoot);
         services.AddPlatformModule();
+        services.AddMediaModule();
         services.AddContentModule();
         services.AddScoped<IPermissionGuard, PermissionGuard>();
         _services = services.BuildServiceProvider(validateScopes: true);
@@ -58,6 +60,8 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
         typeof(TenancyHost).Assembly,
     ];
 
+    public string StorageRoot { get; } = Directory.CreateTempSubdirectory("orak-media-").FullName;
+
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 12, 8, 0, 0, TimeSpan.Zero));
 
     public TestUser User { get; } = new();
@@ -72,9 +76,17 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
         return new TenantSession(scope, tenantScope);
     }
 
-    public ValueTask DisposeAsync() => _services.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await _services.DisposeAsync();
+        Directory.Delete(StorageRoot, recursive: true);
+    }
 
-    public void Dispose() => _services.Dispose();
+    public void Dispose()
+    {
+        _services.Dispose();
+        Directory.Delete(StorageRoot, recursive: true);
+    }
 }
 
 internal sealed class TenantSession(AsyncServiceScope scope, IDisposable? tenantScope) : IAsyncDisposable

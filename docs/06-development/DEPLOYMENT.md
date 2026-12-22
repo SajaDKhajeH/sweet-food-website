@@ -27,7 +27,7 @@ SQL Server (same host or private network)    Media storage root (local disk, bac
 ## 3. Configuration
 
 - `appsettings.json` (non-secret defaults) → `appsettings.{Env}.json` → environment variables → secret store. Options classes validated on startup (`ValidateOnStart`) — app refuses to start on invalid config.
-- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root`, `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (provider, API key, sender line), `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only), `Logging:FilePath` (default `logs/orak-.json`). `Sms:Provider` accepts only `Fake` until Q-10 is answered.
+- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root` (the same folder for both apps; a relative path counts from the folder of each app), `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (provider, API key, sender line), `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only), `Logging:FilePath` (default `logs/orak-.json`). `Sms:Provider` accepts only `Fake` until Q-10 is answered.
 - Secrets never in repo ([SECURITY.md](../02-architecture/SECURITY.md) §8).
 - `TrustedProxies` must list the addresses the reverse proxy connects from. For a proxy on the same host list both `127.0.0.1` and `::1` (`TrustedProxies:0`, `TrustedProxies:1`). If it is empty or wrong, the forwarded headers are ignored: every visitor then appears to be the proxy, so all users share one login rate-limit budget (10 requests a minute in total) and one `IpHash`. Startup validation only checks that the entries are IP addresses, so an empty list is accepted; check it at every deployment. Do not set `ASPNETCORE_FORWARDEDHEADERS_ENABLED`: it adds the framework's own forwarded-headers handling beside this one.
 
@@ -77,7 +77,7 @@ Running workers only in the CMS app (single instance, A-11) avoids double execut
 | Item | Method | Frequency | Retention | Target |
 |---|---|---|---|---|
 | SQL Server DB | Full backup + differential + transaction log (Full recovery) | Full daily (night, Tehran time), diff every 6 h, log every 15 min | 14 days local, 30 days offsite | **RPO ≤ 24 h** committed (A-17), log backups aim ≤ 15 min |
-| Media storage root | Incremental file sync (rsync/robocopy/restic) | daily + after large imports | 30 days | |
+| Media storage root: the folder in `Storage:Root`, whole, one subfolder per tenant id | Incremental file sync (rsync/robocopy/restic), leaving out `*.partial` (interrupted uploads) and `.health-*` | daily + after large imports | 30 days | Copy it after the database backup, so that every file a row names is in the copy |
 | `DataProtectionKeys` | In DB (covered); optional exported copy | with DB | | |
 | Config & secrets | Encrypted offline copy of non-repo config | on change | | |
 | Reverse proxy ACME data (certs) | Copy of cert storage | daily | 14 days | avoids re-issuance rate limits on restore |

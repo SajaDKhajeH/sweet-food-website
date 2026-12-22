@@ -5,12 +5,12 @@ using Orak.SharedKernel.Configuration;
 namespace Orak.Web.Common;
 
 /// <summary>The media root must be writable (the Public app only needs to read it).</summary>
-internal sealed class StorageHealthCheck(IOptions<StorageOptions> options, IHostEnvironment environment, bool requireWrite)
+internal sealed class StorageHealthCheck(IOptions<StorageOptions> options, bool requireWrite)
     : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
-        var root = Path.GetFullPath(options.Value.Root, environment.ContentRootPath);
+        var root = options.Value.Root;
         try
         {
             if (!requireWrite)
