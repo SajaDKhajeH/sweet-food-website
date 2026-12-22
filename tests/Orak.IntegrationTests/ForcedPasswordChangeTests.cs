@@ -230,7 +230,7 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
         var client = cms.Client();
         await SignIn(client);
 
-        var home = await client.GetAsync("/", Ct);
+        var home = await client.GetAsync("/platform", Ct);
         var circuit = await client.PostAsync("/_blazor/negotiate?negotiateVersion=1", null, Ct);
         var change = await client.GetAsync(ChangePath, Ct);
 
@@ -591,9 +591,9 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
         AuthCookie(response)!.Contains("expires=", StringComparison.OrdinalIgnoreCase).ShouldBe(rememberMe);
         after.Principal.HasClaim(c => c.Type == PasswordChangeService.MustChangePasswordClaim).ShouldBeFalse();
 
-        (await client.GetAsync("/", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await client.GetAsync(startPage, Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
         cms.Clock.Advance(cms.SecurityStampInterval + TimeSpan.FromMinutes(1));
-        (await client.GetAsync("/", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK, "after the security stamp check");
+        (await client.GetAsync(startPage, Ct)).StatusCode.ShouldBe(HttpStatusCode.OK, "after the security stamp check");
         (await User(cms, userId)).MustChangePassword.ShouldBeFalse();
 
         (await SignIn(cms.Client(), UserMobile, Temporary)).StatusCode.ShouldBe(HttpStatusCode.OK);

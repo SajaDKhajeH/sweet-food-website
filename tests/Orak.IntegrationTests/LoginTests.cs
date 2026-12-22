@@ -116,7 +116,7 @@ public sealed class LoginTests(SqlServerFixture sql)
         cookie.ShouldContain("path=/");
         cookie.ShouldNotContain(p => p.StartsWith("domain=", StringComparison.Ordinal));
         cookie.Any(p => p.StartsWith("expires=", StringComparison.Ordinal)).ShouldBe(rememberMe);
-        (await client.GetAsync("/", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await client.GetAsync("/platform", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Theory]
@@ -147,11 +147,11 @@ public sealed class LoginTests(SqlServerFixture sql)
         for (var elapsed = step; elapsed < TimeSpan.FromDays(14); elapsed += step)
         {
             cms.Clock.Advance(step);
-            (await client.GetAsync("/", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK, $"after {elapsed}");
+            (await client.GetAsync("/platform", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK, $"after {elapsed}");
         }
 
         cms.Clock.Advance(step);
-        var response = await client.GetAsync("/", Ct);
+        var response = await client.GetAsync("/platform", Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
         AuthCookie(response).ShouldNotBeNull().ShouldStartWith($"{CookieName}=;");
@@ -218,7 +218,7 @@ public sealed class LoginTests(SqlServerFixture sql)
 
     [Theory]
     [InlineData("/platform?tab=plans", "/platform?tab=plans")]
-    [InlineData("/", "/")]
+    [InlineData("/", "/platform")]
     [InlineData("https://evil.example", "/platform")]
     [InlineData("//evil.example", "/platform")]
     [InlineData("/\\evil.example", "/platform")]
@@ -346,7 +346,7 @@ public sealed class LoginTests(SqlServerFixture sql)
         await using var cms = await Ready();
         var client = cms.Client();
         await SignIn(client);
-        var home = await client.GetStringAsync("/", Ct);
+        var home = await client.GetStringAsync("/platform", Ct);
         home.ShouldContain("action=\"/account/logout\"");
         home.ShouldContain("<!--Blazor:{");
 
@@ -357,7 +357,7 @@ public sealed class LoginTests(SqlServerFixture sql)
         var cookie = AuthCookie(response).ShouldNotBeNull();
         cookie.ShouldStartWith($"{CookieName}=;");
         cookie.ShouldContain("expires=Thu, 01 Jan 1970");
-        (await client.GetAsync("/", Ct)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        (await client.GetAsync("/platform", Ct)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
     }
 
     [Fact]
@@ -372,7 +372,7 @@ public sealed class LoginTests(SqlServerFixture sql)
 
         forged.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         get.IsSuccessStatusCode.ShouldBeFalse();
-        (await client.GetAsync("/", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await client.GetAsync("/platform", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Theory]
