@@ -15,6 +15,7 @@
       </AuthorizeView>
       <MudText Typo="Typo.h6">@Title</MudText>
       <MudSpacer />
+      <MudIconButton Href="/account" Icon="@Icons.Material.Filled.AccountCircle" Color="Color.Inherit" aria-label="@L["Cms.Account.Title"]" title="@L["Cms.Account.Title"]" />
       <form method="post" action="/account/logout">
         <AntiforgeryToken />
         <MudButton ButtonType="ButtonType.Submit" Color="Color.Inherit">@L["Cms.Logout.Submit"]</MudButton>

@@ -61,6 +61,9 @@ internal static class OrakOptionsRegistration
                 o => o.Provider == SmsOptions.FakeProvider
                     || (o.Provider == SmsOptions.KavenegarProvider && !string.IsNullOrWhiteSpace(o.ApiKey)),
                 "Sms:Provider must be 'Fake', or 'Kavenegar' with Sms:ApiKey.")
+            .Validate(
+                o => string.IsNullOrEmpty(o.FakeFile) || !builder.Environment.IsProduction(),
+                "Sms:FakeFile cannot be set in Production: it holds codes that open accounts.")
             .ValidateOnStart();
 
         services.AddOptions<PaymentOptions>().BindConfiguration(PaymentOptions.Section)

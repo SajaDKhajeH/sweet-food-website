@@ -18,6 +18,8 @@ public sealed class PageAuthorizationTests
     private static readonly Dictionary<Type, string> AllowList = new()
     {
         [typeof(Login)] = "anonymous: nobody is signed in yet",
+        [typeof(ForgotPassword)] = "anonymous: for whoever cannot sign in",
+        [typeof(Account)] = "any signed-in user, for their own account only",
         [typeof(ChangePassword)] = "any signed-in user, because every role can hold a temporary password",
     };
 
@@ -41,10 +43,11 @@ public sealed class PageAuthorizationTests
         WithoutPolicy(Pages).ShouldBe(AllowList.Keys.Select(t => t.FullName), ignoreOrder: true);
 
     [Fact]
-    public void AllowListedPages_OnlyLoginIsAnonymous()
+    public void AllowListedPages_OnlyLoginAndForgotPasswordAreAnonymous()
     {
-        Pages.Where(p => p.IsDefined(typeof(AllowAnonymousAttribute))).ShouldBe([typeof(Login)]);
+        Pages.Where(p => p.IsDefined(typeof(AllowAnonymousAttribute))).ShouldBe([typeof(Login), typeof(ForgotPassword)], ignoreOrder: true);
         typeof(ChangePassword).IsDefined(typeof(AuthorizeAttribute)).ShouldBeTrue();
+        typeof(Account).IsDefined(typeof(AuthorizeAttribute)).ShouldBeTrue();
     }
 
     // Deliberate violations: the rule must be able to fail.

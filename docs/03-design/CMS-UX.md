@@ -26,10 +26,10 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Appearance (theme, tokens, logo) | `/appearance` | owner | all |
 | Site settings (business info, SEO defaults, social) | `/settings` | owner | all |
 | Domains | `/domains` | owner | all |
-| Users | `/users` | owner | all |
+| Users ("کارمندان") | `/users`, `/users/new` | owner | all |
 | Subscription | `/subscription` | owner | all |
 | Activity log (post-MVP) | `/activity` | owner | all |
-| Account (profile, password) | `/account` | staff | all |
+| Account (profile, password) | `/account` | every signed-in user | all, and the platform area; an icon in the top bar |
 | Change temporary password | `/account/change-password` | any user with a temporary password | not in the menu; the only page such a user can open |
 
 **Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend), Plans, Subscriptions & payments, Domain certificate activation (F-DOM-06), Audit log, System status. Post-MVP: support access, cross-tenant domains overview. Visually distinct (colored top bar "مدیریت پلتفرم"). Built so far: tenants (`/platform`, `/platform/tenants/new`, `/platform/tenants/{id}`) and the audit log (`/platform/audit`); the menu shows only what exists.

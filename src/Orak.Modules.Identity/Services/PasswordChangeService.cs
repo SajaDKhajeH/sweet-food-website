@@ -8,7 +8,7 @@ using Orak.SharedKernel.Results;
 
 namespace Orak.Modules.Identity.Services;
 
-/// <summary>Replaces a temporary password with one the user chose (SECURITY.md §2).</summary>
+/// <summary>Replaces the user's own password, temporary or not, with one they chose (SECURITY.md §2).</summary>
 public sealed class PasswordChangeService(
     OrakDbContext db,
     UserManager<ApplicationUser> users,
@@ -21,18 +21,33 @@ public sealed class PasswordChangeService(
 
     public const int PasswordInputMaxLength = IdentityModuleRegistration.PasswordMaxLength;
 
+    /// <summary>The way out of a temporary password (F-IDN-04); refused to anyone else.</summary>
+    /// <inheritdoc cref="ChangeAsync"/>
+    public Task<Result<string>> ChangeTemporaryPasswordAsync(
+        ClaimsPrincipal principal, string temporaryPassword, string newPassword, CancellationToken ct) =>
+        ChangeAsync(principal, temporaryPassword, newPassword, isTemporary: true, ct);
+
+    /// <summary>From the account page (F-IDN-08); refused while the password is a temporary one.</summary>
+    /// <inheritdoc cref="ChangeAsync"/>
+    public Task<Result<string>> ChangeOwnPasswordAsync(
+        ClaimsPrincipal principal, string currentPassword, string newPassword, CancellationToken ct) =>
+        ChangeAsync(principal, currentPassword, newPassword, isTemporary: false, ct);
+
     /// <param name="principal">The signed-in user of this request; only their own password is changed.</param>
-    /// <param name="temporaryPassword">The current password, exactly as typed.</param>
+    /// <param name="currentPassword">Exactly as typed.</param>
     /// <param name="newPassword">Exactly as typed, which is how it is hashed.</param>
+    /// <param name="isTemporary">Which kind the current password has to be.</param>
+    /// <param name="ct">Cancels the operation.</param>
     /// <returns>The path a user of this role starts at. The session is renewed, no longer restricted.</returns>
-    public async Task<Result<string>> ChangeTemporaryPasswordAsync(
+    private async Task<Result<string>> ChangeAsync(
         ClaimsPrincipal principal,
-        string temporaryPassword,
+        string currentPassword,
         string newPassword,
+        bool isTemporary,
         CancellationToken ct)
     {
         // Refused before any hashing (SECURITY.md §4).
-        if (temporaryPassword.Length > PasswordInputMaxLength)
+        if (currentPassword.Length > PasswordInputMaxLength)
         {
             return Result.Failure<string>(IdentityErrors.PasswordCurrentWrong);
         }
@@ -44,7 +59,7 @@ public sealed class PasswordChangeService(
 
         // A session older than the last password change must not change it again, whatever it knows.
         var user = await signInManager.ValidateSecurityStampAsync(principal);
-        if (user is not { IsActive: true, MustChangePassword: true })
+        if (user is not { IsActive: true } || user.MustChangePassword != isTemporary)
         {
             return Result.Failure<string>(IdentityErrors.PasswordChangeRefused);
         }
@@ -55,12 +70,13 @@ public sealed class PasswordChangeService(
             return Result.Failure<string>(IdentityErrors.PasswordCurrentWrong);
         }
 
-        if (string.Equals(newPassword, temporaryPassword, StringComparison.Ordinal))
+        if (string.Equals(newPassword, currentPassword, StringComparison.Ordinal))
         {
-            return Result.Failure<string>(IdentityErrors.PasswordSameAsTemporary);
+            return Result.Failure<string>(
+                isTemporary ? IdentityErrors.PasswordSameAsTemporary : IdentityErrors.PasswordSameAsCurrent);
         }
 
-        var result = await TryChangeAsync(user, temporaryPassword, newPassword, ct);
+        var result = await TryChangeAsync(user, currentPassword, newPassword, ct);
         if (!result.Succeeded)
         {
             // The attempt left the account changed in memory only.
@@ -85,7 +101,7 @@ public sealed class PasswordChangeService(
     // The password, the flag and the audit entry are written together or not at all.
     private async Task<IdentityResult> TryChangeAsync(
         ApplicationUser user,
-        string temporaryPassword,
+        string currentPassword,
         string newPassword,
         CancellationToken ct)
     {
@@ -93,7 +109,7 @@ public sealed class PasswordChangeService(
 
         // Saved by the change below, which writes the whole account.
         user.CompletePasswordChange();
-        var result = await users.ChangePasswordAsync(user, temporaryPassword, newPassword);
+        var result = await users.ChangePasswordAsync(user, currentPassword, newPassword);
         if (!result.Succeeded)
         {
             return result;

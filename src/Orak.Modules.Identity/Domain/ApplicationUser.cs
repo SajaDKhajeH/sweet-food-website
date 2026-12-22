@@ -40,6 +40,14 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
 
     internal void RequirePasswordChange() => MustChangePassword = true;
 
+    internal void Rename(string displayName) => DisplayName = displayName;
+
+    /// <summary>
+    /// Whoever calls this must also change the security stamp, so that open sessions end and a wrong password counted
+    /// at the same moment cannot undo it (SECURITY.md §2).
+    /// </summary>
+    internal void SetActive(bool isActive) => IsActive = isActive;
+
     internal void CompletePasswordChange() => MustChangePassword = false;
 
     /// <summary>Stands in where the password hasher needs a user and there is none. Never persisted.</summary>
@@ -59,7 +67,7 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
     /// <param name="tenantId">Of the current tenant context.</param>
     /// <param name="mobile">Already normalized to <c>09xxxxxxxxx</c>.</param>
     /// <param name="displayName">Already normalized.</param>
-    internal static ApplicationUser CreateTenantOwner(Guid tenantId, string mobile, string displayName) => new()
+    internal static ApplicationUser CreateForTenant(Guid tenantId, string mobile, string displayName) => new()
     {
         Id = Guid.CreateVersion7(),
         TenantId = tenantId,

@@ -92,9 +92,9 @@ Phase 1, as of 2026-12-14:
 | F-PLT-08 Vertical catalogue & template contract | Implemented | Blocks do not ask the catalogue yet: they do with F-CNT-02. `orak-chef` is added with F-CKT-09, `Shop` came with F-PLT-03 |
 | F-IDN-02 Login/logout (CMS) | Implemented | `__Host-` cookie over `http://localhost` checked in headless Edge only |
 | F-IDN-03 Lockout & login rate limit | Implemented | No unlock tool; a lock does not end open sessions. Set `TrustedProxies` at deployment (DEPLOYMENT §3). `ForwardedHeaders`, done here for both apps, covers that part of F-PUB-06 |
-| F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); the change page has not been checked in a real browser (RTL at 360 px and desktop) |
+| F-IDN-04 Forced password change | Implemented | – |
 | F-IDN-05 Tenant context from claims & session checks | Implemented | The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
-| F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
+| F-IDN-06 Authorization policies & matrix tests | Implemented | The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
 | F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. |
 | F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. No menus. The CMS security headers are not built |
 | F-DOM-02 Platform subdomain handling | Implemented | — |
@@ -136,6 +136,9 @@ Phase 1, as of 2026-12-14:
 | F-PLT-04 Tenant management UI | Implemented | No plan field and no plan filter until there is more than one plan (F-SUB-01, Q-01). A new password for an owner and a custom domain are still set from the command line |
 | F-PLT-05 Suspend / reactivate / archive tenant | Implemented | The public site follows within 60 s (F-PUB-04). The hostname of an archived tenant is not freed. Archiving can be undone |
 | F-PLT-07 Audit log viewers | Implemented | Fixed periods, no date picker. Logins belong to no tenant, so they are found by user, not by tenant. No index for the unfiltered list: add one when the table grows |
+| F-IDN-07 Tenant user management | Implemented | Editors only: a second owner cannot be added, and a role cannot be changed. An account cannot be deleted, and its mobile stays taken after deactivation. `maxUsers` is the placeholder of the `Trial` plan (20, Q-01). Checked in headless Chromium only |
+| F-IDN-08 Account page | Implemented | The mobile number cannot be changed. Checked in headless Chromium only |
+| F-IDN-09 Password reset by SMS code | Implemented | Needs the template `orak-reset-code` in the Kavenegar panel (SECURITY §2) and one real message before launch. Until then it can be tried with `Sms:FakeFile` (DEPLOYMENT §12) |
 
 Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is complete: F-SHP-04, F-SHP-05, F-PUB-06, F-SHP-06, F-SHP-07, F-SHP-08, F-SHP-11 and F-SHP-09 are done. Step S5 is under way: F-FRM-06, F-FND-10 and F-SHP-10 (SMS), F-SEO-03, F-SEO-04, F-SHP-13 and F-SHP-14 are done; F-OPS-03 and F-OPS-05 are done as far as they can be without the host. Left are a try of Zarinpal in its sandbox and the work on the host itself: production sites (F-OPS-01), backup and watch tasks, one restore rehearsal.
 

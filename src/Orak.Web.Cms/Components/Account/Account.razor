@@ -1,0 +1,132 @@
+@page "/account"
+@attribute [Authorize]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AccountLayout
+@inject AccountService AccountService
+@inject PasswordChangeService PasswordChangeService
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Account.Title"]</PageTitle>
+
+<h1>@L["Cms.Account.Title"]</h1>
+
+@if (done is not null)
+{
+  <p class="login__done" role="status">@done</p>
+}
+@if (error is not null)
+{
+  <p class="login__error" role="alert">@error</p>
+}
+
+@if (mobile is not null)
+{
+  <p>@L["Cms.Login.Mobile"]: <bdi dir="ltr">@FaDigits.ToPersian(mobile)</bdi></p>
+}
+
+<section class="login__section">
+  <h2>@L["Cms.Account.Name"]</h2>
+  <EditForm Model="NameForm" FormName="account-name" method="post" OnSubmit="RenameAsync" class="login__form">
+    <label for="name">@L["Cms.Account.NameLabel"]</label>
+    <InputText id="name" class="login__input" autocomplete="name" maxlength="@AccountService.NameMaxLength" @bind-Value="NameForm.Name" />
+    <button type="submit" class="login__submit">@L["Cms.Form.Save"]</button>
+  </EditForm>
+</section>
+
+<section class="login__section">
+  <h2>@L["Cms.ChangePassword.Title"]</h2>
+  <p>@L["Cms.Account.PasswordHelp"]</p>
+  <EditForm Model="PasswordForm" FormName="account-password" method="post" OnSubmit="ChangePasswordAsync" class="login__form">
+    <label for="current-password">@L["Cms.Account.CurrentPassword"]</label>
+    <InputText id="current-password" class="login__input" type="password" autocomplete="current-password"
+               maxlength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.Current" />
+    <label for="new-password">@L["Cms.ChangePassword.New"]</label>
+    <InputText id="new-password" class="login__input" type="password" autocomplete="new-password"
+               maxlength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.New" />
+    <label for="repeat-password">@L["Cms.ChangePassword.Repeat"]</label>
+    <InputText id="repeat-password" class="login__input" type="password" autocomplete="new-password"
+               maxlength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.Repeat" />
+    <button type="submit" class="login__submit">@L["Cms.ChangePassword.Submit"]</button>
+  </EditForm>
+</section>
+
+<p class="login__logout"><a class="login__link" href="@StartPage.For(HttpContext.User)">@L["Cms.Account.ToPanel"]</a></p>
+
+@code {
+  private string? mobile;
+  private string? done;
+  private string? error;
+
+  [CascadingParameter]
+  private HttpContext HttpContext { get; set; } = default!;
+
+  // The inputs post as "{form}.*", so the binder must fill the property of that name.
+  [SupplyParameterFromForm(FormName = "account-name")]
+  private NameInput NameForm { get; set; } = default!;
+
+  [SupplyParameterFromForm(FormName = "account-password")]
+  private PasswordInput PasswordForm { get; set; } = default!;
+
+  protected override async Task OnInitializedAsync()
+  {
+    var posted = NameForm is not null;
+    NameForm ??= new();
+    PasswordForm ??= new();
+
+    var profile = await AccountService.GetAsync(HttpContext.User);
+    if (!profile.IsSuccess)
+    {
+      error = L[profile.Error!.MessageKey];
+      return;
+    }
+
+    mobile = profile.Value.Mobile;
+    if (!posted)
+    {
+      NameForm.Name = profile.Value.Name;
+    }
+  }
+
+  private async Task RenameAsync() =>
+    Show(await AccountService.RenameAsync(HttpContext.User, NameForm.Name, CancellationToken.None), L["Cms.Account.NameSaved"]);
+
+  private async Task ChangePasswordAsync()
+  {
+    var current = PasswordForm.Current ?? string.Empty;
+    var chosen = PasswordForm.New ?? string.Empty;
+    var repeat = PasswordForm.Repeat ?? string.Empty;
+
+    // A password input renders its value: never send a password back.
+    PasswordForm = new();
+
+    if (!string.Equals(chosen, repeat, StringComparison.Ordinal))
+    {
+      error = L["Cms.ChangePassword.RepeatMismatch"];
+      return;
+    }
+
+    Show(
+      await PasswordChangeService.ChangeOwnPasswordAsync(HttpContext.User, current, chosen, CancellationToken.None),
+      L["Cms.Account.PasswordSaved"]);
+  }
+
+  private void Show(Result result, string success)
+  {
+    done = result.IsSuccess ? success : null;
+    error = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
+  }
+
+  private sealed class NameInput
+  {
+    public string? Name { get; set; }
+  }
+
+  private sealed class PasswordInput
+  {
+    public string? Current { get; set; }
+
+    public string? New { get; set; }
+
+    public string? Repeat { get; set; }
+  }
+}

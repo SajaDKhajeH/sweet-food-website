@@ -37,13 +37,9 @@ public sealed class OwnerPasswordReset(
         using var tenant = tenantContext.BeginScope(tenantId);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
-        // Each of these saves the user; the password also changes the security stamp.
         var password = TemporaryPassword.Create();
         user.RequirePasswordChange();
-        Ensure(await users.RemovePasswordAsync(user));
-        Ensure(await users.AddPasswordAsync(user, password));
-        Ensure(await users.SetLockoutEndDateAsync(user, null));
-        Ensure(await users.ResetAccessFailedCountAsync(user));
+        Ensure(await PasswordReplacement.ReplaceAsync(users, user, password));
 
         audit.Record(new AuditEntry("User.PasswordReset", nameof(ApplicationUser), user.Id));
         await db.SaveChangesAsync(ct);

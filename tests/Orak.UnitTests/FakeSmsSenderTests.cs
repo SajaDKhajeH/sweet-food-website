@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Orak.Modules.Forms.Sms;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Messaging;
 
 namespace Orak.UnitTests;
@@ -10,7 +12,7 @@ public sealed class FakeSmsSenderTests
     [Fact]
     public async Task SendAsync_PersianText_IsCapturedUnchanged()
     {
-        var sender = new FakeSmsSender(new RecordingLogger());
+        var sender = new FakeSmsSender(Options.Create(new SmsOptions()), new RecordingLogger());
         var message = new SmsMessage("09121234567", "orak-x", "CK-1", Name: "پارچه\u200Cسرا");
 
         var result = await sender.SendAsync(message, TestContext.Current.CancellationToken);
@@ -24,11 +26,25 @@ public sealed class FakeSmsSenderTests
     {
         var logger = new RecordingLogger();
 
-        await new FakeSmsSender(logger).SendAsync(new SmsMessage("09121234567", "orak-x", "482913"), TestContext.Current.CancellationToken);
+        await new FakeSmsSender(Options.Create(new SmsOptions()), logger).SendAsync(new SmsMessage("09121234567", "orak-x", "482913"), TestContext.Current.CancellationToken);
 
         var line = logger.Lines.ShouldHaveSingleItem();
         line.ShouldContain("0912***4567");
         line.ShouldNotContain("482913");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-IDN-09")]
+    public async Task SendAsync_WithAFile_AppendsEachMessage()
+    {
+        var path = Path.Combine(Directory.CreateTempSubdirectory("orak-test-").FullName, "sms.txt");
+        using var sender = new FakeSmsSender(Options.Create(new SmsOptions { FakeFile = path }), new RecordingLogger());
+
+        await sender.SendAsync(new SmsMessage("09121234567", "orak-reset-code", "482913"), TestContext.Current.CancellationToken);
+        await sender.SendAsync(new SmsMessage("09121234567", "orak-x", "1", Name: "Sara A"), TestContext.Current.CancellationToken);
+
+        (await File.ReadAllLinesAsync(path, TestContext.Current.CancellationToken)).ShouldBe(
+            ["09121234567 | orak-reset-code | 482913", "09121234567 | orak-x | 1 | Sara A"]);
     }
 
     private sealed class RecordingLogger : ILogger<FakeSmsSender>

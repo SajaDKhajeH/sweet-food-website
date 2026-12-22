@@ -1,0 +1,65 @@
+@page "/users"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inject TenantUserService UserService
+@inject IDateFormatter Dates
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Users.Title"]</PageTitle>
+
+<div class="page-header">
+  <MudText Typo="Typo.h4">@L["Cms.Users.Title"]</MudText>
+  <MudButton Href="/users/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd">
+    @L["Cms.Users.Add"]
+  </MudButton>
+</div>
+
+@if (_error is not null)
+{
+  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_users is not null)
+{
+  <MudStack Spacing="4" Class="settings">
+    <MudText>@L["Cms.Users.Help"]</MudText>
+    @if (_reset is { } reset)
+    {
+      <MudAlert Severity="Severity.Success">@L["Cms.Users.ResetDone", reset.User.Name]</MudAlert>
+      <OneTimePassword Mobile="@reset.User.Mobile" Password="@reset.Password" />
+    }
+    @if (_users.All(u => u.IsOwner))
+    {
+      <MudAlert Severity="Severity.Info">@L["Cms.Users.Empty"]</MudAlert>
+    }
+    @foreach (var user in _users)
+    {
+      <MudPaper @key="user.Id" Class="pa-4">
+        <div class="page-header">
+          <MudText Typo="Typo.h6">@user.Name</MudText>
+          <MudChip T="string" Size="Size.Small" Color="@ColorOf(user)">@StateOf(user)</MudChip>
+        </div>
+        <dl class="order-facts">
+          <dt>@L["Cms.Login.Mobile"]</dt>
+          <dd><a href="tel:@user.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(user.Mobile)</bdi></a></dd>
+          <dt>@L["Cms.Tenant.LastLogin"]</dt>
+          <dd>@(user.LastLoginAt is { } at ? Dates.FormatDateTime(at) : L["Cms.Tenant.NeverSignedIn"])</dd>
+        </dl>
+        @if (!user.IsOwner)
+        {
+          <div class="button-row">
+            @if (user.IsActive)
+            {
+              <MudButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ResetAsync(user))">@L["Cms.Users.Reset"]</MudButton>
+              <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="@(() => DeactivateAsync(user))">@L["Cms.Users.Deactivate"]</MudButton>
+            }
+            else
+            {
+              <MudButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ActivateAsync(user))">@L["Cms.Users.Activate"]</MudButton>
+            }
+          </div>
+        }
+      </MudPaper>
+    }
+  </MudStack>
+}

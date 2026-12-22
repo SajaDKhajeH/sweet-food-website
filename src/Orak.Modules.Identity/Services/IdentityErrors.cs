@@ -40,6 +40,27 @@ internal static class IdentityErrors
     public static readonly Error PasswordChangeFailed =
         new Error("identity.password.change_failed", "Identity.Password.ChangeFailed");
 
+    public static readonly Error PasswordSameAsCurrent =
+        new Error("identity.password.same_as_current", "Identity.Password.SameAsCurrent");
+
+    public static readonly Error StaffNotFound = new Error("identity.user.staff_not_found", "Identity.User.StaffNotFound");
+
+    // An owner is never deactivated or reset by a tenant, so a tenant always keeps one (DOMAIN-MODEL.md §3.1).
+    public static readonly Error OwnerProtected = new Error("identity.user.owner_protected", "Identity.User.OwnerProtected");
+
+    public static readonly Error UserLimitReached = new Error("identity.user.limit_reached", "Identity.User.LimitReached");
+
+    public static readonly Error ChangeConflict = new Error("identity.user.conflict", "Identity.User.Conflict");
+
+    public static readonly Error SessionOver = new Error("identity.account.session_over", "Identity.Account.SessionOver");
+
+    public static readonly Error ResetTooOften = new Error("identity.reset.too_often", "Identity.Reset.TooOften");
+
+    // Wrong, too late or tried too often: one answer, also for a number without an account.
+    public static readonly Error ResetCodeInvalid = new Error("identity.reset.code_invalid", "Identity.Reset.CodeInvalid");
+
+    public static readonly Error ResetOver = new Error("identity.reset.over", "Identity.Reset.Over");
+
     // The one answer to every failed login, so that it says nothing about the account.
     public static readonly Error LoginInvalid = new Error("identity.login.invalid", "Identity.Login.Invalid");
 

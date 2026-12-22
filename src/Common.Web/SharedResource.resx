@@ -576,4 +576,58 @@
   <data name="Cms.Audit.OrderPayment.RefundDue" xml:space="preserve"><value>نیاز به برگشت وجه</value></data>
   <data name="Cms.Audit.OrderPayment.Refunded" xml:space="preserve"><value>ثبت برگشت وجه</value></data>
   <data name="Cms.Audit.Reason" xml:space="preserve"><value>دلیل</value></data>
+  <data name="Identity.Password.SameAsCurrent" xml:space="preserve"><value>گذرواژه جدید باید با گذرواژه فعلی متفاوت باشد.</value></data>
+  <data name="Identity.User.StaffNotFound" xml:space="preserve"><value>این کاربر پیدا نشد.</value></data>
+  <data name="Identity.User.OwnerProtected" xml:space="preserve"><value>حساب صاحب سایت را نمی‌شود از اینجا تغییر داد.</value></data>
+  <data name="Identity.User.LimitReached" xml:space="preserve"><value>تعداد کاربران فعال به سقف پلن شما رسیده است. اول یک کاربر را غیرفعال کنید.</value></data>
+  <data name="Identity.User.Conflict" xml:space="preserve"><value>این حساب همین حالا تغییر کرد. لطفاً دوباره تلاش کنید.</value></data>
+  <data name="Identity.Account.SessionOver" xml:space="preserve"><value>نشست شما پایان یافته است. لطفاً دوباره وارد شوید.</value></data>
+  <data name="Identity.Reset.TooOften" xml:space="preserve"><value>تعداد درخواست‌ها زیاد بود. کمی صبر کنید و بعد دوباره کد بخواهید.</value></data>
+  <data name="Identity.Reset.CodeInvalid" xml:space="preserve"><value>کد نادرست است یا مهلت آن تمام شده است.</value></data>
+  <data name="Identity.Reset.Over" xml:space="preserve"><value>مهلت این درخواست تمام شده است. لطفاً از اول شروع کنید.</value></data>
+  <data name="Cms.Login.Forgot" xml:space="preserve"><value>گذرواژه را فراموش کرده‌اید؟</value></data>
+  <data name="Cms.ForgotPassword.Title" xml:space="preserve"><value>بازیابی گذرواژه</value></data>
+  <data name="Cms.ForgotPassword.Intro" xml:space="preserve"><value>شماره موبایلی را که با آن وارد پنل می‌شوید بنویسید تا یک کد برایتان پیامک شود.</value></data>
+  <data name="Cms.ForgotPassword.Send" xml:space="preserve"><value>ارسال کد</value></data>
+  <data name="Cms.ForgotPassword.Sent" xml:space="preserve"><value>اگر این شماره ثبت شده باشد، کد ارسال شد. کد تا ۲ دقیقه معتبر است.</value></data>
+  <data name="Cms.ForgotPassword.Code" xml:space="preserve"><value>کد ۶ رقمی</value></data>
+  <data name="Cms.ForgotPassword.Check" xml:space="preserve"><value>ادامه</value></data>
+  <data name="Cms.ForgotPassword.TimeLeft" xml:space="preserve"><value>زمان باقی‌مانده:</value></data>
+  <data name="Cms.ForgotPassword.Resend" xml:space="preserve"><value>ارسال دوباره کد</value></data>
+  <data name="Cms.ForgotPassword.Choose" xml:space="preserve"><value>یک گذرواژه تازه با دست‌کم ۱۰ نویسه انتخاب کنید.</value></data>
+  <data name="Cms.ForgotPassword.Done" xml:space="preserve"><value>گذرواژه شما عوض شد. حالا با گذرواژه جدید وارد شوید.</value></data>
+  <data name="Cms.ForgotPassword.ToLogin" xml:space="preserve"><value>بازگشت به صفحه ورود</value></data>
+  <data name="Cms.Account.Title" xml:space="preserve"><value>حساب من</value></data>
+  <data name="Cms.Account.Name" xml:space="preserve"><value>نام</value></data>
+  <data name="Cms.Account.NameLabel" xml:space="preserve"><value>نام و نام خانوادگی</value></data>
+  <data name="Cms.Account.NameSaved" xml:space="preserve"><value>نام شما ذخیره شد.</value></data>
+  <data name="Cms.Account.CurrentPassword" xml:space="preserve"><value>گذرواژه فعلی</value></data>
+  <data name="Cms.Account.PasswordHelp" xml:space="preserve"><value>با تغییر گذرواژه، دستگاه‌های دیگری که با این حساب وارد شده‌اند تا چند دقیقه بعد خارج می‌شوند.</value></data>
+  <data name="Cms.Account.PasswordSaved" xml:space="preserve"><value>گذرواژه شما عوض شد.</value></data>
+  <data name="Cms.Account.ToPanel" xml:space="preserve"><value>بازگشت به پنل</value></data>
+  <data name="Cms.Nav.Users" xml:space="preserve"><value>کارمندان</value></data>
+  <data name="Cms.Users.Title" xml:space="preserve"><value>کارمندان</value></data>
+  <data name="Cms.Users.Help" xml:space="preserve"><value>کارمند می‌تواند محصول‌ها، صفحه‌ها و سفارش‌ها را مدیریت کند. به تنظیمات سایت و فروشگاه، لغو سفارش، حذف‌ها و همین صفحه دسترسی ندارد.</value></data>
+  <data name="Cms.Users.Add" xml:space="preserve"><value>افزودن کارمند</value></data>
+  <data name="Cms.Users.Empty" xml:space="preserve"><value>هنوز کارمندی اضافه نکرده‌اید.</value></data>
+  <data name="Cms.Users.Active" xml:space="preserve"><value>فعال</value></data>
+  <data name="Cms.Users.Inactive" xml:space="preserve"><value>غیرفعال</value></data>
+  <data name="Cms.Users.TemporaryPassword" xml:space="preserve"><value>هنوز گذرواژه موقت دارد</value></data>
+  <data name="Cms.Users.Reset" xml:space="preserve"><value>گذرواژه موقت جدید</value></data>
+  <data name="Cms.Users.ResetQuestion" xml:space="preserve"><value>گذرواژه فعلی {0} از کار می‌افتد و یک گذرواژه موقت ساخته می‌شود. ادامه می‌دهید؟</value></data>
+  <data name="Cms.Users.ResetDone" xml:space="preserve"><value>گذرواژه موقت جدید برای {0} ساخته شد.</value></data>
+  <data name="Cms.Users.Deactivate" xml:space="preserve"><value>غیرفعال کردن</value></data>
+  <data name="Cms.Users.DeactivateQuestion" xml:space="preserve"><value>{0} دیگر نمی‌تواند وارد پنل شود و اگر الان وارد است، تا چند دقیقه دیگر خارج می‌شود. ادامه می‌دهید؟</value></data>
+  <data name="Cms.Users.Activate" xml:space="preserve"><value>فعال کردن دوباره</value></data>
+  <data name="Cms.Users.ActivateQuestion" xml:space="preserve"><value>{0} دوباره می‌تواند با گذرواژه قبلی خود وارد پنل شود. ادامه می‌دهید؟</value></data>
+  <data name="Cms.Users.Changed" xml:space="preserve"><value>انجام شد.</value></data>
+  <data name="Cms.Users.PasswordOnce" xml:space="preserve"><value>این گذرواژه فقط همین یک بار نشان داده می‌شود. آن را به خود کارمند بدهید؛ در اولین ورود باید عوضش کند.</value></data>
+  <data name="Cms.Users.Created" xml:space="preserve"><value>حساب {0} ساخته شد.</value></data>
+  <data name="Cms.Users.Create" xml:space="preserve"><value>ساخت حساب</value></data>
+  <data name="Cms.Users.ToList" xml:space="preserve"><value>فهرست کارمندان</value></data>
+  <data name="Cms.Users.MobileHelp" xml:space="preserve"><value>کارمند با این شماره وارد پنل می‌شود. هر شماره فقط در یک سایت حساب دارد.</value></data>
+  <data name="Cms.Audit.User.Renamed" xml:space="preserve"><value>تغییر نام کاربر</value></data>
+  <data name="Cms.Audit.User.Deactivated" xml:space="preserve"><value>غیرفعال کردن کاربر</value></data>
+  <data name="Cms.Audit.User.Activated" xml:space="preserve"><value>فعال کردن دوباره کاربر</value></data>
+  <data name="Cms.Audit.User.PasswordRecovered" xml:space="preserve"><value>بازیابی گذرواژه با پیامک</value></data>
 </root>

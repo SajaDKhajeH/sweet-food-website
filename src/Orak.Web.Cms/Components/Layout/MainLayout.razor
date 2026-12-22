@@ -16,6 +16,9 @@
         <MudNavLink Href="/shop/settings" Icon="@Icons.Material.Filled.Storefront">@L["Cms.Nav.ShopSettings"]</MudNavLink>
       </AuthorizeView>
     }
+    <AuthorizeView Policy="@Permissions.PolicyFor(Permission.ManageTenantUsers)" Context="owner">
+      <MudNavLink Href="/users" Icon="@Icons.Material.Filled.People">@L["Cms.Nav.Users"]</MudNavLink>
+    </AuthorizeView>
     <AuthorizeView Policy="@Permissions.PolicyFor(Permission.EditSiteSettings)" Context="owner">
       <MudNavLink Href="/settings" Icon="@Icons.Material.Filled.Settings">@L["Cms.Nav.Settings"]</MudNavLink>
     </AuthorizeView>

@@ -84,8 +84,7 @@ public sealed class LoginService(
         }
 
         // One that is suspended from here on ends the session at its first check.
-        if (user.TenantId is { } tenantId
-            && await tenants.FindAsync(tenantId, ct) is { Status: TenantStatus.Suspended or TenantStatus.Archived })
+        if (!await AccountTenant.IsOpenAsync(user, tenants, ct))
         {
             return await FailAsync(user.Id, TenantClosed, ct);
         }

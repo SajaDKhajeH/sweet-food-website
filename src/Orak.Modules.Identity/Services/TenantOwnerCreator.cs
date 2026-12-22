@@ -26,14 +26,14 @@ internal sealed class TenantOwnerCreator(
             return Result.Failure<string>(IdentityErrors.MobileInvalid);
         }
 
-        var name = PersianText.Normalize(displayName);
-        if (name.Length is 0 or > ApplicationUser.DisplayNameMaxLength)
+        var name = DisplayName.Validate(displayName);
+        if (!name.IsSuccess)
         {
-            return Result.Failure<string>(name.Length == 0 ? IdentityErrors.NameRequired : IdentityErrors.NameTooLong);
+            return Result.Failure<string>(name.Error!);
         }
 
         var password = TemporaryPassword.Create();
-        var user = ApplicationUser.CreateTenantOwner(tenantId, userName, name);
+        var user = ApplicationUser.CreateForTenant(tenantId, userName, name.Value);
         var result = await users.CreateAsync(user, password);
         if (result.Succeeded)
         {

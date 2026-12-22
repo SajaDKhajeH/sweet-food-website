@@ -90,6 +90,14 @@ h1, h2, h3, h4 {
   color: #b00020;
 }
 
+.login__done {
+  color: #1b5e20;
+}
+
+.login__section {
+  margin-block-start: 2rem;
+}
+
 .login__logout {
   margin-block-start: 1rem;
   text-align: center;
