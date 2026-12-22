@@ -14,6 +14,7 @@
 - [ ] Builds with zero warnings (warnings-as-errors); `dotnet format` clean; no unused code/TODOs without feature id.
 - [ ] Follows [CODING-STANDARDS.md](CODING-STANDARDS.md); reviewed (human or `/code-review`) and review comments resolved.
 - [ ] No new dependency without justification (and ADR if architectural); package licenses verified (OSS/permissive; no revenue-based commercial licenses without approval); no known High/Critical vulnerabilities.
+- [ ] Sensitive or doubtful code has a row in [REVIEW-QUEUE.md](../07-project-management/REVIEW-QUEUE.md).
 - [ ] Architecture tests pass (module dependency rules, `IgnoreQueryFilters` allow-list).
 
 ## 3. Multi-tenancy and security (every feature touching data)

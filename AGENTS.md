@@ -39,6 +39,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Done checklist | [DEFINITION-OF-DONE.md](docs/06-development/DEFINITION-OF-DONE.md) |
 | Feature IDs & acceptance criteria | [FEATURES.md](docs/07-project-management/FEATURES.md) |
 | Phases, risks | [ROADMAP.md](docs/07-project-management/ROADMAP.md) |
+| Sensitive code that waits for a careful review | [REVIEW-QUEUE.md](docs/07-project-management/REVIEW-QUEUE.md) |
 
 (There is intentionally no `docs/05-*` folder.)
 
@@ -64,7 +65,8 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 3. Write tests for each acceptance criterion (tag `[Trait("Feature","F-XXX-NN")]`), implement, run the full relevant suites (isolation + architecture always).
 4. Walk the [Definition of Done](docs/06-development/DEFINITION-OF-DONE.md).
 5. Update docs touched; keep terminology consistent; small PR (Conventional Commits).
-6. Report: what changed, tests run and results, anything blocked or assumed.
+6. Keep the [review queue](docs/07-project-management/REVIEW-QUEUE.md) up to date in the same change: add or reopen a row when you touch money, stock, sign-in or permissions, tenant isolation, uploads, secrets or personal data, a migration of existing data, or background work, and for anything you were unsure about.
+7. Report: what changed, tests run and results, anything blocked or assumed.
 
 ## Solution conventions
 

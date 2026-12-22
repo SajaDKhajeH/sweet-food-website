@@ -20,7 +20,7 @@ On 2026-12-22 the code for all items of the list is written; the adapter for Zar
 | **S2** Catalogue | 3 Jan (13 Dey) | F-MED-01 · F-MED-02 · F-MED-05 · F-CNT-06 · F-SHP-01 · F-SHP-02 · F-PUB-03 · F-SHP-03 | The customer enters fabrics with photos and sees them on the site |
 | **S3** Live as a catalogue | 7 Jan (17 Dey) | F-SHP-12 · F-PUB-05 · F-SEO-01ˢ · F-SEO-05ˢ · F-DOM-04ˢ · F-OPS-01ˢ · F-OPS-02 | The shop is on its own domain without online payment, which is what e-Namad and the gateway can review |
 | **S4** Orders and payment | 14 Jan (24 Dey) | F-SHP-04 · F-SHP-05 · F-PUB-06 · F-SHP-06 · F-SHP-07 · F-SHP-08 · F-SHP-11 · F-SHP-09 | A test order is paid in the gateway sandbox and handled in the CMS |
-| **S5** Finish and launch | 21 Jan (1 Bahman) | F-FRM-06ˢ · F-FND-10 · F-SHP-10 · F-SEO-03 · F-SEO-04 · F-SHP-13 · F-SHP-14 · F-OPS-03ˢ · F-OPS-05ˢ | One real payment made and refunded, then online ordering switched on |
+| **S5** Finish and launch | 21 Jan (1 Bahman) | F-FRM-06ˢ · F-FND-10 · F-SHP-10 · F-SEO-03 · F-SEO-04 · F-SHP-13 · F-SHP-14 · F-OPS-03ˢ · F-OPS-05ˢ | Rows marked "Before sales" in the [review queue](REVIEW-QUEUE.md) reviewed; one real payment made and refunded, then online ordering switched on |
 
 ˢ = a smaller first slice for the pilot; the rest of the feature stays in its phase. Where a `Dep` in FEATURES.md names a deferred feature, this table wins:
 - F-PUB-01, F-CNT-01, F-PLT-03: `orak-base` theme with logo and colours only; settings without the media library (the logo upload is added with F-MED-05); no menus or block pages in provisioning; the `Trial` plan row is seeded, limits are not enforced.
