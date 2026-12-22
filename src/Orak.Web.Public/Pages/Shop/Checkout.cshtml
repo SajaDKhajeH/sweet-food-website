@@ -1,0 +1,99 @@
+@page "/checkout"
+@model CheckoutModel
+@{
+  new SeoModel(L["Public.Checkout.Title"], NoIndex: true).AddTo(ViewData);
+  var input = Model.Input;
+  string? Problem(string field) => Model.Errors.TryGetValue(field, out var error) ? L[error.MessageKey].Value : null;
+  var shippingProblem = Problem(nameof(input.ShippingMethodId));
+  var termsProblem = Problem(nameof(input.AcceptsTerms));
+  var fields = new CheckoutField[]
+  {
+    new(nameof(input.FullName), L["Public.Checkout.FullName"], input.FullName, Problem(nameof(input.FullName)), CheckoutInput.NameMaxLength, "name"),
+    new(nameof(input.Mobile), L["Public.Checkout.Mobile"], input.Mobile, Problem(nameof(input.Mobile)), 20, "tel", "tel"),
+    new(nameof(input.Province), L["Public.Checkout.Province"], input.Province, Problem(nameof(input.Province)), CheckoutInput.NameMaxLength, "address-level1"),
+    new(nameof(input.City), L["Public.Checkout.City"], input.City, Problem(nameof(input.City)), CheckoutInput.NameMaxLength, "address-level2"),
+    new(nameof(input.Address), L["Public.Checkout.Address"], input.Address, Problem(nameof(input.Address)), CheckoutInput.TextMaxLength, "street-address", Rows: 3),
+    new(nameof(input.PostalCode), L["Public.Checkout.PostalCode"], input.PostalCode, Problem(nameof(input.PostalCode)), 20, "postal-code", "numeric"),
+    new(nameof(input.Note), L["Public.Checkout.Note"], input.Note, Problem(nameof(input.Note)), CheckoutInput.TextMaxLength, "off", Rows: 2, IsRequired: false),
+  };
+}
+
+<h1>@L["Public.Checkout.Title"]</h1>
+@if (Model.IsExpired)
+{
+  <p class="notice" role="alert">@L["Public.Checkout.Expired"]</p>
+}
+@if (Model.IsPriceChanged)
+{
+  <p class="notice" role="alert">@L["Public.Checkout.PriceChanged"]</p>
+}
+@if (Model.Errors.Count > 0)
+{
+  <p class="notice" role="alert">@L["Public.Checkout.HasErrors"]</p>
+}
+
+@* The server says what is wrong, in Persian and with everything at once; the browser would do it one by one. *@
+<form class="checkout" method="post" action="@ShopAddress.Checkout" asp-antiforgery="false" novalidate data-checkout data-subtotal="@Model.Quote.SubtotalToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+  <input type="hidden" name="token" value="@Model.Token">
+  <input type="hidden" name="seen" value="@Model.Quote.Fingerprint">
+  <section aria-labelledby="recipient">
+    <h2 id="recipient">@L["Public.Checkout.Recipient"]</h2>
+    @foreach (var field in fields)
+    {
+      <partial name="_CheckoutField" model="field" />
+    }
+  </section>
+
+  <fieldset aria-describedby="@(shippingProblem is null ? null : "shipping-error")">
+    <legend>@L["Public.Checkout.Shipping"]</legend>
+    @foreach (var method in Model.Quote.ShippingMethods)
+    {
+      <label class="option">
+        <input type="radio" name="Input.ShippingMethodId" value="@method.Id" checked="@(method.Id == input.ShippingMethodId)" data-price="@method.PriceToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+        <span>
+          <strong>@FaDigits.ToPersian(method.Name)</strong>
+          <span>@ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier)</span>
+          @if (method.Description is not null)
+          {
+            <span class="option__help">@FaDigits.ToPersian(method.Description)</span>
+          }
+        </span>
+      </label>
+    }
+    @if (shippingProblem is not null)
+    {
+      <p class="field__error" id="shipping-error">@shippingProblem</p>
+    }
+  </fieldset>
+
+  <section aria-labelledby="summary">
+    <h2 id="summary">@L["Public.Checkout.Summary"]</h2>
+    <ul class="order-lines">
+      @foreach (var line in Model.Quote.Lines)
+      {
+        <li>
+          <span>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName) <span class="order-lines__quantity">@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</span></span>
+          <span>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</span>
+        </li>
+      }
+      <li><span>@L["Public.Cart.Subtotal"]</span> <span>@L["Shop.Price.Amount", PersianNumber.Format(Model.Quote.SubtotalToman)]</span></li>
+    </ul>
+    @* Filled by the script; without it the buyer adds the price beside the shipping method. *@
+    <p class="checkout__total" data-total="@L["Shop.Price.Amount", "{0}"]" aria-live="polite" hidden>@L["Public.Checkout.Total"] <strong></strong></p>
+    <label class="option">
+      <input type="checkbox" name="Input.AcceptsTerms" value="true" checked="@input.AcceptsTerms" aria-describedby="@(termsProblem is null ? null : "terms-error")">
+      <span>@L["Public.Checkout.AcceptTerms"]</span>
+    </label>
+    <p>
+      <a href="@ShopAddress.Page(StorePageReader.TermsSlug)" target="_blank">@L["Public.Checkout.Terms"]</a>
+      <a href="@ShopAddress.Page(StorePageReader.ReturnsSlug)" target="_blank">@L["Public.Checkout.Returns"]</a>
+    </p>
+    @if (termsProblem is not null)
+    {
+      <p class="field__error" id="terms-error">@termsProblem</p>
+    }
+    <button class="button">@L["Public.Checkout.Submit"]</button>
+    <p><a href="@ShopAddress.Cart">@L["Public.Checkout.BackToCart"]</a></p>
+  </section>
+</form>
+<script src="~/js/checkout.js" asp-append-version="true" defer></script>

@@ -366,4 +366,45 @@
   <data name="Cms.ShopSettings.TrustBadgeHelp" xml:space="preserve"><value>این دو مقدار در پیوندی هست که اینماد به شما می‌دهد: id و Code.</value></data>
   <data name="Cms.ShopSettings.ENamadId" xml:space="preserve"><value>شناسه (id)</value></data>
   <data name="Cms.ShopSettings.ENamadCode" xml:space="preserve"><value>کد (Code)</value></data>
+  <data name="Shop.Product.Ordered" xml:space="preserve"><value>این محصول سفارش داده شده است و حذف نمی‌شود. وضعیت آن را به بایگانی تغییر دهید.</value></data>
+  <data name="Shop.Product.VariantOrdered" xml:space="preserve"><value>رنگی که سفارش داده شده است حذف نمی‌شود. به جای حذف، آن را غیرفعال کنید. تغییرات ذخیره نشد.</value></data>
+  <data name="Shop.Checkout.FieldRequired" xml:space="preserve"><value>این قسمت را پر کنید.</value></data>
+  <data name="Shop.Checkout.MobileInvalid" xml:space="preserve"><value>شماره موبایل را کامل وارد کنید، مثلاً ۰۹۱۲۳۴۵۶۷۸۹.</value></data>
+  <data name="Shop.Checkout.PostalCodeInvalid" xml:space="preserve"><value>کد پستی باید ۱۰ رقم باشد.</value></data>
+  <data name="Shop.Checkout.ShippingRequired" xml:space="preserve"><value>یک روش ارسال انتخاب کنید.</value></data>
+  <data name="Shop.Checkout.TermsRequired" xml:space="preserve"><value>برای ثبت سفارش باید قوانین فروشگاه را بپذیرید.</value></data>
+  <data name="Shop.Order.PendingPayment" xml:space="preserve"><value>در انتظار پرداخت</value></data>
+  <data name="Shop.Order.Paid" xml:space="preserve"><value>پرداخت شده</value></data>
+  <data name="Shop.Order.Preparing" xml:space="preserve"><value>در حال آماده‌سازی</value></data>
+  <data name="Shop.Order.Shipped" xml:space="preserve"><value>ارسال شده</value></data>
+  <data name="Shop.Order.Delivered" xml:space="preserve"><value>تحویل شده</value></data>
+  <data name="Shop.Order.Cancelled" xml:space="preserve"><value>لغو شده</value></data>
+  <data name="Shop.Order.Expired" xml:space="preserve"><value>منقضی شده</value></data>
+  <data name="Public.Cart.Checkout" xml:space="preserve"><value>ادامه و ثبت سفارش</value></data>
+  <data name="Public.Checkout.Title" xml:space="preserve"><value>ثبت سفارش</value></data>
+  <data name="Public.Checkout.Expired" xml:space="preserve"><value>این صفحه مدت زیادی باز مانده بود. اطلاعات را نگاه کنید و دوباره ثبت سفارش را بزنید.</value></data>
+  <data name="Public.Checkout.PriceChanged" xml:space="preserve"><value>قیمت یا هزینه ارسال از وقتی این صفحه را باز کردید تغییر کرده است. مبلغ تازه را ببینید و اگر موافقید دوباره ثبت سفارش را بزنید.</value></data>
+  <data name="Public.Checkout.HasErrors" xml:space="preserve"><value>بعضی از قسمت‌ها باید اصلاح شود.</value></data>
+  <data name="Public.Checkout.Recipient" xml:space="preserve"><value>گیرنده</value></data>
+  <data name="Public.Checkout.FullName" xml:space="preserve"><value>نام و نام خانوادگی</value></data>
+  <data name="Public.Checkout.Mobile" xml:space="preserve"><value>شماره موبایل</value></data>
+  <data name="Public.Checkout.Province" xml:space="preserve"><value>استان</value></data>
+  <data name="Public.Checkout.City" xml:space="preserve"><value>شهر</value></data>
+  <data name="Public.Checkout.Address" xml:space="preserve"><value>نشانی کامل</value></data>
+  <data name="Public.Checkout.PostalCode" xml:space="preserve"><value>کد پستی</value></data>
+  <data name="Public.Checkout.Note" xml:space="preserve"><value>توضیح برای فروشنده (اختیاری)</value></data>
+  <data name="Public.Checkout.Shipping" xml:space="preserve"><value>روش ارسال</value></data>
+  <data name="Public.Checkout.Summary" xml:space="preserve"><value>خلاصه سفارش</value></data>
+  <data name="Public.Checkout.Total" xml:space="preserve"><value>مبلغ کل:</value></data>
+  <data name="Public.Checkout.AcceptTerms" xml:space="preserve"><value>قوانین فروشگاه و شرایط بازگشت کالا را خوانده‌ام و قبول دارم.</value></data>
+  <data name="Public.Checkout.Terms" xml:space="preserve"><value>قوانین و مقررات</value></data>
+  <data name="Public.Checkout.Returns" xml:space="preserve"><value>شرایط بازگشت کالا</value></data>
+  <data name="Public.Checkout.Submit" xml:space="preserve"><value>ثبت سفارش</value></data>
+  <data name="Public.Checkout.BackToCart" xml:space="preserve"><value>برگشت به سبد خرید</value></data>
+  <data name="Public.Order.Title" xml:space="preserve"><value>سفارش {0}</value></data>
+  <data name="Public.Order.Heading" xml:space="preserve"><value>سفارش</value></data>
+  <data name="Public.Order.Status" xml:space="preserve"><value>وضعیت</value></data>
+  <data name="Public.Order.PlacedAt" xml:space="preserve"><value>زمان ثبت</value></data>
+  <data name="Public.Order.ReservedUntil" xml:space="preserve"><value>مهلت پرداخت</value></data>
+  <data name="Public.Order.Address" xml:space="preserve"><value>{0}، {1}، {2}</value></data>
 </root>

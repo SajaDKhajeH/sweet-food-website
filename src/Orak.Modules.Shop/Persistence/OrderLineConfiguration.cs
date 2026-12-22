@@ -1,0 +1,46 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Services;
+using Orak.Persistence;
+
+namespace Orak.Modules.Shop.Persistence;
+
+internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLine>
+{
+    public void Configure(EntityTypeBuilder<OrderLine> builder)
+    {
+        builder.ToTable("OrderLines", Schemas.Shop, table =>
+        {
+            table.HasCheckConstraint("CK_OrderLines_Quantity", "[Quantity] > 0");
+            table.HasCheckConstraint("CK_OrderLines_SaleUnit", "[SaleUnit] IN (1, 2)");
+        });
+        builder.HasKey(l => l.Id);
+
+        builder.Property(l => l.ProductName).HasMaxLength(ShopProductInput.NameMaxLength).IsRequired();
+        builder.Property(l => l.ColorName).HasMaxLength(ShopProductInput.NameMaxLength);
+        builder.Property(l => l.UnitPriceRial).HasPrecision(18, 0);
+        builder.Property(l => l.Quantity).HasPrecision(9, 2);
+        builder.Property(l => l.LineTotalRial).HasPrecision(18, 0);
+
+        builder.HasOne<Order>()
+            .WithMany(o => o.Lines)
+            .HasForeignKey(l => new { l.TenantId, l.OrderId })
+            .HasPrincipalKey(o => new { o.TenantId, o.Id })
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // What was ordered cannot be deleted.
+        builder.HasOne<ShopProduct>()
+            .WithMany()
+            .HasForeignKey(l => new { l.TenantId, l.ProductId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<ShopProductVariant>()
+            .WithMany()
+            .HasForeignKey(l => new { l.TenantId, l.VariantId })
+            .HasPrincipalKey(v => new { v.TenantId, v.Id })
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasIndex(l => new { l.TenantId, l.OrderId, l.LineNumber });
+    }
+}

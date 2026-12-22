@@ -8,6 +8,12 @@ namespace Orak.Modules.Shop.Services;
 /// <summary>What visitors see of the text pages: the published ones.</summary>
 public sealed class StorePageReader(OrakDbContext db)
 {
+    /// <summary>The addresses of the pages a shop needs before it takes orders; both are in the starter template.</summary>
+    public const string TermsSlug = "terms";
+
+    /// <inheritdoc cref="TermsSlug"/>
+    public const string ReturnsSlug = "returns";
+
     private IQueryable<StorePage> Pages =>
         db.Set<StorePage>().AsNoTracking().Where(p => p.Status == PublishStatus.Published);
 

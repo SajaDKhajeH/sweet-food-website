@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddOrakDefaults(writesStorage: false);
 builder.Services.AddRazorPages();
 builder.Services.AddPublicRateLimit();
+builder.Services.AddScoped<FormTokens>();
 
 // Compressing over HTTPS is safe here: no page shows a secret beside something a visitor typed.
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);

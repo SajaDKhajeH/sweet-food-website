@@ -4,6 +4,7 @@ using Orak.Modules.Shop.Domain;
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>A line of a cart with what the catalogue says about it now.</summary>
+/// <param name="ProductId">The product.</param>
 /// <param name="VariantId">The variant.</param>
 /// <param name="ProductName">The name of its product.</param>
 /// <param name="ProductSlug">The address of its product.</param>
@@ -16,6 +17,7 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="Available">The largest quantity that can be bought now; zero when it is sold out.</param>
 /// <param name="Quantity">What the buyer wants.</param>
 public sealed record ShopCartLine(
+    Guid ProductId,
     Guid VariantId,
     string ProductName,
     string ProductSlug,

@@ -151,6 +151,12 @@ public sealed class ShopProductService(
             return Result.Failure<Guid>(ShopErrors.SlugTaken.For(nameof(input.Slug)));
         }
 
+        var removed = product.Variants.Select(v => v.Id).Except(values.Variants.Select(v => v.Id).OfType<Guid>()).ToList();
+        if (await IsAnyOrderedAsync(removed, ct))
+        {
+            return Result.Failure<Guid>(ShopErrors.VariantOrdered);
+        }
+
         var before = id is null ? "-" : product.Status.ToString();
         product.Apply(values);
         if (id is not null)
@@ -193,6 +199,11 @@ public sealed class ShopProductService(
                 return Result.Failure<Guid>(ShopErrors.SlugTaken.For(nameof(input.Slug)));
             }
 
+            if (await IsAnyOrderedAsync(removed, ct))
+            {
+                return Result.Failure<Guid>(ShopErrors.VariantOrdered);
+            }
+
             if (await FindMissingReferenceAsync(values, ct) is { } gone)
             {
                 return Result.Failure<Guid>(gone);
@@ -228,6 +239,11 @@ public sealed class ShopProductService(
             return Result.Failure(ShopErrors.ProductNotFound);
         }
 
+        if (await IsOrderedAsync(id, ct))
+        {
+            return Result.Failure(ShopErrors.ProductOrdered);
+        }
+
         // The database deletes the variants and images with it.
         db.Remove(product);
         audit.Record(new AuditEntry("ShopProduct.Deleted", nameof(ShopProduct), id));
@@ -239,9 +255,26 @@ public sealed class ShopProductService(
         {
             return Result.Failure(ShopErrors.ProductConflict);
         }
+        catch (DbUpdateException)
+        {
+            // Somebody may have ordered it since that was checked.
+            db.ChangeTracker.Clear();
+            if (await IsOrderedAsync(id, ct))
+            {
+                return Result.Failure(ShopErrors.ProductOrdered);
+            }
+
+            throw;
+        }
 
         return Result.Success();
     }
+
+    private Task<bool> IsOrderedAsync(Guid productId, CancellationToken ct) =>
+        db.Set<OrderLine>().AnyAsync(l => l.ProductId == productId, ct);
+
+    private async Task<bool> IsAnyOrderedAsync(List<Guid> variantIds, CancellationToken ct) =>
+        variantIds.Count > 0 && await db.Set<OrderLine>().AnyAsync(l => variantIds.Contains(l.VariantId), ct);
 
     private static ShopProductInput ToInput(ShopProduct product) => new()
     {

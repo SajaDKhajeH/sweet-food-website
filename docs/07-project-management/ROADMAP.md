@@ -103,13 +103,14 @@ Phase 1, as of 2026-12-14:
 | F-MED-05 Public media endpoint | Implemented | Also in the CMS, for signed-in staff. |
 | F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category form (F-SHP-01); No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
 | F-SHP-01 Shop module & categories | Implemented | `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. A changed slug makes no redirect, because `Redirect` does not exist yet; the form warns. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
-| F-SHP-02 Products, colours, stock and images | Implemented | "Archive instead of delete once ordered" comes with orders (F-SHP-06), which also has to keep a colour that was ordered. No bulk archive and no warning about unsaved changes. A changed slug makes no redirect yet (F-SHP-13). Checked in headless Chromium only |
+| F-SHP-02 Products, colours, stock and images | Implemented | No bulk archive and no warning about unsaved changes. A changed slug makes no redirect yet (F-SHP-13). Checked in headless Chromium only |
 | F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. – |
 | F-SHP-03 Public catalogue | Implemented | No output cache (F-PUB-04). Checked in headless Chromium only, with JavaScript off |
 | F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The legal texts are the owner's to write (Q-08, Q-26) |
-| F-SHP-04 Cart | Implemented | No link to the checkout until F-SHP-06 |
-| F-SHP-05 Shop settings and shipping methods | Implemented | One merchant code; a gateway that needs more fields (Q-23) changes the form with F-SHP-07. The badge is not shown on the site yet. **Do not switch online ordering on in a real shop before F-SHP-08:** the cart has no checkout yet |
-| F-PUB-06 Rate limiting & hardening | Implemented | The limits of forms and checkout come with them (F-FRM-02, F-SHP-06). `ForwardedHeaders` was done in F-IDN-03. Limits are per process |
+| F-SHP-04 Cart | Implemented | — |
+| F-SHP-05 Shop settings and shipping methods | Implemented | One merchant code; a gateway that needs more fields (Q-23) changes the form with F-SHP-07. The badge is not shown on the site yet. **Do not switch online ordering on in a real shop before F-SHP-08:** orders cannot be paid yet |
+| F-SHP-06 Checkout and order creation | Implemented | The order waits for a payment that does not exist yet (F-SHP-07, F-SHP-08), and nothing returns the stock of an unpaid order before F-SHP-10. `/order/{accessToken}` is the plain page; F-SHP-11 completes it. Checked in headless Chromium only |
+| F-PUB-06 Rate limiting & hardening | Implemented | The limits of forms and checkout come with them (F-FRM-02). `ForwardedHeaders` was done in F-IDN-03. Limits are per process |
 | F-PUB-05 Error pages & status pages | Implemented | The 500 page stays the plain one without the layout, because the cause may be in the layout or the database. While a tenant is `PendingSetup` nobody can see the site, its owner included (no preview yet): run `activate-tenant` to look at it. Nothing suspends a tenant yet (F-PLT-05) |
 | F-SEO-01 Head metadata | Implemented (Shop pilot slice) | Preview images use the `lg` size, no 1200×630 variant. No `CanonicalUrl` or `NoIndex` fields to edit |
 | F-SEO-05 Clean URLs | Implemented (Shop pilot slice) | HTTP to HTTPS is left to the web server; HSTS is sent on HTTPS |
@@ -120,7 +121,7 @@ Phase 1, as of 2026-12-14:
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is under way: F-SHP-04, F-SHP-05 and F-PUB-06 are done, next is F-SHP-06.
+Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is under way: F-SHP-04, F-SHP-05, F-PUB-06 and F-SHP-06 are done, next is F-SHP-07.
 
 ## Sequencing rationale
 

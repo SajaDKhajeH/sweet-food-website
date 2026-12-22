@@ -1,0 +1,20 @@
+@model CheckoutField
+@{
+  var invalid = Model.Error is null ? null : "true";
+  var describedBy = Model.Error is null ? null : $"{Model.Id}-error";
+}
+<div class="field field--wide">
+  <label for="@Model.Id">@Model.Label</label>
+  @if (Model.Rows > 1)
+  {
+    <textarea id="@Model.Id" name="Input.@Model.Name" rows="@Model.Rows" maxlength="@Model.MaxLength" autocomplete="@Model.Autocomplete" required="@Model.IsRequired" aria-invalid="@invalid" aria-describedby="@describedBy">@Model.Value</textarea>
+  }
+  else
+  {
+    <input id="@Model.Id" name="Input.@Model.Name" value="@Model.Value" maxlength="@Model.MaxLength" autocomplete="@Model.Autocomplete" inputmode="@Model.InputMode" required="@Model.IsRequired" aria-invalid="@invalid" aria-describedby="@describedBy">
+  }
+  @if (Model.Error is not null)
+  {
+    <p class="field__error" id="@describedBy">@Model.Error</p>
+  }
+</div>

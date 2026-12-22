@@ -9,11 +9,21 @@ namespace Orak.Web.Public;
 /// </summary>
 internal static class PublicRateLimit
 {
+    public const string Checkout = "checkout";
+
     private const string Media = "/media";
     private const string Health = "/health";
 
     public static IServiceCollection AddPublicRateLimit(this IServiceCollection services) =>
-        services.AddOrakRateLimiter(options => options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(Partition));
+        services.AddOrakRateLimiter(options =>
+        {
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(Partition);
+
+            // Looking at the form is an ordinary page view.
+            options.AddPolicy(Checkout, context => HttpMethods.IsPost(context.Request.Method)
+                ? RateLimitExtensions.PerMinute(context, Checkout, limits => limits.CheckoutPerMinutePerIp)
+                : RateLimitPartition.GetNoLimiter(string.Empty));
+        });
 
     private static RateLimitPartition<string> Partition(HttpContext context)
     {

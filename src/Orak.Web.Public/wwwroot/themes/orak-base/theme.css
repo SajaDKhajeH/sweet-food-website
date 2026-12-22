@@ -431,6 +431,100 @@ main {
   color: #a3261b;
 }
 
+.field--wide :is(input, textarea) {
+  max-inline-size: 30rem;
+}
+
+.field textarea {
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-muted);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--color-bg);
+  font: inherit;
+}
+
+.field textarea[aria-invalid] {
+  border-color: #a3261b;
+}
+
+.checkout,
+.checkout section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.checkout :is(h2, p) {
+  margin: 0;
+}
+
+.checkout fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checkout legend {
+  padding: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.checkout .button {
+  align-self: flex-start;
+}
+
+.checkout__total {
+  font-size: 1.25rem;
+}
+
+.option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  min-block-size: 44px;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+
+.option input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.25rem;
+  accent-color: var(--color-primary);
+}
+
+.option__help {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.order-lines {
+  max-inline-size: 40rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.order-lines__quantity {
+  color: var(--color-muted);
+}
+
 .notice {
   padding: 0.75rem 1rem;
   border-inline-start: 4px solid #a3261b;
@@ -542,4 +636,9 @@ main {
   .product:has(.gallery) {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* An order code is read as one word. */
+h1 bdi {
+  white-space: nowrap;
 }

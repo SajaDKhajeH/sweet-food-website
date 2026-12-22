@@ -14,6 +14,9 @@ public sealed class RateLimitOptions
     public int FormsPerHourPerTenant { get; set; } = 100;
 
     [Range(1, int.MaxValue)]
+    public int CheckoutPerMinutePerIp { get; set; } = 5;
+
+    [Range(1, int.MaxValue)]
     public int LoginPerMinutePerIp { get; set; } = 10;
 
     [Range(1, int.MaxValue)]

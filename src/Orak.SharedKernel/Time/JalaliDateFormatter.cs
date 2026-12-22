@@ -11,16 +11,13 @@ public sealed class JalaliDateFormatter : IDateFormatter
     private static readonly ResourceManager Strings =
         new("Orak.SharedKernel.Resources.DateResources", typeof(JalaliDateFormatter).Assembly);
 
-    // Resolved by id so that the offset rules come from the OS time-zone database (ADR-0007).
-    private static readonly TimeZoneInfo Tehran = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tehran");
-
-    public string FormatDate(DateTimeOffset instant) => Format(TimeZoneInfo.ConvertTime(instant, Tehran).DateTime);
+    public string FormatDate(DateTimeOffset instant) => Format(TehranTime.Of(instant));
 
     public string FormatDate(DateOnly date) => Format(date.ToDateTime(TimeOnly.MinValue));
 
     public string FormatDateTime(DateTimeOffset instant)
     {
-        var local = TimeZoneInfo.ConvertTime(instant, Tehran).DateTime;
+        var local = TehranTime.Of(instant);
         var time = FaDigits.ToPersian(local.ToString("HH:mm", CultureInfo.InvariantCulture));
         return string.Format(CultureInfo.InvariantCulture, Resource("Date.DateTimeFormat"), Format(local), time);
     }

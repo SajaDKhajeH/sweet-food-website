@@ -18,6 +18,7 @@ using Orak.Modules.Shop;
 using Orak.Persistence;
 using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Security;
+using Orak.SharedKernel.Text;
 using Orak.SharedKernel.Time;
 using Serilog;
 using Serilog.Events;
@@ -84,6 +85,15 @@ internal static class OrakHostExtensions
         {
             // The static logger is left alone (AddOrakLogging), and it is the one used unless this one is named.
             o.Logger = app.Services.GetRequiredService<Serilog.ILogger>();
+
+            // The link of an order is the key to it, so it stays out of the log.
+            o.GetMessageTemplateProperties = (context, path, elapsed, status) =>
+            [
+                new LogEventProperty("RequestMethod", new ScalarValue(context.Request.Method)),
+                new LogEventProperty("RequestPath", new ScalarValue(LogRedaction.MaskOrderLink(path))),
+                new LogEventProperty("StatusCode", new ScalarValue(status)),
+                new LogEventProperty("Elapsed", new ScalarValue(elapsed)),
+            ];
             o.EnrichDiagnosticContext =
                 (diagnostics, context) => diagnostics.Set("Host", context.Request.Host.Host);
         });

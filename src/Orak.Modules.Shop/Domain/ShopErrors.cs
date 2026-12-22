@@ -110,6 +110,29 @@ internal static class ShopErrors
     public static readonly Error OrderingNeedsPages =
         new Error("shop.settings.ordering_needs_pages", "Shop.Settings.OrderingNeedsPages");
 
+    /// <summary>Archive it instead.</summary>
+    public static readonly Error ProductOrdered =
+        new Error("shop.product.ordered", "Shop.Product.Ordered");
+
+    /// <summary>Make it inactive instead.</summary>
+    public static readonly Error VariantOrdered =
+        new Error("shop.product.variant_ordered", "Shop.Product.VariantOrdered");
+
+    public static readonly Error CheckoutFieldRequired =
+        new Error("shop.checkout.field_required", "Shop.Checkout.FieldRequired");
+
+    public static readonly Error CheckoutMobileInvalid =
+        new Error("shop.checkout.mobile_invalid", "Shop.Checkout.MobileInvalid");
+
+    public static readonly Error CheckoutPostalCodeInvalid =
+        new Error("shop.checkout.postal_code_invalid", "Shop.Checkout.PostalCodeInvalid");
+
+    public static readonly Error CheckoutShippingRequired =
+        new Error("shop.checkout.shipping_required", "Shop.Checkout.ShippingRequired");
+
+    public static readonly Error CheckoutTermsRequired =
+        new Error("shop.checkout.terms_required", "Shop.Checkout.TermsRequired");
+
     internal static Error For(this Error error, string field) =>
         error with { Details = new Dictionary<string, string> { [Field] = field } };
 }

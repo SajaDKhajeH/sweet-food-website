@@ -1,0 +1,94 @@
+using Orak.SharedKernel.Entities;
+using Orak.SharedKernel.Tenancy;
+
+namespace Orak.Modules.Shop.Domain;
+
+/// <summary>What a guest bought, with the names and prices of that moment.</summary>
+internal sealed class Order : Entity, ITenantOwned
+{
+    public Guid TenantId { get; private set; }
+
+    /// <summary>For people; unique within the tenant.</summary>
+    public string ReferenceCode { get; private set; } = string.Empty;
+
+    /// <summary>The secret in the buyer's link. In lower case, like every address of the site.</summary>
+    public string AccessToken { get; private set; } = string.Empty;
+
+    /// <summary>The form it came from: sending that twice makes one order.</summary>
+    public Guid CheckoutId { get; private set; }
+
+    public OrderStatus Status { get; private set; }
+
+    public string FullName { get; private set; } = string.Empty;
+
+    public string Mobile { get; private set; } = string.Empty;
+
+    public string Province { get; private set; } = string.Empty;
+
+    public string City { get; private set; } = string.Empty;
+
+    public string Address { get; private set; } = string.Empty;
+
+    public string PostalCode { get; private set; } = string.Empty;
+
+    public string? BuyerNote { get; private set; }
+
+    public string ShippingMethodName { get; private set; } = string.Empty;
+
+    public decimal ShippingPriceRial { get; private set; }
+
+    /// <summary>The buyer pays the carrier; the price is zero then.</summary>
+    public bool IsShippingPaidToCarrier { get; private set; }
+
+    public decimal ItemsTotalRial { get; private set; }
+
+    public decimal TotalRial { get; private set; }
+
+    public DateTimeOffset ReservedUntil { get; private set; }
+
+    public string? IpHash { get; private set; }
+
+    public byte[] RowVersion { get; private set; } = [];
+
+    public ICollection<OrderLine> Lines { get; } = [];
+
+    /// <summary>A new order that waits for its payment.</summary>
+    public static Order Place(
+        Guid checkoutId,
+        string referenceCode,
+        string accessToken,
+        OrderRecipient recipient,
+        ShippingMethodValues shipping,
+        IEnumerable<OrderLine> lines,
+        DateTimeOffset reservedUntil,
+        string? ipHash)
+    {
+        var order = new Order
+        {
+            CheckoutId = checkoutId,
+            ReferenceCode = referenceCode,
+            AccessToken = accessToken,
+            Status = OrderStatus.PendingPayment,
+            FullName = recipient.FullName,
+            Mobile = recipient.Mobile,
+            Province = recipient.Province,
+            City = recipient.City,
+            Address = recipient.Address,
+            PostalCode = recipient.PostalCode,
+            BuyerNote = recipient.Note,
+            ShippingMethodName = shipping.Name,
+            ShippingPriceRial = shipping.PriceRial,
+            IsShippingPaidToCarrier = shipping.IsPaidToCarrier,
+            ReservedUntil = reservedUntil,
+            IpHash = ipHash,
+        };
+        foreach (var line in lines)
+        {
+            order.Lines.Add(line);
+            order.ItemsTotalRial += line.LineTotalRial;
+        }
+
+        order.TotalRial = order.ItemsTotalRial + order.ShippingPriceRial;
+        return order;
+    }
+}

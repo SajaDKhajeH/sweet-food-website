@@ -1,0 +1,46 @@
+@page "/order/{accessToken}"
+@model OrderModel
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@{
+  var order = Model.Order;
+  new SeoModel(L["Public.Order.Title", order.ReferenceCode], NoIndex: true).AddTo(ViewData);
+}
+
+<h1>@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></h1>
+<dl class="facts">
+  <div><dt>@L["Public.Order.Status"]</dt><dd><strong>@OrderStatusNames.For(L, order.Status)</strong></dd></div>
+  <div><dt>@L["Public.Order.PlacedAt"]</dt><dd>@Dates.FormatDateTime(order.PlacedAt)</dd></div>
+  @if (order.Status == OrderStatus.PendingPayment)
+  {
+    <div><dt>@L["Public.Order.ReservedUntil"]</dt><dd>@Dates.FormatDateTime(order.ReservedUntil)</dd></div>
+  }
+</dl>
+
+<section>
+  <h2>@L["Public.Checkout.Summary"]</h2>
+  <ul class="order-lines">
+    @foreach (var line in order.Lines)
+    {
+      <li>
+        <span>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName) <span class="order-lines__quantity">@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</span></span>
+        <span>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</span>
+      </li>
+    }
+    <li>
+      <span>@FaDigits.ToPersian(order.ShippingMethodName)</span>
+      <span>@ShippingPriceNames.For(L, order.ShippingPriceToman, order.IsShippingPaidToCarrier)</span>
+    </li>
+    <li><strong>@L["Public.Checkout.Total"]</strong> <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong></li>
+  </ul>
+</section>
+
+<section>
+  <h2>@L["Public.Checkout.Recipient"]</h2>
+  <p>@FaDigits.ToPersian(order.FullName) <bdi dir="ltr">@FaDigits.ToPersian(order.MaskedMobile)</bdi></p>
+  <p>@L["Public.Order.Address", FaDigits.ToPersian(order.Province), FaDigits.ToPersian(order.City), FaDigits.ToPersian(order.Address)]</p>
+  <p>@L["Public.Checkout.PostalCode"]: @FaDigits.ToPersian(order.PostalCode)</p>
+  @if (order.BuyerNote is not null)
+  {
+    <p>@L["Public.Checkout.Note"]: @FaDigits.ToPersian(order.BuyerNote)</p>
+  }
+</section>

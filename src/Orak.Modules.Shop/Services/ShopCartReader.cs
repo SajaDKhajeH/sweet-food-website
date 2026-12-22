@@ -35,6 +35,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
                 (v, p) => new
                 {
                     v.Id,
+                    v.ProductId,
                     v.ColorName,
                     v.StockQuantity,
                     p.Name,
@@ -55,6 +56,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
                let row = rows.GetValueOrDefault(entry.VariantId)
                where row is not null
                select new ShopCartLine(
+                   row.ProductId,
                    row.Id,
                    row.Name,
                    row.Slug,

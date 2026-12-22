@@ -1,11 +1,13 @@
 using System.Data.Common;
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
@@ -773,14 +775,20 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
         public HttpClient Client { get; private set; } = null!;
 
+        public FakeTimeProvider Clock { get; } = new(TimeProvider.System.GetUtcNow());
+
+        public string ConnectionString { get; } = sql.ConnectionString(SqlServerFixture.UniqueName("shopsite"));
+
         internal CommandCounter Commands { get; } = new();
 
         public async ValueTask InitializeAsync()
         {
             App = WebHosts.Host<PublicHost>(
-                sql.ConnectionString(SqlServerFixture.UniqueName("shopsite")),
+                ConnectionString,
                 configure: builder => builder.ConfigureTestServices(services =>
                 {
+                    services.AddSingleton<TimeProvider>(Clock);
+                    services.AddSingleton<IStartupFilter, RemoteAddressFilter>();
                     services.AddSingleton<ICurrentUser>(
                         new TestUser { UserId = Guid.CreateVersion7(), Role = Roles.TenantOwner });
                     services.ConfigureDbContext<OrakDbContext>(options => options.AddInterceptors(Commands));

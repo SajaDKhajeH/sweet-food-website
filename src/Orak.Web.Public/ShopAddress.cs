@@ -15,6 +15,10 @@ internal static class ShopAddress
 
     public const string CartRemove = Cart + "?handler=Remove";
 
+    public const string Checkout = "/checkout";
+
+    public static string Order(string accessToken) => $"/order/{accessToken}";
+
     public static string Category(string slug) => $"{All}/c/{Uri.EscapeDataString(slug)}";
 
     public static string Product(string slug) => $"{All}/p/{Uri.EscapeDataString(slug)}";

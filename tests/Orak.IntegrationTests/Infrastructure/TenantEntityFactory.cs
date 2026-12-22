@@ -32,6 +32,7 @@ internal static class TenantEntityFactory
                 typeof(ShopProduct).GetProperty(property)!.SetValue(e, 1m);
             }
         },
+        [typeof(OrderLine)] = e => typeof(OrderLine).GetProperty(nameof(OrderLine.Quantity))!.SetValue(e, 1m),
     };
 
     private static void SetEmptyJson(object entity, params string[] properties)

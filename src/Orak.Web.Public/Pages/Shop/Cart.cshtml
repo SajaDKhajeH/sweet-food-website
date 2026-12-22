@@ -76,4 +76,8 @@
     <p>@L["Public.Cart.Subtotal"] <strong>@L["Shop.Price.Amount", PersianNumber.Format(Model.SubtotalToman)]</strong></p>
   </div>
 </form>
+@if (!Model.HasProblem)
+{
+  <p><a class="button" href="@ShopAddress.Checkout">@L["Public.Cart.Checkout"]</a></p>
+}
 <p><a href="@ShopAddress.All">@L["Public.Cart.Continue"]</a></p>

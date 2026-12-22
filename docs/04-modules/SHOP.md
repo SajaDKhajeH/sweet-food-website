@@ -48,6 +48,8 @@ All pages work without JavaScript; the script (`js/buy.js`) only adds the live t
 
 ## 4. Order and payment flow
 
+As built (F-SHP-06): the page `/checkout` is `no-store`, works without JavaScript and carries its own signed form token (2 hours; tenant, kind of form, time and a random id). The id is stored as `Order.CheckoutId`, so a form sent twice leads to the same order. The form also sends back a fingerprint of the prices and quantities the buyer saw, shipping prices included; when it differs, the new prices are shown and the buyer sends the form again. Stock is taken with one conditional UPDATE per variant, in the order of their ids, so two buyers of the last stock cannot both get it and do not block each other. `/order/{accessToken}` shows the order to whoever has the link: `noindex`, `no-store`, only the host in `Referer`, the mobile number masked, and the token is left out of the request log.
+
 ```mermaid
 stateDiagram-v2
   [*] --> PendingPayment: checkout, stock reserved

@@ -27,6 +27,7 @@ internal static class WebHosts
             // Tests of one host look like one client.
             builder.UseSetting("RateLimits:DefaultPerMinutePerIp", "1000000");
             builder.UseSetting("RateLimits:MediaPerMinutePerIp", "1000000");
+            builder.UseSetting("RateLimits:CheckoutPerMinutePerIp", "1000000");
             configure?.Invoke(builder);
         });
 }

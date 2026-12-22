@@ -62,7 +62,7 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
             Should.Throw<System.Security.Cryptography.CryptographicException>(
                 () => GatewayCredentials.For(provider, Guid.CreateVersion7()).Unprotect(stored));
 
-            var details = await session.Db.Set<AuditLog>().Where(l => l.Action == "ShopSettings.Updated")
+            var details = await session.Db.Set<AuditLog>().Where(l => l.TenantId == _tenant && l.Action == "ShopSettings.Updated")
                 .Select(l => l.DetailsJson).ToListAsync(Ct);
             details.Count.ShouldBe(2);
             details.ShouldAllBe(d => !d!.Contains(Secret, StringComparison.Ordinal) && !d.Contains(stored, StringComparison.Ordinal));

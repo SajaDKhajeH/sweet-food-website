@@ -11,8 +11,7 @@ namespace Orak.Modules.Shop.Services;
 /// </summary>
 internal static class OnlineOrdering
 {
-    /// <summary>The buyer accepts the first at the checkout; both are in the starter template.</summary>
-    private static readonly string[] PageSlugs = ["terms", "returns"];
+    private static readonly string[] PageSlugs = [StorePageReader.TermsSlug, StorePageReader.ReturnsSlug];
 
     /// <returns>What is missing, or null.</returns>
     public static async Task<Error?> FindMissingAsync(OrakDbContext db, ShopSettings settings, CancellationToken ct)
