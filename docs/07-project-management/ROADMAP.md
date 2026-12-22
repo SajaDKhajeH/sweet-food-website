@@ -95,9 +95,10 @@ Phase 1, as of 2026-12-14:
 | F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); the change page has not been checked in a real browser (RTL at 360 px and desktop) |
 | F-IDN-05 Tenant context from claims & session checks | Implemented | Blocking the login of a suspended tenant is F-PLT-05. The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
 | F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
-| F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. An unknown host gets no tenant context but still sees the placeholder page: the 404 is F-PUB-01. Nothing creates domains yet (F-PLT-03) |
+| F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. Nothing creates domains yet (F-PLT-03) |
+| F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. The site name is the tenant's name until F-CNT-01, which also brings logo and colours; no menus. The home page is still the placeholder; themed 404/500, the 503 page and `noindex` for "coming soon" are F-PUB-05. The CMS security headers are not built |
 
-Next is F-PUB-01 (Shop pilot, step S1).
+Next is F-DOM-02 (Shop pilot, step S1).
 
 ## Sequencing rationale
 

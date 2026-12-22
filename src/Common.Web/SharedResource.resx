@@ -16,6 +16,10 @@
   <data name="Error.Page.CorrelationId" xml:space="preserve"><value>کد پیگیری:</value></data>
   <data name="Error.TooManyRequests.Title" xml:space="preserve"><value>تعداد درخواست‌ها زیاد است</value></data>
   <data name="Error.TooManyRequests.Message" xml:space="preserve"><value>از اتصال شما درخواست‌های زیادی رسیده است. لطفاً یک دقیقه دیگر دوباره تلاش کنید.</value></data>
+  <data name="Error.UnknownHost.Title" xml:space="preserve"><value>وب‌سایتی در این نشانی نیست</value></data>
+  <data name="Error.UnknownHost.Message" xml:space="preserve"><value>نشانی را بررسی کنید. شاید اشتباه نوشته شده باشد یا این وب‌سایت دیگر فعال نباشد.</value></data>
+  <data name="Public.Layout.SkipToContent" xml:space="preserve"><value>رفتن به محتوای اصلی</value></data>
+  <data name="Public.Layout.PoweredBy" xml:space="preserve"><value>ساخته‌شده با ORAK</value></data>
   <data name="Public.Home.Title" xml:space="preserve"><value>به‌زودی</value></data>
   <data name="Public.Home.Intro" xml:space="preserve"><value>این وب‌سایت در حال آماده‌سازی است.</value></data>
   <data name="Identity.User.MobileInvalid" xml:space="preserve"><value>شماره موبایل معتبر نیست.</value></data>

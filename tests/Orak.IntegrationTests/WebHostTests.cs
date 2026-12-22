@@ -57,7 +57,7 @@ public sealed class WebHostTests(SqlServerFixture sql)
     {
         // The CMS needs the database to render: antiforgery uses the shared key ring.
         var connectionString = sql.ConnectionString(SqlServerFixture.UniqueName("home"));
-        await using var publicApp = Host<PublicHost>(connectionString);
+        await using var publicApp = Host<PublicHost>(connectionString, configure: KnownHost.Use);
         await using var cms = Host<CmsHost>(connectionString);
         await using (var scope = cms.Services.CreateAsyncScope())
         {
@@ -91,6 +91,7 @@ public sealed class WebHostTests(SqlServerFixture sql)
         await using (var app = Host<PublicHost>(Unreachable, "Production", b =>
         {
             b.UseSetting("Logging:FilePath", Path.Combine(log, "log-.json"));
+            KnownHost.Use(b);
             b.ConfigureServices(s => s.AddSingleton<IStartupFilter, ThrowingEndpoint>());
         }))
         {

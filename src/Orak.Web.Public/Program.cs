@@ -9,6 +9,7 @@ builder.Services.AddRazorPages();
 var app = builder.Build();
 
 app.UseOrakDefaults();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<TenantResolutionMiddleware>();
 app.MapStaticAssets();
 app.MapRazorPages();

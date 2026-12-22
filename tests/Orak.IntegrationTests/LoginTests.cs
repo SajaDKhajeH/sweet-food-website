@@ -508,7 +508,8 @@ public sealed class LoginTests(SqlServerFixture sql)
     [Fact]
     public async Task PublicHost_HasNoSignIn()
     {
-        await using var publicApp = Host<PublicHost>(sql.ConnectionString(SqlServerFixture.UniqueName("boundary")));
+        await using var publicApp = Host<PublicHost>(
+            sql.ConnectionString(SqlServerFixture.UniqueName("boundary")), configure: KnownHost.Use);
 
         var response = await publicApp.CreateClient().GetAsync(LoginPath, Ct);
 

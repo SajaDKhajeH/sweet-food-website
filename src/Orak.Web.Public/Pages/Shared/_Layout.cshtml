@@ -1,15 +1,32 @@
+@inject ITenantContext TenantContext
+@{
+  var siteName = TenantContext.Tenant!.Name;
+}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>@ViewData["Title"]</title>
+  <title>@ViewData["Title"] | @siteName</title>
   <link rel="preload" href="/fonts/Vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/themes/orak-base/theme.css" asp-append-version="true">
 </head>
 <body>
-  <main class="container">
+  <a class="skip-link" href="#content">@L["Public.Layout.SkipToContent"]</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-name" href="/">@siteName</a>
+    </div>
+  </header>
+  <main id="content" class="container">
     @RenderBody()
   </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>@siteName</p>
+      <p>@L["Public.Layout.PoweredBy"]</p>
+    </div>
+  </footer>
 </body>
 </html>

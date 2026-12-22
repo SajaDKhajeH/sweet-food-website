@@ -91,6 +91,7 @@ public sealed class ClientAddressTests(SqlServerFixture sql)
                 builder.UseSetting("TrustedProxies:0", trustedProxy);
             }
 
+            KnownHost.Use(builder);
             builder.ConfigureServices(s => s
                 .AddSingleton<IStartupFilter, RemoteAddressFilter>()
                 .AddSingleton<IStartupFilter, EchoEndpoint>());

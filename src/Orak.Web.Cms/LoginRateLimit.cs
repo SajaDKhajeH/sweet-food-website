@@ -50,25 +50,17 @@ internal static class LoginRateLimit
         services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(LoginRateLimit))
             .LogWarning("Login request rejected by the rate limit");
 
-        var title = encoder.Encode(localizer["Error.TooManyRequests.Title"]);
-        var message = encoder.Encode(localizer["Error.TooManyRequests.Message"]);
-
-        response.ContentType = "text/html; charset=utf-8";
-        response.Headers.CacheControl = "no-store";
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
         {
             response.Headers.RetryAfter =
                 Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
         }
 
-        await response.WriteAsync(
-            $"""
-            <!DOCTYPE html>
-            <html lang="fa" dir="rtl">
-            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title><link rel="stylesheet" href="/css/site.css"></head>
-            <body><main class="container"><h1>{title}</h1><p>{message}</p></main></body>
-            </html>
-            """,
+        await PlainPage.WriteAsync(
+            response,
+            encoder,
+            localizer["Error.TooManyRequests.Title"],
+            [encoder.Encode(localizer["Error.TooManyRequests.Message"])],
             ct);
     }
 }
