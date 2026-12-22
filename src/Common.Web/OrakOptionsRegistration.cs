@@ -17,7 +17,9 @@ internal static class OrakOptionsRegistration
         services.AddOptions<PlatformOptions>()
             .Bind(configuration)
             .ValidateDataAnnotations()
-            .Validate(o => IsHostName(o.PlatformDomain), "PlatformDomain must be a host name without scheme or port.")
+            .Validate(
+                o => IsHostName(o.PlatformDomain) && o.PlatformDomain.Contains('.', StringComparison.Ordinal),
+                "PlatformDomain must be a host name of two or more labels, without scheme or port.")
             .Validate(
                 o => IsHostName(o.CmsHost) && o.CmsHost.EndsWith("." + o.PlatformDomain, StringComparison.OrdinalIgnoreCase),
                 "CmsHost must be a host name below PlatformDomain.")

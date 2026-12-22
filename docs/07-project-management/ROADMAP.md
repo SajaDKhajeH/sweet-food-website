@@ -97,8 +97,9 @@ Phase 1, as of 2026-12-14:
 | F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
 | F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. Nothing creates domains yet (F-PLT-03) |
 | F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. The site name is the tenant's name until F-CNT-01, which also brings logo and colours; no menus. The home page is still the placeholder; themed 404/500, the 503 page and `noindex` for "coming soon" are F-PUB-05. The CMS security headers are not built |
+| F-DOM-02 Platform subdomain handling | Implemented except creation | `TenantDomain.ForPlatform` builds the row; provisioning (F-PLT-03) saves it |
 
-Next is F-DOM-02 (Shop pilot, step S1).
+Next is F-CNT-01 (Shop pilot slice, step S1).
 
 ## Sequencing rationale
 

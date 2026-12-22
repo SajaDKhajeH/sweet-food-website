@@ -9,6 +9,7 @@ using Orak.Modules.Identity;
 using Orak.Modules.Media;
 using Orak.Modules.Platform;
 using Orak.Persistence;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
 
@@ -32,6 +33,11 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
         services.AddSingleton<TimeProvider>(Clock);
         services.AddSingleton<ICurrentUser>(User);
         services.AddOrakPersistence(includeSamples ? ModelAssemblies : [.. ModelAssemblies.SkipLast(1)]);
+        services.Configure<PlatformOptions>(o =>
+        {
+            o.PlatformDomain = "orak.localhost";
+            o.CmsHost = "cms.orak.localhost";
+        });
         services.AddPlatformModule();
         _services = services.BuildServiceProvider(validateScopes: true);
     }

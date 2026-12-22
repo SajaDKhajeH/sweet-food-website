@@ -116,6 +116,7 @@ public sealed class WebHostTests(SqlServerFixture sql)
     [Theory]
     [Trait("Feature", "F-FND-09")]
     [InlineData("PlatformDomain", "https://orak.localhost")]
+    [InlineData("PlatformDomain", "localhost")]
     [InlineData("CmsHost", "cms.example.com")]
     [InlineData("ConnectionStrings:Orak", "")]
     [InlineData("Storage:Root", "")]

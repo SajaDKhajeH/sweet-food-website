@@ -105,6 +105,20 @@ public sealed class DomainResolutionTests(PlatformEntitiesTests.Database databas
         (await Resolve(host) is not null).ShouldBe(found);
     }
 
+    // Nothing in the code creates such rows; a hand-made one must not take over a platform address.
+    [Theory]
+    [Trait("Feature", "F-DOM-02")]
+    [InlineData(PlatformDomain)]
+    [InlineData("cms." + PlatformDomain)]
+    [InlineData("www." + PlatformDomain)]
+    [InlineData("www.sweet." + PlatformDomain)]
+    public async Task Resolve_PlatformAddressStoredAsAnActiveDomain_FindsNothing(string host)
+    {
+        await Add(NewTenant(), host);
+
+        (await Resolve(host)).ShouldBeNull();
+    }
+
     [Fact]
     public async Task Resolve_FoundHost_IsKeptForSixtySeconds()
     {
@@ -176,6 +190,8 @@ public sealed class DomainResolutionTests(PlatformEntitiesTests.Database databas
         (await TenantOf(app, hostA)).ShouldBe(a.Id.ToString());
         (await TenantOf(app, hostB)).ShouldBe(b.Id.ToString());
         (await TenantOf(app, "unknown.example.ir")).ShouldBeNull();
+        (await TenantOf(app, "cms." + PlatformDomain)).ShouldBeNull();
+        (await TenantOf(app, PlatformDomain)).ShouldBeNull();
 
         // The sender is a trusted proxy here, and still cannot name another host.
         (await TenantOf(app, hostA, hostB)).ShouldBe(a.Id.ToString());

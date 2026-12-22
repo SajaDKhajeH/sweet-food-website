@@ -5,11 +5,11 @@ using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Platform.Services;
 
-internal sealed class DomainResolver(OrakDbContext db, DomainCache cache) : IDomainResolver
+internal sealed class DomainResolver(OrakDbContext db, DomainCache cache, PlatformHosts platformHosts) : IDomainResolver
 {
     public async Task<TenantInfo?> ResolveAsync(string? host, CancellationToken ct)
     {
-        if (HostName.Normalize(host) is not { } hostname)
+        if (HostName.Normalize(host) is not { } hostname || !platformHosts.CanLeadToTenant(hostname))
         {
             return null;
         }

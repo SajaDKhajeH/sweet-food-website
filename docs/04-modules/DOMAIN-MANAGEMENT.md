@@ -43,6 +43,8 @@ stateDiagram-v2
 
 As built by F-DOM-01: at most 10,000 hosts are remembered, because anyone can send any host; beyond that each lookup asks the database. `TenantResolutionMiddleware` runs in the public app right after the shared middleware and the security headers. It skips `/health` and the static files shipped with the app, sets the tenant context, and answers a host that leads to no tenant with a generic Persian 404 (`noindex`, F-PUB-01). **The `domains` invalidation is not built yet**: it needs the `CacheInvalidations` poller of F-PUB-04, so until then a domain or tenant change reaches the public app within 60 s (a new host within 15 s).
 
+As built by F-DOM-02: before the cache and the database are asked, `DomainResolver` refuses the platform's own addresses: the platform domain itself, `CmsHost`, every reserved label ([ADR-0003](../02-architecture/adr/ADR-0003-host-based-tenant-resolution.md)) and anything deeper than one label below the platform domain (`www.{slug}.{platform-domain}`). A row in `TenantDomains` cannot change that. If `CmsHost` is ever given a label that is not reserved, provisioning (F-PLT-03) must refuse that label as a slug.
+
 ## 4. Security rules
 
 - Never resolve a tenant from `X-Forwarded-Host`/`Host` unless the host exists in `TenantDomains` as `Active`.
@@ -58,7 +60,7 @@ Domain list across tenants (status, last check, failure reason), force re-check,
 
 ## 6. Local development
 
-`{slug}.orak.localhost` resolves to loopback natively in modern browsers; the dev seeder creates sample tenants. Custom-domain flow is testable via a fake DNS resolver (`IDnsLookup`) in tests.
+`{slug}.orak.localhost` resolves to loopback natively in modern browsers; the dev seeder creates sample tenants (not built yet). `localhost` itself is not a tenant's address and answers 404. Custom-domain flow is testable via a fake DNS resolver (`IDnsLookup`) in tests.
 
 ## 7. Open points
 
