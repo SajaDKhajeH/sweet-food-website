@@ -161,6 +161,7 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 | F-SHP-12 | Store pages and starter template | PILOT | 01, CNT-06, PLT-03 | `StorePage` CRUD and `/p/{slug}`; footer links; provisioning a Shop tenant yields the content of SHOP §8; a page that still holds the placeholder text cannot be published. |
 | F-SHP-13 | Shop SEO | PILOT | 03, 12, SEO-01, SEO-03, SEO-04 | Structured data per SHOP §6 with prices equal to the page (test); sitemap has published categories, products and pages; paging canonical; slug change creates a 301 (builds the `Redirect` table and lookup that F-CNT-11 later reuses); SEO fields in the editors. |
 | F-SHP-14 | Trust badge in the footer | PILOT | 05, PUB-01 | Per SHOP §7: rendered only with a valid id; CSP widened by exactly one host and only for that tenant (test); no HTML input. |
+| F-SHP-15 | Product search and filters | PILOT | 03 | Asked for by the product owner on 2026-12-22. Search by name from every page of the shop: each word has to be in the name, whatever the spelling (yeh/kaf, half-space, alef madda, Persian digits, capitals). `/shop` and category pages filter by category, colour, material, price and in stock, together and without JS; paging and order keep the filters; choices come from published products of the tenant only; a filtered list is `noindex`; signs such as `%` are text; query-count test. |
 
 ## F-DOM — Domains
 

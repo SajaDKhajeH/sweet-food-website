@@ -78,7 +78,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         // Without a gateway the shop is a catalogue.
         html.ShouldContain("href=\"tel:09121234567\"");
         html.ShouldContain("href=\"https://wa.me/989121234567\"");
-        html.ShouldNotContain("<form");
+        html.ShouldNotContain("method=\"post\"");
 
         // Less than the smallest quantity is left of the first colour, so the second is chosen.
         Chosen(html).ShouldBe("Blue");
@@ -117,10 +117,10 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         var category = await AddCategory("Curtain");
         await AddProduct(category, "Shown");
         await AddProduct(category, "Draft", p => p.Status = PublishStatus.Draft);
-        await AddProduct(category, "Old", p => p.Status = PublishStatus.Archived);
+        await AddProduct(category, "Retired", p => p.Status = PublishStatus.Archived);
         await AddProduct(await AddCategory("Hidden", PublishStatus.Draft), "Orphan");
 
-        foreach (var path in new[] { "/shop/p/draft", "/shop/p/old", "/shop/p/orphan", "/shop/p/none", "/shop/c/hidden", "/shop/c/none" })
+        foreach (var path in new[] { "/shop/p/draft", "/shop/p/retired", "/shop/p/orphan", "/shop/p/none", "/shop/c/hidden", "/shop/c/none" })
         {
             (await Status(path)).ShouldBe(HttpStatusCode.NotFound, path);
         }
@@ -129,7 +129,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         {
             var html = await Html(path);
             html.ShouldContain("Shown", customMessage: path);
-            foreach (var hidden in new[] { "Draft", "Old", "Orphan", "Hidden" })
+            foreach (var hidden in new[] { "Draft", "Retired", "Orphan", "Hidden" })
             {
                 html.ShouldNotContain(hidden, customMessage: path);
             }

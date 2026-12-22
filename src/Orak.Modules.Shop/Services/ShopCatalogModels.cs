@@ -19,6 +19,15 @@ public sealed record ShopProductCard(
 /// <summary>One page of products, with the number of products on all pages.</summary>
 public sealed record ShopProductCards(IReadOnlyList<ShopProductCard> Items, int TotalCount);
 
+/// <summary>What visitors can filter a list by, whatever is chosen already.</summary>
+/// <param name="Colors">Of the colours that can be chosen on a product page.</param>
+/// <param name="Materials">Read out of the compositions.</param>
+public sealed record ShopCatalogOptions(IReadOnlyList<ShopColorOption> Colors, IReadOnlyList<string> Materials);
+
+/// <param name="Name">Its name.</param>
+/// <param name="Hex">As "#rrggbb".</param>
+public sealed record ShopColorOption(string Name, string? Hex);
+
 /// <param name="DescriptionHtml">Sanitized.</param>
 public sealed record ShopCategoryDetails(
     Guid Id, string Name, string Slug, string? DescriptionHtml, string? SeoTitle, string? SeoDescription);

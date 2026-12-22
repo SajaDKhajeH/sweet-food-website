@@ -1,0 +1,92 @@
+@model ProductListModel
+@{
+  var query = Model.Query;
+  var chosenColors = query.Colors.Select(SearchText.Fold).ToHashSet();
+  var chosenMaterials = query.Materials.Select(SearchText.Fold).ToHashSet();
+  var isUnreadable = ProductListQuery.IsUnreadable(query.MinPrice) || ProductListQuery.IsUnreadable(query.MaxPrice);
+}
+@* Open only when something in it has to be corrected: otherwise the products are what the visitor came for. *@
+<details class="filters" open="@isUnreadable">
+  <summary>@(query.FilterCount == 0 ? L["Public.Filter.Title"] : L["Public.Filter.TitleWithCount", FaDigits.ToPersian(query.FilterCount)])</summary>
+  <form class="filters__form" action="@Model.Path">
+    @if (query.Search is not null)
+    {
+      <input type="hidden" name="@ProductListQuery.SearchName" value="@query.Search">
+    }
+    @if (query.Sort is not null)
+    {
+      <input type="hidden" name="@ProductListQuery.SortName" value="@ShopAddress.Name(query.Sort)">
+    }
+    @if (Model.Categories.Count > 1)
+    {
+      <div class="field">
+        <label for="filter-category">@L["Public.Filter.Category"]</label>
+        <select id="filter-category" name="@ProductListQuery.CategoryName">
+          <option value="">@L["Public.Filter.AllCategories"]</option>
+          @foreach (var category in Model.Categories)
+          {
+            <option value="@category.Slug" selected="@(category.Slug == query.Category)">@FaDigits.ToPersian(category.Name)</option>
+          }
+        </select>
+      </div>
+    }
+    @if (Model.Options.Colors.Count > 0)
+    {
+      <fieldset>
+        <legend>@L["Public.Filter.Color"]</legend>
+        <div class="filters__choices">
+          @foreach (var color in Model.Options.Colors)
+          {
+            <label>
+              <input type="checkbox" name="@ProductListQuery.ColorName" value="@color.Name" checked="@chosenColors.Contains(SearchText.Fold(color.Name))">
+              @if (color.Hex is not null)
+              {
+                <svg class="swatch" viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="@color.Hex" /></svg>
+              }
+              @FaDigits.ToPersian(color.Name)
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+    @if (Model.Options.Materials.Count > 0)
+    {
+      <fieldset>
+        <legend>@L["Public.Filter.Material"]</legend>
+        <div class="filters__choices">
+          @foreach (var material in Model.Options.Materials)
+          {
+            <label>
+              <input type="checkbox" name="@ProductListQuery.MaterialName" value="@material" checked="@chosenMaterials.Contains(SearchText.Fold(material))">
+              @material
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+    <fieldset aria-describedby="@(isUnreadable ? "price-error" : null)">
+      <legend>@L["Public.Filter.Price"]</legend>
+      <div class="filters__range">
+        <div class="field">
+          <label for="filter-min">@L["Public.Filter.PriceFrom"]</label>
+          <input id="filter-min" name="@ProductListQuery.MinPriceName" value="@query.MinPrice" inputmode="numeric" autocomplete="off" maxlength="20" aria-invalid="@(ProductListQuery.IsUnreadable(query.MinPrice) ? "true" : null)">
+        </div>
+        <div class="field">
+          <label for="filter-max">@L["Public.Filter.PriceTo"]</label>
+          <input id="filter-max" name="@ProductListQuery.MaxPriceName" value="@query.MaxPrice" inputmode="numeric" autocomplete="off" maxlength="20" aria-invalid="@(ProductListQuery.IsUnreadable(query.MaxPrice) ? "true" : null)">
+        </div>
+      </div>
+      @if (isUnreadable)
+      {
+        <p class="field__error" id="price-error" role="alert">@L["Public.Filter.PriceUnreadable"]</p>
+      }
+    </fieldset>
+    <div class="filters__end">
+      <label class="filters__available">
+        <input type="checkbox" name="@ProductListQuery.AvailableName" value="1" checked="@query.OnlyAvailable">
+        @L["Public.Filter.OnlyAvailable"]
+      </label>
+      <button class="button">@L["Public.Filter.Apply"]</button>
+    </div>
+  </form>
+</details>

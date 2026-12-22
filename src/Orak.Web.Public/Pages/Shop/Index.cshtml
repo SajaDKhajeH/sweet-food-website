@@ -1,15 +1,20 @@
 @page "/shop"
 @model Orak.Web.Public.Pages.Shop.IndexModel
 @{
-  var title = L["Public.Shop.Title"].Value;
-  new SeoModel(Model.List.Page > 1 ? L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)] : title, Path: Model.List.CanonicalPath).AddTo(ViewData);
+  var search = Model.List.Query.Search;
+  var title = search is null ? L["Public.Shop.Title"].Value : L["Public.Search.ResultsFor", FaDigits.ToPersian(search)].Value;
+  new SeoModel(
+    Model.List.Page > 1 ? L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)] : title,
+    Path: Model.List.CanonicalPath,
+    NoIndex: Model.List.Query.IsFiltered).AddTo(ViewData);
+  Model.List.AddSearchTo(ViewData);
 }
 
 <h1>@title</h1>
-@if (Model.Categories.Count > 0)
+@if (Model.List.Categories.Count > 0 && !Model.List.Query.IsFiltered)
 {
   <nav class="choices" aria-label="@L["Public.Shop.Categories"]">
-    @foreach (var category in Model.Categories)
+    @foreach (var category in Model.List.Categories)
     {
       <a href="@ShopAddress.Category(category.Slug)">@FaDigits.ToPersian(category.Name)</a>
     }

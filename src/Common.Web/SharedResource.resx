@@ -273,6 +273,24 @@
   <data name="Public.Shop.PreviousPage" xml:space="preserve"><value>صفحه قبل</value></data>
   <data name="Public.Shop.NextPage" xml:space="preserve"><value>صفحه بعد</value></data>
   <data name="Public.Shop.Breadcrumb" xml:space="preserve"><value>مسیر صفحه</value></data>
+  <data name="Public.Search.Label" xml:space="preserve"><value>جستجوی نام محصول</value></data>
+  <data name="Public.Search.Submit" xml:space="preserve"><value>جستجو</value></data>
+  <data name="Public.Search.ResultsFor" xml:space="preserve"><value>نتیجه جستجوی «{0}»</value></data>
+  <data name="Public.Search.Count" xml:space="preserve"><value>{0} محصول پیدا شد.</value></data>
+  <data name="Public.Search.Nothing" xml:space="preserve"><value>محصولی با این مشخصات پیدا نشد.</value></data>
+  <data name="Public.Search.ShowAll" xml:space="preserve"><value>نمایش همه</value></data>
+  <data name="Public.Filter.Title" xml:space="preserve"><value>فیلتر محصولات</value></data>
+  <data name="Public.Filter.TitleWithCount" xml:space="preserve"><value>فیلتر محصولات ({0})</value></data>
+  <data name="Public.Filter.Category" xml:space="preserve"><value>دسته‌بندی</value></data>
+  <data name="Public.Filter.AllCategories" xml:space="preserve"><value>همه دسته‌بندی‌ها</value></data>
+  <data name="Public.Filter.Color" xml:space="preserve"><value>رنگ</value></data>
+  <data name="Public.Filter.Material" xml:space="preserve"><value>جنس</value></data>
+  <data name="Public.Filter.Price" xml:space="preserve"><value>قیمت (تومان)</value></data>
+  <data name="Public.Filter.PriceFrom" xml:space="preserve"><value>از</value></data>
+  <data name="Public.Filter.PriceTo" xml:space="preserve"><value>تا</value></data>
+  <data name="Public.Filter.PriceUnreadable" xml:space="preserve"><value>قیمت را فقط با عدد بنویسید.</value></data>
+  <data name="Public.Filter.OnlyAvailable" xml:space="preserve"><value>فقط کالاهای موجود</value></data>
+  <data name="Public.Filter.Apply" xml:space="preserve"><value>نمایش نتیجه</value></data>
   <data name="Public.Product.Gallery" xml:space="preserve"><value>عکس‌های {0}</value></data>
   <data name="Public.Product.Colors" xml:space="preserve"><value>رنگ‌ها</value></data>
   <data name="Public.Product.Available" xml:space="preserve"><value>موجود.</value></data>

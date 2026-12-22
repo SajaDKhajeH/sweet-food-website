@@ -110,6 +110,7 @@ Phase 1, as of 2026-12-14:
 | F-SHP-02 Products, colours, stock and images | Implemented | No bulk archive and no warning about unsaved changes. Checked in headless Chromium only |
 | F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. – |
 | F-SHP-03 Public catalogue | Implemented | No output cache (F-PUB-04). Checked in headless Chromium only, with JavaScript off |
+| F-SHP-15 Product search and filters | Implemented | Looks in names only. No number of products beside each choice. Checked in headless Chromium only |
 | F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The legal texts are the owner's to write (Q-08, Q-26) |
 | F-SHP-04 Cart | Implemented | — |
 | F-SHP-05 Shop settings and shipping methods | Implemented | One merchant code; a gateway that needs more fields (Q-23) changes the form with F-SHP-07. Online ordering can be switched on only where a gateway is configured |

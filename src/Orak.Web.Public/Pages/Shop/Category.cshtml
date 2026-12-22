@@ -4,11 +4,12 @@
   var category = Model.Category;
   var name = FaDigits.ToPersian(category.Name);
   var title = FaDigits.ToPersian(category.SeoTitle ?? category.Name);
-  var isFirstPage = Model.List.Page == 1;
+  var isFirstPage = Model.List.Page == 1 && !Model.List.Query.IsFiltered;
   new SeoModel(
-    isFirstPage ? title : L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)],
+    Model.List.Page == 1 ? title : L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)],
     isFirstPage ? category.SeoDescription : null,
-    Model.List.CanonicalPath)
+    Model.List.CanonicalPath,
+    NoIndex: Model.List.Query.IsFiltered)
   {
     Data =
     [
@@ -16,6 +17,7 @@
         (L["Public.Shop.Title"], ShopAddress.All), (category.Name, ShopAddress.Category(category.Slug))),
     ],
   }.AddTo(ViewData);
+  Model.List.AddSearchTo(ViewData);
 }
 
 <nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">

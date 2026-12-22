@@ -1,3 +1,4 @@
+using System.Globalization;
 using Orak.Modules.Shop.Services;
 
 namespace Orak.Web.Public;
@@ -37,16 +38,24 @@ internal static class ShopAddress
     public static string Page(string slug) => $"{ShopPath.Page}{Uri.EscapeDataString(slug)}";
 
     /// <param name="path">The address of a list.</param>
-    /// <param name="sort">Null for the order the list has by itself.</param>
+    /// <param name="query">What to keep of the choices of the visitor.</param>
     /// <param name="page">Counted from 1.</param>
-    public static string List(string path, ShopProductSort? sort, int page)
+    public static string List(string path, ProductListQuery query, int page)
     {
-        var query = string.Join('&', new[]
+        var values = new List<(string Name, string? Value)>
         {
-            Name(sort) is { } name ? $"sort={name}" : null,
-            page > 1 ? FormattableString.Invariant($"page={page}") : null,
-        }.OfType<string>());
-        return query.Length == 0 ? path : $"{path}?{query}";
+            (ProductListQuery.SearchName, query.Search),
+            (ProductListQuery.CategoryName, query.Category),
+            (ProductListQuery.MinPriceName, query.MinPrice),
+            (ProductListQuery.MaxPriceName, query.MaxPrice),
+            (ProductListQuery.AvailableName, query.OnlyAvailable ? "1" : null),
+            (ProductListQuery.SortName, Name(query.Sort)),
+            (ProductListQuery.PageName, page > 1 ? page.ToString(CultureInfo.InvariantCulture) : null),
+        };
+        values.InsertRange(2, query.Colors.Select(c => (ProductListQuery.ColorName, (string?)c)));
+        values.InsertRange(2, query.Materials.Select(m => (ProductListQuery.MaterialName, (string?)m)));
+        var text = string.Join('&', values.Where(v => v.Value is not null).Select(v => $"{v.Name}={Uri.EscapeDataString(v.Value!)}"));
+        return text.Length == 0 ? path : $"{path}?{text}";
     }
 
     public static ShopProductSort? Sort(string? name) => name switch
@@ -56,7 +65,7 @@ internal static class ShopAddress
         _ => null,
     };
 
-    private static string? Name(ShopProductSort? sort) => sort switch
+    public static string? Name(ShopProductSort? sort) => sort switch
     {
         ShopProductSort.PriceAscending => "price",
         ShopProductSort.PriceDescending => "price-desc",

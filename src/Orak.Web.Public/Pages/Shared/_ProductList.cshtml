@@ -8,16 +8,34 @@
   };
 }
 
-@if (Model.Products.TotalCount == 0)
+@if (Model.Products.TotalCount > 0 || Model.Query.IsFiltered)
+{
+  <partial name="_ProductFilters" model="Model" />
+}
+@if (Model.Query.IsFiltered)
+{
+  <p class="found" role="status">
+    @if (Model.Products.TotalCount == 0)
+    {
+      @L["Public.Search.Nothing"]
+    }
+    else
+    {
+      @L["Public.Search.Count", PersianNumber.Format(Model.Products.TotalCount)]
+    }
+    <a href="@Model.Path">@L["Public.Search.ShowAll"]</a>
+  </p>
+}
+else if (Model.Products.TotalCount == 0)
 {
   <p>@L["Public.Shop.Empty"]</p>
 }
-else
+@if (Model.Products.TotalCount > 0)
 {
   <nav class="choices" aria-label="@L["Public.Shop.Sort"]">
     @foreach (var (sort, name) in sorts)
     {
-      <a href="@ShopAddress.List(Model.Path, sort, 1)" aria-current="@(sort == Model.Sort ? "true" : null)" rel="nofollow">@name</a>
+      <a href="@ShopAddress.List(Model.Path, Model.Query with { Sort = sort }, 1)" aria-current="@(sort == Model.Query.Sort ? "true" : null)" rel="nofollow">@name</a>
     }
   </nav>
   <partial name="_ProductCards" model="Model.Products.Items" />
@@ -26,12 +44,12 @@ else
     <nav class="pager" aria-label="@L["Public.Shop.Pages"]">
       @if (Model.Page > 1)
       {
-        <a class="button" rel="prev" href="@ShopAddress.List(Model.Path, Model.Sort, Model.Page - 1)">@L["Public.Shop.PreviousPage"]</a>
+        <a class="button" rel="prev" href="@ShopAddress.List(Model.Path, Model.Query, Model.Page - 1)">@L["Public.Shop.PreviousPage"]</a>
       }
       <span>@L["Public.Shop.PageOf", FaDigits.ToPersian(Model.Page), FaDigits.ToPersian(Model.PageCount)]</span>
       @if (Model.Page < Model.PageCount)
       {
-        <a class="button" rel="next" href="@ShopAddress.List(Model.Path, Model.Sort, Model.Page + 1)">@L["Public.Shop.NextPage"]</a>
+        <a class="button" rel="next" href="@ShopAddress.List(Model.Path, Model.Query, Model.Page + 1)">@L["Public.Shop.NextPage"]</a>
       }
     </nav>
   }

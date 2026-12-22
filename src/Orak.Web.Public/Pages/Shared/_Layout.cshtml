@@ -56,6 +56,10 @@
             <a class="site-header__link" href="@ShopAddress.Cart">@L["Public.Cart.Link", FaDigits.ToPersian(CartCookie.Read(Context.Request).Entries.Count)]</a>
           }
         </nav>
+        <form class="search" role="search" action="@ShopAddress.All">
+          <input type="search" name="@ProductListQuery.SearchName" value="@ProductListModel.SearchIn(ViewData)" maxlength="@SearchText.MaxLength" required aria-label="@L["Public.Search.Label"]" placeholder="@L["Public.Search.Label"]">
+          <button class="button">@L["Public.Search.Submit"]</button>
+        </form>
       }
     </div>
   </header>

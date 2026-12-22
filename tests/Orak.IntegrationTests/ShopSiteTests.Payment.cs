@@ -41,7 +41,7 @@ public sealed partial class ShopSiteTests
         payment.VerifiedAt.ShouldNotBeNull();
         var html = await Html($"/order/{order.AccessToken}");
         html.ShouldContain("پرداخت شده");
-        html.ShouldNotContain("<form");
+        html.ShouldNotContain("method=\"post\"");
         (await Audits("Order.Paid")).ShouldBe(1);
     }
 
@@ -121,7 +121,7 @@ public sealed partial class ShopSiteTests
         (await Return(reference)).ShouldBe($"/order/{order.AccessToken}?payment=Waiting");
         var html = await Html($"/order/{order.AccessToken}?payment=Waiting");
         html.ShouldContain("دوباره پرداخت نکنید");
-        html.ShouldNotContain("<form");
+        html.ShouldNotContain("method=\"post\"");
 
         // However long it takes, the stock is kept and nothing is guessed.
         site.Clock.Advance(TimeSpan.FromHours(3));
@@ -155,7 +155,7 @@ public sealed partial class ShopSiteTests
         (await Audits("Order.Expired")).ShouldBe(1);
         var html = await Html($"/order/{order.AccessToken}");
         html.ShouldContain("مهلت پرداخت این سفارش تمام شده است");
-        html.ShouldNotContain("<form");
+        html.ShouldNotContain("method=\"post\"");
         (await PostForm($"/order/{order.AccessToken}?handler=Pay")).Headers.Location!.OriginalString.ShouldStartWith("/order/");
         (await Payments()).Count.ShouldBe(1);
     }

@@ -11,25 +11,24 @@ public sealed class CategoryModel(ShopCatalogReader catalog) : PageModel
     internal ProductListModel List { get; private set; } = null!;
 
     public async Task<IActionResult> OnGetAsync(
-        string slug,
-        [FromQuery(Name = "sort")] string? sortName,
-        [FromQuery(Name = "page")] int page = 1,
-        CancellationToken ct = default)
+        string slug, [FromQuery(Name = ProductListQuery.PageName)] int page = 1, CancellationToken ct = default)
     {
         if (!ModelState.IsValid || await catalog.FindCategoryAsync(slug, ct) is not { } category)
         {
             return NotFound();
         }
 
-        var sort = ShopAddress.Sort(sortName);
-        var products = await catalog.ListProductsAsync(category.Id, sort ?? ShopProductSort.Arranged, page, ct);
+        // The category is the page itself here.
+        var query = ProductListQuery.From(Request.Query) with { Category = null };
+        var products = await catalog.ListProductsAsync(query.ToFilter(category.Id), query.Sort ?? ShopProductSort.Arranged, page, ct);
         if (!ProductListModel.Exists(page, products))
         {
             return NotFound();
         }
 
         Category = category;
-        List = new ProductListModel(ShopAddress.Category(category.Slug), sort, page, products);
+        List = new ProductListModel(
+            ShopAddress.Category(category.Slug), query, page, products, await catalog.ListOptionsAsync(category.Id, ct));
         return Page();
     }
 }
