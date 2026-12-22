@@ -32,6 +32,28 @@ public sealed class WebHostTests(SqlServerFixture sql)
         (await cms.CreateClient().GetAsync("/health/live", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
+    [Theory]
+    [Trait("Feature", "F-OPS-05")]
+    [InlineData("/health/live", HttpStatusCode.OK)]
+    [InlineData("/css/site.css", HttpStatusCode.OK)]
+    [InlineData("/account/login", HttpStatusCode.InternalServerError)]
+    public async Task Cms_EveryResponse_CarriesTheSecurityHeaders(string path, HttpStatusCode status)
+    {
+        // The login page needs the database, so this is the error page.
+        await using var cms = Host<CmsHost>(Unreachable, "Production");
+        var response = await cms.CreateClient().GetAsync(path, Ct);
+
+        response.StatusCode.ShouldBe(status);
+        string Header(string name) => string.Join(' ', response.Headers.GetValues(name));
+        Header("Content-Security-Policy").ShouldSatisfyAllConditions(
+            p => p.ShouldContain("script-src 'self';"),
+            p => p.ShouldContain("frame-ancestors 'none'"),
+            p => p.ShouldNotContain("unsafe-eval"));
+        Header("X-Content-Type-Options").ShouldBe("nosniff");
+        Header("X-Frame-Options").ShouldBe("DENY");
+        Header("X-Robots-Tag").ShouldBe("noindex");
+    }
+
     [Fact]
     [Trait("Feature", "F-FND-08")]
     public async Task HealthReady_ReflectsPendingMigrations()

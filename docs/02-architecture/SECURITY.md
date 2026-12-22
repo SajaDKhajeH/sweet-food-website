@@ -106,7 +106,7 @@ Public and CMS: `Strict-Transport-Security` (1 year, includeSubDomains once all 
 **CSP (CMS):** `default-src 'self'; script-src 'self'; connect-src 'self' wss://cms.{platform-domain}`; MudBlazor may require `style-src 'self' 'unsafe-inline'` — accepted for the CMS only (authenticated, no tenant-authored markup rendered unsanitized), documented as an accepted risk.
 CORS: disabled (same-origin only).
 
-As built by F-PUB-01: the public headers are set on every response, error pages included; `Strict-Transport-Security` only over HTTPS and still without `includeSubDomains`. The public CSP has no `form-action` on purpose: browsers apply it to redirects after a form post too, so it would block the way from checkout to the payment gateway. **The CMS headers are not built yet.**
+As built by F-PUB-01: the public headers are set on every response, error pages included; `Strict-Transport-Security` only over HTTPS and still without `includeSubDomains`. The public CSP has no `form-action` on purpose: browsers apply it to redirects after a form post too, so it would block the way from checkout to the payment gateway. The CMS headers are built with F-OPS-05: also on every response, with `style-src 'unsafe-inline'` for MudBlazor, `form-action 'self'`, and `X-Robots-Tag: noindex`; `connect-src` is left to `default-src 'self'`, which covers the WebSocket of the same host.
 
 ## 6. Rate limiting (ASP.NET Core `RateLimiter`)
 

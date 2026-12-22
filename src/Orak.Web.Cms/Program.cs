@@ -48,6 +48,7 @@ if (isCliCommand)
 }
 
 app.UseOrakDefaults();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 // Ahead of authentication and antiforgery, so that a refused request costs next to nothing.
 app.UseRateLimiter();
