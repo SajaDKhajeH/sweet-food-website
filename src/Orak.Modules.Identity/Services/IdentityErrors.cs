@@ -39,6 +39,8 @@ internal static class IdentityErrors
     // The one answer to every failed login, so that it says nothing about the account.
     public static readonly Error LoginInvalid = new Error("identity.login.invalid", "Identity.Login.Invalid");
 
+    public static readonly Error AccessDenied = new Error("identity.access.denied", "Cms.Access.Denied");
+
     /// <summary>The first error of a failed Identity operation, or <paramref name="otherwise"/> if it has no own one.</summary>
     public static Error From(IdentityResult result, Error otherwise) => result.Errors.First().Code switch
     {

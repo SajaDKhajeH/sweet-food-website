@@ -17,7 +17,6 @@ var builder = WebApplication.CreateBuilder(isCliCommand ? [] : args);
 
 builder.AddOrakDefaults(writesStorage: true);
 builder.Services.AddIdentitySignIn();
-builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddLoginRateLimit();
 

@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Orak.Modules.Identity.Domain;
 using Orak.Modules.Identity.Services;
 using Orak.Persistence;
+using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Seeding;
 
@@ -56,12 +57,15 @@ public static class IdentityModuleRegistration
 
         services.AddScoped<IDataSeeder, RoleSeeder>();
         services.AddScoped<SuperAdminCreator>();
+
+        // On the public host there is no current user, so it refuses everything.
+        services.AddScoped<IPermissionGuard, PermissionGuard>();
         return services;
     }
 
     /// <summary>
-    /// Cookie sign-in (SECURITY.md §2). For the CMS host only, after <see cref="AddIdentityModule"/>:
-    /// the public host never handles authentication (ADR-0004).
+    /// Cookie sign-in (SECURITY.md §2) and the authorization policies of pages (§3). For the CMS host only, after
+    /// <see cref="AddIdentityModule"/>: the public host never handles authentication (ADR-0004).
     /// </summary>
     public static IServiceCollection AddIdentitySignIn(this IServiceCollection services)
     {
@@ -76,6 +80,14 @@ public static class IdentityModuleRegistration
         services.AddScoped<CircuitSession>();
         services.AddScoped<LoginService>();
         services.AddScoped<PasswordChangeService>();
+
+        services.AddAuthorization(options =>
+        {
+            foreach (var (policy, roles) in Permissions.PolicyRoles)
+            {
+                options.AddPolicy(policy, builder => builder.RequireAuthenticatedUser().RequireRole(roles));
+            }
+        });
 
         services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
             .Configure<TimeProvider>((options, timeProvider) => options.TimeProvider = timeProvider);

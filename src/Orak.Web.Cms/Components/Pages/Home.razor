@@ -1,4 +1,5 @@
 @page "/"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inject IStringLocalizer<SharedResource> L
 
 <PageTitle>@L["Cms.Home.Title"]</PageTitle>
