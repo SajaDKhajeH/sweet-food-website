@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # to find the last deployment, for the message
 
 concurrency:
   group: deploy-stage
@@ -19,8 +20,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: stage # variables and secrets of the repository work too
+    # The message names a failed step by its id.
     steps:
+      - uses: actions/checkout@v4
+        id: checkout
+        with:
+          fetch-depth: 0 # the message lists the commits since the last deployment
       - name: Check the settings
+        id: check-the-settings
         env:
           FTP_SERVER: ${{ vars.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -41,12 +48,13 @@ jobs:
           [ -n "$FTP_CMS_DIR" ] || echo "::warning::FTP_CMS_DIR is not set; the CMS is not deployed."
           exit $failed
 
-      - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
+        id: install-dotnet
         with:
           global-json-file: global.json
 
       - name: Publish both apps
+        id: publish-both-apps
         env:
           # The host has the .NET 10 runtime. "true" brings the runtime along: ten times the upload.
           SELF_CONTAINED: ${{ vars.SELF_CONTAINED || 'false' }}
@@ -58,21 +66,25 @@ jobs:
 
       # Also goes to the host, into the CMS folder; IIS serves nothing from there but wwwroot.
       - name: Migration script
+        id: migration-script
         run: |
           dotnet tool restore
           dotnet ef migrations script --idempotent -p src/Orak.Persistence -s src/Orak.Web.Cms -o "$RUNNER_TEMP/migrations.sql"
           cp "$RUNNER_TEMP/migrations.sql" "$RUNNER_TEMP/publish/Cms/"
       - uses: actions/upload-artifact@v4
+        id: store-the-migration-script
         with:
           name: migrations-sql
           path: ${{ runner.temp }}/migrations.sql
           retention-days: 14
 
       - name: Install lftp
+        id: install-lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
       # The CMS first: it creates the media folder that the public site reads.
       - name: Upload the CMS
+        id: upload-the-CMS
         if: vars.FTP_CMS_DIR != ''
         env:
           FTP_SERVER: ${{ vars.FTP_SERVER }}
@@ -83,6 +95,7 @@ jobs:
         run: deploy/iis/upload-ftp.sh "$RUNNER_TEMP/publish/Cms" "$REMOTE_DIR"
 
       - name: Upload the public site
+        id: upload-the-public-site
         if: vars.FTP_PUBLIC_DIR != ''
         env:
           FTP_SERVER: ${{ vars.FTP_SERVER }}
@@ -99,44 +112,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || vars.TELEGRAM_CHAT_ID }}
           TELEGRAM_MESSAGE_THREAD_ID: ${{ secrets.TELEGRAM_MESSAGE_THREAD_ID || vars.TELEGRAM_MESSAGE_THREAD_ID }}
           STATUS: ${{ job.status }}
-          BRANCH: ${{ github.ref_name }}
-          REPOSITORY: ${{ github.event.repository.name }}
-          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-          COMMIT: ${{ github.sha }}
+          STEPS: ${{ toJSON(steps) }}
           AUTHOR: ${{ github.event.head_commit.author.username || github.event.head_commit.author.name || github.actor }}
-          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
-        run: |
-          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
-            echo "::warning::The secret TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set; no message was sent."
-            exit 0
-          fi
-          case "$STATUS" in
-            success) result="✅"; outcome="succeeded" ;;
-            cancelled) result="⚠️"; outcome="was cancelled" ;;
-            *) result="❌"; outcome="failed" ;;
-          esac
-          escape() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
-          branch=$(escape <<< "$BRANCH")
-          text="🏗 <a href=\"$REPOSITORY_URL\">$REPOSITORY</a>
-          🎉 New commit on branch $branch
-
-          $result Pipeline <a href=\"$REPOSITORY_URL/actions/runs/$RUN_ID\">$RUN_ID</a> $outcome on branch $branch
-          👨🏻‍💻 Committed <a href=\"$REPOSITORY_URL/commit/$COMMIT\">${COMMIT:0:7}</a> by $(escape <<< "$AUTHOR")"
-          # Without the trailers, and short enough for one message (4096 characters). A manual run has no commit message.
-          message=$(grep -viE '^(Co-Authored-By|Claude-Session):' <<< "$COMMIT_MESSAGE" || true)
-          if [ -n "$message" ]; then
-            if [ "${#message}" -gt 3000 ]; then message="${message:0:3000}…"; fi
-            text+="
-
-          ✍ Commit Message:
-          $(escape <<< "$message")"
-          fi
-          topic=() # a topic of a group, if one is set
-          if [ -n "$TELEGRAM_MESSAGE_THREAD_ID" ]; then topic=(--form-string "message_thread_id=$TELEGRAM_MESSAGE_THREAD_ID"); fi
-          # The address holds the token, so it goes through standard input. A failed message does not fail the deployment.
-          printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_BOT_TOKEN" |
-            curl --config - --silent --show-error --fail-with-body --max-time 20 --retry 3 --output /tmp/telegram.json \
-              --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "text=$text" --form-string "parse_mode=HTML" \
-              --form-string 'link_preview_options={"is_disabled":true}' "${topic[@]}" ||
-            echo "::warning::Telegram refused the message: $(cat /tmp/telegram.json 2>/dev/null)"
+          FTP_PUBLIC_DIR: ${{ vars.FTP_PUBLIC_DIR }}
+          FTP_CMS_DIR: ${{ vars.FTP_CMS_DIR }}
+          GH_TOKEN: ${{ github.token }}
+        run: deploy/iis/notify-telegram.sh
