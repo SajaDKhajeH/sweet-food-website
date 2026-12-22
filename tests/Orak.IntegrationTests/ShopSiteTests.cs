@@ -10,6 +10,7 @@ using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Platform.Domain;
+using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
 using Orak.Persistence;
 using Orak.SharedKernel.Publishing;
@@ -436,6 +437,251 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         (await Status("/.well-known/acme-challenge/x")).ShouldBe(HttpStatusCode.NotFound);
         (await Status("/health/live")).ShouldBe(HttpStatusCode.OK);
         (await Status("/css/site.css")).ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-04")]
+    public async Task Cart_InACatalogue_DoesNotExist()
+    {
+        var category = await AddCategory("Curtain");
+        await AddProduct(category, "Velvet");
+        var variant = await Variant("velvet");
+
+        (await Status("/cart")).ShouldBe(HttpStatusCode.NotFound);
+        (await Post("Add", null, ("variant", $"{variant:N}"), ("quantity", "1"))).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await Post("Update", null)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await Post("Remove", null, ("variant", $"{variant:N}"))).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await Html("/shop")).ShouldNotContain("/cart");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-04")]
+    public async Task Cart_AddChangeAndRemove_WithFormsOnly()
+    {
+        await EnableOrdering();
+        var category = await AddCategory("Curtain");
+        await AddProduct(category, "Velvet", p =>
+        {
+            p.MinQuantity = "1";
+            p.QuantityStep = "0.5";
+            p.Variants = [new() { ColorName = "Blue", Stock = "10" }, new() { ColorName = "Red", Stock = "3" }];
+        });
+        var (blue, red) = (await Variant("velvet", "Blue"), await Variant("velvet", "Red"));
+        var product = await Html("/shop/p/velvet");
+        product.ShouldContain($"<input type=\"hidden\" name=\"variant\" value=\"{blue:N}\">");
+        product.ShouldContain("action=\"/cart?handler=Add\"");
+        product.ShouldNotContain("__RequestVerificationToken");
+        product.ShouldNotContain("tel:");
+
+        var added = await Post("Add", null, ("variant", $"{blue:N}"), ("quantity", "۲٫۵"));
+        added.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        added.Headers.Location!.OriginalString.ShouldBe("/cart");
+        var header = added.Headers.GetValues("Set-Cookie").Single();
+        header.ShouldStartWith($"orak.cart={blue:N}-2.5;");
+        header.ShouldContain("httponly");
+        header.ShouldContain("samesite=lax");
+
+        // More of the same colour is added to it; another colour is another line.
+        var cookie = Cookie(await Post("Add", Cookie(added), ("variant", $"{blue:N}"), ("quantity", "1")));
+        cookie = Cookie(await Post("Add", cookie, ("variant", $"{red:N}"), ("quantity", "1")));
+        cookie.ShouldBe($"{blue:N}-3.5_{red:N}-1");
+
+        var response = await Get("/cart", cookie);
+        response.Headers.CacheControl!.NoStore.ShouldBeTrue();
+        var html = await response.Content.ReadAsStringAsync(Ct);
+        html.ShouldContain("۶۴۷٬۵۰۰ تومان");
+        html.ShouldContain("<strong>۸۳۲٬۵۰۰ تومان</strong>");
+        html.ShouldContain("سبد خرید (۲)");
+        html.ShouldContain("content=\"noindex\"");
+        html.ShouldNotContain(" style=");
+
+        cookie = Cookie(await Post("Update", cookie, ($"quantities[{blue:N}]", "2"), ($"quantities[{red:N}]", "0")));
+        cookie.ShouldBe($"{blue:N}-2");
+        var removed = await Post("Remove", cookie, ("variant", $"{blue:N}"));
+        Cookie(removed).ShouldBeEmpty();
+        (await Read("/cart", null)).ShouldContain("سبد خرید شما خالی است.");
+    }
+
+    [Theory]
+    [Trait("Feature", "F-SHP-04")]
+    [InlineData("0.5", "این مقدار درست نیست.")]
+    [InlineData("1.7", "این مقدار درست نیست.")]
+    [InlineData("0", "این مقدار درست نیست.")]
+    [InlineData("<b>", "این مقدار درست نیست.")]
+    [InlineData("4", "فقط ۳ متر موجود است.")]
+    public async Task Cart_QuantityThatCannotBeBought_GoesBackToTheProduct(string quantity, string message)
+    {
+        await EnableOrdering();
+        await AddProduct(await AddCategory("Curtain"), "Velvet", p =>
+        {
+            p.MinQuantity = "1";
+            p.QuantityStep = "0.5";
+            p.Variants = [new() { Stock = "3.2" }];
+        });
+        var variant = await Variant("velvet");
+
+        var refused = await Post("Add", null, ("variant", $"{variant:N}"), ("quantity", quantity));
+
+        refused.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        refused.Headers.Contains("Set-Cookie").ShouldBeFalse();
+        var html = await Html(refused.Headers.Location!.OriginalString);
+        html.ShouldContain(message);
+        html.ShouldContain($"value=\"{WebUtility.HtmlEncode(quantity)}\"");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-04")]
+    public async Task Cart_ShowsWhatChangedSinceAdding()
+    {
+        await EnableOrdering();
+        var category = await AddCategory("Curtain");
+        foreach (var name in new[] { "Velvet", "Linen", "Silk" })
+        {
+            await AddProduct(category, name);
+        }
+
+        var (velvet, linen, silk) = (await Variant("velvet"), await Variant("linen"), await Variant("silk"));
+        var cookie = $"{velvet:N}-2_{linen:N}-2_{silk:N}-2";
+        await Change(async db =>
+        {
+            await db.Set<ShopProductVariant>().Where(v => v.Id == velvet)
+                .ExecuteUpdateAsync(s => s.SetProperty(v => v.StockQuantity, 1.4m), Ct);
+            await db.Set<ShopProduct>().Where(p => p.Slug == "linen")
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.UnitPriceRial, 2_000_000m), Ct);
+            await db.Set<ShopProduct>().Where(p => p.Slug == "silk")
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, PublishStatus.Archived), Ct);
+        });
+
+        var response = await Get("/cart", cookie);
+        var html = await response.Content.ReadAsStringAsync(Ct);
+
+        html.ShouldContain("فقط ۱ متر موجود است.");
+        html.ShouldContain("<strong>۴۰۰٬۰۰۰ تومان</strong>");
+        html.ShouldNotContain("Silk");
+        html.ShouldContain("دیگر فروخته نمی‌شوند");
+        Cookie(response).ShouldBe($"{velvet:N}-2_{linen:N}-2");
+
+        // The typed text stays when it is not a number; the other line is saved.
+        var wrong = await Post("Update", cookie, ($"quantities[{velvet:N}]", "one"), ($"quantities[{linen:N}]", "3"));
+        wrong.StatusCode.ShouldBe(HttpStatusCode.OK);
+        Cookie(wrong).ShouldStartWith($"{velvet:N}-2_{linen:N}-3");
+        (await wrong.Content.ReadAsStringAsync(Ct)).ShouldContain("value=\"one\"");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-04")]
+    public async Task Cart_WithVariantOfAnotherTenant_DropsIt()
+    {
+        await EnableOrdering();
+        await AddProduct(await AddCategory("Curtain"), "Foreign");
+        var foreign = await Variant("foreign");
+        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        await EnableOrdering();
+
+        var response = await Get("/cart", $"{foreign:N}-1_{Guid.CreateVersion7():N}-1");
+        var html = await response.Content.ReadAsStringAsync(Ct);
+
+        html.ShouldNotContain("Foreign");
+        html.ShouldContain("سبد خرید شما خالی است.");
+        Cookie(response).ShouldBeEmpty();
+        (await Post("Add", null, ("variant", $"{foreign:N}"), ("quantity", "1"))).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-04")]
+    public async Task Cart_Full_SaysThatNothingWasAdded()
+    {
+        await EnableOrdering();
+        await AddProduct(await AddCategory("Curtain"), "Velvet", p =>
+            p.Variants = [.. Enumerable.Range(0, 31).Select(i => new ShopProductVariantInput { ColorName = $"C{i}", Stock = "5" })]);
+        var variants = new List<Guid>();
+        await Change(async db => variants.AddRange(
+            await db.Set<ShopProductVariant>().OrderBy(v => v.SortOrder).Select(v => v.Id).ToListAsync(Ct)));
+        var cookie = string.Join('_', variants.Take(30).Select(v => $"{v:N}-1"));
+
+        var full = await Post("Add", cookie, ("variant", $"{variants[30]:N}"), ("quantity", "1"));
+
+        full.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var html = await full.Content.ReadAsStringAsync(Ct);
+        html.ShouldContain("بیشتر از ۳۰ ردیف");
+        html.ShouldNotContain(">C30<");
+    }
+
+    [Theory]
+    [Trait("Feature", "F-SHP-04")]
+    [InlineData("https://evil.example")]
+    [InlineData("null")]
+    [InlineData(null)]
+    public async Task Cart_FormOfAnotherSite_IsRefused(string? origin)
+    {
+        await EnableOrdering();
+        await AddProduct(await AddCategory("Curtain"), "Velvet");
+        var variant = await Variant("velvet");
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_address}/cart?handler=Add")
+        {
+            Content = new FormUrlEncodedContent([new("variant", $"{variant:N}"), new("quantity", "1")]),
+        };
+        if (origin is not null)
+        {
+            request.Headers.Add("Origin", origin);
+        }
+
+        var response = await site.Client.SendAsync(request, Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        response.Headers.Contains("Set-Cookie").ShouldBeFalse();
+    }
+
+    private static string Cookie(HttpResponseMessage response) =>
+        Regex.Match(response.Headers.GetValues("Set-Cookie").Single(), "^orak\\.cart=([^;]*)").Groups[1].Value;
+
+    private async Task<HttpResponseMessage> Send(HttpRequestMessage request, string? cart)
+    {
+        if (cart is not null)
+        {
+            request.Headers.Add("Cookie", $"orak.cart={cart}");
+        }
+
+        return await site.Client.SendAsync(request, Ct);
+    }
+
+    private Task<HttpResponseMessage> Get(string path, string? cart) =>
+        Send(new HttpRequestMessage(HttpMethod.Get, _address + path), cart);
+
+    private async Task<string> Read(string path, string? cart) =>
+        await (await Get(path, cart)).Content.ReadAsStringAsync(Ct);
+
+    private Task<HttpResponseMessage> Post(string handler, string? cart, params (string Name, string Value)[] fields)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, $"{_address}/cart?handler={handler}")
+        {
+            Content = new FormUrlEncodedContent(fields.Select(f => KeyValuePair.Create(f.Name, f.Value))),
+        };
+        request.Headers.Add("Origin", _address);
+        return Send(request, cart);
+    }
+
+    private async Task Change(Func<OrakDbContext, Task> change)
+    {
+        await using var scope = site.App.Services.CreateAsyncScope();
+        using var _ = scope.ServiceProvider.GetRequiredService<ITenantContext>().BeginScope(_tenant);
+        await change(scope.ServiceProvider.GetRequiredService<OrakDbContext>());
+    }
+
+    private Task EnableOrdering() => Change(async db =>
+    {
+        var settings = new ShopSettings();
+        db.Add(settings);
+        db.Entry(settings).Property(s => s.IsOnlineOrderingEnabled).CurrentValue = true;
+        await db.SaveChangesAsync(Ct);
+    });
+
+    private async Task<Guid> Variant(string slug, string? color = null)
+    {
+        var id = Guid.Empty;
+        await Change(async db => id = await db.Set<ShopProduct>().Where(p => p.Slug == slug)
+            .SelectMany(p => p.Variants).Where(v => v.ColorName == color).Select(v => v.Id).SingleAsync(Ct));
+        return id;
     }
 
     private static string Chosen(string html) =>

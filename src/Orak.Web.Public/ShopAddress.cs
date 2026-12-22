@@ -7,11 +7,23 @@ internal static class ShopAddress
 {
     public const string All = "/shop";
 
+    public const string Cart = "/cart";
+
+    public const string CartAdd = Cart + "?handler=Add";
+
+    public const string CartUpdate = Cart + "?handler=Update";
+
+    public const string CartRemove = Cart + "?handler=Remove";
+
     public static string Category(string slug) => $"{All}/c/{Uri.EscapeDataString(slug)}";
 
     public static string Product(string slug) => $"{All}/p/{Uri.EscapeDataString(slug)}";
 
     public static string Color(string slug, Guid variant) => $"{Product(slug)}?color={variant:N}";
+
+    /// <summary>The product page with a quantity typed in, which it checks.</summary>
+    public static string Quantity(string slug, Guid variant, string? quantity) =>
+        $"{Color(slug, variant)}&quantity={Uri.EscapeDataString(quantity ?? string.Empty)}";
 
     public static string Page(string slug) => $"/p/{Uri.EscapeDataString(slug)}";
 

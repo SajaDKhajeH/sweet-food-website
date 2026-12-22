@@ -69,11 +69,30 @@
         </ul>
       </div>
     }
-    @if (Model.Color is { IsAvailable: true })
+    @if (Model.Color is { IsAvailable: true } chosen && Model.IsOrderingEnabled)
+    {
+      var problem = QuantityText.For(L, Model.Problem, product.MinQuantity, product.QuantityStep, chosen.Available, product.SaleUnit);
+      <form class="buy" method="post" action="@ShopAddress.CartAdd" asp-antiforgery="false" data-buy data-price="@product.PriceToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+        <input type="hidden" name="variant" value="@chosen.Id.ToString("N")">
+        <div class="field">
+          <label for="quantity">@L["Public.Cart.Quantity", unit]</label>
+          <input id="quantity" name="quantity" value="@Model.Quantity" inputmode="decimal" autocomplete="off" maxlength="20" required autofocus="@(problem is not null)" aria-invalid="@(problem is null ? null : "true")" aria-describedby="@(problem is null ? "quantity-rule" : "quantity-error quantity-rule")">
+          @if (problem is not null)
+          {
+            <p class="field__error" id="quantity-error" role="alert">@(Model.Problem == SaleQuantityProblem.OffStep ? L["Public.Cart.Unreadable"].Value : problem)</p>
+          }
+          <p class="field__hint" id="quantity-rule">@QuantityText.Rule(L, product.MinQuantity, product.QuantityStep, product.SaleUnit)</p>
+        </div>
+        <p class="buy__total" data-total="@L["Shop.Price.Amount", "{0}"]" aria-live="polite" hidden>@L["Public.Cart.Total"] <strong></strong></p>
+        <button class="button">@L["Public.Cart.Add"]</button>
+      </form>
+      <script src="~/js/buy.js" asp-append-version="true" defer></script>
+    }
+    else if (Model.Color is { IsAvailable: true })
     {
       <p>
         <strong>@L["Public.Product.Available"]</strong>
-        @L["Public.Product.Quantity", PersianNumber.Format(product.MinQuantity), PersianNumber.Format(product.QuantityStep), unit]
+        @QuantityText.Rule(L, product.MinQuantity, product.QuantityStep, product.SaleUnit)
       </p>
     }
     else

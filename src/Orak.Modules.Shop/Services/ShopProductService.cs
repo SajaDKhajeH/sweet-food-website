@@ -339,7 +339,7 @@ public sealed class ShopProductService(
 
         var variant = db.Set<ShopProductVariant>().Where(v => v.Id == variantId);
         var changed = await variant
-            .Where(v => v.StockQuantity + change >= 0 && v.StockQuantity + change <= ShopProductValidator.MaxQuantity)
+            .Where(v => v.StockQuantity + change >= 0 && v.StockQuantity + change <= SaleQuantity.Max)
             .ExecuteUpdateAsync(s => s.SetProperty(v => v.StockQuantity, v => v.StockQuantity + change), ct);
         if (changed == 0)
         {

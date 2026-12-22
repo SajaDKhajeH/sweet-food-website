@@ -299,4 +299,21 @@
   <data name="Public.NotFound.Title" xml:space="preserve"><value>صفحه پیدا نشد</value></data>
   <data name="Public.NotFound.Message" xml:space="preserve"><value>شاید نشانی اشتباه نوشته شده یا این صفحه برداشته شده باشد.</value></data>
   <data name="Public.NotFound.Home" xml:space="preserve"><value>رفتن به صفحه اصلی</value></data>
+  <data name="Shop.Price.Amount" xml:space="preserve"><value>{0} تومان</value></data>
+  <data name="Public.Cart.Title" xml:space="preserve"><value>سبد خرید</value></data>
+  <data name="Public.Cart.Link" xml:space="preserve"><value>سبد خرید ({0})</value></data>
+  <data name="Public.Cart.Add" xml:space="preserve"><value>افزودن به سبد خرید</value></data>
+  <data name="Public.Cart.Quantity" xml:space="preserve"><value>مقدار ({0})</value></data>
+  <data name="Public.Cart.Total" xml:space="preserve"><value>مبلغ:</value></data>
+  <data name="Public.Cart.Unreadable" xml:space="preserve"><value>این مقدار درست نیست.</value></data>
+  <data name="Public.Cart.NotEnough" xml:space="preserve"><value>فقط {0} {1} موجود است.</value></data>
+  <data name="Public.Cart.Full" xml:space="preserve"><value>سبد خرید پر است و محصول تازه به آن اضافه نشد. بیشتر از {0} ردیف جا نمی‌گیرد.</value></data>
+  <data name="Public.Cart.Lost" xml:space="preserve"><value>بعضی از محصولات سبد دیگر فروخته نمی‌شوند و از آن برداشته شدند.</value></data>
+  <data name="Public.Cart.HasProblem" xml:space="preserve"><value>مقدار بعضی از ردیف‌ها باید اصلاح شود. این ردیف‌ها در جمع حساب نشده‌اند.</value></data>
+  <data name="Public.Cart.Empty" xml:space="preserve"><value>سبد خرید شما خالی است.</value></data>
+  <data name="Public.Cart.Update" xml:space="preserve"><value>ثبت تغییر مقدارها</value></data>
+  <data name="Public.Cart.Remove" xml:space="preserve"><value>حذف</value></data>
+  <data name="Public.Cart.RemoveNamed" xml:space="preserve"><value>حذف {0} از سبد خرید</value></data>
+  <data name="Public.Cart.Subtotal" xml:space="preserve"><value>جمع سبد:</value></data>
+  <data name="Public.Cart.Continue" xml:space="preserve"><value>ادامه خرید</value></data>
 </root>

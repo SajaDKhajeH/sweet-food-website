@@ -66,9 +66,12 @@ public sealed record ShopProductDetails(
 /// <param name="Id">The variant.</param>
 /// <param name="Name">Null for the single variant of a product without colours.</param>
 /// <param name="Hex">As "#rrggbb".</param>
-/// <param name="IsAvailable">Whether there is enough stock for the smallest quantity.</param>
+/// <param name="Available">The largest quantity that can be bought now; zero when it is sold out.</param>
 /// <param name="Image">Of the product in this colour.</param>
-public sealed record ShopProductColor(Guid Id, string? Name, string? Hex, bool IsAvailable, MediaImage? Image);
+public sealed record ShopProductColor(Guid Id, string? Name, string? Hex, decimal Available, MediaImage? Image)
+{
+    public bool IsAvailable => Available > 0;
+}
 
 /// <summary>The home page of a shop.</summary>
 public sealed record ShopHome(

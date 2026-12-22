@@ -11,7 +11,6 @@ internal static partial class ShopProductValidator
 
     // Technical limits: a line total of the highest price and quantity still fits decimal(18,0).
     public const decimal MaxPriceToman = 1_000_000_000;
-    public const decimal MaxQuantity = 9_999_999.99m;
     private const int MaxWidthCm = 1000;
     private const int MaxSortOrder = 1_000_000;
 
@@ -80,7 +79,7 @@ internal static partial class ShopProductValidator
 
         decimal Quantity(string? text, string field)
         {
-            if (!TryQuantity(text, out var quantity) || quantity == 0)
+            if (!SaleQuantity.TryParse(text, out var quantity) || quantity == 0)
             {
                 fields.Fail(ShopErrors.QuantityInvalid, field);
             }
@@ -147,7 +146,7 @@ internal static partial class ShopProductValidator
             }
 
             var stockField = VariantField(i, nameof(variant.Stock));
-            if (!TryQuantity(variant.Stock, out var stock))
+            if (!SaleQuantity.TryParse(variant.Stock, out var stock))
             {
                 fields.Fail(ShopErrors.StockInvalid, stockField);
             }
@@ -167,10 +166,6 @@ internal static partial class ShopProductValidator
 
         return variants;
     }
-
-    /// <summary>At most two decimals, as stored.</summary>
-    private static bool TryQuantity(string? text, out decimal quantity) =>
-        PersianNumber.TryParse(text, out quantity) && quantity <= MaxQuantity && decimal.IsInteger(quantity * 100);
 
     private static bool FitsUnit(decimal quantity, SaleUnit unit) =>
         unit != SaleUnit.Piece || decimal.IsInteger(quantity);

@@ -23,14 +23,16 @@
 | `/shop/c/{slug}` | category text, products, paging | yes |
 | `/shop/p/{slug}` | gallery, colour choice, price per metre, quantity with step, live total, availability, fabric attributes, related products | yes |
 | `/p/{slug}` | `StorePage` | yes |
-| `/cart` | lines, quantities, subtotal; changes when price or stock changed since adding | `noindex` |
+| `/cart` | lines, quantities, subtotal; always with the price and stock of now | `noindex` |
 | `/checkout` | name, mobile, province, city, address, postal code, shipping method, note, acceptance of terms | `noindex` |
 | `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
 | `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment` | `noindex` |
 
 As built (F-SHP-03): lists take `?sort=price` or `?sort=price-desc` and `?page=n`; a page that does not exist is 404. A category is ordered by the products' `SortOrder`, `/shop` by newest. A colour is a link, `/shop/p/{slug}?color={variant id}`, that puts its picture first and says whether it is sold out. "Sold out" means that less than `MinQuantity` is left. A home page without products still says "coming soon".
 
-All pages work without JavaScript; the script only adds the live total, the colour switch and the cart count. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
+As built (F-SHP-04): the cart cookie `orak.cart` holds `{variant id}-{quantity}` lines, lasts 30 days and is `HttpOnly`. A line that cannot be bought as it is (stock, step) stays with the reason and is left out of the subtotal; one that is no longer for sale is taken out, and the page says so. The old price is not in the cookie, so the cart shows the new one without naming the change; the checkout asks for confirmation (§3.4). Adding a colour again adds to its quantity. The cart opens only with `IsOnlineOrderingEnabled`.
+
+All pages work without JavaScript; the script (`js/buy.js`) only adds the live total. The header counts the lines of the cart on the server, so an output cache has to leave that part out. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
 
 ## 3. Business rules
 

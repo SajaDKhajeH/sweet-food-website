@@ -16,12 +16,16 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
     private const int HomeCount = 8;
     private const int RelatedCount = 4;
 
-    private IQueryable<ShopCategory> Categories =>
-        db.Set<ShopCategory>().AsNoTracking().Where(c => c.Status == PublishStatus.Published);
+    private IQueryable<ShopCategory> Categories => PublishedCategories(db);
 
-    private IQueryable<ShopProduct> Products =>
-        db.Set<ShopProduct>().AsNoTracking()
-            .Where(p => p.Status == PublishStatus.Published && Categories.Any(c => c.Id == p.CategoryId));
+    private IQueryable<ShopProduct> Products => Published(db);
+
+    internal static IQueryable<ShopProduct> Published(OrakDbContext db)
+    {
+        var categories = PublishedCategories(db);
+        return db.Set<ShopProduct>().AsNoTracking()
+            .Where(p => p.Status == PublishStatus.Published && categories.Any(c => c.Id == p.CategoryId));
+    }
 
     public async Task<ShopHome> GetHomeAsync(CancellationToken ct)
     {
@@ -116,11 +120,14 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
                     v.Id,
                     v.ColorName,
                     v.ColorHex,
-                    v.StockQuantity >= product.MinQuantity,
+                    SaleQuantity.Available(v.StockQuantity, product.MinQuantity, product.QuantityStep),
                     Image(images, v.ImageMediaId))),
             ],
             Cards(related, images));
     }
+
+    private static IQueryable<ShopCategory> PublishedCategories(OrakDbContext db) =>
+        db.Set<ShopCategory>().AsNoTracking().Where(c => c.Status == PublishStatus.Published);
 
     private static IQueryable<ShopProduct> Sorted(IQueryable<ShopProduct> products, ShopProductSort sort)
     {

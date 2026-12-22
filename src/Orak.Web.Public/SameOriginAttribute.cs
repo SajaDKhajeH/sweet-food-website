@@ -1,0 +1,29 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+
+namespace Orak.Web.Public;
+
+/// <summary>
+/// Refuses a form that another site sent (SECURITY.md §4). For pages with <see cref="IgnoreAntiforgeryTokenAttribute"/>:
+/// a token would set a cookie on every page that has a form.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class)]
+internal sealed class SameOriginAttribute : Attribute, IAuthorizationFilter
+{
+    public void OnAuthorization(AuthorizationFilterContext context)
+    {
+        var request = context.HttpContext.Request;
+        if (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+        {
+            return;
+        }
+
+        // Browsers send Origin with every POST; Referer is for the old ones.
+        var sender = request.Headers.Origin.Count > 0 ? request.Headers.Origin.ToString() : request.Headers.Referer.ToString();
+        if (!Uri.TryCreate(sender, UriKind.Absolute, out var origin)
+            || !origin.Authority.Equals(request.Host.ToUriComponent(), StringComparison.OrdinalIgnoreCase))
+        {
+            context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
+        }
+    }
+}

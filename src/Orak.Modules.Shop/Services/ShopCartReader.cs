@@ -1,0 +1,71 @@
+using Microsoft.EntityFrameworkCore;
+using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Domain;
+using Orak.Persistence;
+
+namespace Orak.Modules.Shop.Services;
+
+/// <summary>Reads prices, stock and names for a cart; nothing in the cart itself is trusted.</summary>
+public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
+{
+    private bool? _isOrderingEnabled;
+
+    /// <summary>Whether the shop takes orders on the site; otherwise it is a catalogue (SHOP.md §3).</summary>
+    public async Task<bool> IsOrderingEnabledAsync(CancellationToken ct) =>
+        _isOrderingEnabled ??= await db.Set<ShopSettings>().AnyAsync(s => s.IsOnlineOrderingEnabled, ct);
+
+    /// <returns>
+    /// The lines that are for sale, in the order of the cart. A variant that is unknown, inactive or not published is
+    /// left out.
+    /// </returns>
+    public async Task<IReadOnlyList<ShopCartLine>> ListAsync(ShopCart cart, CancellationToken ct)
+    {
+        if (cart.Entries.Count == 0)
+        {
+            return [];
+        }
+
+        var ids = cart.Entries.Select(e => e.VariantId).ToList();
+        var rows = await db.Set<ShopProductVariant>().AsNoTracking()
+            .Where(v => ids.Contains(v.Id) && v.IsActive)
+            .Join(
+                ShopCatalogReader.Published(db),
+                v => v.ProductId,
+                p => p.Id,
+                (v, p) => new
+                {
+                    v.Id,
+                    v.ColorName,
+                    v.StockQuantity,
+                    p.Name,
+                    p.Slug,
+                    p.SaleUnit,
+                    p.UnitPriceRial,
+                    p.MinQuantity,
+                    p.QuantityStep,
+                    ImageId = v.ImageMediaId
+                        ?? p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault(),
+                })
+            .ToDictionaryAsync(r => r.Id, ct);
+        var images = await media.FindAsync([.. rows.Values.Select(r => r.ImageId).OfType<Guid>().Distinct()], ct);
+
+        return
+        [
+            .. from entry in cart.Entries
+               let row = rows.GetValueOrDefault(entry.VariantId)
+               where row is not null
+               select new ShopCartLine(
+                   row.Id,
+                   row.Name,
+                   row.Slug,
+                   row.ColorName,
+                   row.ImageId is { } image ? images.GetValueOrDefault(image) : null,
+                   row.SaleUnit,
+                   row.UnitPriceRial / ShopProductValidator.RialPerToman,
+                   row.MinQuantity,
+                   row.QuantityStep,
+                   SaleQuantity.Available(row.StockQuantity, row.MinQuantity, row.QuantityStep),
+                   entry.Quantity),
+        ];
+    }
+}

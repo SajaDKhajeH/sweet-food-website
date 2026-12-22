@@ -16,6 +16,7 @@ public static class ShopModuleRegistration
         services.AddScoped<ShopCategoryService>();
         services.AddScoped<ShopProductService>();
         services.AddScoped<ShopCatalogReader>();
+        services.AddScoped<ShopCartReader>();
         services.AddScoped<StorePageService>();
         services.AddScoped<StorePageReader>();
         return services;

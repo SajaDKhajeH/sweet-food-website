@@ -148,7 +148,15 @@ main {
   min-block-size: 44px;
 }
 
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
 .button {
+  font: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -388,7 +396,143 @@ main {
   border: 1px solid var(--color-muted);
 }
 
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field input {
+  inline-size: 100%;
+  max-inline-size: 10rem;
+  min-block-size: 44px;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-muted);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--color-bg);
+  font: inherit;
+}
+
+.field input[aria-invalid] {
+  border-color: #a3261b;
+}
+
+.field p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.field__hint {
+  color: var(--color-muted);
+}
+
+.field__error {
+  color: #a3261b;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid #a3261b;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+
+.buy p {
+  margin: 0;
+}
+
+.cart {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart li {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: 0.75rem 1rem;
+  align-items: start;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--color-surface);
+}
+
+.cart__image {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.cart__image img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.cart__product {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.cart__product a {
+  font-weight: 700;
+}
+
+.cart__price {
+  color: var(--color-muted);
+}
+
+.cart .field,
+.cart__total {
+  grid-column: 2;
+}
+
+.cart__total {
+  margin: 0;
+  font-weight: 700;
+}
+
+.cart .button {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.cart__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-block: 1rem;
+}
+
+.cart__summary p {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
 @media (min-width: 48rem) {
+  .cart li {
+    grid-template-columns: 6rem 1fr 14rem 10rem auto;
+  }
+
+  .cart .field,
+  .cart__total,
+  .cart .button {
+    grid-column: auto;
+  }
+
   .cards {
     grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
     gap: 1.5rem;
