@@ -1,0 +1,388 @@
+using System.Data.Common;
+using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
+using Orak.IntegrationTests.Infrastructure;
+using Orak.Modules.Content.Services;
+using Orak.Modules.Media.Services;
+using Orak.Modules.Platform.Domain;
+using Orak.Modules.Shop.Services;
+using Orak.Persistence;
+using Orak.SharedKernel.Publishing;
+using Orak.SharedKernel.Results;
+using Orak.SharedKernel.Security;
+using Orak.SharedKernel.Tenancy;
+using Orak.Web.Public;
+
+namespace Orak.IntegrationTests;
+
+[Trait("Feature", "F-SHP-03")]
+public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixture<ShopSiteTests.Site>, IAsyncLifetime
+{
+    private static int _tenants;
+
+    private string _address = null!;
+    private Guid _tenant;
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync() => (_address, _tenant) = await AddTenant(Vertical.Shop);
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task Product_ShowsWhatTheStaffEntered()
+    {
+        var category = await AddCategory("Curtain 5");
+        var (cover, red) = (await AddImage(), await AddImage());
+        await AddProduct(category, "Velvet Royal", p =>
+        {
+            p.ShortDescription = "Soft <b>and</b> heavy";
+            p.DescriptionHtml = "<p>For <strong>curtains</strong></p>";
+            p.WidthCm = "280";
+            p.Composition = "Polyester";
+            p.SeoTitle = "Buy velvet";
+            p.ImageIds = [cover];
+            p.Variants =
+            [
+                new() { ColorName = "Red", ColorHex = "#8b0000", Stock = "0.5", ImageMediaId = red },
+                new() { ColorName = "Blue", Stock = "10" },
+                new() { ColorName = "Inactive", Stock = "10", IsActive = false },
+            ];
+        });
+        await SaveSettings();
+
+        var html = await Html("/shop/p/velvet-royal");
+
+        html.ShouldContain("<title>Buy velvet | Test shop</title>");
+        html.ShouldContain("<meta name=\"description\" content=\"Soft &lt;b&gt;and&lt;/b&gt; heavy\">");
+        html.ShouldContain("۱۸۵٬۰۰۰ تومان / متر");
+        html.ShouldContain("<p>For <strong>curtains</strong></p>");
+        html.ShouldContain("۲۸۰ سانتی‌متر");
+        html.ShouldContain("href=\"/shop/c/curtain-5\"");
+        html.ShouldContain("fill=\"#8b0000\"");
+        html.ShouldContain($"/media/{cover:N}/md");
+        html.ShouldNotContain("Inactive");
+        html.ShouldNotContain(" style=");
+        html.ShouldNotContain("<script");
+        Regex.Count(html, "<h1").ShouldBe(1);
+
+        // Without a gateway the shop is a catalogue.
+        html.ShouldContain("href=\"tel:09121234567\"");
+        html.ShouldContain("href=\"https://wa.me/989121234567\"");
+        html.ShouldNotContain("<form");
+
+        // Less than the smallest quantity is left of the first colour, so the second is chosen.
+        Chosen(html).ShouldBe("Blue");
+        html.ShouldContain("موجود.");
+    }
+
+    [Fact]
+    public async Task Product_ChosenColour_ShowsItsPictureFirstAndWhetherItIsSoldOut()
+    {
+        var category = await AddCategory("Curtain");
+        var (cover, red) = (await AddImage(), await AddImage());
+        await AddProduct(category, "Velvet", p =>
+        {
+            p.ImageIds = [cover];
+            p.Variants = [new() { ColorName = "Blue", Stock = "10" }, new() { ColorName = "Red", Stock = "0", ImageMediaId = red }];
+        });
+        var html = await Html("/shop/p/velvet");
+        html.IndexOf($"{cover:N}/md", StringComparison.Ordinal).ShouldBeLessThan(html.IndexOf($"{red:N}/md", StringComparison.Ordinal));
+
+        var link = ColorLink().Matches(html)[1].Groups["href"].Value;
+        var chosen = await Html(link);
+
+        Chosen(chosen).ShouldBe("Red");
+        chosen.ShouldNotContain("موجود.");
+        chosen.IndexOf($"{red:N}/md", StringComparison.Ordinal).ShouldBeLessThan(chosen.IndexOf($"{cover:N}/md", StringComparison.Ordinal));
+
+        foreach (var wrong in new[] { "x", Guid.CreateVersion7().ToString("N") })
+        {
+            Chosen(await Html($"/shop/p/velvet?color={wrong}")).ShouldBe("Blue");
+        }
+    }
+
+    [Fact]
+    public async Task NotPublished_IsNotFoundAndNotListed()
+    {
+        var category = await AddCategory("Curtain");
+        await AddProduct(category, "Shown");
+        await AddProduct(category, "Draft", p => p.Status = PublishStatus.Draft);
+        await AddProduct(category, "Old", p => p.Status = PublishStatus.Archived);
+        await AddProduct(await AddCategory("Hidden", PublishStatus.Draft), "Orphan");
+
+        foreach (var path in new[] { "/shop/p/draft", "/shop/p/old", "/shop/p/orphan", "/shop/p/none", "/shop/c/hidden", "/shop/c/none" })
+        {
+            (await Status(path)).ShouldBe(HttpStatusCode.NotFound, path);
+        }
+
+        foreach (var path in new[] { "/", "/shop", "/shop/c/curtain", "/shop/p/shown" })
+        {
+            var html = await Html(path);
+            html.ShouldContain("Shown", customMessage: path);
+            foreach (var hidden in new[] { "Draft", "Old", "Orphan", "Hidden" })
+            {
+                html.ShouldNotContain(hidden, customMessage: path);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task List_PagesAndSorts()
+    {
+        var category = await AddCategory("Curtain");
+        for (var i = 1; i <= ShopCatalogReader.PageSize + 1; i++)
+        {
+            await AddProduct(category, $"Fabric-{i}", p => p.PriceToman = $"{1000 + i}");
+        }
+
+        foreach (var path in new[] { "/shop", "/shop/c/curtain" })
+        {
+            Regex.Count(await Html(path), "class=\"card\"").ShouldBe(24, path);
+            Regex.Count(await Html($"{path}?page=2"), "class=\"card\"").ShouldBe(1, path);
+            foreach (var wrong in new[] { "0", "3", "-1", "x", "99999999999" })
+            {
+                (await Status($"{path}?page={wrong}")).ShouldBe(HttpStatusCode.NotFound, $"{path} {wrong}");
+            }
+
+            (await Html($"{path}?sort=price")).ShouldNotContain("/shop/p/fabric-25");
+            var dearest = await Html($"{path}?sort=price-desc");
+            dearest.ShouldContain("/shop/p/fabric-25");
+            dearest.ShouldContain($"{path}?sort=price-desc&amp;page=2");
+            (await Status($"{path}?sort=x")).ShouldBe(HttpStatusCode.OK);
+        }
+    }
+
+    [Fact]
+    public async Task SoldOut_IsShownInTheList()
+    {
+        var category = await AddCategory("Curtain");
+        await AddProduct(category, "Gone", p => p.Variants[0].Stock = "0.9");
+        (await Html("/shop")).ShouldContain("ناموجود");
+
+        await AddProduct(category, "Here");
+        Regex.Count(await Html("/shop"), "ناموجود").ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task PersianAndUnusualSlugs_AreEncodedInLinksAndFound()
+    {
+        var category = await AddCategory("پارچه پرده‌ای");
+        await AddProduct(category, "مخمل رویال ۲");
+
+        var list = await Html("/shop");
+        var product = Card().Match(list).Groups["href"].Value;
+
+        product.ShouldBe("/shop/p/" + Uri.EscapeDataString("مخمل-رویال-2"));
+        var html = await Html(product);
+        html.ShouldContain("مخمل رویال ۲</h1>");
+        (await Status(Regex.Match(html, "href=\"(/shop/c/[^\"]+)\"").Groups[1].Value)).ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Home_ShowsTheShopOnceItHasProducts()
+    {
+        (await Html("/")).ShouldContain("به‌زودی");
+        (await Html("/shop")).ShouldContain("هنوز محصولی");
+
+        await AddProduct(await AddCategory("Curtain"), "Velvet", p => p.IsFeatured = true);
+
+        var html = await Html("/");
+        html.ShouldNotContain("به‌زودی");
+        html.ShouldContain("/shop/c/curtain");
+        Regex.Count(html, "/shop/p/velvet").ShouldBe(2);
+        html.ShouldContain("محصولات برگزیده");
+    }
+
+    [Fact]
+    public async Task Pages_TakeTheSameNumberOfQueriesForManyProducts()
+    {
+        var category = await AddCategory("Curtain");
+        var image = await AddImage();
+        async Task Add(string name) => await AddProduct(category, name, p =>
+        {
+            p.IsFeatured = true;
+            p.ImageIds = [image];
+            p.Variants = [new() { ColorName = "a", Stock = "5" }, new() { ColorName = "b", Stock = "5" }];
+        });
+        await Add("one");
+        await Add("two");
+        string[] paths = ["/", "/shop", "/shop/c/curtain", "/shop/p/one"];
+        var few = new List<int>();
+        foreach (var path in paths)
+        {
+            few.Add(await Queries(path));
+        }
+
+        for (var i = 0; i < 10; i++)
+        {
+            await Add($"more-{i}");
+        }
+
+        for (var i = 0; i < paths.Length; i++)
+        {
+            (await Queries(paths[i])).ShouldBe(few[i], paths[i]);
+            few[i].ShouldBeLessThanOrEqualTo(10, paths[i]);
+        }
+    }
+
+    [Fact]
+    public async Task ProductOfAnotherShop_IsNotFound()
+    {
+        await AddProduct(await AddCategory("Curtain"), "Velvet");
+        var (other, _) = await AddTenant(Vertical.Shop);
+
+        (await site.Client.GetAsync($"{other}/shop/p/velvet", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await site.Client.GetAsync($"{other}/shop/c/curtain", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await site.Client.GetStringAsync($"{other}/shop", Ct)).ShouldNotContain("Velvet");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PUB-03")]
+    public async Task RoutesOfAnotherVertical_AreAsMissingAsAnyUnknownPath()
+    {
+        var (bakery, _) = await AddTenant(Vertical.Bakery);
+        async Task<(HttpStatusCode, string)> Get(string path)
+        {
+            var response = await site.Client.GetAsync(bakery + path, Ct);
+            return (response.StatusCode, await response.Content.ReadAsStringAsync(Ct));
+        }
+
+        var unknown = await Get("/no-such-page");
+        unknown.Item1.ShouldBe(HttpStatusCode.NotFound);
+        foreach (var path in new[] { "/shop", "/SHOP", "/shop/c/a", "/shop/p/a" })
+        {
+            (await Get(path)).ShouldBe(unknown, path);
+        }
+
+        var home = await Get("/");
+        home.Item1.ShouldBe(HttpStatusCode.OK);
+        home.Item2.ShouldNotContain("href=\"/shop\"");
+        (await Html("/")).ShouldContain("href=\"/shop\"");
+    }
+
+    private static string Chosen(string html) =>
+        Regex.Match(html, "aria-current=\"true\"[^>]*>(.*?)</a>", RegexOptions.Singleline).Groups[1].Value is var link
+            ? Regex.Replace(link, "<svg.*?</svg>|<span.*?</span>", string.Empty, RegexOptions.Singleline).Trim()
+            : string.Empty;
+
+    private Task<string> Html(string path) => site.Client.GetStringAsync(_address + path, Ct);
+
+    private async Task<HttpStatusCode> Status(string path) => (await site.Client.GetAsync(_address + path, Ct)).StatusCode;
+
+    private async Task<int> Queries(string path)
+    {
+        // The first request may fill caches.
+        await Html(path);
+        var before = site.Commands.Count;
+        await Html(path);
+        return site.Commands.Count - before;
+    }
+
+    private async Task<(string Address, Guid Id)> AddTenant(Vertical vertical)
+    {
+        var slug = $"site{Interlocked.Increment(ref _tenants)}";
+        await using var scope = site.App.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
+        using var _ = scope.ServiceProvider.GetRequiredService<IPlatformOperationScope>().Begin();
+        var tenant = Tenant.Create("Test shop", slug, vertical).Value;
+        db.AddRange(tenant, TenantDomain.ForPlatform(tenant, "orak.localhost"));
+        await db.SaveChangesAsync(Ct);
+        return ($"http://{slug}.orak.localhost", tenant.Id);
+    }
+
+    private async Task<T> InTenant<T>(Func<IServiceProvider, Task<Result<T>>> action)
+    {
+        await using var scope = site.App.Services.CreateAsyncScope();
+        using var _ = scope.ServiceProvider.GetRequiredService<ITenantContext>().BeginScope(_tenant);
+        var result = await action(scope.ServiceProvider);
+        result.Error.ShouldBeNull();
+        return result.Value;
+    }
+
+    private Task<Guid> AddCategory(string name, PublishStatus status = PublishStatus.Published) =>
+        InTenant(s => s.GetRequiredService<ShopCategoryService>()
+            .SaveAsync(null, new ShopCategoryInput { Name = name, Status = status }, Ct));
+
+    private Task<Guid> AddProduct(Guid category, string name, Action<ShopProductInput>? change = null)
+    {
+        var input = new ShopProductInput
+        {
+            Name = name,
+            CategoryId = category,
+            PriceToman = "185000",
+            Status = PublishStatus.Published,
+            Variants = [new() { Stock = "10" }],
+        };
+        change?.Invoke(input);
+        return InTenant(s => s.GetRequiredService<ShopProductService>().SaveAsync(null, input, Ct));
+    }
+
+    private Task<Guid> AddImage() => InTenant(s => s.GetRequiredService<IMediaService>()
+        .UploadAsync("a.png", new MemoryStream(TestImages.Png(1000, 700)), Ct));
+
+    private Task<SiteSettingsInput> SaveSettings() => InTenant(s => s.GetRequiredService<SiteSettingsService>()
+        .SaveAsync(
+            new SiteSettingsInput
+            {
+                BusinessName = "Test shop",
+                Mobile = "09121234567",
+                SocialLinks = { [SocialNetwork.WhatsApp] = "09121234567" },
+            },
+            Ct));
+
+    [GeneratedRegex("href=\"(?<href>/shop/p/[^\"]+color=[0-9a-f]{32})\"")]
+    private static partial Regex ColorLink();
+
+    [GeneratedRegex("class=\"card\">\\s*<a href=\"(?<href>[^\"]+)\"")]
+    private static partial Regex Card();
+
+    /// <summary>The public app over one database, with a user who may also enter the catalogue.</summary>
+    public sealed class Site(SqlServerFixture sql) : IAsyncLifetime
+    {
+        public WebApplicationFactory<PublicHost> App { get; private set; } = null!;
+
+        public HttpClient Client { get; private set; } = null!;
+
+        internal CommandCounter Commands { get; } = new();
+
+        public async ValueTask InitializeAsync()
+        {
+            App = WebHosts.Host<PublicHost>(
+                sql.ConnectionString(SqlServerFixture.UniqueName("shopsite")),
+                configure: builder => builder.ConfigureTestServices(services =>
+                {
+                    services.AddSingleton<ICurrentUser>(
+                        new TestUser { UserId = Guid.CreateVersion7(), Role = Roles.TenantOwner });
+                    services.ConfigureDbContext<OrakDbContext>(options => options.AddInterceptors(Commands));
+                }));
+            Client = App.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            await using var scope = App.Services.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<OrakDbContext>().Database.MigrateAsync();
+        }
+
+        public async ValueTask DisposeAsync() => await App.DisposeAsync();
+    }
+
+    internal sealed class CommandCounter : DbCommandInterceptor
+    {
+        private int _count;
+
+        public int Count => _count;
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command,
+            CommandEventData eventData,
+            InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default)
+        {
+            Interlocked.Increment(ref _count);
+            return ValueTask.FromResult(result);
+        }
+    }
+}

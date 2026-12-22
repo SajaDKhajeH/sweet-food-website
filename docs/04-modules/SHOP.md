@@ -28,6 +28,8 @@
 | `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
 | `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment` | `noindex` |
 
+As built (F-SHP-03): lists take `?sort=price` or `?sort=price-desc` and `?page=n`; a page that does not exist is 404. A category is ordered by the products' `SortOrder`, `/shop` by newest. A colour is a link, `/shop/p/{slug}?color={variant id}`, that puts its picture first and says whether it is sold out. "Sold out" means that less than `MinQuantity` is left. A home page without products still says "coming soon".
+
 All pages work without JavaScript; the script only adds the live total, the colour switch and the cart count. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
 
 ## 3. Business rules

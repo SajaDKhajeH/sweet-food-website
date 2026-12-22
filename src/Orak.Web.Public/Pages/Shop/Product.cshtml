@@ -1,0 +1,125 @@
+@page "/shop/p/{slug}"
+@model ProductModel
+@{
+  var product = Model.Product;
+  var name = FaDigits.ToPersian(product.Name);
+  var unit = SaleUnitNames.For(L, product.SaleUnit);
+  new SeoModel(
+    FaDigits.ToPersian(product.SeoTitle ?? product.Name),
+    product.SeoDescription ?? product.ShortDescription).AddTo(ViewData);
+  var facts = new (string Name, string? Value)[]
+  {
+    (L["Public.Product.Width"], product.WidthCm is { } width ? L["Public.Product.Centimetres", FaDigits.ToPersian(width)].Value : null),
+    (L["Public.Product.Composition"], product.Composition),
+    (L["Public.Product.Usage"], product.UsageText),
+    (L["Public.Product.Care"], product.CareText),
+  }.Where(f => f.Value is not null).ToList();
+}
+
+<nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">
+  <ol>
+    <li><a href="@ShopAddress.All">@L["Public.Shop.Title"]</a></li>
+    <li><a href="@ShopAddress.Category(product.CategorySlug)">@FaDigits.ToPersian(product.CategoryName)</a></li>
+    <li aria-current="page">@name</li>
+  </ol>
+</nav>
+
+<article class="product">
+  @if (Model.Gallery.Count > 0)
+  {
+    @* Scrolls sideways; focusable, so that the keyboard can scroll it as well. *@
+    <ul class="gallery" tabindex="0" aria-label="@L["Public.Product.Gallery", name]">
+      @for (var i = 0; i < Model.Gallery.Count; i++)
+      {
+        <li><partial name="_Image" model="@(new ImageModel(Model.Gallery[i], name, "(min-width: 48rem) 33rem, 100vw", IsFirst: i == 0))" /></li>
+      }
+    </ul>
+  }
+  <div class="product__details">
+    <h1>@name</h1>
+    @if (product.ShortDescription is not null)
+    {
+      <p>@FaDigits.ToPersian(product.ShortDescription)</p>
+    }
+    <p class="product__price">@L["Shop.Price.PerUnit", PersianNumber.Format(product.PriceToman), unit]</p>
+    @if (product.Variants.Any(v => v.Name is not null))
+    {
+      <div>
+        <h2 id="colors">@L["Public.Product.Colors"]</h2>
+        <ul class="choices" aria-labelledby="colors">
+          @foreach (var color in product.Variants)
+          {
+            <li>
+              <a href="@ShopAddress.Color(product.Slug, color.Id)" aria-current="@(color == Model.Color ? "true" : null)" rel="nofollow">
+                @if (color.Hex is not null)
+                {
+                  @* The CSP forbids a style attribute; fill is an attribute of the drawing. *@
+                  <svg class="swatch" viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="@color.Hex" /></svg>
+                }
+                @FaDigits.ToPersian(color.Name)
+                @if (!color.IsAvailable)
+                {
+                  <span class="sold-out">@L["Shop.Stock.SoldOut"]</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+    @if (Model.Color is { IsAvailable: true })
+    {
+      <p>
+        <strong>@L["Public.Product.Available"]</strong>
+        @L["Public.Product.Quantity", PersianNumber.Format(product.MinQuantity), PersianNumber.Format(product.QuantityStep), unit]
+      </p>
+    }
+    else
+    {
+      <p class="sold-out">@L["Shop.Stock.SoldOut"]</p>
+    }
+    @if (Model.Phone is not null || Model.Messengers.Count > 0)
+    {
+      <div>
+        <p>@L["Public.Product.HowToOrder"]</p>
+        <div class="product__contact">
+          @if (Model.Phone is { } phone)
+          {
+            <a class="button" href="tel:@phone">@L["Public.Product.Call"] <bdi dir="ltr">@FaDigits.ToPersian(phone)</bdi></a>
+          }
+          @foreach (var messenger in Model.Messengers)
+          {
+            <a class="button button--quiet" href="@messenger.Url" rel="noopener">@L["Public.Product.Message", SocialNetworkNames.For(L, messenger.Network)]</a>
+          }
+        </div>
+      </div>
+    }
+    @if (facts.Count > 0)
+    {
+      <dl class="facts">
+        @foreach (var (term, value) in facts)
+        {
+          <div>
+            <dt>@term</dt>
+            <dd>@FaDigits.ToPersian(value)</dd>
+          </div>
+        }
+      </dl>
+    }
+  </div>
+</article>
+
+@if (product.DescriptionHtml is not null)
+{
+  <section>
+    <h2>@L["Public.Product.Description"]</h2>
+    <div class="rich-text">@SafeHtml.From(product.DescriptionHtml)</div>
+  </section>
+}
+@if (product.Related.Count > 0)
+{
+  <section>
+    <h2>@L["Public.Product.Related"]</h2>
+    <partial name="_ProductCards" model="product.Related" />
+  </section>
+}

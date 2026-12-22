@@ -1,0 +1,17 @@
+@model IReadOnlyList<ShopCategoryCard>
+<ul class="cards">
+  @foreach (var category in Model)
+  {
+    <li class="card">
+      <a href="@ShopAddress.Category(category.Slug)">
+        <span class="card__image">
+          @if (category.Image is { } image)
+          {
+            <partial name="_Image" model="@(new ImageModel(image, string.Empty, "(min-width: 48rem) 17rem, 50vw"))" />
+          }
+        </span>
+        <span class="card__name">@FaDigits.ToPersian(category.Name)</span>
+      </a>
+    </li>
+  }
+</ul>

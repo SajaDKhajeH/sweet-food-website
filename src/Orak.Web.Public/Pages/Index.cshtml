@@ -1,7 +1,15 @@
 @page
+@model IndexModel
 @{
-  ViewData["Title"] = L["Public.Home.Title"].Value;
+  new SeoModel(Model.Shop is null ? L["Public.Home.Title"].Value : null).AddTo(ViewData);
 }
 
-<h1>@L["Public.Home.Title"]</h1>
-<p>@L["Public.Home.Intro"]</p>
+@if (Model.Shop is { } shop)
+{
+  <partial name="_ShopHome" model="shop" />
+}
+else
+{
+  <h1>@L["Public.Home.Title"]</h1>
+  <p>@L["Public.Home.Intro"]</p>
+}

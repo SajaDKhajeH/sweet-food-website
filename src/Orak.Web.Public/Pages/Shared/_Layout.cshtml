@@ -1,7 +1,11 @@
+@using Orak.SharedKernel.Tenancy
 @inject ISiteProfileReader Sites
+@inject ITenantContext TenantContext
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
   var siteName = site.BusinessName;
+  var seo = SeoModel.From(ViewData);
+  var isShop = TenantContext.Tenant?.Vertical == Vertical.Shop;
   var tenantStylesheet = TenantStylesheet.AddressFor(site);
 }
 <!DOCTYPE html>
@@ -9,7 +13,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>@ViewData["Title"] | @siteName</title>
+  <title>@(seo.Title is null ? siteName : $"{seo.Title} | {siteName}")</title>
+  @if (seo.Description is not null)
+  {
+    <meta name="description" content="@seo.Description">
+  }
   <link rel="preload" href="/fonts/Vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
   <link rel="stylesheet" href="~/themes/orak-base/theme.css" asp-append-version="true">
@@ -32,6 +40,12 @@
           @siteName
         }
       </a>
+      @if (isShop)
+      {
+        <nav aria-label="@L["Public.Layout.MainMenu"]">
+          <a class="site-header__link" href="@ShopAddress.All">@L["Public.Shop.Title"]</a>
+        </nav>
+      }
     </div>
   </header>
   <main id="content" class="container">

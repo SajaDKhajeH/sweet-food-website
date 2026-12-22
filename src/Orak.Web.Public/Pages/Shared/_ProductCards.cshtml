@@ -1,0 +1,22 @@
+@model IReadOnlyList<ShopProductCard>
+<ul class="cards">
+  @foreach (var product in Model)
+  {
+    <li class="card">
+      <a href="@ShopAddress.Product(product.Slug)">
+        <span class="card__image">
+          @if (product.Image is { } image)
+          {
+            <partial name="_Image" model="@(new ImageModel(image, string.Empty, "(min-width: 48rem) 17rem, 50vw"))" />
+          }
+        </span>
+        <span class="card__name">@FaDigits.ToPersian(product.Name)</span>
+        <span>@L["Shop.Price.PerUnit", PersianNumber.Format(product.PriceToman), SaleUnitNames.For(L, product.SaleUnit)]</span>
+        @if (!product.IsAvailable)
+        {
+          <span class="sold-out">@L["Shop.Stock.SoldOut"]</span>
+        }
+      </a>
+    </li>
+  }
+</ul>

@@ -3,16 +3,19 @@ using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.Extensions.Localization;
 using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Verticals;
 using Orak.Web.Common;
 
 namespace Orak.Web.Public;
 
 /// <summary>
 /// Sets the tenant context of a request from its host, the only tenant input of the public app (ADR-0003). A host
-/// that leads to no tenant gets a generic 404 before anything else runs.
+/// that leads to no tenant gets a generic 404 before anything else runs. A route of another vertical is as missing as any
+/// unknown path (ADR-0006).
 /// </summary>
 internal sealed class TenantResolutionMiddleware(
     RequestDelegate next,
+    IVerticalCatalog verticals,
     IStringLocalizer<SharedResource> localizer,
     HtmlEncoder encoder)
 {
@@ -38,6 +41,12 @@ internal sealed class TenantResolutionMiddleware(
         }
 
         tenantContext.Set(tenant);
+        if (!verticals.Get(tenant.Vertical).AllowsPublicPath(context.Request.Path.Value ?? string.Empty))
+        {
+            // Without its endpoint the request ends where one for an unknown path does.
+            context.SetEndpoint(null);
+        }
+
         await next(context);
     }
 

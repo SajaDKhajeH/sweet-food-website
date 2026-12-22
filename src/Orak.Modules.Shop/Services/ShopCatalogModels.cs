@@ -1,0 +1,91 @@
+using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Domain;
+
+namespace Orak.Modules.Shop.Services;
+
+/// <summary>A category as a link of the site.</summary>
+public sealed record ShopCategoryCard(string Name, string Slug, MediaImage? Image);
+
+/// <summary>A product as a link of the site.</summary>
+/// <param name="Name">Its name.</param>
+/// <param name="Slug">Its address.</param>
+/// <param name="PriceToman">For one unit.</param>
+/// <param name="SaleUnit">The unit of the price.</param>
+/// <param name="IsAvailable">Whether some colour has enough stock for the smallest quantity.</param>
+/// <param name="Image">The cover.</param>
+public sealed record ShopProductCard(
+    string Name, string Slug, decimal PriceToman, SaleUnit SaleUnit, bool IsAvailable, MediaImage? Image);
+
+/// <summary>One page of products, with the number of products on all pages.</summary>
+public sealed record ShopProductCards(IReadOnlyList<ShopProductCard> Items, int TotalCount);
+
+/// <param name="DescriptionHtml">Sanitized.</param>
+public sealed record ShopCategoryDetails(
+    Guid Id, string Name, string Slug, string? DescriptionHtml, string? SeoTitle, string? SeoDescription);
+
+/// <param name="Name">Its name.</param>
+/// <param name="Slug">Its address.</param>
+/// <param name="CategoryName">The name of its category.</param>
+/// <param name="CategorySlug">The address of its category.</param>
+/// <param name="ShortDescription">Plain text.</param>
+/// <param name="DescriptionHtml">Sanitized.</param>
+/// <param name="SaleUnit">The unit of the price and the quantities.</param>
+/// <param name="PriceToman">For one unit.</param>
+/// <param name="MinQuantity">The smallest quantity a buyer can take.</param>
+/// <param name="QuantityStep">What a larger quantity grows by.</param>
+/// <param name="WidthCm">Of the fabric.</param>
+/// <param name="Composition">What it is made of.</param>
+/// <param name="UsageText">What it is for.</param>
+/// <param name="CareText">How to wash it.</param>
+/// <param name="SeoTitle">For search engines.</param>
+/// <param name="SeoDescription">For search engines.</param>
+/// <param name="Images">The cover first.</param>
+/// <param name="Variants">Those a visitor may choose; may be empty.</param>
+/// <param name="Related">Other products of the category.</param>
+public sealed record ShopProductDetails(
+    string Name,
+    string Slug,
+    string CategoryName,
+    string CategorySlug,
+    string? ShortDescription,
+    string? DescriptionHtml,
+    SaleUnit SaleUnit,
+    decimal PriceToman,
+    decimal MinQuantity,
+    decimal QuantityStep,
+    int? WidthCm,
+    string? Composition,
+    string? UsageText,
+    string? CareText,
+    string? SeoTitle,
+    string? SeoDescription,
+    IReadOnlyList<MediaImage> Images,
+    IReadOnlyList<ShopProductColor> Variants,
+    IReadOnlyList<ShopProductCard> Related);
+
+/// <param name="Id">The variant.</param>
+/// <param name="Name">Null for the single variant of a product without colours.</param>
+/// <param name="Hex">As "#rrggbb".</param>
+/// <param name="IsAvailable">Whether there is enough stock for the smallest quantity.</param>
+/// <param name="Image">Of the product in this colour.</param>
+public sealed record ShopProductColor(Guid Id, string? Name, string? Hex, bool IsAvailable, MediaImage? Image);
+
+/// <summary>The home page of a shop.</summary>
+public sealed record ShopHome(
+    string? HeroTitle,
+    string? HeroText,
+    MediaImage? HeroImage,
+    IReadOnlyList<ShopCategoryCard> Categories,
+    IReadOnlyList<ShopProductCard> Featured,
+    IReadOnlyList<ShopProductCard> Newest);
+
+public enum ShopProductSort
+{
+    Newest,
+
+    /// <summary>As the staff arranged them; within a category only.</summary>
+    Arranged,
+
+    PriceAscending,
+    PriceDescending,
+}

@@ -1,0 +1,42 @@
+using Orak.Modules.Shop.Services;
+
+namespace Orak.Web.Public;
+
+/// <summary>The addresses of SHOP.md §2, encoded.</summary>
+internal static class ShopAddress
+{
+    public const string All = "/shop";
+
+    public static string Category(string slug) => $"{All}/c/{Uri.EscapeDataString(slug)}";
+
+    public static string Product(string slug) => $"{All}/p/{Uri.EscapeDataString(slug)}";
+
+    public static string Color(string slug, Guid variant) => $"{Product(slug)}?color={variant:N}";
+
+    /// <param name="path">The address of a list.</param>
+    /// <param name="sort">Null for the order the list has by itself.</param>
+    /// <param name="page">Counted from 1.</param>
+    public static string List(string path, ShopProductSort? sort, int page)
+    {
+        var query = string.Join('&', new[]
+        {
+            Name(sort) is { } name ? $"sort={name}" : null,
+            page > 1 ? FormattableString.Invariant($"page={page}") : null,
+        }.OfType<string>());
+        return query.Length == 0 ? path : $"{path}?{query}";
+    }
+
+    public static ShopProductSort? Sort(string? name) => name switch
+    {
+        "price" => ShopProductSort.PriceAscending,
+        "price-desc" => ShopProductSort.PriceDescending,
+        _ => null,
+    };
+
+    private static string? Name(ShopProductSort? sort) => sort switch
+    {
+        ShopProductSort.PriceAscending => "price",
+        ShopProductSort.PriceDescending => "price-desc",
+        _ => null,
+    };
+}

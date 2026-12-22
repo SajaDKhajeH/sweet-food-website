@@ -1,0 +1,18 @@
+@page "/shop"
+@model Orak.Web.Public.Pages.Shop.IndexModel
+@{
+  var title = L["Public.Shop.Title"].Value;
+  new SeoModel(Model.List.Page > 1 ? L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)] : title).AddTo(ViewData);
+}
+
+<h1>@title</h1>
+@if (Model.Categories.Count > 0)
+{
+  <nav class="choices" aria-label="@L["Public.Shop.Categories"]">
+    @foreach (var category in Model.Categories)
+    {
+      <a href="@ShopAddress.Category(category.Slug)">@FaDigits.ToPersian(category.Name)</a>
+    }
+  </nav>
+}
+<partial name="_ProductList" model="Model.List" />

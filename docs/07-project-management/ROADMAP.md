@@ -89,7 +89,7 @@ Phase 1, as of 2026-12-14:
 |---|---|---|
 | F-IDN-01 Identity setup, roles, seeding CLI | Implemented | SuperAdmin creation is audited; other user and role changes are audited by their own features |
 | F-PLT-01 Tenant, Plan, Subscription entities & `AuditLog` | Implemented | Deny UPDATE/DELETE on `AuditLogs` to the app login through a database role at deployment |
-| F-PLT-08 Vertical catalogue & template contract | Implemented | No route, block or menu asks the catalogue yet: public routes do with F-PUB-03, blocks with F-CNT-02, CMS screens with each module's first screen. `orak-chef` is added with F-CKT-09, `Shop` came with F-PLT-03 |
+| F-PLT-08 Vertical catalogue & template contract | Implemented | Blocks do not ask the catalogue yet: they do with F-CNT-02. `orak-chef` is added with F-CKT-09, `Shop` came with F-PLT-03 |
 | F-IDN-02 Login/logout (CMS) | Implemented | `__Host-` cookie over `http://localhost` checked in headless Edge only |
 | F-IDN-03 Lockout & login rate limit | Implemented | No unlock tool; a lock does not end open sessions. Set `TrustedProxies` at deployment (DEPLOYMENT §3). `ForwardedHeaders`, done here for both apps, covers that part of F-PUB-06 |
 | F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); the change page has not been checked in a real browser (RTL at 360 px and desktop) |
@@ -101,14 +101,16 @@ Phase 1, as of 2026-12-14:
 | F-MED-01 `IFileStorage` & local disk | Implemented | Checked on Linux only |
 | F-MED-02 Upload pipeline & variants | Implemented | Variants are made during the upload, not by a worker (ADR-0016). `og` and icon variants come with F-SEO-01 and F-PWA-02. Checked on Linux only |
 | F-MED-05 Public media endpoint | Implemented | Also in the CMS, for signed-in staff. The rate limit of `/media/*` comes with F-PUB-06 |
-| F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category form (F-SHP-01); `SafeHtml` for showing the text on the site comes with F-SHP-03. No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
+| F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category form (F-SHP-01); No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
 | F-SHP-01 Shop module & categories | Implemented | `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. A changed slug makes no redirect, because `Redirect` does not exist yet; the form warns. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
 | F-SHP-02 Products, colours, stock and images | Implemented | "Archive instead of delete once ordered" comes with orders (F-SHP-06), which also has to keep a colour that was ordered. No bulk archive and no warning about unsaved changes. A changed slug makes no redirect yet (F-SHP-13). Checked in headless Chromium only |
+| F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path; it is still the empty one until F-PUB-05. `SeoModel` has title and description; the rest comes with F-SEO-01 |
+| F-SHP-03 Public catalogue | Implemented | Catalogue mode is the only mode until F-SHP-05: every product page shows call and messenger buttons, and no quantity field or live total (F-SHP-04). The hero shows the business name until its form exists (F-SHP-05). No output cache (F-PUB-04). `rel=canonical` for the `sort` and `color` addresses comes with F-SEO-01. Checked in headless Chromium only, with JavaScript off |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Step S1 of the Shop pilot is complete. Step S2 is under way: F-MED-01, F-MED-02, F-MED-05, F-CNT-06, F-SHP-01 and F-SHP-02 are done, next is F-PUB-03.
+Steps S1 and S2 of the Shop pilot are complete. Next is step S3, starting with F-SHP-12.
 
 ## Sequencing rationale
 

@@ -15,6 +15,7 @@ public static class ShopModuleRegistration
         services.AddScoped<IVerticalTemplate, ShopVerticalTemplate>();
         services.AddScoped<ShopCategoryService>();
         services.AddScoped<ShopProductService>();
+        services.AddScoped<ShopCatalogReader>();
         return services;
     }
 }

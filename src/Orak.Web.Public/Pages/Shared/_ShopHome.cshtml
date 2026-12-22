@@ -1,0 +1,39 @@
+@model ShopHome
+@inject ISiteProfileReader Sites
+@{
+  var site = await Sites.GetAsync(Context.RequestAborted);
+}
+
+<section class="hero">
+  <div>
+    <h1>@FaDigits.ToPersian(Model.HeroTitle ?? site.BusinessName)</h1>
+    @if ((Model.HeroText ?? site.Tagline) is { } text)
+    {
+      <p>@FaDigits.ToPersian(text)</p>
+    }
+    <a class="button" href="@ShopAddress.All">@L["Public.Shop.SeeAll"]</a>
+  </div>
+  @if (Model.HeroImage is { } image)
+  {
+    <partial name="_Image" model="@(new ImageModel(image, string.Empty, "(min-width: 48rem) 50vw, 100vw", IsFirst: true))" />
+  }
+</section>
+
+@if (Model.Categories.Count > 0)
+{
+  <section>
+    <h2>@L["Public.Shop.Categories"]</h2>
+    <partial name="_CategoryCards" model="Model.Categories" />
+  </section>
+}
+@if (Model.Featured.Count > 0)
+{
+  <section>
+    <h2>@L["Public.Shop.Featured"]</h2>
+    <partial name="_ProductCards" model="Model.Featured" />
+  </section>
+}
+<section>
+  <h2>@L["Public.Shop.Newest"]</h2>
+  <partial name="_ProductCards" model="Model.Newest" />
+</section>

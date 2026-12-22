@@ -247,4 +247,35 @@
   <data name="Cms.Product.SortOrderHelp" xml:space="preserve"><value>عدد کمتر زودتر دیده می‌شود. با عدد برابر، محصول جدیدتر زودتر می‌آید.</value></data>
   <data name="Cms.Product.DeleteTitle" xml:space="preserve"><value>حذف محصول</value></data>
   <data name="Cms.Product.DeleteQuestion" xml:space="preserve"><value>محصول «{0}» با همه رنگ‌ها و موجودی‌هایش حذف شود؟ این کار برگشت ندارد.</value></data>
+  <data name="Public.Layout.MainMenu" xml:space="preserve"><value>منوی اصلی</value></data>
+  <data name="Public.Shop.Title" xml:space="preserve"><value>فروشگاه</value></data>
+  <data name="Public.Shop.TitleOfPage" xml:space="preserve"><value>{0}، صفحه {1}</value></data>
+  <data name="Public.Shop.SeeAll" xml:space="preserve"><value>دیدن همه محصولات</value></data>
+  <data name="Public.Shop.Categories" xml:space="preserve"><value>دسته‌بندی‌ها</value></data>
+  <data name="Public.Shop.Featured" xml:space="preserve"><value>محصولات برگزیده</value></data>
+  <data name="Public.Shop.Newest" xml:space="preserve"><value>تازه‌ترین محصولات</value></data>
+  <data name="Public.Shop.Empty" xml:space="preserve"><value>هنوز محصولی در این بخش نیست.</value></data>
+  <data name="Public.Shop.Sort" xml:space="preserve"><value>ترتیب نمایش</value></data>
+  <data name="Public.Shop.SortDefault" xml:space="preserve"><value>پیش‌فرض</value></data>
+  <data name="Public.Shop.SortCheapest" xml:space="preserve"><value>ارزان‌ترین</value></data>
+  <data name="Public.Shop.SortDearest" xml:space="preserve"><value>گران‌ترین</value></data>
+  <data name="Public.Shop.Pages" xml:space="preserve"><value>صفحه‌ها</value></data>
+  <data name="Public.Shop.PageOf" xml:space="preserve"><value>صفحه {0} از {1}</value></data>
+  <data name="Public.Shop.PreviousPage" xml:space="preserve"><value>صفحه قبل</value></data>
+  <data name="Public.Shop.NextPage" xml:space="preserve"><value>صفحه بعد</value></data>
+  <data name="Public.Shop.Breadcrumb" xml:space="preserve"><value>مسیر صفحه</value></data>
+  <data name="Public.Product.Gallery" xml:space="preserve"><value>عکس‌های {0}</value></data>
+  <data name="Public.Product.Colors" xml:space="preserve"><value>رنگ‌ها</value></data>
+  <data name="Public.Product.Available" xml:space="preserve"><value>موجود.</value></data>
+  <data name="Public.Product.Quantity" xml:space="preserve"><value>حداقل خرید {0} {2}، سپس هر بار {1} {2} بیشتر.</value></data>
+  <data name="Public.Product.HowToOrder" xml:space="preserve"><value>برای سفارش تماس بگیرید یا پیام بدهید.</value></data>
+  <data name="Public.Product.Call" xml:space="preserve"><value>تماس</value></data>
+  <data name="Public.Product.Message" xml:space="preserve"><value>پیام در {0}</value></data>
+  <data name="Public.Product.Width" xml:space="preserve"><value>عرض</value></data>
+  <data name="Public.Product.Centimetres" xml:space="preserve"><value>{0} سانتی‌متر</value></data>
+  <data name="Public.Product.Composition" xml:space="preserve"><value>جنس</value></data>
+  <data name="Public.Product.Usage" xml:space="preserve"><value>کاربرد</value></data>
+  <data name="Public.Product.Care" xml:space="preserve"><value>شستشو و نگهداری</value></data>
+  <data name="Public.Product.Description" xml:space="preserve"><value>توضیحات</value></data>
+  <data name="Public.Product.Related" xml:space="preserve"><value>محصولات مشابه</value></data>
 </root>

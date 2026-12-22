@@ -1,0 +1,24 @@
+@page "/shop/c/{slug}"
+@model CategoryModel
+@{
+  var category = Model.Category;
+  var name = FaDigits.ToPersian(category.Name);
+  var title = FaDigits.ToPersian(category.SeoTitle ?? category.Name);
+  var isFirstPage = Model.List.Page == 1;
+  new SeoModel(
+    isFirstPage ? title : L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)],
+    isFirstPage ? category.SeoDescription : null).AddTo(ViewData);
+}
+
+<nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">
+  <ol>
+    <li><a href="@ShopAddress.All">@L["Public.Shop.Title"]</a></li>
+    <li aria-current="page">@name</li>
+  </ol>
+</nav>
+<h1>@name</h1>
+<partial name="_ProductList" model="Model.List" />
+@if (isFirstPage && category.DescriptionHtml is not null)
+{
+  <div class="rich-text">@SafeHtml.From(category.DescriptionHtml)</div>
+}
