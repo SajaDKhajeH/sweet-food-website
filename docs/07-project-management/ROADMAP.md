@@ -16,7 +16,7 @@ It is tight. The list has 40 items. 14 features are implemented so far. Six of t
 
 | Step | Target | Features (in order) | Result |
 |---|---|---|---|
-| **S1** Site skeleton | 28 Dec (7 Dey) | F-IDN-06 · F-PLT-08 · F-DOM-01 · F-PUB-01ˢ · F-DOM-02 · F-CNT-01ˢ · F-PLT-03ˢ · F-PLT-09 | A Shop tenant is created from the command line, its owner signs in, its empty site answers on its address |
+| **S1** Site skeleton | 28 Dec (7 Dey) | F-IDN-06 · F-PLT-08 · F-DOM-01ˢ · F-PUB-01ˢ · F-DOM-02 · F-CNT-01ˢ · F-PLT-03ˢ · F-PLT-09 | A Shop tenant is created from the command line, its owner signs in, its empty site answers on its address |
 | **S2** Catalogue | 3 Jan (13 Dey) | F-MED-01 · F-MED-02 · F-MED-05 · F-CNT-06 · F-SHP-01 · F-SHP-02 · F-PUB-03 · F-SHP-03 | The customer enters fabrics with photos and sees them on the site |
 | **S3** Live as a catalogue | 7 Jan (17 Dey) | F-SHP-12 · F-PUB-05 · F-SEO-01ˢ · F-SEO-05ˢ · F-DOM-04ˢ · F-OPS-01ˢ · F-OPS-02 | The shop is on its own domain without online payment, which is what e-Namad and the gateway can review |
 | **S4** Orders and payment | 14 Jan (24 Dey) | F-SHP-04 · F-SHP-05 · F-PUB-06 · F-SHP-06 · F-SHP-07 · F-SHP-08 · F-SHP-11 · F-SHP-09 | A test order is paid in the gateway sandbox and handled in the CMS |
@@ -25,6 +25,7 @@ It is tight. The list has 40 items. 14 features are implemented so far. Six of t
 ˢ = a smaller first slice for the pilot; the rest of the feature stays in its phase. Where a `Dep` in FEATURES.md names a deferred feature, this table wins:
 - F-PUB-01, F-CNT-01, F-PLT-03: `orak-base` theme with logo and colours only; settings without the media library (the logo upload is added with F-MED-02); no menus or block pages in provisioning; the `Trial` plan row is seeded, limits are not enforced.
 - F-SEO-01, F-SEO-05, F-DOM-04: for the shop's own pages and the domain set by the CLI, without F-PUB-02 and F-DOM-03.
+- F-DOM-01: without the cross-app cache invalidation, which comes with F-PUB-04; the cache times (60 s and 15 s) apply until then.
 - F-FRM-06: the `OutboxMessage` table and its worker, for SMS; no form submissions. The signed form token of F-FRM-02 is built with F-SHP-06.
 - F-OPS-01: build artifact, migration bundle and a documented manual deployment. F-OPS-03: uptime probe, error and backup alerts. F-OPS-05: the SECURITY §11 items that apply to the pilot.
 
@@ -78,7 +79,7 @@ Phase 0, as of 2026-12-12:
 | F-FND-05 Isolation & architecture tests | Implemented | Real tenant-owned entities and HTTP-level IDOR tests arrive with features |
 | F-FND-06 Blazor circuit spike | **Not done** | Needs a manual test from Iranian networks; required before editor UI (Phase 5) |
 | F-FND-07 Localization, RTL, Jalali | Implemented | RTL screenshot checks come with E2E |
-| F-FND-08 Logging, health, error pages | Implemented | CMS request logs carry `TenantId` (tested with F-IDN-05); the public app follows with host resolution |
+| F-FND-08 Logging, health, error pages | Implemented | CMS request logs carry `TenantId` (tested with F-IDN-05); the public app's carry it since F-DOM-01 (not tested separately) |
 | F-FND-09 Options validation | Implemented | – |
 | F-FND-10 SMS abstraction | Contract and fake sender | Real adapter **BLOCKED(Q-10)** |
 
@@ -94,8 +95,9 @@ Phase 1, as of 2026-12-14:
 | F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); the change page has not been checked in a real browser (RTL at 360 px and desktop) |
 | F-IDN-05 Tenant context from claims & session checks | Implemented | Blocking the login of a suspended tenant is F-PLT-05. The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
 | F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
+| F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. An unknown host gets no tenant context but still sees the placeholder page: the 404 is F-PUB-01. Nothing creates domains yet (F-PLT-03) |
 
-Next is F-PLT-08 (Shop pilot, step S1).
+Next is F-PUB-01 (Shop pilot, step S1).
 
 ## Sequencing rationale
 

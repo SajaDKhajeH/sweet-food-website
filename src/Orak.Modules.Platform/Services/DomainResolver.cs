@@ -1,0 +1,34 @@
+using Microsoft.EntityFrameworkCore;
+using Orak.Modules.Platform.Domain;
+using Orak.Persistence;
+using Orak.SharedKernel.Tenancy;
+
+namespace Orak.Modules.Platform.Services;
+
+internal sealed class DomainResolver(OrakDbContext db, DomainCache cache) : IDomainResolver
+{
+    public async Task<TenantInfo?> ResolveAsync(string? host, CancellationToken ct)
+    {
+        if (HostName.Normalize(host) is not { } hostname)
+        {
+            return null;
+        }
+
+        if (cache.TryGet(hostname, out var cached))
+        {
+            return cached;
+        }
+
+        var tenant = await (
+            from domain in db.Set<TenantDomain>().AsNoTracking()
+            join owner in db.Set<Tenant>() on domain.TenantId equals owner.Id
+            where domain.Hostname == hostname
+                && domain.Status == DomainStatus.Active
+                && owner.Status != TenantStatus.Archived
+            select new TenantInfo(owner.Id, owner.Slug, owner.Vertical, owner.Status, null))
+            .SingleOrDefaultAsync(ct);
+
+        cache.Set(hostname, tenant);
+        return tenant;
+    }
+}

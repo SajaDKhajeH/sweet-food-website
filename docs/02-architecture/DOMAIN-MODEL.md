@@ -44,7 +44,7 @@
 Rules: `Name` contains at least one letter or digit. `Slug` is one DNS label (1–63 characters of `a-z`, `0-9` and `-`, no leading or trailing hyphen, not starting `xn--`); input is normalized (lower case, ASCII digits) but never transliterated or repaired. `Slug` not in reserved list ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)); only the `TenantStatus` transition `PendingSetup → Active` is defined so far, the others are to be decided with F-PLT-05; `Vertical` immutable ([ADR-0006](adr/ADR-0006-one-vertical-per-tenant.md)). Creating a tenant atomically creates: `TenantOwner` user, platform subdomain `TenantDomain`, `SiteSettings`, starter `Page`s/`Menu`s from the vertical template, and a `Subscription`.
 
 **TenantDomain [P]** — a hostname that resolves to a tenant.
-`TenantId`, `Hostname` (unique globally, normalized), `Kind`, `Status`, `IsPrimary`, `VerificationToken`, `VerifiedAt?`, `CertificateExpiresAt?`, `LastCheckAt?`, `FailureReason?`.
+`TenantId`, `Hostname` (unique globally, normalized), `Kind`, `Status`, `IsPrimary`, `VerificationToken?` (custom domains only), `VerifiedAt?`, `CertificateExpiresAt?`, `LastCheckAt?`, `FailureReason?`.
 Rules: exactly one `IsPrimary` Active domain per tenant; the platform subdomain exists from creation and cannot be deleted (may be non-primary once a custom domain is Active). Lifecycle: [DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md).
 
 **Plan [P]** — subscription tier. `Code`, `Name`, `IsActive`, `LimitsJson` (keys defined in [BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md); values TBD, Q-01). Pricing fields exist but values are TBD.
