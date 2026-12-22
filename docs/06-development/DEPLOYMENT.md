@@ -87,6 +87,24 @@ Running workers only in the CMS app (single instance, A-11) avoids double execut
 - **Restore rehearsal** into a scratch environment monthly and before launch; documented runbook with measured RTO (target ≤ 4 h). Restore verification: app boots, sample tenants render, media loads.
 - Per-tenant restore is not supported (Q-19) — manual procedure: restore to scratch, export tenant rows via script.
 
+**On the Windows host** `deploy/windows/backup.ps1` does the daily part: a full backup that SQL Server checks after writing it, the media files that are new, removal of backups older than 14 days, and a copy to a second place (`-SecondTarget`) kept for 30 days. If `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set for the account that runs it, a failure is sent there; a run that never starts sends nothing, so look at the folder now and then. It makes no differential or log backups yet, which means that up to a day of orders can be lost, and it does not encrypt the second copy: that place must be one only the operator can open. To run it every night, in an elevated PowerShell with the folders of the host:
+
+```powershell
+$action = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File D:\orak\backup.ps1 -Server localhost -Database OrakWeb -MediaRoot D:\orak\media -Target D:\orak-backup -SecondTarget E:\orak-backup'
+Register-ScheduledTask -TaskName 'ORAK backup' -Action $action -Trigger (New-ScheduledTaskTrigger -Daily -At 3:30am) -User 'SYSTEM' -RunLevel Highest
+```
+
+The account of the task needs the role `db_backupoperator` in the database and the server role `dbcreator` (SQL Server asks for it to check a backup), and the service account of SQL Server needs write access to the target folder. Run the task once by hand and look at its result.
+
+**Restore**, first into a database beside the live one (`RESTORE FILELISTONLY` shows the logical names for `MOVE`):
+
+```sql
+RESTORE DATABASE [OrakRestore] FROM DISK = N'D:\orak-backup\<file>.bak'
+WITH MOVE N'<data name>' TO N'D:\sql\OrakRestore.mdf', MOVE N'<log name>' TO N'D:\sql\OrakRestore.ldf', CHECKSUM;
+```
+
+Then start the apps of the test site with this database and with a copy of the `media` folder of the backup, and look at a shop, its pictures and its orders. The key ring is in the database, so signed links and the stored gateway code keep working.
+
 ## 7. Monitoring and alerting
 
 | Signal | Implementation | Alert |
