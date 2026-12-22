@@ -55,7 +55,7 @@ EOF
 then
   # Only the TLS offer and refusals: the rest of the dialogue has no place in a public log.
   echo "What the server answered:"
-  LFTP_DEBUG=4 run_lftp 2>&1 <<< "" | grep -E '^<--- +(AUTH|[45][0-9][0-9])' || echo "(it neither offered TLS nor refused anything)"
+  { LFTP_DEBUG=4 run_lftp 2>&1 <<< "" || true; } | grep -E '^<--- +(AUTH|[45][0-9][0-9])' || echo "(it neither offered TLS nor refused anything)"
   exit 1
 fi
 sleep "${OFFLINE_WAIT:-15}"
