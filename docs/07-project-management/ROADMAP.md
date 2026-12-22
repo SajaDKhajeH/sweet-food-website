@@ -111,11 +111,13 @@ Phase 1, as of 2026-12-14:
 | F-SEO-01 Head metadata | Implemented (Shop pilot slice) | Preview images use the `lg` size, no 1200×630 variant. No `CanonicalUrl` or `NoIndex` fields to edit |
 | F-SEO-05 Clean URLs | Implemented (Shop pilot slice) | HTTP to HTTPS is left to the web server; HSTS is sent on HTTPS |
 | F-DOM-04 Primary domain & redirects | Implemented (Shop pilot slice) | The primary domain is set with `set-domain`; owners cannot choose it yet. A change takes up to 60 s |
+| F-OPS-01 CI/CD pipeline | Partly (Shop pilot slice) | The test host is deployed from `stage` ([DEPLOYMENT §12](../06-development/DEPLOYMENT.md)), with a migration script instead of a bundle. Production waits for the hosting (Q-05) |
+| F-OPS-02 Backups & restore rehearsal | **BLOCKED(Q-05)** | The method and the offsite copy depend on what the host allows |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Steps S1 and S2 of the Shop pilot are complete. Step S3 is under way: F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05 and F-DOM-04 are done, next is F-OPS-01.
+Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 wait for the hosting (Q-05). Next is step S4, starting with F-SHP-04.
 
 ## Sequencing rationale
 
