@@ -33,7 +33,7 @@ dotnet restore OrakWebPlatform.sln
 sqlcmd -S "(localdb)\MSSQLLocalDB" -b -i deploy/sql/create-database.sql
 dotnet ef database update -p src/Orak.Persistence -s src/Orak.Web.Cms
 dotnet run --project src/Orak.Web.Cms      # http://localhost:5001 - start first: it creates the media root
-dotnet run --project src/Orak.Web.Public   # http://localhost:5000
+dotnet run --project src/Orak.Web.Public   # port 5000; answers 404 unless the host is an Active TenantDomain (e.g. {slug}.orak.localhost)
 ```
 
 ## Adding a tenant-owned entity

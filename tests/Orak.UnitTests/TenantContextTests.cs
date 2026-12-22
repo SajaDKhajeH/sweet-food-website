@@ -37,7 +37,7 @@ public sealed class TenantContextTests
     public void BeginScope_OtherTenantActive_Throws()
     {
         var context = new TenantContext();
-        context.Set(new TenantInfo(TenantA, "a", Vertical.Bakery, TenantStatus.Active, "orak-base"));
+        context.Set(new TenantInfo(TenantA, "a", "A", Vertical.Bakery, TenantStatus.Active, "orak-base"));
 
         Should.Throw<TenantIsolationException>(() => context.BeginScope(TenantB));
         context.TenantId.ShouldBe(TenantA);

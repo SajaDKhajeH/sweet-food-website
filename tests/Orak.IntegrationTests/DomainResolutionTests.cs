@@ -175,11 +175,11 @@ public sealed class DomainResolutionTests(PlatformEntitiesTests.Database databas
 
         (await TenantOf(app, hostA)).ShouldBe(a.Id.ToString());
         (await TenantOf(app, hostB)).ShouldBe(b.Id.ToString());
-        (await TenantOf(app, "unknown.example.ir")).ShouldBe("none");
+        (await TenantOf(app, "unknown.example.ir")).ShouldBeNull();
 
         // The sender is a trusted proxy here, and still cannot name another host.
         (await TenantOf(app, hostA, hostB)).ShouldBe(a.Id.ToString());
-        (await TenantOf(app, "unknown.example.ir", hostB)).ShouldBe("none");
+        (await TenantOf(app, "unknown.example.ir", hostB)).ShouldBeNull();
     }
 
     private static async Task MigrateAsync(WebApplicationFactory<PublicHost> app)
@@ -188,7 +188,9 @@ public sealed class DomainResolutionTests(PlatformEntitiesTests.Database databas
         await scope.ServiceProvider.GetRequiredService<Orak.Persistence.OrakDbContext>().Database.MigrateAsync(Ct);
     }
 
-    private static async Task<string> TenantOf(WebApplicationFactory<PublicHost> app, string host, string? forwarded = null)
+    /// <returns>The tenant id the request ran for, or null if the host was refused.</returns>
+    private static async Task<string?> TenantOf(
+        WebApplicationFactory<PublicHost> app, string host, string? forwarded = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"http://{host}/__test/tenant");
         if (forwarded is not null)
@@ -199,6 +201,11 @@ public sealed class DomainResolutionTests(PlatformEntitiesTests.Database databas
         }
 
         var response = await app.CreateClient().SendAsync(request, Ct);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         return await response.Content.ReadAsStringAsync(Ct);
     }

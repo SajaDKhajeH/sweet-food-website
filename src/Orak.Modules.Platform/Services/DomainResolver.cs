@@ -25,7 +25,7 @@ internal sealed class DomainResolver(OrakDbContext db, DomainCache cache) : IDom
             where domain.Hostname == hostname
                 && domain.Status == DomainStatus.Active
                 && owner.Status != TenantStatus.Archived
-            select new TenantInfo(owner.Id, owner.Slug, owner.Vertical, owner.Status, null))
+            select new TenantInfo(owner.Id, owner.Slug, owner.Name, owner.Vertical, owner.Status, null))
             .SingleOrDefaultAsync(ct);
 
         cache.Set(hostname, tenant);

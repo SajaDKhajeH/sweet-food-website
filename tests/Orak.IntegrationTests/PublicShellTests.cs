@@ -1,0 +1,143 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Orak.IntegrationTests.Infrastructure;
+using Orak.Web.Public;
+
+namespace Orak.IntegrationTests;
+
+[Trait("Feature", "F-PUB-01")]
+public sealed partial class PublicShellTests
+{
+    // Nothing here may need the database.
+    private const string Unreachable = "Server=127.0.0.1,1;User Id=x;Password=x;Connect Timeout=1;TrustServerCertificate=true";
+    private const string SiteName = "Sweet <b>&</b> Sons";
+    private const string UnknownHost = "http://unknown.example.ir";
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static WebApplicationFactory<PublicHost> App() => WebHosts.Host<PublicHost>(Unreachable, "Production", builder =>
+    {
+        new KnownHost(SiteName).AddTo(builder);
+        builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, Throwing>());
+    });
+
+    [Fact]
+    public async Task KnownHost_PageHasTheThemeLayoutWithTheEncodedSiteName()
+    {
+        await using var app = App();
+
+        var html = await app.CreateClient().GetStringAsync("/", Ct);
+
+        html.ShouldContain("<header class=\"site-header\">");
+        html.ShouldContain("<footer class=\"site-footer\">");
+        html.ShouldContain("/themes/orak-base/theme.css?v=");
+        html.ShouldContain("Sweet &lt;b&gt;&amp;&lt;/b&gt; Sons</title>");
+        html.ShouldNotContain("<b>");
+        Regex.Count(html, "<h1").ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/products")]
+    [InlineData("/__test/throw")]
+    public async Task UnknownHost_AnyPath_IsTheSameGeneric404(string path)
+    {
+        await using var app = App();
+
+        var response = await app.CreateClient().GetAsync(UnknownHost + path, Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        response.Headers.GetValues("X-Robots-Tag").ShouldBe(["noindex"]);
+        response.Headers.CacheControl.ShouldNotBeNull().NoStore.ShouldBeTrue();
+        var html = await response.Content.ReadAsStringAsync(Ct);
+        html.ShouldContain("<html lang=\"fa\" dir=\"rtl\">");
+        html.ShouldNotContain("Sweet");
+        html.ShouldNotContain("unknown.example.ir");
+    }
+
+    [Fact]
+    public async Task UnknownHost_StillServesTheFilesOfTheAppAndTheHealthProbe()
+    {
+        await using var app = App();
+        var client = app.CreateClient();
+
+        (await client.GetAsync(UnknownHost + "/css/site.css", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await client.GetAsync(UnknownHost + "/health/live", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Theory]
+    [InlineData("http://localhost/", HttpStatusCode.OK)]
+    [InlineData("http://localhost/missing", HttpStatusCode.NotFound)]
+    [InlineData("http://localhost/css/site.css", HttpStatusCode.OK)]
+    [InlineData("http://localhost/__test/throw", HttpStatusCode.InternalServerError)]
+    [InlineData(UnknownHost, HttpStatusCode.NotFound)]
+    public async Task EveryResponse_CarriesTheSecurityHeaders(string url, HttpStatusCode status)
+    {
+        await using var app = App();
+
+        var response = await app.CreateClient().GetAsync(url, Ct);
+
+        response.StatusCode.ShouldBe(status);
+        string Header(string name) => response.Headers.GetValues(name).ShouldHaveSingleItem();
+        Header("Content-Security-Policy").ShouldBe(
+            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'");
+        Header("X-Content-Type-Options").ShouldBe("nosniff");
+        Header("Referrer-Policy").ShouldBe("strict-origin-when-cross-origin");
+        Header("Permissions-Policy").ShouldBe("camera=(), microphone=(), geolocation=()");
+        response.Headers.Contains("Strict-Transport-Security").ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task HttpsResponse_AsksForHttpsFromThenOn()
+    {
+        await using var app = App();
+
+        var response = await app.CreateClient().GetAsync("https://localhost/", Ct);
+
+        response.Headers.GetValues("Strict-Transport-Security").ShouldBe(["max-age=31536000"]);
+    }
+
+    [Fact]
+    public async Task Page_ItsStylesheetsAndFonts_NameNoOtherHostAndNoInlineCode()
+    {
+        await using var app = App();
+        var client = app.CreateClient();
+        var html = await client.GetStringAsync("/", Ct);
+
+        html.ShouldNotContain("<style");
+        html.ShouldNotContain("<script");
+        html.ShouldNotContain(" style=");
+        var addresses = Address().Matches(html).Select(m => m.Groups["url"].Value).ToList();
+        addresses.Count(a => a.Contains(".css")).ShouldBe(2);
+        foreach (var address in addresses.Where(a => !a.StartsWith('#')))
+        {
+            address.ShouldStartWith("/");
+            address.ShouldNotStartWith("//");
+            var response = await client.GetAsync(address, Ct);
+            response.StatusCode.ShouldBe(HttpStatusCode.OK, address);
+            if (address.Contains(".css"))
+            {
+                (await response.Content.ReadAsStringAsync(Ct)).ShouldNotContain("//");
+            }
+        }
+    }
+
+    [GeneratedRegex("""\b(href|src)="(?<url>[^"]*)["]""")]
+    private static partial Regex Address();
+
+    private sealed class Throwing : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            next(app);
+            app.Run(context => context.Request.Path == "/__test/throw"
+                ? throw new InvalidOperationException("boom")
+                : Results.NotFound().ExecuteAsync(context));
+        };
+    }
+}
