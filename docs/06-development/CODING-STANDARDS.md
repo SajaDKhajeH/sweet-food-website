@@ -53,7 +53,7 @@
 ## 7. Blazor (CMS)
 
 - Components small and focused; page components in `Pages/`, reusable in `Shared/`; code-behind (`.razor.cs`) once logic exceeds ~30 lines.
-- Every routable component has `[Authorize(Policy=…)]`; services re-authorize.
+- Every routable component has `[Authorize(Policy=…)]`, except the account pages named in SECURITY §3; services re-authorize.
 - No business logic or EF in components — call services. Dispose subscriptions/JS references (`IAsyncDisposable`).
 - UI strings from `IStringLocalizer` (resx); no literals. Use `MudBlazor` components consistently; no raw CSS frameworks.
 - Avoid large state in circuits; reload from services.

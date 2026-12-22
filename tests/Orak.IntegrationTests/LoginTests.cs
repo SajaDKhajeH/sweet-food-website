@@ -219,6 +219,8 @@ public sealed class LoginTests(SqlServerFixture sql)
     [Theory]
     [InlineData("/platform?tab=plans", "/platform?tab=plans")]
     [InlineData("/", "/platform")]
+    [InlineData("/?x=1", "/platform")]
+    [InlineData("/#x", "/platform")]
     [InlineData("https://evil.example", "/platform")]
     [InlineData("//evil.example", "/platform")]
     [InlineData("/\\evil.example", "/platform")]
