@@ -153,6 +153,8 @@ The upload takes the app offline (`app_offline.htm`), sends the changed files, c
    Set-ItemProperty "IIS:\Sites\<site>" -Name applicationDefaults.preloadEnabled -Value $true
    ```
 
+   Other live sites share this server, and installing `Web-AppInit` can restart IIS for all of them. It is not installed yet (2026-12-22): install it in a quiet hour, before production. Until then preload does nothing, so open the CMS once after every deployment, recycle or restart; its background work (payments, SMS) does not run before that.
+
 **Schema:** the workflow does not touch the database. Each run puts an idempotent script, `migrations.sql`, in the CMS folder on the host (also attached to the run as `migrations-sql`). After a deployment that has new migrations, back up the database and run the script with a login that may change the schema: in SSMS, or `sqlcmd -I -b -f 65001 -i migrations.sql` (without `-I` the filtered indexes fail). Then, in the CMS folder on the host, set `$env:ASPNETCORE_ENVIRONMENT = "Staging"` (`web.config` does not reach a command line; without it the commands miss the settings file) and run the operator commands of §4 with `.\Orak.Web.Cms.exe` in place of `dotnet Orak.Web.Cms.dll`: `seed` every time, `create-superadmin` and `create-tenant` the first time.
 
 **Check:** `/health/ready` of both sites.
