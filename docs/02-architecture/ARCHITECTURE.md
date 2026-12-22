@@ -50,7 +50,7 @@ Solution name: `OrakWebPlatform.sln`. Root namespace `Orak`.
 ├─ deploy/                        # environment provisioning scripts
 ├─ src/
 │  ├─ Common.Web/                 # not a project: host composition compiled into both web apps
-│  ├─ Orak.SharedKernel/          # base types, ITenantOwned, ITenantContext, Result<T>, Error, clock, slug/phone/digit helpers
+│  ├─ Orak.SharedKernel/          # base types, ITenantOwned, ITenantContext, Result<T>, Error, authorization matrix, clock, slug/phone/digit helpers
 │  ├─ Orak.Persistence/           # OrakDbContext, tenancy filters/interceptors, migrations, Data Protection key store
 │  ├─ Orak.Modules.Platform/      # Tenant, TenantDomain, Plan, Subscription(+Payment), AuditLog, provisioning, domain resolution
 │  ├─ Orak.Modules.Identity/      # ApplicationUser/Role, auth services, user management
@@ -105,6 +105,8 @@ Platform (provisioning) needs to seed pages/menus: it depends on an `IVerticalTe
 Modules write audit entries through `IAuditService`, an interface in SharedKernel implemented by Platform and resolved via DI, so no module references Platform for auditing.
 
 In the same way Identity and the CMS host look a tenant up through `ITenantDirectory`, an interface in SharedKernel implemented by Platform.
+
+Services authorize through `IPermissionGuard`, an interface in SharedKernel implemented by Identity, so no module references Identity for authorization ([SECURITY.md](SECURITY.md) §3).
 
 ## 4. Request pipelines
 

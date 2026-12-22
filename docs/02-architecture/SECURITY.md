@@ -41,7 +41,7 @@
   - A user of a suspended or archived tenant can still sign in; the session ends at its first check. Refusing the login of a suspended tenant is F-PLT-05.
   - A user with a tenant role whose account has no `TenantId`, or whose tenant has no row (both invalid data), can also sign in and gets up to 5 minutes of pages with no tenant context. This fails closed: tenant reads match nothing and tenant writes throw. A circuit refuses such a user as it opens.
   - The CMS antiforgery cookie is `__Host-orak.antiforgery` with the same flags. `Secure` is set whatever scheme the request arrived with.
-- Login (`/account/login`, static SSR) and logout (`POST /account/logout`, antiforgery-checked; there is no GET logout). Every failed login gives the same message. `returnUrl` wins over the role's start page (`/platform` for `SuperAdmin`, otherwise `/`). A server request for `/platform` by a signed-in user without the `SuperAdmin` role gets 404 and is logged at Warning (user id and path). When the Blazor circuit reaches such a page without a server request, the app shows its access-denied message instead, and nothing is logged.
+- Login (`/account/login`, static SSR) and logout (`POST /account/logout`, antiforgery-checked; there is no GET logout). Every failed login gives the same message. `returnUrl` wins over the role's start page (`/platform` for `SuperAdmin`, otherwise `/`), except that a `returnUrl` of exactly `/` means the start page. A server request for a page whose policy the signed-in user does not pass, such as `/platform` without the `SuperAdmin` role or `/` as `SuperAdmin`, gets 404 and is logged at Warning (user id and path). When the Blazor circuit reaches such a page without a server request, the app shows its access-denied message instead, and nothing is logged.
   - The login inputs are capped at 32 (mobile) and 128 (password) characters, in the form and again on the server. Longer input gets the same message, is audited with the reason `input_too_long` and no account, and is neither looked up nor hashed.
   - Each attempt that reaches the login service is audited (`User.LoginSucceeded`, `User.LoginFailed` with the reason `unknown_account`, `wrong_password`, `inactive` or `locked_out`), never with the mobile or password, and with the `IpHash` of the client (§8); failures are also logged at Warning. The attempt that locks an account is audited as `wrong_password` and additionally logged as "Account locked"; later ones are `locked_out`. Requests refused by the rate limit are only logged, without the address.
   - The client address and scheme come from `X-Forwarded-For` and `X-Forwarded-Proto` only when the request arrives from an address listed in `TrustedProxies`, and only the last hop is taken. With an empty list the headers are ignored. `X-Forwarded-Host` is never used. Both apps do this.
@@ -55,25 +55,35 @@
 
 ## 3. Authorization
 
-Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `RequireSuperAdmin`, `RequireTenantOwner`, `RequireTenantStaff` (owner or editor).
+Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `RequireSuperAdmin` (`SuperAdmin` only), `RequireTenantOwner` (`TenantOwner` only), `RequireTenantStaff` (`TenantOwner` or `TenantEditor`). A `SuperAdmin` does not pass the two tenant policies.
 
-| Capability | SuperAdmin | TenantOwner | TenantEditor |
-|---|:-:|:-:|:-:|
-| Manage tenants, plans, subscriptions, platform audit | ✔ | – | – |
-| Enter tenant via support access (audited; post-MVP, F-PLT-06) | ✔ | – | – |
-| Manage users of own tenant | – | ✔ | – |
-| Site settings, theme, menus | – | ✔ | settings: ✖, menus: ✔, theme: ✖ |
-| Domains (add/verify/primary) | – | ✔ | – |
-| View subscription/billing | – | ✔ | – |
-| Pages: create/edit draft | – | ✔ | ✔ |
-| Pages: publish/unpublish/delete | – | ✔ | ✔ publish/unpublish; delete ✖ |
-| Media upload/edit | – | ✔ | ✔ (delete ✖ if used) |
-| Products / courses / categories / branches / instructor | – | ✔ | ✔ create/edit; delete ✖ |
-| Submissions: view, change status, notes | – | ✔ | ✔ |
-| Submissions: delete, reopen terminal states | – | ✔ | ✖ |
-| View own-tenant audit log (post-MVP) | – | ✔ | – |
+| Capability | `Permission` | SuperAdmin | TenantOwner | TenantEditor |
+|---|---|:-:|:-:|:-:|
+| Manage tenants, plans, subscriptions, platform audit | `ManagePlatform` | ✔ | – | – |
+| Enter tenant via support access (audited; post-MVP, F-PLT-06) | `EnterTenantSupport` | ✔ | – | – |
+| Manage users of own tenant | `ManageTenantUsers` | – | ✔ | – |
+| Site settings | `EditSiteSettings` | – | ✔ | – |
+| Theme | `EditTheme` | – | ✔ | – |
+| Menus | `EditMenus` | – | ✔ | ✔ |
+| Domains (add/verify/primary) | `ManageDomains` | – | ✔ | – |
+| View subscription/billing | `ViewSubscription` | – | ✔ | – |
+| Pages: create/edit draft | `EditPages` | – | ✔ | ✔ |
+| Pages: publish/unpublish | `PublishPages` | – | ✔ | ✔ |
+| Pages: delete | `DeletePages` | – | ✔ | – |
+| Media: upload, edit, delete (note 1) | `EditMedia` | – | ✔ | ✔ |
+| Products / courses / categories / branches / instructor: create/edit | `EditCatalog` | – | ✔ | ✔ |
+| Products / courses / categories / branches / instructor: delete | `DeleteCatalog` | – | ✔ | – |
+| Submissions: view, change status, notes | `HandleSubmissions` | – | ✔ | ✔ |
+| Submissions: delete | `DeleteSubmissions` | – | ✔ | – |
+| Submissions: reopen terminal states | `ReopenSubmissions` | – | ✔ | – |
+| View own-tenant audit log (post-MVP) | `ViewTenantAuditLog` | – | ✔ | – |
 
-Matrix is encoded once in `Authorization/Permissions.cs` (policy names → roles); tests assert it row by row. Changing the matrix requires updating this table.
+Note 1: a media asset that is in use cannot be deleted. That is a rule about the data, not the role, and belongs to F-MED-06.
+
+The matrix is encoded once, in `src/Orak.SharedKernel/Authorization/Permissions.cs` (permission → policy → roles); tests compare it with this table row by row, so a change to one requires the same change to the other. The rows marked post-MVP have no behaviour yet.
+
+- **Services** call `IPermissionGuard.Require(Permission)` before anything else and return its failure (`identity.access.denied`). A refusal is logged at Warning with the user id and the permission. Without a signed-in user, as on the public host, everything is refused.
+- **Pages** carry the policy: `[Authorize(Policy = Policies.…)]`. The policies are registered on the CMS host only, from the same map. They check the role, not the tenant: without a tenant context tenant data stays closed by itself (§2).
 
 ## 4. Input and output safety
 
