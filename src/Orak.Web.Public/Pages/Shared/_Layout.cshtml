@@ -6,7 +6,7 @@
   var site = await Sites.GetAsync(Context.RequestAborted);
   var siteName = site.BusinessName;
   var isReady = TenantContext.Tenant?.Status != TenantStatus.PendingSetup;
-  var seo = isReady ? SeoModel.From(ViewData) : new SeoModel(L["Public.Home.Title"]);
+  var seo = isReady ? SeoModel.From(ViewData) : new SeoModel(L["Public.Home.Title"], NoIndex: true);
   var isShop = isReady && TenantContext.Tenant?.Vertical == Vertical.Shop;
   var pages = isShop ? await StorePages.ListFooterAsync(Context.RequestAborted) : [];
   var tenantStylesheet = TenantStylesheet.AddressFor(site);
@@ -16,11 +16,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>@(seo.Title is null ? siteName : $"{seo.Title} | {siteName}")</title>
-  @if (seo.Description is not null)
-  {
-    <meta name="description" content="@seo.Description">
-  }
+  <partial name="_SeoHead" model="seo" />
   <link rel="preload" href="/fonts/Vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
   <link rel="stylesheet" href="~/themes/orak-base/theme.css" asp-append-version="true">

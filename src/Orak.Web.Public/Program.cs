@@ -12,6 +12,7 @@ var app = builder.Build();
 app.UseOrakDefaults();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<TenantResolutionMiddleware>();
+app.UseMiddleware<CanonicalAddressMiddleware>();
 app.UseStatusCodePagesWithReExecute(ErrorModel.Path);
 app.MapStaticAssets();
 app.MapTenantStylesheet();

@@ -27,6 +27,8 @@ internal sealed class SiteProfileReader(OrakDbContext db, ITenantContext tenantC
             settings.Address,
             SiteSettingsJson.SocialLinks(settings.SocialLinksJson),
             SiteSettingsJson.PrimaryColor(settings.ThemeTokensJson),
-            logo);
+            logo,
+            settings.DefaultSeoTitle,
+            settings.DefaultSeoDescription);
     }
 }

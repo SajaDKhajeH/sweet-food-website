@@ -1,0 +1,41 @@
+@model SeoModel
+@using Orak.SharedKernel.Tenancy
+@inject ISiteProfileReader Sites
+@inject ITenantContext TenantContext
+@{
+  var site = await Sites.GetAsync(Context.RequestAborted);
+  var request = Context.Request;
+
+  // A request on another host was redirected before it got here, so this is the primary one.
+  var origin = $"{request.Scheme}://{request.Host.ToUriComponent()}";
+  var address = origin + (Model.Path ?? request.Path.ToUriComponent());
+  var description = Model.DescriptionFor(site);
+  var image = Model.Image ?? site.Logo;
+}
+<title>@Model.FullTitle(site)</title>
+@if (description is not null)
+{
+  <meta name="description" content="@description">
+}
+@if (Model.NoIndex)
+{
+  <meta name="robots" content="noindex">
+}
+else
+{
+  <link rel="canonical" href="@address">
+  <meta property="og:url" content="@address">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:site_name" content="@site.BusinessName">
+  <meta property="og:title" content="@(Model.Title ?? site.DefaultSeoTitle ?? site.BusinessName)">
+  @if (description is not null)
+  {
+    <meta property="og:description" content="@description">
+  }
+  @if (image is not null)
+  {
+    <meta property="og:image" content="@(origin + MediaEndpoint.AddressOf(image.Id, "lg"))">
+  }
+  <meta name="twitter:card" content="@(Model.Image is null ? "summary" : "summary_large_image")">
+}

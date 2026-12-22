@@ -25,7 +25,17 @@ internal sealed class DomainResolver(OrakDbContext db, DomainCache cache, Platfo
             where domain.Hostname == hostname
                 && domain.Status == DomainStatus.Active
                 && owner.Status != TenantStatus.Archived
-            select new TenantInfo(owner.Id, owner.Slug, owner.Name, owner.Vertical, owner.Status, null))
+            select new TenantInfo(
+                owner.Id,
+                owner.Slug,
+                owner.Name,
+                owner.Vertical,
+                owner.Status,
+                null,
+                db.Set<TenantDomain>()
+                    .Where(d => d.TenantId == owner.Id && d.IsPrimary && d.Status == DomainStatus.Active)
+                    .Select(d => d.Hostname)
+                    .FirstOrDefault()))
             .SingleOrDefaultAsync(ct);
 
         cache.Set(hostname, tenant);

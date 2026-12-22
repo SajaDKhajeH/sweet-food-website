@@ -1,7 +1,7 @@
 @page
 @model IndexModel
 @{
-  new SeoModel(Model.Shop is null ? L["Public.Home.Title"].Value : null).AddTo(ViewData);
+  new SeoModel(Model.Shop is null ? L["Public.Home.Title"].Value : null, Image: Model.Shop?.HeroImage).AddTo(ViewData);
 }
 
 @if (Model.Shop is { } shop)

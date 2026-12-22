@@ -7,7 +7,8 @@
   var isFirstPage = Model.List.Page == 1;
   new SeoModel(
     isFirstPage ? title : L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)],
-    isFirstPage ? category.SeoDescription : null).AddTo(ViewData);
+    isFirstPage ? category.SeoDescription : null,
+    Model.List.CanonicalPath).AddTo(ViewData);
 }
 
 <nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">

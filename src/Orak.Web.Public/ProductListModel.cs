@@ -11,6 +11,9 @@ internal sealed record ProductListModel(string Path, ShopProductSort? Sort, int 
 {
     public int PageCount => PagesFor(Products.TotalCount);
 
+    /// <summary>Another order shows the same products, so search engines keep the list in its own order.</summary>
+    public string CanonicalPath => ShopAddress.List(Path, null, Sort is null ? Page : 1);
+
     /// <summary>The first page exists also without products.</summary>
     public static bool Exists(int page, ShopProductCards products) => page >= 1 && page <= Math.Max(1, PagesFor(products.TotalCount));
 

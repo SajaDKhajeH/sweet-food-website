@@ -129,6 +129,9 @@ public sealed partial class PublicShellTests
         html.ShouldNotContain("<style");
         html.ShouldNotContain("<script");
         html.ShouldNotContain(" style=");
+
+        // The canonical address is absolute, and nothing is loaded from it.
+        html = html.Replace("<link rel=\"canonical\" href=\"http://localhost/\">", string.Empty);
         var addresses = Address().Matches(html).Select(m => m.Groups["url"].Value).ToList();
         addresses.Count(a => a.Contains(".css")).ShouldBe(2);
         foreach (var address in addresses.Where(a => !a.StartsWith('#')))

@@ -2,7 +2,7 @@
 @model StorePageModel
 @{
   var title = FaDigits.ToPersian(Model.Content.Title);
-  new SeoModel(FaDigits.ToPersian(Model.Content.SeoTitle ?? Model.Content.Title), Model.Content.SeoDescription).AddTo(ViewData);
+  new SeoModel(FaDigits.ToPersian(Model.Content.SeoTitle ?? Model.Content.Title), Model.Content.SeoDescription, ShopAddress.Page(Model.Content.Slug)).AddTo(ViewData);
 }
 
 <h1>@title</h1>

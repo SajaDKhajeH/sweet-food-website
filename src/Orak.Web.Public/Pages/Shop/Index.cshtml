@@ -2,7 +2,7 @@
 @model Orak.Web.Public.Pages.Shop.IndexModel
 @{
   var title = L["Public.Shop.Title"].Value;
-  new SeoModel(Model.List.Page > 1 ? L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)] : title).AddTo(ViewData);
+  new SeoModel(Model.List.Page > 1 ? L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)] : title, Path: Model.List.CanonicalPath).AddTo(ViewData);
 }
 
 <h1>@title</h1>

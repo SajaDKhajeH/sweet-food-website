@@ -255,7 +255,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
         var unknown = await Get("/no-such-page");
         unknown.Item1.ShouldBe(HttpStatusCode.NotFound);
-        foreach (var path in new[] { "/shop", "/SHOP", "/shop/c/a", "/shop/p/a" })
+        foreach (var path in new[] { "/shop", "/SHOP", "/shop/", "/shop/c/a", "/shop/p/a" })
         {
             (await Get(path)).ShouldBe(unknown, path);
         }
@@ -351,6 +351,91 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         }
 
         (await site.Client.GetAsync(archived, Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SEO-01")]
+    public async Task Head_NamesTheAddressAndPreviewOfEachPage()
+    {
+        var category = await AddCategory("Curtain");
+        var cover = await AddImage();
+        for (var i = 0; i <= ShopCatalogReader.PageSize; i++)
+        {
+            await AddProduct(category, $"Velvet {i}", p => p.ImageIds = i == 0 ? [cover] : []);
+        }
+
+        await InTenant(s => s.GetRequiredService<SiteSettingsService>().SaveAsync(
+            new SiteSettingsInput { BusinessName = "Test shop", DefaultSeoTitle = "Fabric in Tehran", DefaultSeoDescription = "All fabrics" }, Ct));
+
+        async Task Canonical(string path, string expected)
+        {
+            var html = await Html(path);
+            html.ShouldContain($"<link rel=\"canonical\" href=\"{_address}{expected}\">", customMessage: path);
+            html.ShouldContain($"<meta property=\"og:url\" content=\"{_address}{expected}\">", customMessage: path);
+        }
+
+        await Canonical("/?utm_source=x", "/");
+        await Canonical("/shop?x=1", "/shop");
+        await Canonical("/shop?page=2", "/shop?page=2");
+        await Canonical("/shop?page=2&sort=price", "/shop");
+        await Canonical("/shop/c/curtain?sort=price-desc", "/shop/c/curtain");
+        await Canonical("/shop/p/velvet-0?color=x", "/shop/p/velvet-0");
+
+        var home = await Html("/");
+        home.ShouldContain("<title>Fabric in Tehran</title>");
+        home.ShouldContain("<meta name=\"description\" content=\"All fabrics\">");
+        var product = await Html("/shop/p/velvet-0");
+        product.ShouldContain($"<meta property=\"og:image\" content=\"{_address}/media/{cover:N}/lg\">");
+        product.ShouldNotContain("All fabrics");
+        product.ShouldNotContain("name=\"robots\"");
+
+        var missing = await (await site.Client.GetAsync(_address + "/none", Ct)).Content.ReadAsStringAsync(Ct);
+        missing.ShouldContain("<meta name=\"robots\" content=\"noindex\">");
+        missing.ShouldNotContain("canonical");
+    }
+
+    [Theory]
+    [Trait("Feature", "F-SEO-05")]
+    [InlineData("/shop/", "/shop")]
+    [InlineData("/SHOP/P/Velvet/?color=A&x=%20", "/shop/p/velvet?color=A&x=%20")]
+    [InlineData("/shop/p/%D9%85%D8%AE%D9%85%D9%84/", "/shop/p/%D9%85%D8%AE%D9%85%D9%84")]
+    public async Task UnusualSpelling_LeadsToTheOneAddress(string path, string expected)
+    {
+        var response = await site.Client.GetAsync(_address + path, Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.MovedPermanently);
+        response.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe(_address + expected);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-DOM-04")]
+    public async Task HostThatIsNotPrimary_LeadsToThePrimaryOne()
+    {
+        // Before the first request: the resolver remembers a host for a minute.
+        var host = $"parche{_tenant:N}.example.ir";
+        await using (var scope = site.App.Services.CreateAsyncScope())
+        {
+            using var _ = scope.ServiceProvider.GetRequiredService<IPlatformOperationScope>().Begin();
+            var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
+            var tenant = await db.Set<Tenant>().SingleAsync(t => t.Id == _tenant, Ct);
+            (await db.Set<TenantDomain>().SingleAsync(d => d.TenantId == _tenant, Ct)).StopBeingPrimary();
+            await db.SaveChangesAsync(Ct);
+            var custom = TenantDomain.ForCustom(tenant, host);
+            custom.ActivateAsPrimary(DateTimeOffset.UnixEpoch);
+            db.Add(custom);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var moved = await site.Client.GetAsync($"{_address}/Shop/?page=1", Ct);
+        moved.StatusCode.ShouldBe(HttpStatusCode.MovedPermanently);
+        moved.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe($"http://{host}/shop?page=1");
+        (await site.Client.PostAsync($"{_address}/shop", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.PermanentRedirect);
+
+        (await site.Client.GetStringAsync($"http://{host}/shop", Ct))
+            .ShouldContain($"<link rel=\"canonical\" href=\"http://{host}/shop\">");
+        (await Status("/.well-known/acme-challenge/x")).ShouldBe(HttpStatusCode.NotFound);
+        (await Status("/health/live")).ShouldBe(HttpStatusCode.OK);
+        (await Status("/css/site.css")).ShouldBe(HttpStatusCode.OK);
     }
 
     private static string Chosen(string html) =>

@@ -13,4 +13,6 @@ public sealed record SiteProfile(
     string? Address = null,
     IReadOnlyList<SocialLink>? SocialLinks = null,
     string? PrimaryColor = null,
-    MediaImage? Logo = null);
+    MediaImage? Logo = null,
+    string? DefaultSeoTitle = null,
+    string? DefaultSeoDescription = null);

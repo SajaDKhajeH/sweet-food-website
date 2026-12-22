@@ -104,15 +104,18 @@ Phase 1, as of 2026-12-14:
 | F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category form (F-SHP-01); No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
 | F-SHP-01 Shop module & categories | Implemented | `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. A changed slug makes no redirect, because `Redirect` does not exist yet; the form warns. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
 | F-SHP-02 Products, colours, stock and images | Implemented | "Archive instead of delete once ordered" comes with orders (F-SHP-06), which also has to keep a colour that was ordered. No bulk archive and no warning about unsaved changes. A changed slug makes no redirect yet (F-SHP-13). Checked in headless Chromium only |
-| F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. `SeoModel` has title and description; the rest comes with F-SEO-01 |
-| F-SHP-03 Public catalogue | Implemented | Catalogue mode is the only mode until F-SHP-05: every product page shows call and messenger buttons, and no quantity field or live total (F-SHP-04). The hero shows the business name until its form exists (F-SHP-05). No output cache (F-PUB-04). `rel=canonical` for the `sort` and `color` addresses comes with F-SEO-01. Checked in headless Chromium only, with JavaScript off |
+| F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. – |
+| F-SHP-03 Public catalogue | Implemented | Catalogue mode is the only mode until F-SHP-05: every product page shows call and messenger buttons, and no quantity field or live total (F-SHP-04). The hero shows the business name until its form exists (F-SHP-05). No output cache (F-PUB-04). Checked in headless Chromium only, with JavaScript off |
 | F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The inactive shipping method of SHOP §8 comes with its entity (F-SHP-05). The legal texts are the owner's to write (Q-08, Q-26) |
 | F-PUB-05 Error pages & status pages | Implemented | The 500 page stays the plain one without the layout, because the cause may be in the layout or the database. While a tenant is `PendingSetup` nobody can see the site, its owner included (no preview yet): run `activate-tenant` to look at it. Nothing suspends a tenant yet (F-PLT-05) |
+| F-SEO-01 Head metadata | Implemented (Shop pilot slice) | Preview images use the `lg` size, no 1200×630 variant. No `CanonicalUrl` or `NoIndex` fields to edit |
+| F-SEO-05 Clean URLs | Implemented (Shop pilot slice) | HTTP to HTTPS is left to the web server; HSTS is sent on HTTPS |
+| F-DOM-04 Primary domain & redirects | Implemented (Shop pilot slice) | The primary domain is set with `set-domain`; owners cannot choose it yet. A change takes up to 60 s |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Steps S1 and S2 of the Shop pilot are complete. Step S3 is under way: F-SHP-12 and F-PUB-05 are done, next is F-SEO-01.
+Steps S1 and S2 of the Shop pilot are complete. Step S3 is under way: F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05 and F-DOM-04 are done, next is F-OPS-01.
 
 ## Sequencing rationale
 

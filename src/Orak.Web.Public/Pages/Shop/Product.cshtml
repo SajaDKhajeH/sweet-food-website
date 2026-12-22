@@ -6,7 +6,9 @@
   var unit = SaleUnitNames.For(L, product.SaleUnit);
   new SeoModel(
     FaDigits.ToPersian(product.SeoTitle ?? product.Name),
-    product.SeoDescription ?? product.ShortDescription).AddTo(ViewData);
+    product.SeoDescription ?? product.ShortDescription,
+    ShopAddress.Product(product.Slug),
+    product.Images.FirstOrDefault()).AddTo(ViewData);
   var facts = new (string Name, string? Value)[]
   {
     (L["Public.Product.Width"], product.WidthCm is { } width ? L["Public.Product.Centimetres", FaDigits.ToPersian(width)].Value : null),
