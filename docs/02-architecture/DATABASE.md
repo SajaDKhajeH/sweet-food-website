@@ -5,7 +5,7 @@
 ## 1. Conventions
 
 - SQL Server, one database `OrakWeb`. Collation `Persian_100_CI_AS` is **not** assumed available on all hosts; use database default collation `Latin1_General_100_CI_AS_SC_UTF8` if UTF-8 collation supported, else `Latin1_General_100_CI_AS` with `nvarchar` everywhere. **Always `nvarchar`, never `varchar`.** The collation is applied when the database is created (`deploy/sql/create-database.sql`), not by a migration. Verified at F-FND-03 on SQL Server 2022 (container) and LocalDB; re-verify on the production host (Q-05).
-- One **schema per module**: `platform`, `identity`, `content`, `media`, `forms`, `bakery`, `cooking`. Table names plural PascalCase (`content.Pages`). Columns PascalCase.
+- One **schema per module**: `platform`, `identity`, `content`, `media`, `forms`, `bakery`, `cooking`, `shop`. Table names plural PascalCase (`content.Pages`). Columns PascalCase.
 - PK: `Id uniqueidentifier` (UUIDv7 from code, clustered index on `Id`). Note: SQL Server orders `uniqueidentifier` by its last bytes, so v7 values are **not** inserted sequentially there and the index will fragment. Accepted at the expected volumes (§4); revisit before any high-volume table. 
 - Tenant-owned tables: `TenantId uniqueidentifier NOT NULL`. A **composite unique key `(TenantId, Id)`** is declared on tenant-owned parents so child tables can use composite FKs `(TenantId, ParentId) → (TenantId, Id)`, guaranteeing at DB level that a child can never point at another tenant's parent. Used for all intra-module parent/child relations. Cross-module references are plain `Guid` columns without FK (documented per table).
 - Every index on a tenant-owned table starts with `TenantId`.
@@ -13,7 +13,7 @@
 - Enums stored as `tinyint`/`smallint` via EF value conversion **with a CHECK constraint**; the numeric values are fixed in code and never reordered. (String storage is avoided for index size.)
 - JSON columns: `nvarchar(max)` + `CHECK (ISJSON(col) = 1)`.
 - Soft delete (`IsDeleted bit`) only on `MediaAsset`; filtered index `WHERE IsDeleted = 0` for unique constraints.
-- FK delete behaviour: `NO ACTION` by default; `CASCADE` only for pure owned children (`PageVersion`, `MenuItem`, `ProductImage`, `BranchOpeningHours`, `CurriculumSection/Item`, `MediaVariant`, `SubmissionNote`).
+- FK delete behaviour: `NO ACTION` by default; `CASCADE` only for pure owned children (`PageVersion`, `MenuItem`, `ProductImage`, `BranchOpeningHours`, `CurriculumSection/Item`, `MediaVariant`, `SubmissionNote`, `ShopProductVariant`, `ShopProductImage`, `OrderLine`).
 - Max lengths: names 200, slugs 200, short text 500, URLs 2048, phone 20, mobile 11, email 256.
 
 ## 2. Tables
@@ -81,6 +81,22 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 | `Courses` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; composite FK `(T, CategoryId)` |
 | `CurriculumSections` | IX `(T, CourseId, SortOrder)`; composite FK `(T, CourseId)` |
 | `CurriculumItems` | IX `(T, SectionId, SortOrder)`; composite FK `(T, SectionId)` |
+
+### shop
+Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
+
+| Table | Key columns / constraints |
+|---|---|
+| `ShopSettings` | UQ `(T)` |
+| `ShopCategories` | UQ `(T, Slug)`; IX `(T, Status, SortOrder)` |
+| `ShopProducts` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; composite FK `(T, CategoryId)`; CHECK `UnitPriceRial > 0`, `MinQuantity > 0`, `QuantityStep > 0` |
+| `ShopProductVariants` | IX `(T, ProductId, SortOrder)`; CHECK `StockQuantity >= 0` |
+| `ShopProductImages` | IX `(T, ProductId, SortOrder)`; filtered UQ `(T, ProductId) WHERE IsCover=1`; `MediaAssetId` plain Guid |
+| `ShippingMethods` | IX `(T, IsActive, SortOrder)`; CHECK `PriceRial >= 0` |
+| `Orders` | UQ `(T, ReferenceCode)`; UQ `(T, AccessToken)`; IX `(T, Status, CreatedAt DESC)`; IX `(T, Mobile)`; IX `(Status, ReservedUntil)` for the worker; CHECK `TotalRial = ItemsTotalRial + ShippingPriceRial` |
+| `OrderLines` | IX `(T, OrderId)`; composite FK `(T, OrderId)`; composite FKs to product and variant `NO ACTION`; CHECK `Quantity > 0` |
+| `OrderPayments` | filtered UQ `(T, GatewayReference) WHERE GatewayReference IS NOT NULL`; filtered UQ `(T, OrderId) WHERE Status = Succeeded AND RequiresRefund = 0`; IX `(Status, CreatedAt)` for the worker |
+| `StorePages` | UQ `(T, Slug)` |
 
 ## 3. Migrations
 

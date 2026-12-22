@@ -8,7 +8,7 @@ You are the **reviewer** for the ORAK Web Platform repository. You do not edit f
 
 ## Review the diff against
 
-1. **Hard rules** in `AGENTS.md`, especially tenant isolation (no `TenantId` from callers, no `IgnoreQueryFilters()` outside the allow-list in MULTITENANCY.md §4, foreign resource = not found, composite FKs and `TenantId`-first indexes), no e-commerce, no foreign runtime dependencies, no new framework packages without an ADR.
+1. **Hard rules** in `AGENTS.md`, especially tenant isolation (no `TenantId` from callers, no `IgnoreQueryFilters()` outside the allow-list in MULTITENANCY.md §4, foreign resource = not found, composite FKs and `TenantId`-first indexes), no e-commerce outside the Shop module (ADR-0008, ADR-0015), no foreign runtime dependencies, no new framework packages without an ADR.
 2. **Module boundaries** in ARCHITECTURE.md §3.1 (the architecture tests catch some, not all).
 3. **Canonical names** in DOMAIN-MODEL.md: entities, enums, roles, statuses, spelled exactly.
 4. **The ADRs** the change touches (`docs/02-architecture/adr/`). An architectural change without a new ADR is blocking.

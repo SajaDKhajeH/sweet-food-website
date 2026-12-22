@@ -14,14 +14,15 @@ Rendered by a single `_SeoHead` partial from an `SeoModel`:
 - `<html lang="fa" dir="rtl">`. No `hreflang` (single language).
 
 ### 1.2 Sitemap and robots
-- `/sitemap.xml` per host (primary domain only; other hosts redirect): home, published standard pages (`ShowInSitemap` and not `NoIndex`), published products/categories (Bakery), instructor/courses/categories (Cooking), branches page. `lastmod` from `UpdatedAt`. Max 50 000 URLs (far above plan limits). Cached per tenant, invalidated by publish/entity-change tags.
+- `/sitemap.xml` per host (primary domain only; other hosts redirect): home, published standard pages (`ShowInSitemap` and not `NoIndex`), published products/categories (Bakery), instructor/courses/categories (Cooking), products/categories/pages (Shop), branches page. `lastmod` from `UpdatedAt`. Max 50 000 URLs (far above plan limits). Cached per tenant, invalidated by publish/entity-change tags.
 - `/robots.txt` generated: `User-agent: *`, `Allow: /`, `Disallow: /__preview/`, `Disallow: /forms/`, `Sitemap: https://{primary}/sitemap.xml`; for `PendingSetup`/non-primary hosts → `Disallow: /`.
 
 ### 1.3 Structured data (JSON-LD, generated server-side)
 | Where | Type |
 |---|---|
 | Home / contact | `LocalBusiness` (bakery tenants: `Bakery`; teacher: `Organization`+`Person`) with name, logo, address, telephone, geo (if set), `sameAs` social links, `openingHoursSpecification` (from main branch) |
-| Product page | `Product` (name, image[], description, category) — **no `offers`** in MVP |
+| Product page | `Product` (name, image[], description, category) — **no `offers`** for Bakery |
+| Shop pages | `Product` with `Offer`, `Store`, `BreadcrumbList` ([SHOP.md](SHOP.md) §6) |
 | Course page | `Course` (name, description, provider) |
 | Instructor | `Person` |
 | Pages with Faq block | `FAQPage` |

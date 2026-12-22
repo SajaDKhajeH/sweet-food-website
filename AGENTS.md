@@ -23,12 +23,13 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Tables, indexes, migrations | [DATABASE.md](docs/02-architecture/DATABASE.md) |
 | Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
 | Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
-| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0014) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0015) |
 | Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
 | CMS screens & flows | [CMS-UX.md](docs/03-design/CMS-UX.md) |
 | Blocks, publishing, preview | [BLOCK-SYSTEM.md](docs/03-design/BLOCK-SYSTEM.md) |
 | Bakery module | [BAKERY.md](docs/04-modules/BAKERY.md) |
 | Cooking Teacher module | [COOKING-TEACHER.md](docs/04-modules/COOKING-TEACHER.md) |
+| Shop module (catalogue, orders, payment) | [SHOP.md](docs/04-modules/SHOP.md) |
 | Adding a new vertical | [ADDING-A-VERTICAL.md](docs/04-modules/ADDING-A-VERTICAL.md) |
 | Domains & TLS | [DOMAIN-MANAGEMENT.md](docs/04-modules/DOMAIN-MANAGEMENT.md) |
 | SEO & PWA | [SEO-PWA.md](docs/04-modules/SEO-PWA.md) |
@@ -46,7 +47,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 1. **Tenant isolation first.** Never accept `TenantId` from callers/UI/requests; never set it manually; never use `IgnoreQueryFilters()` outside the allow-list; a foreign resource is "not found". See MULTITENANCY.md and CODING-STANDARDS §3.
 2. **Use canonical names** from DOMAIN-MODEL.md exactly (`Vertical`, `TenantOwner`, `FormSubmission`, `PageVersion`, `SubmissionStatus`, …). Do not invent synonyms or alternative statuses.
 3. **Do not invent business requirements.** If information is missing, check the assumptions/open-questions register in PRODUCT.md. If a feature is blocked by a Q-xx, **stop and ask the product owner**; do not silently pick a default (documented defaults exist only where stated).
-4. **No e-commerce.** Requests (cake, order, course registration) are `FormSubmission`s with a status workflow. No cart, checkout, payment, stock, price math (ADR-0008). Prices are informational text.
+4. **E-commerce exists only in the `Shop` vertical** (ADR-0015, [SHOP.md](docs/04-modules/SHOP.md)). In every other vertical requests (cake, order, course registration) are `FormSubmission`s with a status workflow, with no cart, checkout, payment, stock or price math, and prices are informational text (ADR-0008).
 5. **No foreign runtime dependencies** on public pages or CMS (fonts, CDNs, reCAPTCHA, Google anything). Self-host assets (SECURITY §7).
 6. **Persian/RTL first**: strings in `.resx`, logical CSS properties, Jalali dates, digit normalization (ADR-0007).
 7. **Keep it simple**: plain services + EF Core directly; no MediatR/AutoMapper/generic repositories/FluentValidation/Hangfire without a new ADR (ADR-0012). No speculative abstractions.
@@ -67,7 +68,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 
 ## Solution conventions
 
-Solution `OrakWebPlatform.sln`, root namespace `Orak`; projects: `Orak.SharedKernel`, `Orak.Persistence`, `Orak.Modules.{Platform|Identity|Content|Media|Forms|Bakery|CookingTeacher}`, `Orak.Web.Public` (Razor Pages), `Orak.Web.Cms` (Blazor Web App, InteractiveServer), tests under `tests/Orak.{Unit|Integration|Architecture|Component|E2E}Tests`. SQL Server; EF Core 10; migrations in `Orak.Persistence`; Guid v7 keys; UTC times via `TimeProvider`.
+Solution `OrakWebPlatform.sln`, root namespace `Orak`; projects: `Orak.SharedKernel`, `Orak.Persistence`, `Orak.Modules.{Platform|Identity|Content|Media|Forms|Bakery|CookingTeacher|Shop}`, `Orak.Web.Public` (Razor Pages), `Orak.Web.Cms` (Blazor Web App, InteractiveServer), tests under `tests/Orak.{Unit|Integration|Architecture|Component|E2E}Tests`. SQL Server; EF Core 10; migrations in `Orak.Persistence`; Guid v7 keys; UTC times via `TimeProvider`.
 
 ## Commands (verified)
 

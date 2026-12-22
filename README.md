@@ -6,7 +6,7 @@ A multi-tenant SaaS platform for creating and managing professional, SEO-friendl
 
 ## Stack
 
-ASP.NET Core / .NET 10 LTS · Modular Monolith · Razor Pages SSR (public sites) · Blazor Web App (CMS) · SQL Server · EF Core · ASP.NET Core Identity · block-based page builder · PWA · subscription-based · no e-commerce in MVP.
+ASP.NET Core / .NET 10 LTS · Modular Monolith · Razor Pages SSR (public sites) · Blazor Web App (CMS) · SQL Server · EF Core · ASP.NET Core Identity · block-based page builder · PWA · subscription-based · e-commerce only in the Shop vertical (ADR-0015).
 
 ## Documentation
 

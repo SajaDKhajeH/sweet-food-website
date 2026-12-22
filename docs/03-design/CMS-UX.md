@@ -16,6 +16,10 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Branches & hours | `/bakery/branches` | staff | Bakery |
 | Instructor profile | `/cooking/instructor` | staff | CookingTeacher |
 | Courses & categories | `/cooking/courses`, `/cooking/categories` | staff | CookingTeacher |
+| Orders | `/shop/orders`, `/shop/orders/{id}` | staff | Shop |
+| Shop products & categories | `/shop/products`, `/shop/categories` | staff | Shop |
+| Shop pages | `/shop/pages` | staff | Shop |
+| Shipping, shop settings | `/shop/shipping`, `/shop/settings` | owner | Shop |
 | Requests (inbox) | `/requests`, `/requests/{id}` | staff | all (filters by type) |
 | Media library | `/media` | staff | all |
 | Menus | `/menus` | staff | all |

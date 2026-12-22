@@ -99,6 +99,7 @@ CORS: disabled (same-origin only).
 | `POST /forms/*` | 5/min per IP per tenant, 100/hour per tenant |
 | `/account/login` | 10/min per IP (CMS) |
 | `/account/forgot-password` (send OTP) | 3 per mobile per 15 min, 10/hour per IP |
+| `/checkout` (POST, Shop) and payment retry | 5/min per IP |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
 | Upload (CMS) | 30/min per user |
 | Everything else public | 300/min per IP |
@@ -109,12 +110,13 @@ Built so far: only `/account/login` (F-IDN-03); the others arrive with their fea
 
 - Public pages and CMS load **no** resources from foreign hosts: fonts (Vazirmatn), icons (self-hosted SVG sprite), JS, CSS are served from the app origin. CSP enforces this.
 - No Google Analytics/Tag Manager/reCAPTCHA/Maps/Fonts. Analytics are post-MVP (candidate: self-hosted Matomo/Umami).
-- Outbound services (SMTP, SMS, later payment) are server-side only, configured per environment, behind interfaces (`IEmailSender`, future `ISmsSender`, `IPaymentGateway`).
+- Outbound services (SMTP, SMS, later payment) are server-side only, configured per environment, behind interfaces (`IEmailSender`, `ISmsSender`, `IPaymentGateway`).
+- One exception for Shop tenants with an e-Namad id: the badge image host is added to `img-src` ([SHOP.md](../04-modules/SHOP.md) §7). Payment pages are reached by redirect, never embedded.
 
 ## 8. Secrets and configuration
 
 - No secrets in the repository. Dev: .NET user-secrets. Staging/Prod: environment variables or a file-based secret store readable only by the service account.
-- Secrets: DB connection string, SMTP credentials, IP-hash salt, SMS provider API key, (future) gateway keys. Rotation procedure documented in DEPLOYMENT.md.
+- Secrets: DB connection string, SMTP credentials, IP-hash salt, SMS provider API key. Gateway credentials of Shop tenants are not configuration: they are stored per tenant in the database, encrypted with Data Protection ([ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md)); if the key ring is lost, owners enter them again. Rotation procedure documented in DEPLOYMENT.md.
 - Data Protection keys persisted in DB; optionally protected with a certificate/DPAPI where the platform allows.
 - `IP hash` = `HMACSHA256(salt, ip)` as hex, truncated to 32 characters (IPv4-mapped IPv6 addresses are hashed as IPv4); salt rotated yearly (rate limiting uses raw IP in memory only). The salt (`Security:IpHashSalt`, at least 16 characters) is required: outside Development the apps do not start without it. In Development each process generates its own when none is set, so hashes differ between runs and between the two apps.
 
@@ -137,4 +139,5 @@ PII held: tenant users (mobile, name), visitor submissions (name, mobile, option
 - [ ] Super Admin area restricted (IP allow-list or equivalent) and seeded password changed.
 - [ ] Dependency vulnerability scan (`dotnet list package --vulnerable`) clean of High/Critical.
 - [ ] Backups restore rehearsal done; secrets rotated from dev values.
+- [ ] Shop: tampered amount, forged return URL, repeated callback, another tenant's payment reference and two buyers for the last stock all tested; one real low-value payment made and refunded.
 - [ ] Custom-domain flow tested against takeover scenarios (unverified domain never serves; archived tenant's domain freed).

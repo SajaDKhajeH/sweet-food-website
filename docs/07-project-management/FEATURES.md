@@ -3,6 +3,7 @@
 > **Owner of:** feature IDs, scope per feature, dependencies, and acceptance criteria (AC). [ROADMAP.md](ROADMAP.md) references IDs only and never restates AC. Each feature is a small, independently testable PR-sized slice. Done = AC met + [DEFINITION-OF-DONE.md](../06-development/DEFINITION-OF-DONE.md).
 >
 > **Priority:** `MVP` in scope for the launch · `R1.1` committed for the release right after launch (Cooking Teacher vertical, see ROADMAP) · `BLOCKED(Q-xx)` waiting on an open question · `POST` post-MVP (listed for traceability only).
+> `PILOT` needed for the shop pilot, before the Bakery launch. Features of other groups that the pilot also needs, some of them as a smaller first slice, are listed in [ROADMAP](ROADMAP.md#shop-pilot-one-month-plan).
 > **Dep:** feature IDs that must be done first. Terms follow [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md).
 > AC conventions: "isolation suite green" means [MULTITENANCY.md](../02-architecture/MULTITENANCY.md) §7 passes with the new entities included automatically.
 
@@ -49,6 +50,7 @@
 | F-PLT-06 | Support access | POST | 04, IDN-05 | SuperAdmin can enter a tenant CMS in a bannered session via `BeginScope`; entry/exit and every write recorded in `AuditLog`; exit restores platform context; no user impersonation; test proves isolation holds to the chosen tenant only. |
 | F-PLT-07 | Audit log viewers | MVP | 01 | Platform viewer (filter by tenant/actor/action/date) for SuperAdmin; paged. (Tenant-facing activity log for owners is post-MVP.) |
 | F-PLT-08 | Vertical catalog & template contract | MVP | FND-02 | `IVerticalCatalog` maps `Vertical` → enabled modules/blocks/themes/routes; `IVerticalTemplate` contract in SharedKernel; test that disabled module routes/blocks/nav are unavailable to the other vertical. |
+| F-PLT-09 | Tenant CLI | PILOT | 03 | `create-tenant` (name, slug, vertical, owner name and mobile, optional custom domain set `Active` and primary) prints the one-time password; `reset-owner-password` sets a temporary one and changes the security stamp; both call the services, are audited, and refuse invalid input with a clear message. Covers the pilot until F-PLT-04 and F-IDN-09. |
 
 ## F-MED — Media
 
@@ -138,6 +140,27 @@
 | F-CKT-08 | Course registration form | R1.1 | FRM-02, 04 | `CourseRegistrationSchema`; only for published & open courses; duplicate guard (same mobile+course within 24 h returns existing reference code); `/course-registration` page + block; submission carries `RelatedEntityId`. |
 | F-CKT-09 | Cooking starter template | R1.1 | PLT-03, 07, CNT-10 | Provisioned Cooking tenant gets pages/menus/draft sample content per COOKING-TEACHER §7 and renders without errors after publish; `orak-chef` theme added to the catalogue. |
 | F-CKT-10 | Cooking structured data | R1.1 | 06, SEO-04 | `Person`, `Course` (no offers), breadcrumbs; validated by tests. |
+
+## F-SHP — Shop Module
+
+Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md).
+
+| ID | Feature | Pri | Dep | Acceptance criteria |
+|---|---|---|---|---|
+| F-SHP-01 | Shop module, vertical and categories | PILOT | PLT-08, IDN-06 | `Vertical.Shop`, module project, schema and architecture-test row; `ShopSettings` entity; category CRUD with text, image, order, status; slug rules; delete blocked while it has products; other verticals get 404 on every shop route; isolation suite green. |
+| F-SHP-02 | Products, colours, stock and images | PILOT | 01, MED-02, CNT-06 | CRUD with the fields of DOMAIN-MODEL §3.8; price typed in Toman, stored in Rial (test); at least one variant; stock adjusted per variant and audited, without overwriting a concurrent sale (test); up to 12 images uploaded inside the editor, one cover; decimal quantities accept Persian digits and `٫`; archive instead of delete once ordered. |
+| F-SHP-03 | Public catalogue | PILOT | 02, PUB-03, MED-05 | Home, `/shop`, category and product pages per SHOP §2; unpublished → 404; paging; colour choice; sold-out state; catalogue mode shows call and messenger buttons; works without JS; query-count test. |
+| F-SHP-04 | Cart | PILOT | 03 | Cookie with ids and quantities only; add, change, remove without JS; min/step/stock rules; a changed price or missing stock is shown to the buyer; a tampered or foreign-tenant id is dropped; at most 30 lines; count in the header; `no-store`. |
+| F-SHP-05 | Shop settings and shipping methods | PILOT | 01 | Hero, shipping methods CRUD, gateway credentials write-only and encrypted, trust badge id; online ordering can be switched on only when credentials, an active shipping method and the published terms and returns pages exist; owner only; audited without the secret. |
+| F-SHP-06 | Checkout and order creation | PILOT | 04, 05 | Fields validated and normalized (mobile, 10-digit postal code); Origin check, form token, rate limit; totals computed on the server with the rounding rule (table-driven tests with fractions of a metre); order, lines and stock reservation in one transaction; **two simultaneous checkouts for the last stock: exactly one succeeds**; double submit creates one order; changed price asks for confirmation. |
+| F-SHP-07 | Payment gateway contract and adapter | PILOT | 01 | `IPaymentGateway` with `StartAsync`/`VerifyAsync`, results `Succeeded/NotPaid/Unknown`; fake gateway page for development (cannot be enabled in Production); one real adapter with explicit currency unit, timeouts and no retry on start, contract-tested against the provider sandbox. The adapter part is **BLOCKED(Q-23)**; contract and fake are not. |
+| F-SHP-08 | Payment return, verification and reconciliation | PILOT | 06, 07 | Flow per SHOP §4. Tests: forged return with no payment; amount taken from the stored payment; repeated and parallel callbacks pay once; another tenant's reference → 404; timeout → stays `Pending`, then the worker completes it; expiry returns stock once; late payment with and without stock; second payment flagged `RequiresRefund`; fake clock. |
+| F-SHP-09 | Order management (CMS) | PILOT | 08 | List, filters, search, detail; only the transitions of SHOP §4; tracking code required for `Shipped`; cancel and refund record owner-only, stock returned once; refunds due listed first; packing slip printable; audited. |
+| F-SHP-10 | Order SMS | PILOT | 08, FRM-06, FND-10 | Outbox SMS to the owner (code and amount, no buyer data) and to the buyer on `Paid` (code and order link) and `Shipped` (tracking code); queued in the same transaction as the status change; one per event; order flow unaffected when SMS fails. |
+| F-SHP-11 | Buyer order page | PILOT | 08 | `/order/{accessToken}` shows status, lines and tracking code; retry payment while `PendingPayment`; unknown token or other tenant → 404; `noindex`, `no-store`, `Referrer-Policy: no-referrer`; mobile masked. |
+| F-SHP-12 | Store pages and starter template | PILOT | 01, CNT-06, PLT-03 | `StorePage` CRUD and `/p/{slug}`; footer links; provisioning a Shop tenant yields the content of SHOP §8; a page that still holds the placeholder text cannot be published. |
+| F-SHP-13 | Shop SEO | PILOT | 03, 12, SEO-01, SEO-03, SEO-04 | Structured data per SHOP §6 with prices equal to the page (test); sitemap has published categories, products and pages; paging canonical; slug change creates a 301 (builds the `Redirect` table and lookup that F-CNT-11 later reuses); SEO fields in the editors. |
+| F-SHP-14 | Trust badge in the footer | PILOT | 05, PUB-01 | Per SHOP §7: rendered only with a valid id; CSP widened by exactly one host and only for that tenant (test); no HTML input. |
 
 ## F-DOM — Domains
 

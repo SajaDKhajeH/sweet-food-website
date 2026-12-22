@@ -1,0 +1,88 @@
+# Module: Shop
+
+> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical = Shop`. Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
+
+## 1. Scope
+
+| Capability | Implementation |
+|---|---|
+| Catalogue | `ShopCategory`, `ShopProduct`, `ShopProductVariant` (colour), `ShopProductImage` |
+| Sale by the metre | `SaleUnit`, `MinQuantity`, `QuantityStep`, decimal stock |
+| Cart and guest checkout | cart cookie, `Order`, `OrderLine` |
+| Online payment | `IPaymentGateway`, `OrderPayment`, reconciliation worker |
+| Shipping | `ShippingMethod` with a flat price, or "paid on delivery to the carrier" (Q-24) |
+| Order handling | CMS order list, statuses, tracking code, refund record |
+| Text pages | `StorePage` (about, contact, terms, returns, privacy, buying guides) |
+
+## 2. Public routes
+
+| Route | Content | Index |
+|---|---|---|
+| `/` | hero (text and image from `ShopSettings`), categories, newest and featured products | yes |
+| `/shop` | all products, 24 per page, sort by newest or price | yes |
+| `/shop/c/{slug}` | category text, products, paging | yes |
+| `/shop/p/{slug}` | gallery, colour choice, price per metre, quantity with step, live total, availability, fabric attributes, related products | yes |
+| `/p/{slug}` | `StorePage` | yes |
+| `/cart` | lines, quantities, subtotal; changes when price or stock changed since adding | `noindex` |
+| `/checkout` | name, mobile, province, city, address, postal code, shipping method, note, acceptance of terms | `noindex` |
+| `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
+| `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment` | `noindex` |
+
+All pages work without JavaScript; the script only adds the live total, the colour switch and the cart count. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
+
+## 3. Business rules
+
+1. A product is public only when it and its category are `Published`. Every product has at least one variant; a product without colours has one unnamed variant.
+2. The price belongs to the product (`UnitPriceRial`), the stock to the variant. Colours with different prices are separate products in this release.
+3. A quantity is valid when it is ≥ `MinQuantity` and `(quantity − MinQuantity)` is a multiple of `QuantityStep`. `Piece` always uses whole numbers. Stock is always counted in the same unit.
+4. The checkout recomputes everything from the database. If a price or availability changed, the order is not created: the buyer sees the change and confirms again.
+5. `OrderLine` keeps a snapshot (product name, colour, unit, unit price, quantity, total), so later catalogue edits never alter an order.
+6. A product that appears in an order can be archived, never deleted.
+7. While `IsOnlineOrderingEnabled` is false (no gateway yet), the shop is a catalogue: prices are shown, cart and checkout answer 404, and the product page shows call and messenger buttons.
+8. Displayed prices are final. ORAK does not calculate or list tax separately (Q-25).
+
+## 4. Order and payment flow
+
+```mermaid
+stateDiagram-v2
+  [*] --> PendingPayment: checkout, stock reserved
+  PendingPayment --> Paid: payment verified
+  PendingPayment --> Expired: 30 min, payment verified as not made
+  PendingPayment --> Cancelled: owner
+  Expired --> Paid: late payment verified and stock still available
+  Paid --> Preparing
+  Preparing --> Shipped: tracking code
+  Shipped --> Delivered
+  Paid --> Cancelled: owner, refund recorded
+  Preparing --> Cancelled: owner, refund recorded
+```
+
+1. `POST /checkout`: Origin check, signed form token, rate limit, validation. One transaction creates the `Order` and its lines and reserves stock.
+2. After the commit, `StartAsync` asks the gateway for a payment; its reference is stored on an `OrderPayment`, then the buyer is redirected. If the gateway does not answer, the order stays and the order page offers "retry".
+3. `GET /checkout/return`: finds the `OrderPayment` by gateway reference **within the resolved tenant**, calls `VerifyAsync` with the stored amount, and in one transaction sets the payment `Succeeded` and the order `Paid`, and queues the SMS messages. A unique index on `(TenantId, GatewayReference)` and a conditional status update make repeats harmless.
+4. `PaymentReconciliationWorker` (CMS app, every minute) verifies payments left `Pending`, then expires orders past `ReservedUntil` and returns their stock.
+5. One order can have several payment attempts, at most one `Succeeded`. A second successful payment is flagged `RequiresRefund`.
+
+`OrderPayment.Status`: `Pending → Succeeded | Failed`. `RequiresRefund` is a flag with `RefundedAt`, `RefundReference` and `RefundNote`, filled in by the owner.
+
+## 5. CMS screens
+
+Products (tabs: basic, colours and stock, images, SEO), Categories, Orders (filter by status and date, search by code or mobile, detail with status actions and refund record, printable packing slip), Shipping methods, Pages, Shop settings (hero, gateway credentials, online ordering switch, trust badge). Orders waiting for a refund are listed first with a badge.
+
+Permissions, to be added to the matrix in [SECURITY.md](../02-architecture/SECURITY.md) §3 with the feature that uses them: catalogue, pages and order status — owner and editor (delete: owner); shipping, shop settings, gateway credentials, cancel and refund record — owner.
+
+## 6. SEO
+
+Product pages emit `Product` with an `Offer` (`price`, `priceCurrency: IRR`, `availability`, `itemCondition`) and, for `Metre`, a `UnitPriceSpecification`; `BreadcrumbList` on category and product pages; `Store` on the home page. Category pages carry their own text, and buying guides are `StorePage`s, because general words such as "خرید پارچه" are contested and specific ones (fabric type, use, city) are the realistic target. **A Google position cannot be promised**; the platform delivers what is technical (speed, markup, sitemap, clean URLs), and ranking also depends on content, links and time.
+
+## 7. Trust badge (e-Namad)
+
+The badge needs a link and an image served from the e-Namad host, which the CSP (SECURITY §5, §7) blocks. Only for Shop tenants with `ENamadId` set, the CSP `img-src` allows that one host, and the footer renders the badge from the validated id. The owner enters the id and code, never HTML. The exact markup and host are confirmed when the first tenant receives its code.
+
+## 8. Starter template (`ShopVerticalTemplate : IVerticalTemplate`)
+
+`ShopSettings` in catalogue mode, theme `orak-base`, one shipping method (inactive), and draft pages: about, contact, terms, returns, privacy. The legal texts are marked placeholders; their wording is the tenant's responsibility (Q-08, Q-26).
+
+## 9. Out of scope in this release
+
+Buyer accounts, discount codes, reviews, wish list, product search and attribute filters, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, official tax invoices, several gateways per tenant.

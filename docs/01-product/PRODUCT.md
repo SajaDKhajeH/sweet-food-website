@@ -4,7 +4,7 @@
 
 ## 1. Vision
 
-A multi-tenant SaaS that lets small Iranian businesses launch and run a professional, fast, SEO-friendly, installable (PWA) website through a central CMS — without developers. Each customer ("tenant") gets an isolated CMS, a themed public site on a platform subdomain or their own domain, and vertical-specific features. First verticals: **Bakery** and **Cooking Teacher**.
+A multi-tenant SaaS that lets small Iranian businesses launch and run a professional, fast, SEO-friendly, installable (PWA) website through a central CMS — without developers. Each customer ("tenant") gets an isolated CMS, a themed public site on a platform subdomain or their own domain, and vertical-specific features. First verticals: **Bakery** and **Cooking Teacher**; since 2026-12-22 also **Shop**, piloted first with a fabric seller ([ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md)).
 
 ## 2. Personas
 
@@ -30,6 +30,7 @@ Typical visitor device: mid/low-end Android on mobile data in Iran — performan
 | Forms | submissions inbox, workflow, notifications | [ADR-0008](../02-architecture/adr/ADR-0008-requests-as-form-submissions.md) |
 | Bakery | profile, catalog, galleries, cake/order requests, branches/hours | [BAKERY.md](../04-modules/BAKERY.md) |
 | Cooking Teacher | instructor, courses, curriculum, registration requests | [COOKING-TEACHER.md](../04-modules/COOKING-TEACHER.md) |
+| Shop | products by metre or piece, cart, guest checkout, online payment, orders | [SHOP.md](../04-modules/SHOP.md) |
 | SEO / PWA | meta, sitemap, structured data, manifest, service worker | [SEO-PWA.md](../04-modules/SEO-PWA.md) |
 
 Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-management/FEATURES.md). Delivery order: [ROADMAP.md](../07-project-management/ROADMAP.md).
@@ -39,7 +40,7 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 1. **Tenant safety first** — isolation is never traded for speed of delivery.
 2. **Simple for non-technical users** — Persian UI, guided setup, sensible starter content per vertical.
 3. **Fast by default** — SSR, cached, optimized images, no client framework on public pages.
-4. **Requests, not orders** — we capture leads; we do not process payments or inventory (MVP).
+4. **Requests, not orders** — we capture leads; we do not process payments or inventory. The one exception is the Shop vertical (ADR-0015).
 5. **Constrained flexibility** — blocks + theme tokens give variety without letting tenants break their site or the platform (no custom CSS/JS in MVP).
 6. **Iran-ready** — RTL, Jalali, self-hosted assets, local integrations, no dependence on blocked foreign services.
 
@@ -57,7 +58,7 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | A-04 | A Cooking Teacher tenant has **one instructor** (`InstructorProfile` 1:1). | Instructor becomes a list; course↔instructor link |
 | A-05 | A user belongs to **exactly one tenant** (SuperAdmin to none). | Membership table, tenant switcher in CMS |
 | A-06 | CMS login identifier is the user's **mobile number + password**; email optional. Self-service password reset via **SMS OTP** is in MVP ([ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md)); OTP login and 2FA are post-MVP. | Auth flow + SMS dependency |
-| A-07 | **Prices are informational text** (`PriceText`); no calculation, cart, or payment. | Would require commerce module |
+| A-07 | In Bakery and Cooking Teacher, **prices are informational text** (`PriceText`); no calculation, cart, or payment. The Shop vertical has real prices (ADR-0015). | Would require commerce features there too |
 | A-08 | In MVP the **Super Admin provisions tenants** (no public self-signup) — pending Q-03. | Public signup funnel, abuse controls, onboarding wizard |
 | A-09 | Tenants **bring their own domains**; the platform does not sell/register domains. | Registrar integration |
 | A-10 | Subscription lifecycle is **manually managed by Super Admin** first (`SubscriptionPayment.Method=Manual`); gateway automation comes after Q-09 is resolved. | Billing phase scope |
@@ -69,6 +70,10 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | A-16 | An **expired subscription** keeps the public site online and puts the CMS in read-only mode until renewed (pending Q-02). | Enforcement logic |
 | A-17 | Target availability **99.5 %** monthly; **RPO 24 h, RTO 4 h** for MVP. | Backup/infra cost |
 | A-18 | Platform name/brand is "ORAK"; tenants are **not white-labelled** beyond their own logo/colors (a small "Powered by ORAK" footer link is included; removal = plan-gated, TBD). | Branding rules |
+| A-19 | Shop: **stock is counted per colour**, the price is the same for all colours of a product. To confirm with the fabric customer. | Price moves from product to variant |
+| A-20 | Shop: fabric is sold **by the metre with a minimum and a step** set per product (technical default 1 m and 0.5 m). To confirm with the customer. | Config values only |
+| A-21 | Shop: buyers order **as guests**; no accounts. | Identity for visitors on the public app (against ADR-0004) |
+| A-22 | Shop: every tenant has **its own gateway contract**; ORAK never holds buyers' money. | Settlement, legal and accounting scope |
 
 ### Open questions (Q-xx)
 
@@ -96,3 +101,8 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | Q-20 | Is **WhatsApp/Telegram/Eitaa/Rubika** click-to-chat a required contact method? | Block props only | Supported as social links and `ContactInfo` block links |
 | Q-21 | **Email delivery**: SMTP provider usable from the hosting environment? | Notifications | Outbox retries; failures visible in CMS |
 | Q-22 | Support model / who onboards tenants and writes initial content? | Seed templates scope | Seeded starter content per vertical |
+| Q-23 | **Shop payment gateway** of the fabric customer: which provider, does the customer already have a contract, and do they have **e-Namad**? Sources conflict on which must come first (gateway or e-Namad), so ask the provider directly. | Real adapter in F-SHP-07, switching on online ordering | Fake gateway; the shop runs in catalogue mode |
+| Q-24 | **Shipping**: methods, prices, free above an amount, cities served? | Data only; F-SHP-05 is built for flat prices | Flat price per method, entered by the owner |
+| Q-25 | **Tax and invoices** for shop orders (VAT, official invoice)? | none now | Prices are final; no tax line; a packing slip, not an invoice |
+| Q-26 | **Returns policy** for fabric cut to length, and the text of the terms page | Publishing the legal pages, therefore online ordering | Placeholder drafts, not publishable as they are |
+| Q-27 | **Domain** of the fabric shop: registered, and in whose name? | Pilot go-live, e-Namad, gateway | Platform subdomain on staging |

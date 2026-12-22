@@ -18,9 +18,9 @@ Both are small businesses that today rely on Instagram/Telegram/Eitaa and word o
 | Language/script | Persian, RTL, ZWNJ-aware text, Persian/Arabic digit normalization, `ی/ک` normalization | [ADR-0007](../02-architecture/adr/ADR-0007-persian-rtl-first.md) |
 | Calendar | Jalali display and input; week starts Saturday; weekend Friday (Thursday half-day varies by business → per-day hours) | ADR-0007, [BAKERY.md](../04-modules/BAKERY.md) |
 | Phone numbers | `09xxxxxxxxx` mobile validation; landlines with area code stored as text | DOMAIN-MODEL |
-| Currency | Rial/Toman ambiguity → prices are free text typed by the tenant (A-07) | [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) |
+| Currency | Rial/Toman ambiguity → prices are free text typed by the tenant (A-07); Shop stores Rial and shows Toman | [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) |
 | Third-party services | Assume Google services (Fonts, Analytics, reCAPTCHA, Maps), many foreign CDNs and some push services are unreliable/blocked → **self-host everything**, no foreign runtime dependency in public pages | [SECURITY.md](../02-architecture/SECURITY.md) §Third-party resources |
-| Payments | Only local licensed gateways are usable; MVP avoids payments for visitors; subscription billing manual first | Q-09, A-10 |
+| Payments | Only local licensed gateways are usable; visitors pay online only in the Shop vertical, through the tenant's own gateway contract (ADR-0015); subscription billing manual first | Q-09, A-10 |
 | SMS | Local SMS providers are the norm for OTP/notifications; owners react to SMS, rarely to email → SMS owner notifications and OTP password reset are in MVP; provider not selected | [ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md), Q-10 |
 | Maps | Neshan/Balad rather than Google Maps; MVP is link-out only | Q-12 |
 | Messengers | Instagram, Telegram, WhatsApp, Eitaa, Rubika, Bale links as social/contact options | Q-20 |
