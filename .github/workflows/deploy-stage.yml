@@ -73,7 +73,7 @@ jobs:
         if: vars.FTP_CMS_DIR != ''
         env:
           FTP_SERVER: ${{ vars.FTP_SERVER }}
-          FTP_TLS: ${{ vars.FTP_TLS }}
+          FTP_TLS: ${{ vars.FTP_TLS || secrets.FTP_TLS }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           REMOTE_DIR: ${{ vars.FTP_CMS_DIR }}
@@ -83,7 +83,7 @@ jobs:
         if: vars.FTP_PUBLIC_DIR != ''
         env:
           FTP_SERVER: ${{ vars.FTP_SERVER }}
-          FTP_TLS: ${{ vars.FTP_TLS }}
+          FTP_TLS: ${{ vars.FTP_TLS || secrets.FTP_TLS }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           REMOTE_DIR: ${{ vars.FTP_PUBLIC_DIR }}

@@ -130,7 +130,7 @@ The upload takes the app offline (`app_offline.htm`), sends the changed files, c
 | `FTP_SERVER` | variable | Host name, with `:port` if it is not 21 |
 | `FTP_USERNAME`, `FTP_PASSWORD` | secrets | An FTP account limited to the two app folders |
 | `FTP_CMS_DIR`, `FTP_PUBLIC_DIR` | variables | Folder of each app as the FTP account sees it, e.g. `/cms`. It must exist. An app without a value is skipped |
-| `FTP_TLS` | variable, optional | `verify` (default: encrypted, valid certificate), `no-verify` (self-signed certificate), `off` (the password travels unencrypted; avoid) |
+| `FTP_TLS` | variable or secret, optional | `verify` (default: encrypted, valid certificate), `no-verify` (self-signed certificate), `off` (the password travels unencrypted; avoid) |
 | `SELF_CONTAINED` | variable, optional | `true` if the host lacks the .NET 10 runtime. The ASP.NET Core Module (Hosting Bundle) is needed either way |
 | `TELEGRAM_BOT_TOKEN` | secret, optional | With `TELEGRAM_CHAT_ID` (secret or variable), the result of every run is sent to that chat. `TELEGRAM_MESSAGE_THREAD_ID` (secret or variable) picks a topic of a group. The bot must be a member of the group, or the person must have started a chat with it |
 
