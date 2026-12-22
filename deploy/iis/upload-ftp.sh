@@ -63,7 +63,7 @@ sleep "${OFFLINE_WAIT:-15}"
 # mirror_app [extra mirror options]. libSkiaSharp.pdb is 100 MB of symbols that the app does not need.
 mirror_app() {
   run_lftp <<EOF
-mirror --reverse --no-perms --parallel=4 $* --exclude-glob appsettings.Production.json --exclude-glob appsettings.Development.json --exclude-glob libSkiaSharp.pdb $(q "$source_dir") .
+mirror --reverse --no-perms --parallel=4 $* --exclude-glob appsettings.*.json --exclude-glob libSkiaSharp.pdb $(q "$source_dir") .
 EOF
 }
 

@@ -50,9 +50,10 @@ jobs:
         env:
           # The host has the .NET 10 runtime. "true" brings the runtime along: ten times the upload.
           SELF_CONTAINED: ${{ vars.SELF_CONTAINED || 'false' }}
+        # EnvironmentName goes into web.config: the test host reads appsettings.Staging.json and may use the fake bank.
         run: |
           for app in Public Cms; do
-            dotnet publish "src/Orak.Web.$app" -c Release -r win-x64 --self-contained "$SELF_CONTAINED" -o "$RUNNER_TEMP/publish/$app"
+            dotnet publish "src/Orak.Web.$app" -c Release -r win-x64 --self-contained "$SELF_CONTAINED" -p:EnvironmentName=Staging -o "$RUNNER_TEMP/publish/$app"
           done
 
       - name: Migration script

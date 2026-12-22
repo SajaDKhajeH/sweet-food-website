@@ -122,7 +122,7 @@ Hosting + TLS decided (Q-06/07) · backups verified · monitoring live · securi
 
 `.github/workflows/deploy-stage.yml` publishes both apps on every push to the `stage` branch and uploads them with `deploy/iis/upload-ftp.sh`. Work is pushed to `dev`, where no workflow runs. To try it on the test host: `git push origin dev:stage`. The deployment does not run the tests, so run them locally first; CI runs when `dev` goes to `main`.
 
-The upload takes the app offline (`app_offline.htm`), sends the changed files, compares the sizes and brings the app back. It never deletes other files on the host and never sends `appsettings.Production.json`, so settings, logs and media survive. `web.config` is replaced every time: keep host settings out of it. If an upload fails, the app stays offline until a run succeeds.
+The upload takes the app offline (`app_offline.htm`), sends the changed files, compares the sizes and brings the app back. It never deletes other files on the host and never sends an `appsettings.{Environment}.json`, so settings, logs and media survive. `web.config` is replaced every time: keep host settings out of it. The published one sets `ASPNETCORE_ENVIRONMENT=Staging`, because Production refuses the fake bank. If an upload fails, the app stays offline until a run succeeds.
 
 **GitHub settings** (repository, or an environment named `stage`):
 
@@ -140,9 +140,18 @@ The upload takes the app offline (`app_offline.htm`), sends the changed files, c
 1. Install the .NET 10 Hosting Bundle and the IIS WebSocket Protocol feature.
 2. Create two IIS sites, each with its own 64-bit application pool ("No Managed Code") and an HTTPS binding. The CMS host must be below the platform domain, and a tenant's site is `{slug}.` + the platform domain: for example `cms.example.ir` and `shop.example.ir`, where `PlatformDomain` is `example.ir` and the slug is `shop`.
 3. Create the media folder outside both sites. The CMS pool identity needs write access to it, the Public one read access; both need write access to `logs` in their own folder.
-4. Copy `deploy/iis/appsettings.Production.example.json` to both app folders as `appsettings.Production.json` and fill it in, with the same values in both. It holds the database password: never commit it.
+4. Copy `deploy/iis/appsettings.example.json` to both app folders as `appsettings.Staging.json` and fill it in, with the same values in both. `Payments:Provider` is `Fake` here: a page of ours stands in for the bank. The file holds the database password: never commit it.
 5. Create the database (`deploy/sql/create-database.sql`).
+6. Keep the CMS running without visitors (§3). In an elevated Windows PowerShell, with the names of the CMS pool and site:
 
-**Schema:** the workflow does not touch the database. Each run attaches an idempotent script as the artifact `migrations-sql`; run it after a deployment that has new migrations, in SSMS or with `sqlcmd -I` (without `-I` the filtered indexes fail). Then, in the CMS folder on the host, run the operator commands of §4 with `.\Orak.Web.Cms.exe` in place of `dotnet Orak.Web.Cms.dll`: `seed` every time, `create-superadmin` and `create-tenant` the first time.
+   ```powershell
+   Install-WindowsFeature Web-AppInit
+   Import-Module WebAdministration
+   Set-ItemProperty "IIS:\AppPools\<pool>" -Name startMode -Value AlwaysRunning
+   Set-ItemProperty "IIS:\AppPools\<pool>" -Name processModel.idleTimeout -Value ([TimeSpan]::Zero)
+   Set-ItemProperty "IIS:\Sites\<site>" -Name applicationDefaults.preloadEnabled -Value $true
+   ```
+
+**Schema:** the workflow does not touch the database. Each run attaches an idempotent script as the artifact `migrations-sql`; run it after a deployment that has new migrations, in SSMS or with `sqlcmd -I` (without `-I` the filtered indexes fail). Then, in the CMS folder on the host, set `$env:ASPNETCORE_ENVIRONMENT = "Staging"` (`web.config` does not reach a command line; without it the commands miss the settings file) and run the operator commands of §4 with `.\Orak.Web.Cms.exe` in place of `dotnet Orak.Web.Cms.dll`: `seed` every time, `create-superadmin` and `create-tenant` the first time.
 
 **Check:** `/health/ready` of both sites.
