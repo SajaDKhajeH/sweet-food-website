@@ -1,0 +1,48 @@
+using Microsoft.Extensions.Localization;
+using Orak.Web.Common;
+
+namespace Orak.Web.Cms.Components.Pages.Platform;
+
+/// <summary>What the actions of the audit log are called. A test finds the actions that are recorded but not here.</summary>
+internal static class AuditActionNames
+{
+    private static readonly Dictionary<string, Func<IStringLocalizer<SharedResource>, string>> Names = new(StringComparer.Ordinal)
+    {
+        ["User.LoginSucceeded"] = localizer => localizer["Cms.Audit.User.LoginSucceeded"],
+        ["User.LoginFailed"] = localizer => localizer["Cms.Audit.User.LoginFailed"],
+        ["User.Created"] = localizer => localizer["Cms.Audit.User.Created"],
+        ["User.PasswordChanged"] = localizer => localizer["Cms.Audit.User.PasswordChanged"],
+        ["User.PasswordReset"] = localizer => localizer["Cms.Audit.User.PasswordReset"],
+        ["Tenant.Created"] = localizer => localizer["Cms.Audit.Tenant.Created"],
+        ["Tenant.Renamed"] = localizer => localizer["Cms.Audit.Tenant.Renamed"],
+        ["Tenant.Activated"] = localizer => localizer["Cms.Audit.Tenant.Activated"],
+        ["Tenant.Suspended"] = localizer => localizer["Cms.Audit.Tenant.Suspended"],
+        ["Tenant.Reactivated"] = localizer => localizer["Cms.Audit.Tenant.Reactivated"],
+        ["Tenant.Archived"] = localizer => localizer["Cms.Audit.Tenant.Archived"],
+        ["TenantDomain.MadePrimary"] = localizer => localizer["Cms.Audit.TenantDomain.MadePrimary"],
+        ["SiteSettings.Updated"] = localizer => localizer["Cms.Audit.SiteSettings.Updated"],
+        ["ShopSettings.Updated"] = localizer => localizer["Cms.Audit.ShopSettings.Updated"],
+        ["ShopCategory.StatusChanged"] = localizer => localizer["Cms.Audit.ShopCategory.StatusChanged"],
+        ["ShopCategory.Deleted"] = localizer => localizer["Cms.Audit.ShopCategory.Deleted"],
+        ["ShopProduct.StatusChanged"] = localizer => localizer["Cms.Audit.ShopProduct.StatusChanged"],
+        ["ShopProduct.Deleted"] = localizer => localizer["Cms.Audit.ShopProduct.Deleted"],
+        ["ShopProductVariant.StockChanged"] = localizer => localizer["Cms.Audit.ShopProductVariant.StockChanged"],
+        ["ShopProductVariant.Deleted"] = localizer => localizer["Cms.Audit.ShopProductVariant.Deleted"],
+        ["StorePage.StatusChanged"] = localizer => localizer["Cms.Audit.StorePage.StatusChanged"],
+        ["StorePage.Deleted"] = localizer => localizer["Cms.Audit.StorePage.Deleted"],
+        ["ShippingMethod.Saved"] = localizer => localizer["Cms.Audit.ShippingMethod.Saved"],
+        ["ShippingMethod.Deleted"] = localizer => localizer["Cms.Audit.ShippingMethod.Deleted"],
+        ["Order.StatusChanged"] = localizer => localizer["Cms.Audit.Order.StatusChanged"],
+        ["Order.Paid"] = localizer => localizer["Cms.Audit.Order.Paid"],
+        ["Order.Expired"] = localizer => localizer["Cms.Audit.Order.Expired"],
+        ["Order.Cancelled"] = localizer => localizer["Cms.Audit.Order.Cancelled"],
+        ["OrderPayment.RefundDue"] = localizer => localizer["Cms.Audit.OrderPayment.RefundDue"],
+        ["OrderPayment.Refunded"] = localizer => localizer["Cms.Audit.OrderPayment.Refunded"],
+    };
+
+    public static IReadOnlyCollection<string> All => Names.Keys;
+
+    /// <returns>The action itself when it has no name, such as one that is no longer recorded.</returns>
+    public static string For(IStringLocalizer<SharedResource> localizer, string action) =>
+        Names.TryGetValue(action, out var name) ? name(localizer) : action;
+}

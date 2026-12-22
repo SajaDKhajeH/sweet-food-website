@@ -1,4 +1,5 @@
 using Orak.Modules.Platform.Domain;
+using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
 
 namespace Orak.UnitTests;
@@ -42,7 +43,7 @@ public sealed class TenantTests
     {
         var tenant = Tenant.Create("Sweet", "sweet", Vertical.Bakery).Value;
 
-        // No transition into these states exists yet (F-PLT-05), so it is set directly.
+        // Set directly, so that ActivatedAt shows whether anything was changed.
         typeof(Tenant).GetProperty(nameof(Tenant.Status))!.SetValue(tenant, status);
 
         var result = tenant.Activate(Now);
@@ -89,4 +90,85 @@ public sealed class TenantTests
     [Fact]
     public void Create_UndefinedVertical_Throws() =>
         Should.Throw<ArgumentOutOfRangeException>(() => Tenant.Create("Sweet", "sweet", (Vertical)0));
+
+    // DOMAIN-MODEL.md §3.1: every status by every change.
+    [Theory]
+    [Trait("Feature", "F-PLT-05")]
+    [InlineData(TenantStatus.PendingSetup, TenantStatus.Suspended, TenantStatus.Archived, null)]
+    [InlineData(TenantStatus.Active, TenantStatus.Suspended, TenantStatus.Archived, null)]
+    [InlineData(TenantStatus.Suspended, null, TenantStatus.Archived, TenantStatus.Active)]
+    [InlineData(TenantStatus.Archived, null, null, TenantStatus.Active)]
+    public void StatusChanges_FromEveryStatus_AllowOnlyTheDefinedOnes(
+        TenantStatus from, TenantStatus? suspended, TenantStatus? archived, TenantStatus? reactivated)
+    {
+        Outcome(from, t => t.Suspend("unpaid")).ShouldBe(suspended);
+        Outcome(from, t => t.Archive()).ShouldBe(archived);
+        Outcome(from, t => t.Reactivate()).ShouldBe(reactivated);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-05")]
+    public void Reactivate_NeverActivated_ReturnsToSetupAndForgetsTheReason()
+    {
+        var tenant = Tenant.Create("Sweet", "sweet", Vertical.Shop).Value;
+        tenant.Suspend("unpaid").IsSuccess.ShouldBeTrue();
+        tenant.SuspendedReason.ShouldBe("unpaid");
+
+        tenant.Reactivate().IsSuccess.ShouldBeTrue();
+
+        tenant.Status.ShouldBe(TenantStatus.PendingSetup);
+        tenant.SuspendedReason.ShouldBeNull();
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-05")]
+    public void ValidateReason_EmptyInvisibleOrTooLong_IsRefused()
+    {
+        Tenant.ValidateReason(null).Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.reason_required");
+        Tenant.ValidateReason(" \u200C ").Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.reason_required");
+        Tenant.ValidateReason(new string('a', 501)).Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.reason_too_long");
+        Tenant.ValidateReason(" unpaid ").Value.ShouldBe("unpaid");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-04")]
+    public void Rename_InvalidName_KeepsTheOldOne()
+    {
+        var tenant = Tenant.Create("Sweet", "sweet", Vertical.Shop).Value;
+
+        tenant.Rename(" ").Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.name_required");
+        tenant.Name.ShouldBe("Sweet");
+        tenant.Rename(" Salty ").IsSuccess.ShouldBeTrue();
+        tenant.Name.ShouldBe("Salty");
+    }
+
+    // The status after the change, or null when it is refused, which must leave the tenant as it was.
+    private static TenantStatus? Outcome(TenantStatus from, Func<Tenant, Result> change)
+    {
+        var tenant = Tenant.Create("Sweet", "sweet", Vertical.Shop).Value;
+        if (from != TenantStatus.PendingSetup)
+        {
+            tenant.Activate(Now).IsSuccess.ShouldBeTrue();
+        }
+
+        if (from == TenantStatus.Suspended)
+        {
+            tenant.Suspend("unpaid").IsSuccess.ShouldBeTrue();
+        }
+        else if (from == TenantStatus.Archived)
+        {
+            tenant.Archive().IsSuccess.ShouldBeTrue();
+        }
+
+        tenant.Status.ShouldBe(from);
+        var result = change(tenant);
+        if (result.IsSuccess)
+        {
+            return tenant.Status;
+        }
+
+        result.Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.invalid_transition");
+        tenant.Status.ShouldBe(from);
+        return null;
+    }
 }

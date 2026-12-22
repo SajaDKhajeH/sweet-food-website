@@ -19,7 +19,7 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
 
         builder.Property(t => t.Name).HasMaxLength(Tenant.NameMaxLength).IsRequired();
         builder.Property(t => t.Slug).HasMaxLength(TenantSlug.MaxLength).IsRequired();
-        builder.Property(t => t.SuspendedReason).HasMaxLength(Tenant.SuspendedReasonMaxLength);
+        builder.Property(t => t.SuspendedReason).HasMaxLength(Tenant.ReasonMaxLength);
 
         // ADR-0006: a tenant never changes its vertical.
         builder.Property(t => t.Vertical).Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);

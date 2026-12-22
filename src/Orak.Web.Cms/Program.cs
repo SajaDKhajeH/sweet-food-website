@@ -63,6 +63,7 @@ if (!string.IsNullOrWhiteSpace(storageRoot))
 // Secure is added here: AntiforgeryOptions would instead refuse every request that arrives as plain HTTP.
 app.UseCookiePolicy(new CookiePolicyOptions { Secure = CookieSecurePolicy.Always });
 app.UseAuthentication();
+app.UseMiddleware<SuperAdminAddressGate>();
 app.UseMiddleware<PasswordChangeGate>();
 app.UseAuthorization();
 app.UseMiddleware<TenantContextMiddleware>();

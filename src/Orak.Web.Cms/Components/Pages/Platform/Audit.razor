@@ -1,0 +1,83 @@
+@page "/platform/audit"
+@attribute [Authorize(Policy = Policies.RequireSuperAdmin)]
+@inject AuditLogReader AuditLog
+@inject PlatformUserQueries Users
+@inject IDateFormatter Dates
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Audit.Title"]</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.Audit.Title"]</MudText>
+
+@if (_error is not null)
+{
+  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_entries is not null)
+{
+  <div class="list-filter">
+    <MudSelect T="string" Value="ActionName" ValueChanged="@(value => Show(value, Period, Tenant, UserId, 1))"
+               Label="@L["Cms.Audit.Action"]" ToStringFunc="@(action => string.IsNullOrEmpty(action) ? L["Cms.List.All"] : AuditActionNames.For(L, action))">
+      <MudSelectItem T="string" Value="@string.Empty">@L["Cms.List.All"]</MudSelectItem>
+      @foreach (var action in AuditActionNames.All)
+      {
+        <MudSelectItem T="string" Value="action">@AuditActionNames.For(L, action)</MudSelectItem>
+      }
+    </MudSelect>
+    <MudSelect T="AuditPeriod" Value="ChosenPeriod" ValueChanged="@(value => Show(ActionName, (int)value, Tenant, UserId, 1))"
+               Label="@L["Cms.Audit.Period"]" ToStringFunc="PeriodName">
+      @foreach (var period in Enum.GetValues<AuditPeriod>())
+      {
+        <MudSelectItem T="AuditPeriod" Value="period">@PeriodName(period)</MudSelectItem>
+      }
+    </MudSelect>
+    <MudTextField T="string" Value="Tenant" ValueChanged="@(value => Show(ActionName, Period, value, UserId, 1))"
+                  Label="@L["Cms.TenantNew.Slug"]" DebounceInterval="400" Clearable="true" dir="ltr" />
+    <MudTextField T="string" @bind-Value="_mobile" @bind-Value:after="FindUserAsync" Label="@L["Cms.Audit.Mobile"]"
+                  Clearable="true" InputMode="InputMode.tel" MaxLength="LoginService.MobileInputMaxLength"
+                  Error="@(_mobileError is not null)" ErrorText="@_mobileError" dir="ltr" />
+  </div>
+  @if (UserId is { } user)
+  {
+    <MudChip T="string" OnClose="@(_ => Show(ActionName, Period, Tenant, null, 1))">@L["Cms.Audit.OfUser", NameOf(user)]</MudChip>
+  }
+
+  @if (_entries.TotalCount == 0)
+  {
+    <MudAlert Severity="Severity.Info">@L["Cms.List.NoMatch"]</MudAlert>
+  }
+  else
+  {
+    <ul class="item-list">
+      @foreach (var entry in _entries.Items)
+      {
+        <li @key="entry.Id" class="item-list__item">
+          <div class="item-list__name">
+            <strong>@AuditActionNames.For(L, entry.Action)</strong>
+            <MudText Typo="Typo.body2">@Dates.FormatDateTime(entry.At)</MudText>
+            @if (entry.TenantId is { } tenant)
+            {
+              <MudText Typo="Typo.body2">@L["Cms.Audit.Tenant"] <a href="/platform/tenants/@tenant">@(entry.TenantName ?? L["Cms.Audit.Unknown"])</a></MudText>
+            }
+            <MudText Typo="Typo.body2">@L["Cms.Audit.Actor"] @(entry.ActorUserId is { } actor ? NameOf(actor) : L["Cms.Audit.Nobody"])</MudText>
+            @if (entry.AccountId is { } account && account != entry.ActorUserId)
+            {
+              <MudText Typo="Typo.body2">@L["Cms.Audit.Account"] @NameOf(account)</MudText>
+            }
+            @foreach (var (key, value) in entry.Details)
+            {
+              <MudText Typo="Typo.body2"><bdi>@(key == "reason" ? L["Cms.Audit.Reason"] : key)</bdi>: <bdi>@value</bdi></MudText>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    @if (PageCount > 1)
+    {
+      <nav aria-label="@L["Cms.List.Pages"]">
+        <MudPagination Count="PageCount" Selected="@(PageNumber ?? 1)" SelectedChanged="@(page => Show(ActionName, Period, Tenant, UserId, page))" />
+      </nav>
+    }
+  }
+}

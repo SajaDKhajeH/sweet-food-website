@@ -5,7 +5,7 @@ namespace Orak.Modules.Platform.Services;
 
 /// <summary>
 /// Creates a tenant with everything it needs to be used (MULTITENANCY.md §8). Performs no authorization: the operator
-/// CLI is its only caller so far.
+/// CLI calls it directly, the CMS only through <see cref="TenantManagement"/>.
 /// </summary>
 public interface ITenantProvisioningService
 {
@@ -17,4 +17,8 @@ public interface ITenantProvisioningService
         string ownerName,
         string ownerMobile,
         CancellationToken ct);
+
+    /// <summary>Whether a new tenant could have this slug now; <see cref="ProvisionAsync"/> asks again.</summary>
+    /// <returns>The host its site would have.</returns>
+    Task<Result<string>> CheckSlugAsync(string? slug, CancellationToken ct);
 }

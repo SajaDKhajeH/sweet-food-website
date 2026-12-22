@@ -10,7 +10,7 @@ namespace Orak.Modules.Platform.Domain;
 internal sealed class Tenant : Entity, IPlatformOwned
 {
     internal const int NameMaxLength = 200;
-    internal const int SuspendedReasonMaxLength = 500;
+    internal const int ReasonMaxLength = 500;
 
     private Tenant()
     {
@@ -35,17 +35,10 @@ internal sealed class Tenant : Entity, IPlatformOwned
             throw new ArgumentOutOfRangeException(nameof(vertical), vertical, "Unknown vertical.");
         }
 
-        var normalizedName = PersianText.Normalize(name);
-
-        // Joiners and direction marks survive trimming but display as nothing.
-        if (!normalizedName.EnumerateRunes().Any(Rune.IsLetterOrDigit))
+        var validName = ValidateName(name);
+        if (!validName.IsSuccess)
         {
-            return Result.Failure<Tenant>(PlatformErrors.NameRequired);
-        }
-
-        if (normalizedName.Length > NameMaxLength)
-        {
-            return Result.Failure<Tenant>(PlatformErrors.NameTooLong);
+            return Result.Failure<Tenant>(validName.Error!);
         }
 
         var validSlug = TenantSlug.Validate(slug);
@@ -56,7 +49,7 @@ internal sealed class Tenant : Entity, IPlatformOwned
 
         return Result.Success(new Tenant
         {
-            Name = normalizedName,
+            Name = validName.Value,
             Slug = validSlug.Value,
             Vertical = vertical,
             Status = TenantStatus.PendingSetup,
@@ -74,4 +67,85 @@ internal sealed class Tenant : Entity, IPlatformOwned
         ActivatedAt = now;
         return Result.Success();
     }
+
+    internal Result Rename(string? name)
+    {
+        var validName = ValidateName(name);
+        if (validName.IsSuccess)
+        {
+            Name = validName.Value;
+        }
+
+        return validName;
+    }
+
+    /// <summary>Takes the site offline and closes the CMS to its users. Nothing is deleted.</summary>
+    /// <param name="reason">Valid, see <see cref="ValidateReason"/>.</param>
+    internal Result Suspend(string reason)
+    {
+        if (Status is not (TenantStatus.PendingSetup or TenantStatus.Active))
+        {
+            return Result.Failure(PlatformErrors.TenantInvalidTransition);
+        }
+
+        Status = TenantStatus.Suspended;
+        SuspendedReason = reason;
+        return Result.Success();
+    }
+
+    /// <summary>The site is given up: its addresses lead nowhere. Nothing is deleted.</summary>
+    internal Result Archive()
+    {
+        if (Status == TenantStatus.Archived)
+        {
+            return Result.Failure(PlatformErrors.TenantInvalidTransition);
+        }
+
+        Status = TenantStatus.Archived;
+        SuspendedReason = null;
+        return Result.Success();
+    }
+
+    /// <summary>Back to where a suspended or archived tenant was: in setup if it was never activated.</summary>
+    internal Result Reactivate()
+    {
+        if (Status is not (TenantStatus.Suspended or TenantStatus.Archived))
+        {
+            return Result.Failure(PlatformErrors.TenantInvalidTransition);
+        }
+
+        Status = ActivatedAt is null ? TenantStatus.PendingSetup : TenantStatus.Active;
+        SuspendedReason = null;
+        return Result.Success();
+    }
+
+    /// <returns>The normalized reason of a status change.</returns>
+    internal static Result<string> ValidateReason(string? reason)
+    {
+        var normalized = PersianText.Normalize(reason);
+        if (!HasLetterOrDigit(normalized))
+        {
+            return Result.Failure<string>(PlatformErrors.ReasonRequired);
+        }
+
+        return normalized.Length > ReasonMaxLength
+            ? Result.Failure<string>(PlatformErrors.ReasonTooLong)
+            : Result.Success(normalized);
+    }
+
+    private static Result<string> ValidateName(string? name)
+    {
+        var normalized = PersianText.Normalize(name);
+        if (!HasLetterOrDigit(normalized))
+        {
+            return Result.Failure<string>(PlatformErrors.NameRequired);
+        }
+
+        return normalized.Length > NameMaxLength
+            ? Result.Failure<string>(PlatformErrors.NameTooLong)
+            : Result.Success(normalized);
+    }
+
+    // Joiners and direction marks survive trimming but display as nothing.
+    private static bool HasLetterOrDigit(string text) => text.EnumerateRunes().Any(Rune.IsLetterOrDigit);
 }

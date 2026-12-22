@@ -4,7 +4,7 @@ namespace Orak.Modules.Platform.Services;
 
 /// <summary>
 /// What an operator does to an existing tenant, named by its slug. Performs no authorization: the operator CLI is its
-/// only caller so far. The public app follows within the cache times of DOMAIN-MANAGEMENT.md §3.
+/// only caller; the CMS uses <see cref="TenantManagement"/>. The public app follows within the cache times of DOMAIN-MANAGEMENT.md §3.
 /// </summary>
 public interface ITenantAdministration
 {

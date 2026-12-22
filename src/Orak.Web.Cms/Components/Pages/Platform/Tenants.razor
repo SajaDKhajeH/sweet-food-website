@@ -1,0 +1,73 @@
+@page "/platform"
+@attribute [Authorize(Policy = Policies.RequireSuperAdmin)]
+@inject PlatformTenantQueries TenantQueries
+@inject IDateFormatter Dates
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Tenants.Title"]</PageTitle>
+
+<div class="page-header">
+  <MudText Typo="Typo.h4">@L["Cms.Tenants.Title"]</MudText>
+  <MudButton Href="/platform/tenants/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
+    @L["Cms.Tenants.New"]
+  </MudButton>
+</div>
+
+@if (_error is not null)
+{
+  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_tenants is not null)
+{
+  <div class="list-filter">
+    <MudTextField T="string" Value="Search" ValueChanged="@(value => Show(value, Vertical, Status, 1))" Label="@L["Cms.Tenants.Search"]"
+                  DebounceInterval="400" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+    <MudSelect T="TenantStatus?" Value="ChosenStatus" ValueChanged="@(value => Show(Search, Vertical, (int?)value, 1))"
+               Label="@L["Cms.Tenants.Status"]" ToStringFunc="StatusName">
+      <MudSelectItem T="TenantStatus?" Value="null">@L["Cms.List.All"]</MudSelectItem>
+      @foreach (var status in Enum.GetValues<TenantStatus>())
+      {
+        <MudSelectItem T="TenantStatus?" Value="status">@TenantStatusNames.For(L, status)</MudSelectItem>
+      }
+    </MudSelect>
+    <MudSelect T="Vertical?" Value="ChosenVertical" ValueChanged="@(value => Show(Search, (int?)value, Status, 1))"
+               Label="@L["Cms.Tenants.Vertical"]" ToStringFunc="VerticalName">
+      <MudSelectItem T="Vertical?" Value="null">@L["Cms.List.All"]</MudSelectItem>
+      @foreach (var vertical in Enum.GetValues<Vertical>())
+      {
+        <MudSelectItem T="Vertical?" Value="vertical">@VerticalNames.For(L, vertical)</MudSelectItem>
+      }
+    </MudSelect>
+  </div>
+
+  @if (_tenants.TotalCount == 0)
+  {
+    <MudAlert Severity="Severity.Info">@(IsFiltered ? L["Cms.List.NoMatch"] : L["Cms.Tenants.Empty"])</MudAlert>
+  }
+  else
+  {
+    <MudText Typo="Typo.body2">@L["Cms.Tenants.Count", PersianNumber.Format(_tenants.TotalCount)]</MudText>
+    <ul class="item-list">
+      @foreach (var tenant in _tenants.Items)
+      {
+        <li @key="tenant.Id" class="item-list__item">
+          <div class="item-list__name">
+            <a href="/platform/tenants/@tenant.Id">@tenant.Name</a>
+            <MudText Typo="Typo.body2"><bdi dir="ltr">@tenant.PrimaryHost</bdi></MudText>
+            <MudText Typo="Typo.body2">@L["Cms.Tenants.Summary", VerticalNames.For(L, tenant.Vertical), Dates.FormatDate(tenant.CreatedAt)]</MudText>
+          </div>
+          <MudChip T="string" Size="Size.Small" Color="@TenantStatusNames.ColorOf(tenant.Status)">
+            @TenantStatusNames.For(L, tenant.Status)
+          </MudChip>
+        </li>
+      }
+    </ul>
+    @if (PageCount > 1)
+    {
+      <nav aria-label="@L["Cms.List.Pages"]">
+        <MudPagination Count="PageCount" Selected="@(PageNumber ?? 1)" SelectedChanged="@(page => Show(Search, Vertical, Status, page))" />
+      </nav>
+    }
+  }
+}

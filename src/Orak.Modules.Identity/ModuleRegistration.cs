@@ -83,6 +83,7 @@ public static class IdentityModuleRegistration
         services.AddScoped<CircuitSession>();
         services.AddScoped<LoginService>();
         services.AddScoped<PasswordChangeService>();
+        services.AddScoped<PlatformUserQueries>();
 
         services.AddAuthorization(options =>
         {

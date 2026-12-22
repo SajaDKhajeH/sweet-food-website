@@ -46,7 +46,11 @@ internal static class OrakOptionsRegistration
                     o.IpHashSalt = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
                 }
             })
-            .ValidateDataAnnotations().ValidateOnStart();
+            .ValidateDataAnnotations()
+            .Validate(
+                o => o.SuperAdminAddresses.All(a => IsIpAddress(a) || IPNetwork.TryParse(a, out _)),
+                "Security:SuperAdminAddresses must contain IP addresses or CIDR ranges (such as 192.0.2.0/24) only.")
+            .ValidateOnStart();
 
         services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();

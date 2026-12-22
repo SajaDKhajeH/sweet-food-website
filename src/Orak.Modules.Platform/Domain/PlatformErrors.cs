@@ -20,6 +20,10 @@ internal static class PlatformErrors
 
     public static readonly Error NameTooLong = new Error("platform.tenant.name_too_long", "Platform.Tenant.NameTooLong");
 
+    public static readonly Error ReasonRequired = new Error("platform.tenant.reason_required", "Platform.Tenant.ReasonRequired");
+
+    public static readonly Error ReasonTooLong = new Error("platform.tenant.reason_too_long", "Platform.Tenant.ReasonTooLong");
+
     public static readonly Error TenantInvalidTransition =
         new Error("platform.tenant.invalid_transition", "Platform.Tenant.InvalidTransition");
 

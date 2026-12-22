@@ -1,0 +1,68 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* What the CMS of a tenant and the platform area have in common; they differ in the title, the bar and the menu. *@
+<MudRTLProvider RightToLeft="true">
+  <MudThemeProvider Theme="_theme" />
+  <MudPopoverProvider />
+  <MudDialogProvider />
+  <MudSnackbarProvider />
+
+  <MudLayout>
+    <MudAppBar Elevation="1">
+      <AuthorizeView Policy="@Policy">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                       aria-label="@L["Cms.Nav.Toggle"]" OnClick="ToggleMenu" />
+      </AuthorizeView>
+      <MudText Typo="Typo.h6">@Title</MudText>
+      <MudSpacer />
+      <form method="post" action="/account/logout">
+        <AntiforgeryToken />
+        <MudButton ButtonType="ButtonType.Submit" Color="Color.Inherit">@L["Cms.Logout.Submit"]</MudButton>
+      </form>
+    </MudAppBar>
+    <AuthorizeView Policy="@Policy">
+      <MudDrawer @bind-Open="_menuOpen" ClipMode="DrawerClipMode.Always" Elevation="1">
+        <MudNavMenu aria-label="@L["Cms.Nav.Label"]">
+          @Menu
+        </MudNavMenu>
+      </MudDrawer>
+    </AuthorizeView>
+    <MudMainContent>
+      <MudContainer Class="pt-6">
+        @ChildContent
+      </MudContainer>
+    </MudMainContent>
+  </MudLayout>
+</MudRTLProvider>
+
+@code {
+  private static readonly string[] Fonts = ["Vazirmatn", "system-ui", "sans-serif"];
+
+  private MudTheme _theme = new();
+  private bool _menuOpen = true;
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = string.Empty;
+
+  /// <summary>Who sees the menu.</summary>
+  [Parameter, EditorRequired]
+  public string Policy { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string BarColor { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public RenderFragment? Menu { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  // Placeholder brand colour (neutral indigo) until brand work exists.
+  protected override void OnInitialized() => _theme = new MudTheme
+  {
+    PaletteLight = new PaletteLight { Primary = "#3f51b5", AppbarBackground = BarColor },
+    Typography = new Typography { Default = new DefaultTypography { FontFamily = Fonts } },
+  };
+
+  private void ToggleMenu() => _menuOpen = !_menuOpen;
+}

@@ -1,0 +1,77 @@
+@page "/platform/tenants/new"
+@attribute [Authorize(Policy = Policies.RequireSuperAdmin)]
+@inject TenantManagement Management
+@inject IOptions<PlatformOptions> Platform
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<SharedResource> L
+@implements IDisposable
+
+<PageTitle>@L["Cms.TenantNew.Title"]</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.TenantNew.Title"]</MudText>
+
+@if (_created is not null)
+{
+  <MudStack Spacing="4" Class="settings">
+    <MudAlert Severity="Severity.Success">@L["Cms.TenantNew.Done", _input.Name ?? string.Empty]</MudAlert>
+    <MudAlert Severity="Severity.Warning">@L["Cms.TenantNew.PasswordOnce"]</MudAlert>
+    <MudPaper Class="pa-4">
+      <dl class="order-facts">
+        <dt>@L["Cms.TenantNew.Login"]</dt>
+        <dd><CopyableText Text="@($"https://{Platform.Value.CmsHost}")" Label="@L["Cms.TenantNew.Login"]" /></dd>
+        <dt>@L["Cms.TenantNew.OwnerMobile"]</dt>
+        <dd><CopyableText Text="@_ownerMobile" Label="@L["Cms.TenantNew.OwnerMobile"]" /></dd>
+        <dt>@L["Cms.TenantNew.Password"]</dt>
+        <dd><CopyableText Text="@_created.TemporaryPassword" Label="@L["Cms.TenantNew.Password"]" /></dd>
+        <dt>@L["Cms.Tenant.Site"]</dt>
+        <dd><CopyableText Text="@($"https://{_created.Hostname}")" Label="@L["Cms.Tenant.Site"]" /></dd>
+      </dl>
+    </MudPaper>
+    <MudText>@L["Cms.TenantNew.Next"]</MudText>
+    <div>
+      <MudButton Href="@($"/platform/tenants/{_created.Id}")" Variant="Variant.Filled" Color="Color.Primary">@L["Cms.TenantNew.Open"]</MudButton>
+    </div>
+  </MudStack>
+}
+else
+{
+  <EditForm Model="_input" OnSubmit="SaveAsync" novalidate>
+    <MudStack Spacing="4" Class="settings">
+      <MudPaper Class="pa-4">
+        <MudTextField @bind-Value="_input.Name" Label="@L["Cms.TenantNew.Name"]" Required="true"
+                      MaxLength="TenantManagement.NameMaxLength"
+                      Error="@IsWrong(nameof(_input.Name))" ErrorText="@_fieldError" />
+        <MudTextField T="string" Value="_input.Slug" ValueChanged="CheckSlugAsync" DebounceInterval="400"
+                      Label="@L["Cms.TenantNew.Slug"]" Required="true"
+                      MaxLength="TenantManagement.SlugMaxLength" HelperText="@SlugHelp"
+                      Error="@IsWrong(nameof(_input.Slug))" ErrorText="@_fieldError" dir="ltr" />
+        <MudSelect @bind-Value="_input.Vertical" Label="@L["Cms.Tenants.Vertical"]" HelperText="@L["Cms.TenantNew.VerticalHelp"]"
+                   ToStringFunc="@(vertical => VerticalNames.For(L, vertical))">
+          @foreach (var vertical in Enum.GetValues<Vertical>())
+          {
+            <MudSelectItem Value="vertical">@VerticalNames.For(L, vertical)</MudSelectItem>
+          }
+        </MudSelect>
+        @if (_input.Vertical != Vertical.Shop)
+        {
+          <MudAlert Severity="Severity.Warning" Class="mt-4">@L["Cms.TenantNew.VerticalNotBuilt"]</MudAlert>
+        }
+      </MudPaper>
+      <MudPaper Class="pa-4">
+        <MudText Typo="Typo.h6">@L["Cms.Tenant.Owner"]</MudText>
+        <MudTextField @bind-Value="_input.OwnerName" Label="@L["Cms.TenantNew.OwnerName"]" Required="true" MaxLength="200"
+                      Error="@IsWrong(nameof(_input.OwnerName))" ErrorText="@_fieldError" />
+        <MudTextField @bind-Value="_input.OwnerMobile" Label="@L["Cms.TenantNew.OwnerMobile"]" Required="true"
+                      HelperText="@L["Cms.TenantNew.OwnerMobileHelp"]" InputMode="InputMode.tel" MaxLength="LoginService.MobileInputMaxLength"
+                      Error="@IsWrong(nameof(_input.OwnerMobile))" ErrorText="@_fieldError" dir="ltr" />
+      </MudPaper>
+    </MudStack>
+
+    <div class="save-bar">
+      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy">
+        @L["Cms.TenantNew.Submit"]
+      </MudButton>
+      <MudButton Href="/platform" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
+    </div>
+  </EditForm>
+}

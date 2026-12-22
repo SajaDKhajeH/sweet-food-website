@@ -32,20 +32,22 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Account (profile, password) | `/account` | staff | all |
 | Change temporary password | `/account/change-password` | any user with a temporary password | not in the menu; the only page such a user can open |
 
-**Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend), Plans, Subscriptions & payments, Domain certificate activation (F-DOM-06), Audit log, System status. Post-MVP: support access, cross-tenant domains overview. Visually distinct (colored top bar "مدیریت پلتفرم").
+**Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend), Plans, Subscriptions & payments, Domain certificate activation (F-DOM-06), Audit log, System status. Post-MVP: support access, cross-tenant domains overview. Visually distinct (colored top bar "مدیریت پلتفرم"). Built so far: tenants (`/platform`, `/platform/tenants/new`, `/platform/tenants/{id}`) and the audit log (`/platform/audit`); the menu shows only what exists.
 
 Menu items for modules not enabled by `Vertical` are not rendered ([ADR-0006](../02-architecture/adr/ADR-0006-one-vertical-per-tenant.md)).
 
 ## 3. Key flows
 
 ### 3.1 Tenant provisioning (Super Admin)
-Form: business name, slug (live availability + reserved check, preview of `{slug}.{platform-domain}`), vertical, owner name + mobile, plan. Submit → provisioning transaction ([MULTITENANCY.md](../02-architecture/MULTITENANCY.md) §8) → result screen shows owner login URL and **one-time temporary password** (copy button). Tenant remains `PendingSetup` until "Activate" is pressed.
+Form: business name, slug (live availability + reserved check, preview of `{slug}.{platform-domain}`), vertical, owner name + mobile, plan. Submit → provisioning transaction ([MULTITENANCY.md](../02-architecture/MULTITENANCY.md) §8) → result screen shows owner login URL and **one-time temporary password** (copy button). Tenant remains `PendingSetup` until "Activate" is pressed. As built (F-PLT-04): no plan field, because there is only `Trial` (F-SUB-01, Q-01); the form warns that only the Shop vertical is complete. The name of a tenant can be changed; it is for the platform's lists, the site shows `SiteSettings.BusinessName`.
+
+The page of a tenant shows its addresses, its owner with mobile and last login, and its status. Suspending, archiving and reactivating ask for a reason; the first two also for a confirmation.
 
 ### 3.1a Forgot password
 Login page has a "فراموشی رمز عبور" link → enter mobile → "اگر این شماره ثبت شده باشد، کد ارسال شد" → enter 6-digit code (2-minute countdown, resend after countdown) → set new password → back to login. Rules: [SECURITY.md](../02-architecture/SECURITY.md) §2.
 
 ### 3.2 First-time owner experience
-Login → forced password change (temporary password, new password, new password again; a logout button; no other navigation) → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags. Built so far, for the Shop vertical and its owner only: published product, active shipping method, the pages `terms` and `returns`, merchant code, online ordering; the list disappears when all are done. A `PendingSetup` tenant gets a notice that visitors see "coming soon". The start page of the Super Admin only says that a site is managed with the account of its owner, until F-PLT-04 exists.
+Login → forced password change (temporary password, new password, new password again; a logout button; no other navigation) → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags. Built so far, for the Shop vertical and its owner only: published product, active shipping method, the pages `terms` and `returns`, merchant code, online ordering; the list disappears when all are done. A `PendingSetup` tenant gets a notice that visitors see "coming soon". The start page of the Super Admin is the list of tenants.
 
 ### 3.3 Page editing
 Page list (title, status chip `پیش‌نویس/منتشر شده/لغو انتشار`, "unpublished changes" dot, updated at). Editor layout:

@@ -10,4 +10,9 @@ public sealed class SecurityOptions
     [Required]
     [MinLength(16)]
     public string IpHashSalt { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Where a SuperAdmin may work from: IP addresses or CIDR ranges. Empty allows every address. Read by the CMS only.
+    /// </summary>
+    public IList<string> SuperAdminAddresses { get; } = [];
 }

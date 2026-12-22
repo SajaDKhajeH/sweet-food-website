@@ -1,0 +1,118 @@
+@page "/platform/tenants/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireSuperAdmin)]
+@inject PlatformTenantQueries TenantQueries
+@inject PlatformUserQueries Users
+@inject TenantManagement Management
+@inject IDateFormatter Dates
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<SharedResource> L
+
+@if (_error is not null)
+{
+  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_tenant is not null)
+{
+  <PageTitle>@_tenant.Name</PageTitle>
+
+  <div class="page-header">
+    <MudText Typo="Typo.h4">@_tenant.Name</MudText>
+    <MudChip T="string" Color="@TenantStatusNames.ColorOf(_tenant.Status)">@TenantStatusNames.For(L, _tenant.Status)</MudChip>
+  </div>
+
+  <MudStack Spacing="4" Class="settings">
+    <MudPaper Class="pa-4">
+      <dl class="order-facts">
+        <dt>@L["Cms.Tenant.Site"]</dt>
+        <dd>
+          @foreach (var domain in _tenant.Domains)
+          {
+            <div @key="domain.Hostname">
+              <a href="https://@domain.Hostname" target="_blank" rel="noopener"><bdi dir="ltr">@domain.Hostname</bdi></a>
+              @if (domain.IsPrimary && _tenant.Domains.Count > 1)
+              {
+                <span>@L["Cms.Tenant.PrimaryDomain"]</span>
+              }
+              @if (!domain.IsActive)
+              {
+                <span>@L["Cms.Tenant.InactiveDomain"]</span>
+              }
+            </div>
+          }
+        </dd>
+        <dt>@L["Cms.Tenants.Vertical"]</dt>
+        <dd>@VerticalNames.For(L, _tenant.Vertical)</dd>
+        <dt>@L["Cms.Tenant.CreatedAt"]</dt>
+        <dd>@Dates.FormatDateTime(_tenant.CreatedAt)</dd>
+        @if (_tenant.ActivatedAt is { } activatedAt)
+        {
+          <dt>@L["Cms.Tenant.ActivatedAt"]</dt>
+          <dd>@Dates.FormatDateTime(activatedAt)</dd>
+        }
+      </dl>
+      <MudButton Class="mt-4" Href="@($"/platform/audit?tenant={_tenant.Slug}")" Variant="Variant.Text"
+                 StartIcon="@Icons.Material.Filled.History">@L["Cms.Tenant.Events"]</MudButton>
+    </MudPaper>
+
+    <MudPaper Class="pa-4">
+      <MudText Typo="Typo.h6">@L["Cms.Tenant.Owner"]</MudText>
+      @foreach (var owner in _owners)
+      {
+        <dl @key="owner.Mobile" class="order-facts">
+          <dt>@L["Cms.TenantNew.OwnerName"]</dt>
+          <dd>@owner.Name</dd>
+          <dt>@L["Cms.TenantNew.OwnerMobile"]</dt>
+          <dd><a href="tel:@owner.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(owner.Mobile)</bdi></a></dd>
+          <dt>@L["Cms.Tenant.LastLogin"]</dt>
+          <dd>@(owner.LastLoginAt is { } at ? Dates.FormatDateTime(at) : L["Cms.Tenant.NeverSignedIn"])</dd>
+        </dl>
+      }
+    </MudPaper>
+
+    <MudPaper Class="pa-4">
+      <MudText Typo="Typo.h6">@L["Cms.Tenant.State"]</MudText>
+      <MudText>@StatusHelp</MudText>
+      @if (_tenant.SuspendedReason is not null)
+      {
+        <MudAlert Severity="Severity.Warning" Class="mt-2">@L["Cms.Tenant.SuspendedReason", _tenant.SuspendedReason]</MudAlert>
+      }
+      @if (_tenant.Status == TenantStatus.PendingSetup)
+      {
+        <MudButton Class="mt-4" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy"
+                   OnClick="@(() => RunAsync(() => Management.ActivateAsync(Id, CancellationToken.None)))">@L["Cms.Tenant.Activate"]</MudButton>
+      }
+      <MudTextField @bind-Value="_reason" Class="mt-4" Label="@L["Cms.Tenant.Reason"]" HelperText="@L["Cms.Tenant.ReasonHelp"]" Lines="2"
+                    MaxLength="TenantManagement.ReasonMaxLength"
+                    Error="@(_wrong == Wrong.Reason)" ErrorText="@_fieldError" />
+      <div class="button-row">
+        @if (_tenant.Status is TenantStatus.Suspended or TenantStatus.Archived)
+        {
+          <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy"
+                     OnClick="@(() => RunAsync(() => Management.ReactivateAsync(Id, _reason, CancellationToken.None)))">@L["Cms.Tenant.Reactivate"]</MudButton>
+        }
+        else
+        {
+          <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="SuspendAsync">@L["Cms.Tenant.Suspend"]</MudButton>
+        }
+        @if (_tenant.Status != TenantStatus.Archived)
+        {
+          <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="ArchiveAsync">@L["Cms.Tenant.Archive"]</MudButton>
+        }
+      </div>
+    </MudPaper>
+
+    <MudPaper Class="pa-4">
+      <MudText Typo="Typo.h6">@L["Cms.Tenant.Rename"]</MudText>
+      <MudTextField @bind-Value="_name" Label="@L["Cms.TenantNew.Name"]" HelperText="@L["Cms.Tenant.RenameHelp"]"
+                    MaxLength="TenantManagement.NameMaxLength"
+                    Error="@(_wrong == Wrong.Name)" ErrorText="@_fieldError" />
+      <MudButton Class="mt-4" Variant="Variant.Outlined" Disabled="_busy"
+                 OnClick="@(() => RunAsync(() => Management.RenameAsync(Id, _name, CancellationToken.None)))">@L["Cms.Form.Save"]</MudButton>
+    </MudPaper>
+
+    <div>
+      <MudButton Href="/platform" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
+    </div>
+  </MudStack>
+}

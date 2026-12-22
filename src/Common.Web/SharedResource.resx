@@ -44,7 +44,6 @@
   <data name="Cms.Login.RememberMe" xml:space="preserve"><value>مرا به خاطر بسپار</value></data>
   <data name="Cms.Login.Submit" xml:space="preserve"><value>ورود</value></data>
   <data name="Cms.Logout.Submit" xml:space="preserve"><value>خروج</value></data>
-  <data name="Cms.Platform.Intro" xml:space="preserve"><value>این حساب مدیر سامانه است و هنوز صفحه‌ای برای مدیریت ندارد. برای کار با یک فروشگاه یا سایت، خارج شوید و با شماره موبایل صاحب آن وارد شوید.</value></data>
   <data name="Cms.Setup.Title" xml:space="preserve"><value>راه‌اندازی فروشگاه</value></data>
   <data name="Cms.Setup.Done" xml:space="preserve"><value>انجام شده</value></data>
   <data name="Cms.Setup.Open" xml:space="preserve"><value>مانده</value></data>
@@ -54,7 +53,7 @@
   <data name="Cms.Setup.MerchantCode" xml:space="preserve"><value>وارد کردن کد پذیرنده درگاه پرداخت</value></data>
   <data name="Cms.Setup.Ordering" xml:space="preserve"><value>روشن کردن سفارش آنلاین</value></data>
   <data name="Cms.Setup.NotActive" xml:space="preserve"><value>این سایت هنوز فعال نشده است و بازدیدکننده‌ها فقط صفحه «به‌زودی» را می‌بینند. فعال کردن آن کار مدیر سامانه است.</value></data>
-  <data name="Cms.Platform.Title" xml:space="preserve"><value>مدیریت سامانه</value></data>
+  <data name="Cms.Platform.Title" xml:space="preserve"><value>مدیریت پلتفرم</value></data>
   <data name="Cms.Access.Denied" xml:space="preserve"><value>به این بخش دسترسی ندارید.</value></data>
   <data name="Identity.Password.SameAsTemporary" xml:space="preserve"><value>گذرواژه جدید باید با گذرواژه موقت متفاوت باشد.</value></data>
   <data name="Identity.Password.CurrentWrong" xml:space="preserve"><value>گذرواژه فعلی نادرست است.</value></data>
@@ -470,4 +469,111 @@
   <data name="Cms.Order.SlipRecipient" xml:space="preserve"><value>گیرنده</value></data>
   <data name="Sms.Error.NotSent" xml:space="preserve"><value>پیامک ارسال نشد.</value></data>
   <data name="Public.Layout.TrustBadge" xml:space="preserve"><value>نماد اعتماد الکترونیکی</value></data>
+  <data name="Platform.Tenant.ReasonRequired" xml:space="preserve"><value>نوشتن دلیل الزامی است.</value></data>
+  <data name="Platform.Tenant.ReasonTooLong" xml:space="preserve"><value>دلیل بیش از اندازه طولانی است.</value></data>
+  <data name="Identity.User.NotFound" xml:space="preserve"><value>حسابی با این شماره موبایل پیدا نشد.</value></data>
+  <data name="Cms.Nav.Tenants" xml:space="preserve"><value>مشتری‌ها</value></data>
+  <data name="Cms.Nav.Audit" xml:space="preserve"><value>گزارش رویدادها</value></data>
+  <data name="Cms.TenantStatus.PendingSetup" xml:space="preserve"><value>در حال راه‌اندازی</value></data>
+  <data name="Cms.TenantStatus.Active" xml:space="preserve"><value>فعال</value></data>
+  <data name="Cms.TenantStatus.Suspended" xml:space="preserve"><value>تعلیق‌شده</value></data>
+  <data name="Cms.TenantStatus.Archived" xml:space="preserve"><value>بایگانی‌شده</value></data>
+  <data name="Cms.Vertical.Bakery" xml:space="preserve"><value>شیرینی‌پزی</value></data>
+  <data name="Cms.Vertical.CookingTeacher" xml:space="preserve"><value>آموزش آشپزی</value></data>
+  <data name="Cms.Vertical.Shop" xml:space="preserve"><value>فروشگاه</value></data>
+  <data name="Cms.Tenants.Title" xml:space="preserve"><value>مشتری‌ها</value></data>
+  <data name="Cms.Tenants.New" xml:space="preserve"><value>مشتری جدید</value></data>
+  <data name="Cms.Tenants.Search" xml:space="preserve"><value>نام یا نشانی سایت</value></data>
+  <data name="Cms.Tenants.Status" xml:space="preserve"><value>وضعیت</value></data>
+  <data name="Cms.Tenants.Vertical" xml:space="preserve"><value>نوع سایت</value></data>
+  <data name="Cms.Tenants.Empty" xml:space="preserve"><value>هنوز مشتری‌ای ساخته نشده است.</value></data>
+  <data name="Cms.Tenants.Count" xml:space="preserve"><value>{0} مشتری</value></data>
+  <data name="Cms.Tenants.Summary" xml:space="preserve"><value>{0}، ساخته‌شده در {1}</value></data>
+  <data name="Cms.TenantNew.Title" xml:space="preserve"><value>مشتری جدید</value></data>
+  <data name="Cms.TenantNew.Name" xml:space="preserve"><value>نام کسب‌وکار</value></data>
+  <data name="Cms.TenantNew.Slug" xml:space="preserve"><value>نشانی سایت (انگلیسی)</value></data>
+  <data name="Cms.TenantNew.SlugHelp" xml:space="preserve"><value>حروف کوچک انگلیسی، رقم و خط تیره؛ بعداً تغییر نمی‌کند.</value></data>
+  <data name="Cms.TenantNew.SlugFree" xml:space="preserve"><value>این نشانی آزاد است: {0}</value></data>
+  <data name="Cms.TenantNew.VerticalHelp" xml:space="preserve"><value>بعداً تغییر نمی‌کند.</value></data>
+  <data name="Cms.TenantNew.VerticalNotBuilt" xml:space="preserve"><value>امکانات این نوع سایت هنوز ساخته نشده است. فعلاً فقط نوع «فروشگاه» کامل است.</value></data>
+  <data name="Cms.TenantNew.OwnerName" xml:space="preserve"><value>نام</value></data>
+  <data name="Cms.TenantNew.OwnerMobile" xml:space="preserve"><value>شماره موبایل</value></data>
+  <data name="Cms.TenantNew.OwnerMobileHelp" xml:space="preserve"><value>صاحب سایت با همین شماره وارد پنل می‌شود.</value></data>
+  <data name="Cms.TenantNew.Submit" xml:space="preserve"><value>ساخت مشتری</value></data>
+  <data name="Cms.TenantNew.Done" xml:space="preserve"><value>«{0}» ساخته شد.</value></data>
+  <data name="Cms.TenantNew.PasswordOnce" xml:space="preserve"><value>گذرواژه موقت فقط همین یک بار نمایش داده می‌شود. پیش از ترک این صفحه آن را بردارید و به صاحب سایت بدهید.</value></data>
+  <data name="Cms.TenantNew.Login" xml:space="preserve"><value>نشانی ورود به پنل</value></data>
+  <data name="Cms.TenantNew.Password" xml:space="preserve"><value>گذرواژه موقت</value></data>
+  <data name="Cms.TenantNew.Next" xml:space="preserve"><value>بازدیدکننده‌ها تا فعال کردن سایت فقط صفحه «به‌زودی» را می‌بینند. صاحب سایت از همین حالا می‌تواند وارد پنل شود.</value></data>
+  <data name="Cms.TenantNew.Open" xml:space="preserve"><value>صفحه مشتری</value></data>
+  <data name="Cms.Tenant.Site" xml:space="preserve"><value>نشانی سایت</value></data>
+  <data name="Cms.Tenant.PrimaryDomain" xml:space="preserve"><value>(اصلی)</value></data>
+  <data name="Cms.Tenant.InactiveDomain" xml:space="preserve"><value>(غیرفعال)</value></data>
+  <data name="Cms.Tenant.CreatedAt" xml:space="preserve"><value>زمان ساخت</value></data>
+  <data name="Cms.Tenant.ActivatedAt" xml:space="preserve"><value>زمان فعال شدن</value></data>
+  <data name="Cms.Tenant.Events" xml:space="preserve"><value>رویدادهای این مشتری</value></data>
+  <data name="Cms.Tenant.Owner" xml:space="preserve"><value>صاحب سایت</value></data>
+  <data name="Cms.Tenant.LastLogin" xml:space="preserve"><value>آخرین ورود</value></data>
+  <data name="Cms.Tenant.NeverSignedIn" xml:space="preserve"><value>هنوز وارد نشده است</value></data>
+  <data name="Cms.Tenant.State" xml:space="preserve"><value>وضعیت سایت</value></data>
+  <data name="Cms.Tenant.PendingSetupHelp" xml:space="preserve"><value>بازدیدکننده‌ها صفحه «به‌زودی» را می‌بینند. صاحب سایت می‌تواند وارد پنل شود.</value></data>
+  <data name="Cms.Tenant.ActiveHelp" xml:space="preserve"><value>سایت برای همه باز است.</value></data>
+  <data name="Cms.Tenant.SuspendedHelp" xml:space="preserve"><value>بازدیدکننده‌ها پیام «موقتاً در دسترس نیست» را می‌بینند و کسی از این مشتری نمی‌تواند وارد پنل شود. چیزی حذف نشده است.</value></data>
+  <data name="Cms.Tenant.ArchivedHelp" xml:space="preserve"><value>نشانی سایت به جایی نمی‌رسد و کسی از این مشتری نمی‌تواند وارد پنل شود. چیزی حذف نشده است.</value></data>
+  <data name="Cms.Tenant.SuspendedReason" xml:space="preserve"><value>دلیل تعلیق: {0}</value></data>
+  <data name="Cms.Tenant.Activate" xml:space="preserve"><value>فعال کردن سایت</value></data>
+  <data name="Cms.Tenant.Reason" xml:space="preserve"><value>دلیل تغییر وضعیت</value></data>
+  <data name="Cms.Tenant.ReasonHelp" xml:space="preserve"><value>در گزارش رویدادها می‌ماند. اطلاعات شخصی ننویسید.</value></data>
+  <data name="Cms.Tenant.Suspend" xml:space="preserve"><value>تعلیق</value></data>
+  <data name="Cms.Tenant.Archive" xml:space="preserve"><value>بایگانی</value></data>
+  <data name="Cms.Tenant.Reactivate" xml:space="preserve"><value>فعال کردن دوباره</value></data>
+  <data name="Cms.Tenant.SuspendQuestion" xml:space="preserve"><value>سایت «{0}» برای بازدیدکننده‌ها بسته می‌شود و صاحب آن دیگر نمی‌تواند وارد پنل شود. ادامه می‌دهید؟</value></data>
+  <data name="Cms.Tenant.ArchiveQuestion" xml:space="preserve"><value>سایت «{0}» از دسترس خارج می‌شود، انگار وجود ندارد. اطلاعات آن می‌ماند و می‌توانید دوباره فعالش کنید. ادامه می‌دهید؟</value></data>
+  <data name="Cms.Tenant.Changed" xml:space="preserve"><value>انجام شد. تغییر وضعیت حداکثر تا یک دقیقه دیگر روی سایت دیده می‌شود.</value></data>
+  <data name="Cms.Tenant.Rename" xml:space="preserve"><value>نام مشتری</value></data>
+  <data name="Cms.Tenant.RenameHelp" xml:space="preserve"><value>فقط در فهرست شما. نامی که روی سایت دیده می‌شود در تنظیمات خود سایت است.</value></data>
+  <data name="Cms.Copy.Label" xml:space="preserve"><value>کپی {0}</value></data>
+  <data name="Cms.Copy.Done" xml:space="preserve"><value>کپی شد.</value></data>
+  <data name="Cms.Copy.Failed" xml:space="preserve"><value>کپی انجام نشد. متن را انتخاب و دستی کپی کنید.</value></data>
+  <data name="Cms.Audit.Title" xml:space="preserve"><value>گزارش رویدادها</value></data>
+  <data name="Cms.Audit.Action" xml:space="preserve"><value>رویداد</value></data>
+  <data name="Cms.Audit.Period" xml:space="preserve"><value>زمان</value></data>
+  <data name="Cms.Audit.Mobile" xml:space="preserve"><value>موبایل کاربر</value></data>
+  <data name="Cms.Audit.OfUser" xml:space="preserve"><value>کاربر: {0}</value></data>
+  <data name="Cms.Audit.Tenant" xml:space="preserve"><value>مشتری:</value></data>
+  <data name="Cms.Audit.Actor" xml:space="preserve"><value>انجام‌دهنده:</value></data>
+  <data name="Cms.Audit.Account" xml:space="preserve"><value>حساب:</value></data>
+  <data name="Cms.Audit.Nobody" xml:space="preserve"><value>سامانه یا کاربر واردنشده</value></data>
+  <data name="Cms.Audit.Unknown" xml:space="preserve"><value>نامشخص</value></data>
+  <data name="Cms.Audit.User.LoginSucceeded" xml:space="preserve"><value>ورود به پنل</value></data>
+  <data name="Cms.Audit.User.LoginFailed" xml:space="preserve"><value>ورود ناموفق</value></data>
+  <data name="Cms.Audit.User.Created" xml:space="preserve"><value>ساخت حساب کاربری</value></data>
+  <data name="Cms.Audit.User.PasswordChanged" xml:space="preserve"><value>تغییر گذرواژه</value></data>
+  <data name="Cms.Audit.User.PasswordReset" xml:space="preserve"><value>گذرواژه موقت جدید</value></data>
+  <data name="Cms.Audit.Tenant.Created" xml:space="preserve"><value>ساخت مشتری</value></data>
+  <data name="Cms.Audit.Tenant.Renamed" xml:space="preserve"><value>تغییر نام مشتری</value></data>
+  <data name="Cms.Audit.Tenant.Activated" xml:space="preserve"><value>فعال کردن سایت</value></data>
+  <data name="Cms.Audit.Tenant.Suspended" xml:space="preserve"><value>تعلیق سایت</value></data>
+  <data name="Cms.Audit.Tenant.Reactivated" xml:space="preserve"><value>فعال کردن دوباره سایت</value></data>
+  <data name="Cms.Audit.Tenant.Archived" xml:space="preserve"><value>بایگانی مشتری</value></data>
+  <data name="Cms.Audit.TenantDomain.MadePrimary" xml:space="preserve"><value>تعیین دامنه اصلی</value></data>
+  <data name="Cms.Audit.SiteSettings.Updated" xml:space="preserve"><value>تغییر تنظیمات سایت</value></data>
+  <data name="Cms.Audit.ShopSettings.Updated" xml:space="preserve"><value>تغییر تنظیمات فروشگاه</value></data>
+  <data name="Cms.Audit.ShopCategory.StatusChanged" xml:space="preserve"><value>تغییر وضعیت دسته‌بندی</value></data>
+  <data name="Cms.Audit.ShopCategory.Deleted" xml:space="preserve"><value>حذف دسته‌بندی</value></data>
+  <data name="Cms.Audit.ShopProduct.StatusChanged" xml:space="preserve"><value>تغییر وضعیت محصول</value></data>
+  <data name="Cms.Audit.ShopProduct.Deleted" xml:space="preserve"><value>حذف محصول</value></data>
+  <data name="Cms.Audit.ShopProductVariant.StockChanged" xml:space="preserve"><value>تغییر موجودی</value></data>
+  <data name="Cms.Audit.ShopProductVariant.Deleted" xml:space="preserve"><value>حذف رنگ محصول</value></data>
+  <data name="Cms.Audit.StorePage.StatusChanged" xml:space="preserve"><value>تغییر وضعیت صفحه</value></data>
+  <data name="Cms.Audit.StorePage.Deleted" xml:space="preserve"><value>حذف صفحه</value></data>
+  <data name="Cms.Audit.ShippingMethod.Saved" xml:space="preserve"><value>ذخیره روش ارسال</value></data>
+  <data name="Cms.Audit.ShippingMethod.Deleted" xml:space="preserve"><value>حذف روش ارسال</value></data>
+  <data name="Cms.Audit.Order.StatusChanged" xml:space="preserve"><value>تغییر وضعیت سفارش</value></data>
+  <data name="Cms.Audit.Order.Paid" xml:space="preserve"><value>پرداخت سفارش</value></data>
+  <data name="Cms.Audit.Order.Expired" xml:space="preserve"><value>پایان مهلت پرداخت سفارش</value></data>
+  <data name="Cms.Audit.Order.Cancelled" xml:space="preserve"><value>لغو سفارش</value></data>
+  <data name="Cms.Audit.OrderPayment.RefundDue" xml:space="preserve"><value>نیاز به برگشت وجه</value></data>
+  <data name="Cms.Audit.OrderPayment.Refunded" xml:space="preserve"><value>ثبت برگشت وجه</value></data>
+  <data name="Cms.Audit.Reason" xml:space="preserve"><value>دلیل</value></data>
 </root>

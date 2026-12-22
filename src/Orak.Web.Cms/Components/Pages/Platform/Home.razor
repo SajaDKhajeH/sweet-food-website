@@ -1,8 +1,0 @@
-@page "/platform"
-@attribute [Authorize(Policy = Policies.RequireSuperAdmin)]
-@inject IStringLocalizer<SharedResource> L
-
-<PageTitle>@L["Cms.Platform.Title"]</PageTitle>
-
-<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.Platform.Title"]</MudText>
-<MudText>@L["Cms.Platform.Intro"]</MudText>

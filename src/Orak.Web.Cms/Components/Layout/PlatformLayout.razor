@@ -1,0 +1,13 @@
+@inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
+
+@* Another colour and title than the CMS of a tenant, so that nobody takes one for the other (CMS-UX.md §2). *@
+<CmsShell Title="@L["Cms.Platform.Title"]" Policy="@Policies.RequireSuperAdmin" BarColor="#7a1f3d">
+  <Menu>
+    <MudNavLink Href="/platform" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Store">@L["Cms.Nav.Tenants"]</MudNavLink>
+    <MudNavLink Href="/platform/audit" Icon="@Icons.Material.Filled.History">@L["Cms.Nav.Audit"]</MudNavLink>
+  </Menu>
+  <ChildContent>
+    @Body
+  </ChildContent>
+</CmsShell>

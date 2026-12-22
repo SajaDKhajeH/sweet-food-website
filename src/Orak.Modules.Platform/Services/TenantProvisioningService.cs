@@ -43,18 +43,13 @@ internal sealed class TenantProvisioningService(
         }
 
         var tenant = created.Value;
+        var free = await CheckSlugAsync(tenant.Slug, ct);
+        if (!free.IsSuccess)
+        {
+            return Result.Failure<ProvisionedTenant>(free.Error!);
+        }
+
         var domain = TenantDomain.ForPlatform(tenant, options.Value.PlatformDomain);
-
-        // A CMS host whose label is not on the reserved list would otherwise give a site that never answers.
-        if (!platformHosts.CanLeadToTenant(domain.Hostname))
-        {
-            return Result.Failure<ProvisionedTenant>(PlatformErrors.SlugReserved);
-        }
-
-        if (await db.Set<Tenant>().AnyAsync(t => t.Slug == tenant.Slug, ct))
-        {
-            return Result.Failure<ProvisionedTenant>(PlatformErrors.SlugTaken);
-        }
 
         var planId = await db.Set<Plan>().Where(p => p.Code == PlanSeeder.TrialCode).Select(p => p.Id).SingleAsync(ct);
 
@@ -99,5 +94,25 @@ internal sealed class TenantProvisioningService(
 
         logger.LogInformation("Tenant {TenantId} created with slug {Slug}", tenant.Id, tenant.Slug);
         return Result.Success(new ProvisionedTenant(tenant.Id, domain.Hostname, owner.Value));
+    }
+
+    public async Task<Result<string>> CheckSlugAsync(string? slug, CancellationToken ct)
+    {
+        var valid = TenantSlug.Validate(slug);
+        if (!valid.IsSuccess)
+        {
+            return valid;
+        }
+
+        // A CMS host whose label is not on the reserved list would otherwise give a site that never answers.
+        var hostname = $"{valid.Value}.{options.Value.PlatformDomain}".ToLowerInvariant();
+        if (!platformHosts.CanLeadToTenant(hostname))
+        {
+            return Result.Failure<string>(PlatformErrors.SlugReserved);
+        }
+
+        return await db.Set<Tenant>().AnyAsync(t => t.Slug == valid.Value, ct)
+            ? Result.Failure<string>(PlatformErrors.SlugTaken)
+            : Result.Success(hostname);
     }
 }

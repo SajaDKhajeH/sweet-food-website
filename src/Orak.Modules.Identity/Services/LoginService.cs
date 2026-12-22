@@ -8,6 +8,7 @@ using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
+using Orak.SharedKernel.Tenancy;
 using Orak.SharedKernel.Text;
 
 namespace Orak.Modules.Identity.Services;
@@ -17,6 +18,7 @@ public sealed class LoginService(
     OrakDbContext db,
     UserManager<ApplicationUser> users,
     SignInManager<ApplicationUser> signInManager,
+    ITenantDirectory tenants,
     IAuditService audit,
     TimeProvider timeProvider,
     ILogger<LoginService> logger)
@@ -31,6 +33,7 @@ public sealed class LoginService(
     private const string WrongPassword = "wrong_password";
     private const string Inactive = "inactive";
     private const string LockedOut = "locked_out";
+    private const string TenantClosed = "tenant_status";
 
     /// <param name="mobile">As typed; any accepted spelling of the number.</param>
     /// <param name="password">Exactly as typed, which is how it was hashed.</param>
@@ -78,6 +81,13 @@ public sealed class LoginService(
         if (!user.IsActive)
         {
             return await FailAsync(user.Id, Inactive, ct);
+        }
+
+        // One that is suspended from here on ends the session at its first check.
+        if (user.TenantId is { } tenantId
+            && await tenants.FindAsync(tenantId, ct) is { Status: TenantStatus.Suspended or TenantStatus.Archived })
+        {
+            return await FailAsync(user.Id, TenantClosed, ct);
         }
 
         var now = timeProvider.GetUtcNow();

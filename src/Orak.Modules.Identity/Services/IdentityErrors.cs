@@ -11,6 +11,8 @@ internal static class IdentityErrors
 
     public static readonly Error OwnerNotFound = new Error("identity.user.owner_not_found", "Identity.User.OwnerNotFound");
 
+    public static readonly Error UserNotFound = new Error("identity.user.not_found", "Identity.User.NotFound");
+
     public static readonly Error NameRequired = new Error("identity.user.name_required", "Identity.User.NameRequired");
 
     public static readonly Error NameTooLong = new Error("identity.user.name_too_long", "Identity.User.NameTooLong");
