@@ -1,0 +1,27 @@
+@inject IStringLocalizer<SharedResource> L
+
+<div @ref="_root" @attributes="Attributes" class="@($"rich-text {(Error ? "rich-text--wrong" : null)}")">
+  <MudText Typo="Typo.subtitle2">@Label</MudText>
+  <div class="rich-text__frame">
+    @* The script attaches to the data attributes and keeps aria-pressed and hidden up to date. *@
+    <div class="rich-text__toolbar" role="group" aria-label="@L["Cms.RichText.Toolbar"]">
+      @foreach (var (command, name, icon) in Commands())
+      {
+        <button type="button" data-command="@command" title="@name" aria-label="@name"><MudIcon Icon="@icon" /></button>
+      }
+      <button type="button" data-link title="@L["Cms.RichText.Link"]" aria-label="@L["Cms.RichText.Link"]" aria-expanded="false">
+        <MudIcon Icon="@Icons.Material.Filled.Link" />
+      </button>
+    </div>
+    <div class="rich-text__link" data-link-row hidden>
+      <input type="text" inputmode="url" dir="ltr" aria-label="@L["Cms.RichText.LinkAddress"]" placeholder="@L["Cms.RichText.LinkHelp"]" />
+      <button type="button" data-link-apply>@L["Cms.RichText.LinkApply"]</button>
+      <button type="button" data-link-remove>@L["Cms.RichText.LinkRemove"]</button>
+    </div>
+    <div class="rich-text__content" data-content></div>
+  </div>
+  @if (Error)
+  {
+    <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@ErrorText</MudText>
+  }
+</div>

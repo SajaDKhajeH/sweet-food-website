@@ -138,3 +138,109 @@ h1, h2, h3, h4 {
   padding-block: 1rem;
   background: #fff;
 }
+
+.rich-text {
+  margin-block-start: 1rem;
+}
+
+.rich-text__frame {
+  border: 1px solid var(--mud-palette-lines-inputs);
+  border-radius: var(--mud-default-borderradius);
+}
+
+.rich-text__frame:focus-within {
+  border-color: var(--mud-palette-primary);
+}
+
+.rich-text--wrong .rich-text__frame {
+  border-color: var(--mud-palette-error);
+}
+
+.rich-text__toolbar,
+.rich-text__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-block-end: 1px solid var(--mud-palette-lines-default);
+}
+
+.rich-text__link[hidden] {
+  display: none;
+}
+
+.rich-text__link input {
+  flex: 1 1 12rem;
+  min-block-size: 44px;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--mud-palette-lines-inputs);
+  border-radius: var(--mud-default-borderradius);
+}
+
+.rich-text__toolbar button,
+.rich-text__link button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 0.5rem;
+  border-radius: var(--mud-default-borderradius);
+}
+
+.rich-text__toolbar button:hover,
+.rich-text__link button:hover,
+.rich-text__toolbar button[aria-pressed="true"] {
+  background: var(--mud-palette-action-default-hover);
+}
+
+.rich-text__toolbar button[aria-pressed="true"] {
+  color: var(--mud-palette-primary);
+}
+
+.rich-text__toolbar button:focus-visible,
+.rich-text__link button:focus-visible {
+  outline: 2px solid var(--mud-palette-primary);
+}
+
+.rich-text__content .ProseMirror {
+  min-block-size: 10rem;
+  max-block-size: 60vh;
+  overflow-y: auto;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.rich-text__content :is(p, ul, ol, blockquote) {
+  margin-block-end: 0.75rem;
+}
+
+.rich-text__content :is(h2, h3) {
+  margin-block: 1rem 0.5rem;
+  font-weight: 700;
+}
+
+.rich-text__content h2 {
+  font-size: 1.375rem;
+}
+
+.rich-text__content h3 {
+  font-size: 1.125rem;
+}
+
+.rich-text__content :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+
+.rich-text__content blockquote {
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--mud-palette-lines-inputs);
+}
+
+.rich-text__content a {
+  color: var(--mud-palette-primary);
+  text-decoration: underline;
+}

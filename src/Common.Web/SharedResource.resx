@@ -71,6 +71,21 @@
   <data name="Cms.Settings.ChooseLogo" xml:space="preserve"><value>انتخاب عکس لوگو</value></data>
   <data name="Cms.Settings.RemoveLogo" xml:space="preserve"><value>حذف لوگو</value></data>
   <data name="Cms.Settings.LogoHelp" xml:space="preserve"><value>عکس JPEG، PNG یا WebP. بعد از انتخاب، دکمه ذخیره را بزنید تا در سایت دیده شود. بدون لوگو، نام کسب‌وکار در بالای سایت می‌آید.</value></data>
+  <data name="Cms.RichText.Toolbar" xml:space="preserve"><value>ابزار قالب‌بندی متن</value></data>
+  <data name="Cms.RichText.Heading" xml:space="preserve"><value>تیتر</value></data>
+  <data name="Cms.RichText.Subheading" xml:space="preserve"><value>تیتر کوچک</value></data>
+  <data name="Cms.RichText.Bold" xml:space="preserve"><value>پررنگ</value></data>
+  <data name="Cms.RichText.Italic" xml:space="preserve"><value>کج</value></data>
+  <data name="Cms.RichText.Underline" xml:space="preserve"><value>زیرخط</value></data>
+  <data name="Cms.RichText.BulletList" xml:space="preserve"><value>فهرست نقطه‌ای</value></data>
+  <data name="Cms.RichText.NumberedList" xml:space="preserve"><value>فهرست شماره‌دار</value></data>
+  <data name="Cms.RichText.Quote" xml:space="preserve"><value>نقل قول</value></data>
+  <data name="Cms.RichText.Link" xml:space="preserve"><value>پیوند</value></data>
+  <data name="Cms.RichText.Clear" xml:space="preserve"><value>پاک کردن قالب‌بندی</value></data>
+  <data name="Cms.RichText.LinkAddress" xml:space="preserve"><value>نشانی پیوند</value></data>
+  <data name="Cms.RichText.LinkHelp" xml:space="preserve"><value>مثلاً example.ir یا /shop</value></data>
+  <data name="Cms.RichText.LinkApply" xml:space="preserve"><value>ثبت پیوند</value></data>
+  <data name="Cms.RichText.LinkRemove" xml:space="preserve"><value>حذف پیوند</value></data>
   <data name="Content.SiteSettings.Conflict" xml:space="preserve"><value>این تنظیمات در جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید و تغییرات خود را از نو وارد کنید.</value></data>
   <data name="Media.Upload.TooLarge" xml:space="preserve"><value>حجم این عکس بیش از حد مجاز است. عکس کوچک‌تری انتخاب کنید.</value></data>
   <data name="Media.Upload.TypeNotAllowed" xml:space="preserve"><value>این فایل عکس JPEG، PNG یا WebP نیست.</value></data>
