@@ -282,3 +282,71 @@ h1, h2, h3, h4 {
   color: var(--mud-palette-primary);
   text-decoration: underline;
 }
+
+.list-filter,
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 0 1rem;
+}
+
+.list-filter {
+  max-inline-size: 48rem;
+  margin-block-end: 1rem;
+}
+
+.variant-list,
+.image-gallery__list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.variant-list {
+  margin-block: 1rem;
+}
+
+.variant-list__item {
+  padding: 1rem;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+}
+
+.variant-list__header,
+.color-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.variant-list__header > :first-child {
+  flex: 1;
+}
+
+.color-sample {
+  gap: 0.75rem;
+  margin-block-start: 0.5rem;
+}
+
+.color-sample input {
+  inline-size: 4rem;
+  block-size: 44px;
+}
+
+.image-gallery {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.image-gallery__list {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+
+.image-gallery__item img {
+  inline-size: 100%;
+  block-size: 9rem;
+  object-fit: contain;
+}

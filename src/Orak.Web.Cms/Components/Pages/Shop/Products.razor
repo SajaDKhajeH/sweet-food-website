@@ -1,0 +1,94 @@
+@page "/shop/products"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject ShopProductService ProductService
+@inject ShopCategoryService CategoryService
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Products.Title"]</PageTitle>
+
+<div class="page-header">
+  <MudText Typo="Typo.h4">@L["Cms.Products.Title"]</MudText>
+  @if (_categories is { Count: > 0 })
+  {
+    <MudButton Href="/shop/products/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
+      @L["Cms.Products.Add"]
+    </MudButton>
+  }
+</div>
+
+@if (_error is not null)
+{
+  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_categories is { Count: 0 })
+{
+  <MudAlert Severity="Severity.Info">
+    @L["Cms.Products.NeedCategory"] <MudLink Href="/shop/categories/new">@L["Cms.Categories.Add"]</MudLink>
+  </MudAlert>
+}
+else if (_products is not null && _categories is not null)
+{
+  <div class="list-filter">
+    <MudTextField T="string" Value="Search" ValueChanged="@(value => Show(value, Category, Status, 1))" Label="@L["Cms.List.Search"]"
+                  DebounceInterval="400" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+    <MudSelect T="Guid?" Value="Category" ValueChanged="@(value => Show(Search, value, Status, 1))" Label="@L["Cms.Product.Category"]"
+               ToStringFunc="CategoryName">
+      <MudSelectItem T="Guid?" Value="null">@L["Cms.List.All"]</MudSelectItem>
+      @foreach (var category in _categories)
+      {
+        <MudSelectItem T="Guid?" Value="category.Id">@category.Name</MudSelectItem>
+      }
+    </MudSelect>
+    <MudSelect T="PublishStatus?" Value="ChosenStatus" ValueChanged="@(value => Show(Search, Category, (int?)value, 1))"
+               Label="@L["Cms.Catalog.Status"]" ToStringFunc="StatusName">
+      <MudSelectItem T="PublishStatus?" Value="null">@L["Cms.List.All"]</MudSelectItem>
+      @foreach (var status in Enum.GetValues<PublishStatus>())
+      {
+        <MudSelectItem T="PublishStatus?" Value="status">@PublishStatusNames.For(L, status)</MudSelectItem>
+      }
+    </MudSelect>
+  </div>
+
+  @if (_products.TotalCount == 0)
+  {
+    <MudAlert Severity="Severity.Info">
+      @(IsFiltered ? L["Cms.List.NoMatch"] : L["Cms.Products.Empty"])
+    </MudAlert>
+  }
+  else
+  {
+    <ul class="item-list">
+      @foreach (var product in _products.Items)
+      {
+        <li @key="product.Id" class="item-list__item">
+          @if (product.CoverMediaId is { } image)
+          {
+            <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="" loading="lazy" />
+          }
+          <div class="item-list__name">
+            <a href="/shop/products/@product.Id">@product.Name</a>
+            <MudText Typo="Typo.body2">@product.CategoryName</MudText>
+            <MudText Typo="Typo.body2">
+              @L["Shop.Price.PerUnit", PersianNumber.Format(product.PriceToman), SaleUnitNames.For(L, product.SaleUnit)]
+            </MudText>
+            <MudText Typo="Typo.body2" Color="@(product.Stock == 0 ? Color.Error : Color.Inherit)">
+              @(product.Stock == 0
+                ? L["Shop.Stock.SoldOut"]
+                : L["Shop.Stock.Amount", PersianNumber.Format(product.Stock), SaleUnitNames.For(L, product.SaleUnit)])
+            </MudText>
+          </div>
+          <MudChip T="string" Size="Size.Small" Color="@(product.Status == PublishStatus.Published ? Color.Success : Color.Default)">
+            @PublishStatusNames.For(L, product.Status)
+          </MudChip>
+        </li>
+      }
+    </ul>
+    @if (PageCount > 1)
+    {
+      <nav aria-label="@L["Cms.List.Pages"]">
+        <MudPagination Count="PageCount" Selected="@(PageNumber ?? 1)" SelectedChanged="@(page => Show(Search, Category, Status, page))" />
+      </nav>
+    }
+  }
+}

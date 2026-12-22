@@ -27,6 +27,7 @@
           <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">@L["Cms.Nav.Home"]</MudNavLink>
           @if (Existing.Exists("/shop"))
           {
+            <MudNavLink Href="/shop/products" Icon="@Icons.Material.Filled.Inventory2">@L["Cms.Nav.Products"]</MudNavLink>
             <MudNavLink Href="/shop/categories" Icon="@Icons.Material.Filled.Category">@L["Cms.Nav.Categories"]</MudNavLink>
           }
           <AuthorizeView Policy="@Permissions.PolicyFor(Permission.EditSiteSettings)" Context="owner">

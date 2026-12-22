@@ -18,7 +18,7 @@
 }
 else if (_input is not null)
 {
-  <EditForm Model="_input" OnSubmit="SaveAsync">
+  <EditForm Model="_input" OnSubmit="SaveAsync" novalidate>
     <MudStack Spacing="4" Class="settings">
       <MudPaper Class="pa-4">
         <MudTextField @bind-Value="_input.Name" Label="@L["Cms.Category.Name"]" Required="true"
@@ -32,7 +32,7 @@ else if (_input is not null)
             <MudSelectItem Value="status">@PublishStatusNames.For(L, status)</MudSelectItem>
           }
         </MudSelect>
-        <ImageUpload @bind-Value="_input.ImageMediaId" UploadingChanged="@(uploading => _uploading = uploading)"
+        <ImageUpload @bind-Value="_input.ImageMediaId" UploadingChanged="@(uploading => _uploading = uploading)" Disabled="_busy"
                      Label="@L["Cms.Category.Image"]" Help="@L["Cms.Image.Help"]"
                      ErrorText="@(IsWrong(nameof(_input.ImageMediaId)) ? _fieldError : null)" data-field="@nameof(_input.ImageMediaId)" />
         <RichTextEditor @ref="_description" InitialHtml="@_input.DescriptionHtml" Label="@L["Cms.Category.Description"]"
@@ -61,7 +61,7 @@ else if (_input is not null)
       @if (Id is not null)
       {
         <AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
-          <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudButton>
+          <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="@(_busy || _uploading)" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudButton>
         </AuthorizeView>
       }
     </div>

@@ -34,8 +34,14 @@ public sealed partial class ImageUpload : IDisposable
     [Parameter]
     public string? ErrorText { get; set; }
 
+    /// <summary>For the form to say that something else is going on: uploads share its database context.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private bool IsBusy => _uploading || Disabled;
 
     public void Dispose()
     {
@@ -45,7 +51,7 @@ public sealed partial class ImageUpload : IDisposable
 
     private async Task UploadAsync(IBrowserFile? file)
     {
-        if (file is null || _uploading)
+        if (file is null || IsBusy)
         {
             return;
         }

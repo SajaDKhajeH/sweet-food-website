@@ -172,14 +172,37 @@ public sealed class ShopCategoryService(
             return Result.Failure(ShopErrors.CategoryNotFound);
         }
 
+        if (await HasProductsAsync(id, ct))
+        {
+            return Result.Failure(ShopErrors.CategoryHasProducts);
+        }
+
         db.Remove(category);
         audit.Record(new AuditEntry("ShopCategory.Deleted", nameof(ShopCategory), id));
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Somebody else may have added a product since that was checked.
+            db.ChangeTracker.Clear();
+            if (await HasProductsAsync(id, ct))
+            {
+                return Result.Failure(ShopErrors.CategoryHasProducts);
+            }
+
+            throw;
+        }
+
         return Result.Success();
     }
 
     private static IOrderedQueryable<ShopCategory> Ordered(IQueryable<ShopCategory> categories) =>
         categories.OrderBy(c => c.SortOrder).ThenBy(c => c.Id);
+
+    private Task<bool> HasProductsAsync(Guid id, CancellationToken ct) =>
+        db.Set<ShopProduct>().AnyAsync(p => p.CategoryId == id, ct);
 
     private Task<bool> IsSlugTakenAsync(string slug, Guid exceptId, CancellationToken ct) =>
         db.Set<ShopCategory>().AnyAsync(c => c.Slug == slug && c.Id != exceptId, ct);

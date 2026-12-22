@@ -5,8 +5,8 @@ namespace Orak.Modules.Shop.Services;
 /// <summary>The category form: stored values on the way out, whatever was typed on the way in.</summary>
 public sealed class ShopCategoryInput
 {
-    public const int NameMaxLength = 200;
-    public const int TextMaxLength = 500;
+    public const int NameMaxLength = CatalogFields.NameMaxLength;
+    public const int TextMaxLength = CatalogFields.TextMaxLength;
 
     public string? Name { get; set; }
 

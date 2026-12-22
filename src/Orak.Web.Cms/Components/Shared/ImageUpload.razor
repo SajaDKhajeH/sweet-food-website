@@ -8,9 +8,9 @@
     <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="@L["Cms.Image.Preview"]" />
   }
   <div class="image-upload__actions">
-    <MudFileUpload T="IBrowserFile" Accept="image/jpeg,image/png,image/webp" FilesChanged="UploadAsync" Disabled="_uploading">
+    <MudFileUpload T="IBrowserFile" Accept="image/jpeg,image/png,image/webp" FilesChanged="UploadAsync" Disabled="IsBusy">
       <CustomContent Context="picker">
-        <MudButton Variant="Variant.Outlined" Disabled="_uploading" OnClick="@picker.OpenFilePickerAsync">
+        <MudButton Variant="Variant.Outlined" Disabled="IsBusy" OnClick="@picker.OpenFilePickerAsync">
           @L["Cms.Image.Choose"]
         </MudButton>
       </CustomContent>
@@ -19,7 +19,7 @@
     </MudFileUpload>
     @if (Value is not null)
     {
-      <MudButton Variant="Variant.Text" Disabled="_uploading" OnClick="RemoveAsync">@L["Cms.Image.Remove"]</MudButton>
+      <MudButton Variant="Variant.Text" Disabled="IsBusy" OnClick="RemoveAsync">@L["Cms.Image.Remove"]</MudButton>
     }
     @if (_uploading)
     {

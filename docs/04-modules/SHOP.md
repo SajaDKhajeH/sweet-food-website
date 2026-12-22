@@ -67,7 +67,9 @@ stateDiagram-v2
 
 ## 5. CMS screens
 
-Products (tabs: basic, colours and stock, images, SEO), Categories, Orders (filter by status and date, search by code or mobile, detail with status actions and refund record, printable packing slip), Shipping methods, Pages, Shop settings (hero, gateway credentials, online ordering switch, trust badge). Orders waiting for a refund are listed first with a badge.
+Products (one page with sections: basic, price and sale, colours and stock, images, details, SEO), Categories, Orders (filter by status and date, search by code or mobile, detail with status actions and refund record, printable packing slip), Shipping methods, Pages, Shop settings (hero, gateway credentials, online ordering switch, trust badge). Orders waiting for a refund are listed first with a badge.
+
+The stock field of a colour stores the difference to the amount the user saw, so a sale made while the form is open is kept; if more is taken away than is left, saving is refused. Numbers may be typed with Persian digits, `٫` and `٬`. Two people cannot save over each other (`RowVersion`). Technical limits: 50 colours and 12 images per product, a price up to 1,000,000,000 Toman, quantities with two decimals.
 
 Permissions, to be added to the matrix in [SECURITY.md](../02-architecture/SECURITY.md) §3 with the feature that uses them: catalogue, pages and order status — owner and editor (delete: owner); shipping, shop settings, gateway credentials, cancel and refund record — owner.
 

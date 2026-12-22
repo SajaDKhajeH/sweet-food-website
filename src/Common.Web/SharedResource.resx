@@ -173,4 +173,78 @@
   <data name="Platform.Domain.Invalid" xml:space="preserve"><value>این دامنه معتبر نیست.</value></data>
   <data name="Platform.Domain.Taken" xml:space="preserve"><value>این دامنه پیش‌تر برای سایت دیگری ثبت شده است.</value></data>
   <data name="Identity.User.OwnerNotFound" xml:space="preserve"><value>صاحب سایتی با این شماره موبایل پیدا نشد.</value></data>
+  <data name="Shop.Category.HasProducts" xml:space="preserve"><value>این دسته محصول دارد و حذف نمی‌شود. اول محصولاتش را به دسته دیگری ببرید یا حذف کنید.</value></data>
+  <data name="Shop.Product.NotFound" xml:space="preserve"><value>این محصول پیدا نشد. شاید حذف شده باشد.</value></data>
+  <data name="Shop.Product.Conflict" xml:space="preserve"><value>این محصول در جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید و تغییرات خود را از نو وارد کنید.</value></data>
+  <data name="Shop.Product.CategoryRequired" xml:space="preserve"><value>دسته محصول را انتخاب کنید.</value></data>
+  <data name="Shop.Product.UnitInvalid" xml:space="preserve"><value>واحد فروش را انتخاب کنید.</value></data>
+  <data name="Shop.Product.PriceInvalid" xml:space="preserve"><value>قیمت را به تومان و بدون اعشار وارد کنید، مثلاً ۱۸۵۰۰۰.</value></data>
+  <data name="Shop.Product.QuantityInvalid" xml:space="preserve"><value>عددی بزرگ‌تر از صفر با حداکثر دو رقم اعشار وارد کنید، مثلاً ۰٫۵.</value></data>
+  <data name="Shop.Product.QuantityNotWhole" xml:space="preserve"><value>برای فروش عددی، این مقدار باید بدون اعشار باشد.</value></data>
+  <data name="Shop.Product.WidthInvalid" xml:space="preserve"><value>عرض را به سانتی‌متر و بدون اعشار وارد کنید، از ۱ تا ۱۰۰۰.</value></data>
+  <data name="Shop.Product.SortOrderInvalid" xml:space="preserve"><value>ترتیب نمایش باید عددی بدون اعشار باشد، مثلاً ۰ یا ۱۰.</value></data>
+  <data name="Shop.Product.VariantRequired" xml:space="preserve"><value>محصول باید حداقل یک رنگ یا موجودی داشته باشد.</value></data>
+  <data name="Shop.Product.TooManyVariants" xml:space="preserve"><value>هر محصول حداکثر ۵۰ رنگ می‌پذیرد.</value></data>
+  <data name="Shop.Product.ColorNameRequired" xml:space="preserve"><value>نام رنگ را وارد کنید.</value></data>
+  <data name="Shop.Product.ColorNameRepeated" xml:space="preserve"><value>این نام رنگ تکراری است.</value></data>
+  <data name="Shop.Product.ColorInvalid" xml:space="preserve"><value>این رنگ معتبر نیست. آن را دوباره انتخاب کنید.</value></data>
+  <data name="Shop.Product.StockInvalid" xml:space="preserve"><value>موجودی را با حداکثر دو رقم اعشار وارد کنید، مثلاً ۱۲٫۵ یا ۰.</value></data>
+  <data name="Shop.Product.StockTooLow" xml:space="preserve"><value>موجودی این رنگ در این فاصله تغییر کرده است. صفحه را دوباره بارگذاری کنید و موجودی را از نو وارد کنید.</value></data>
+  <data name="Shop.Product.TooManyImages" xml:space="preserve"><value>هر محصول حداکثر ۱۲ عکس می‌پذیرد.</value></data>
+  <data name="Shop.Unit.Metre" xml:space="preserve"><value>متر</value></data>
+  <data name="Shop.Unit.Piece" xml:space="preserve"><value>عدد</value></data>
+  <data name="Shop.Price.PerUnit" xml:space="preserve"><value>{0} تومان / {1}</value></data>
+  <data name="Shop.Stock.Amount" xml:space="preserve"><value>موجودی: {0} {1}</value></data>
+  <data name="Shop.Stock.SoldOut" xml:space="preserve"><value>ناموجود</value></data>
+  <data name="Cms.Nav.Products" xml:space="preserve"><value>محصولات</value></data>
+  <data name="Cms.Images.Choose" xml:space="preserve"><value>افزودن عکس</value></data>
+  <data name="Cms.Images.Cover" xml:space="preserve"><value>عکس اصلی</value></data>
+  <data name="Cms.Images.Number" xml:space="preserve"><value>عکس {0}</value></data>
+  <data name="Cms.Images.UploadFailed" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Cms.List.Remove" xml:space="preserve"><value>حذف {0}</value></data>
+  <data name="Cms.List.Search" xml:space="preserve"><value>جستجو در نام</value></data>
+  <data name="Cms.List.All" xml:space="preserve"><value>همه</value></data>
+  <data name="Cms.List.NoMatch" xml:space="preserve"><value>موردی با این مشخصات پیدا نشد.</value></data>
+  <data name="Cms.List.Pages" xml:space="preserve"><value>صفحه‌های فهرست</value></data>
+  <data name="Cms.Products.Title" xml:space="preserve"><value>محصولات</value></data>
+  <data name="Cms.Products.Add" xml:space="preserve"><value>محصول جدید</value></data>
+  <data name="Cms.Products.Empty" xml:space="preserve"><value>هنوز محصولی نساخته‌اید. با «محصول جدید» شروع کنید.</value></data>
+  <data name="Cms.Products.NeedCategory" xml:space="preserve"><value>هر محصول در یک دسته قرار می‌گیرد. اول یک دسته بسازید.</value></data>
+  <data name="Cms.Product.NewTitle" xml:space="preserve"><value>محصول جدید</value></data>
+  <data name="Cms.Product.EditTitle" xml:space="preserve"><value>ویرایش محصول</value></data>
+  <data name="Cms.Product.Name" xml:space="preserve"><value>نام محصول</value></data>
+  <data name="Cms.Product.Category" xml:space="preserve"><value>دسته</value></data>
+  <data name="Cms.Product.Featured" xml:space="preserve"><value>نمایش در محصولات برگزیده صفحه اول</value></data>
+  <data name="Cms.Product.ShortDescription" xml:space="preserve"><value>توضیح کوتاه</value></data>
+  <data name="Cms.Product.ShortDescriptionHelp" xml:space="preserve"><value>یک یا دو جمله که کنار قیمت دیده می‌شود.</value></data>
+  <data name="Cms.Product.Sale" xml:space="preserve"><value>قیمت و فروش</value></data>
+  <data name="Cms.Product.SaleUnit" xml:space="preserve"><value>واحد فروش</value></data>
+  <data name="Cms.Product.Price" xml:space="preserve"><value>قیمت هر واحد (تومان)</value></data>
+  <data name="Cms.Product.PriceHelp" xml:space="preserve"><value>این قیمت برای همه رنگ‌ها یکی است.</value></data>
+  <data name="Cms.Product.MinQuantity" xml:space="preserve"><value>حداقل خرید</value></data>
+  <data name="Cms.Product.QuantityStep" xml:space="preserve"><value>گام افزایش</value></data>
+  <data name="Cms.Product.QuantityHelp" xml:space="preserve"><value>مثلاً حداقل ۱ و گام ۰٫۵ یعنی خریدار ۱، ۱٫۵ یا ۲ متر سفارش می‌دهد.</value></data>
+  <data name="Cms.Product.Colors" xml:space="preserve"><value>رنگ‌ها و موجودی</value></data>
+  <data name="Cms.Product.ColorsHelp" xml:space="preserve"><value>هر رنگ موجودی جدا دارد. اگر محصول رنگ‌بندی ندارد، فقط موجودی را بنویسید و نام رنگ را خالی بگذارید.</value></data>
+  <data name="Cms.Product.AddColor" xml:space="preserve"><value>افزودن رنگ</value></data>
+  <data name="Cms.Product.ColorNumber" xml:space="preserve"><value>رنگ {0}</value></data>
+  <data name="Cms.Product.ColorName" xml:space="preserve"><value>نام رنگ</value></data>
+  <data name="Cms.Product.ColorSample" xml:space="preserve"><value>نمونه رنگ</value></data>
+  <data name="Cms.Product.ColorPick" xml:space="preserve"><value>انتخاب نمونه رنگ</value></data>
+  <data name="Cms.Product.ColorClear" xml:space="preserve"><value>حذف نمونه رنگ</value></data>
+  <data name="Cms.Product.Stock" xml:space="preserve"><value>موجودی</value></data>
+  <data name="Cms.Product.ColorActive" xml:space="preserve"><value>قابل انتخاب در سایت</value></data>
+  <data name="Cms.Product.ColorImage" xml:space="preserve"><value>عکس این رنگ</value></data>
+  <data name="Cms.Product.Images" xml:space="preserve"><value>عکس‌ها</value></data>
+  <data name="Cms.Product.ImagesHelp" xml:space="preserve"><value>تا ۱۲ عکس JPEG، PNG یا WebP. عکس اول، عکس اصلی محصول است.</value></data>
+  <data name="Cms.Product.Details" xml:space="preserve"><value>مشخصات</value></data>
+  <data name="Cms.Product.Description" xml:space="preserve"><value>توضیح کامل</value></data>
+  <data name="Cms.Product.Width" xml:space="preserve"><value>عرض پارچه (سانتی‌متر)</value></data>
+  <data name="Cms.Product.Composition" xml:space="preserve"><value>جنس و ترکیب</value></data>
+  <data name="Cms.Product.Usage" xml:space="preserve"><value>کاربرد</value></data>
+  <data name="Cms.Product.Care" xml:space="preserve"><value>روش شستشو و نگهداری</value></data>
+  <data name="Cms.Product.SortOrder" xml:space="preserve"><value>ترتیب نمایش در دسته</value></data>
+  <data name="Cms.Product.SortOrderHelp" xml:space="preserve"><value>عدد کمتر زودتر دیده می‌شود. با عدد برابر، محصول جدیدتر زودتر می‌آید.</value></data>
+  <data name="Cms.Product.DeleteTitle" xml:space="preserve"><value>حذف محصول</value></data>
+  <data name="Cms.Product.DeleteQuestion" xml:space="preserve"><value>محصول «{0}» با همه رنگ‌ها و موجودی‌هایش حذف شود؟ این کار برگشت ندارد.</value></data>
 </root>

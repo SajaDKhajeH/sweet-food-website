@@ -1,0 +1,50 @@
+@inject IStringLocalizer<SharedResource> L
+@inject IMediaService MediaService
+
+<div class="image-gallery" @attributes="Attributes">
+  @if (Images.Count > 0)
+  {
+    <ol class="image-gallery__list">
+      @for (var i = 0; i < Images.Count; i++)
+      {
+        var (index, image, name) = (i, Images[i], L["Cms.Images.Number", FaDigits.ToPersian(i + 1)].Value);
+        <li @key="image" class="image-gallery__item">
+          <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="@name" />
+          @if (index == 0)
+          {
+            <MudText Typo="Typo.caption">@L["Cms.Images.Cover"]</MudText>
+          }
+          <div>
+            <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(IsBusy || index == 0)"
+                           aria-label="@L["Cms.List.MoveUp", name]" OnClick="@(() => Move(index, index - 1))" />
+            <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(IsBusy || index == Images.Count - 1)"
+                           aria-label="@L["Cms.List.MoveDown", name]" OnClick="@(() => Move(index, index + 1))" />
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled="IsBusy"
+                           aria-label="@L["Cms.List.Remove", name]" OnClick="@(() => Images.RemoveAt(index))" />
+          </div>
+        </li>
+      }
+    </ol>
+  }
+  <div class="image-upload__actions">
+    <MudFileUpload T="IReadOnlyList<IBrowserFile>" Accept="image/jpeg,image/png,image/webp" FilesChanged="UploadAsync"
+                   MaximumFileCount="int.MaxValue" Disabled="@(IsBusy || IsFull)">
+      <CustomContent Context="picker">
+        <MudButton Variant="Variant.Outlined" Disabled="@(IsBusy || IsFull)" OnClick="@picker.OpenFilePickerAsync">
+          @L["Cms.Images.Choose"]
+        </MudButton>
+      </CustomContent>
+      @* The list shows what was chosen; the component would add the file names as chips. *@
+      <SelectedTemplate Context="chosen"></SelectedTemplate>
+    </MudFileUpload>
+    @if (_uploading)
+    {
+      <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+    }
+  </div>
+  <MudText Typo="Typo.caption">@Help</MudText>
+  @foreach (var error in ErrorText is null ? _uploadErrors : [ErrorText, .. _uploadErrors])
+  {
+    <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@error</MudText>
+  }
+</div>

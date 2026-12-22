@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Orak.Modules.Content.Domain;
 using Orak.Modules.Platform.Domain;
+using Orak.Modules.Shop.Domain;
 using Orak.SharedKernel.Entities;
 using Orak.SharedKernel.Tenancy;
 
@@ -19,6 +20,18 @@ internal static class TenantEntityFactory
         [typeof(AuditLog)] = e => SetEmptyJson(e, nameof(AuditLog.DetailsJson)),
         [typeof(SiteSettings)] = e =>
             SetEmptyJson(e, nameof(SiteSettings.SocialLinksJson), nameof(SiteSettings.ThemeTokensJson)),
+
+        // Greater than zero.
+        [typeof(ShopProduct)] = e =>
+        {
+            foreach (var property in new[]
+            {
+                nameof(ShopProduct.UnitPriceRial), nameof(ShopProduct.MinQuantity), nameof(ShopProduct.QuantityStep),
+            })
+            {
+                typeof(ShopProduct).GetProperty(property)!.SetValue(e, 1m);
+            }
+        },
     };
 
     private static void SetEmptyJson(object entity, params string[] properties)

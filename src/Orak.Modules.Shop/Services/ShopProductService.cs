@@ -1,0 +1,388 @@
+using Microsoft.EntityFrameworkCore;
+using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Domain;
+using Orak.Persistence;
+using Orak.SharedKernel.Auditing;
+using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Publishing;
+using Orak.SharedKernel.Results;
+using Orak.SharedKernel.Text;
+
+namespace Orak.Modules.Shop.Services;
+
+/// <summary>The products of the shop, as its staff edits them (SHOP.md §5).</summary>
+public sealed class ShopProductService(
+    OrakDbContext db,
+    IPermissionGuard guard,
+    IAuditService audit,
+    IMediaReader media)
+{
+    public const int PageSize = 25;
+
+    /// <summary>
+    /// Key in the details of a validation error: the property that caused it, or <see cref="VariantField"/>.
+    /// </summary>
+    public const string ErrorField = ShopErrors.Field;
+
+    /// <summary>How an error names a property of the variant at an index of the form.</summary>
+    public static string VariantField(int index, string property) => ShopProductValidator.VariantField(index, property);
+
+    /// <param name="filter">What to show.</param>
+    /// <param name="page">Counted from 1.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>Products of any status, the newest first.</returns>
+    public async Task<Result<ShopProductPage>> ListAsync(ShopProductFilter filter, int page, CancellationToken ct)
+    {
+        if (guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied)
+        {
+            return Result.Failure<ShopProductPage>(denied.Error!);
+        }
+
+        var products = db.Set<ShopProduct>().AsNoTracking();
+        if (filter.CategoryId is { } category)
+        {
+            products = products.Where(p => p.CategoryId == category);
+        }
+
+        if (filter.Status is { } status)
+        {
+            products = products.Where(p => p.Status == status);
+        }
+
+        var search = PersianText.Normalize(filter.Search);
+        if (search.Length > 0)
+        {
+            products = products.Where(p => p.Name.Contains(search));
+        }
+
+        var total = await products.CountAsync(ct);
+        var skip = (Math.Max(page, 1) - 1L) * PageSize;
+        if (skip >= total)
+        {
+            return Result.Success(new ShopProductPage([], total));
+        }
+
+        var items = await products
+            .OrderByDescending(p => p.CreatedAt).ThenBy(p => p.Id)
+            .Skip((int)skip).Take(PageSize)
+            .Select(p => new ShopProductItem(
+                p.Id,
+                p.Name,
+                db.Set<ShopCategory>().Where(c => c.Id == p.CategoryId).Select(c => c.Name).First(),
+                p.Status,
+                p.UnitPriceRial / ShopProductValidator.RialPerToman,
+                p.SaleUnit,
+                p.Variants.Where(v => v.IsActive).Sum(v => v.StockQuantity),
+                p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault()))
+            .ToListAsync(ct);
+        return Result.Success(new ShopProductPage(items, total));
+    }
+
+    public async Task<Result<ShopProductInput>> GetAsync(Guid id, CancellationToken ct)
+    {
+        if (guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied)
+        {
+            return Result.Failure<ShopProductInput>(denied.Error!);
+        }
+
+        var product = await db.Set<ShopProduct>().AsNoTracking()
+            .Include(p => p.Variants)
+            .Include(p => p.Images)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(p => p.Id == id, ct);
+        return product is null
+            ? Result.Failure<ShopProductInput>(ShopErrors.ProductNotFound)
+            : Result.Success(ToInput(product));
+    }
+
+    /// <param name="id">Null for a new product.</param>
+    /// <param name="input">The form.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>The id of the product.</returns>
+    public async Task<Result<Guid>> SaveAsync(Guid? id, ShopProductInput input, CancellationToken ct)
+    {
+        if (guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied)
+        {
+            return Result.Failure<Guid>(denied.Error!);
+        }
+
+        var validated = ShopProductValidator.Validate(input);
+        if (!validated.IsSuccess)
+        {
+            return Result.Failure<Guid>(validated.Error!);
+        }
+
+        var values = validated.Value;
+        if (await FindMissingReferenceAsync(values, ct) is { } missing)
+        {
+            return Result.Failure<Guid>(missing);
+        }
+
+        // The context may be as old as the circuit.
+        db.ChangeTracker.Clear();
+        ShopProduct product;
+        if (id is null)
+        {
+            product = new ShopProduct();
+            db.Add(product);
+        }
+        else
+        {
+            var stored = await db.Set<ShopProduct>()
+                .Include(p => p.Variants)
+                .Include(p => p.Images)
+                .AsSplitQuery()
+                .SingleOrDefaultAsync(p => p.Id == id, ct);
+            if (stored is null)
+            {
+                return Result.Failure<Guid>(ShopErrors.ProductNotFound);
+            }
+
+            if (input.Version is null || !stored.RowVersion.AsSpan().SequenceEqual(input.Version))
+            {
+                return Result.Failure<Guid>(ShopErrors.ProductConflict);
+            }
+
+            product = stored;
+        }
+
+        if (await IsSlugTakenAsync(values.Slug, product.Id, ct))
+        {
+            return Result.Failure<Guid>(ShopErrors.SlugTaken.For(nameof(input.Slug)));
+        }
+
+        var before = id is null ? "-" : product.Status.ToString();
+        product.Apply(values);
+        if (id is not null)
+        {
+            // Also when only a variant or an image changes, so that the next save with the old version is refused.
+            db.Entry(product).Property(p => p.Name).IsModified = true;
+        }
+
+        if (ApplyVariants(product, values.Variants) is not { } variants)
+        {
+            return Result.Failure<Guid>(ShopErrors.ProductConflict);
+        }
+
+        ApplyImages(product, values.ImageIds);
+        if (before != product.Status.ToString())
+        {
+            audit.Record(new AuditEntry(
+                "ShopProduct.StatusChanged",
+                nameof(ShopProduct),
+                product.Id,
+                new Dictionary<string, string> { ["from"] = before, ["to"] = product.Status.ToString() }));
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Result.Failure<Guid>(ShopErrors.ProductConflict);
+        }
+        catch (DbUpdateException)
+        {
+            // Somebody else may have taken the slug or deleted the category since that was checked.
+            await transaction.RollbackAsync(ct);
+            db.ChangeTracker.Clear();
+            if (await IsSlugTakenAsync(values.Slug, product.Id, ct))
+            {
+                return Result.Failure<Guid>(ShopErrors.SlugTaken.For(nameof(input.Slug)));
+            }
+
+            if (await FindMissingReferenceAsync(values, ct) is { } gone)
+            {
+                return Result.Failure<Guid>(gone);
+            }
+
+            throw;
+        }
+
+        for (var i = 0; i < variants.Count; i++)
+        {
+            if (!await ChangeStockAsync(variants[i].Id, values.Variants[i].StockChange, ct))
+            {
+                return Result.Failure<Guid>(ShopErrors.StockTooLow.For(
+                    VariantField(i, nameof(ShopProductVariantInput.Stock))));
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return Result.Success(product.Id);
+    }
+
+    public async Task<Result> DeleteAsync(Guid id, CancellationToken ct)
+    {
+        if (guard.Require(Permission.DeleteCatalog) is { IsSuccess: false } denied)
+        {
+            return denied;
+        }
+
+        db.ChangeTracker.Clear();
+        if (await db.Set<ShopProduct>().SingleOrDefaultAsync(p => p.Id == id, ct) is not { } product)
+        {
+            return Result.Failure(ShopErrors.ProductNotFound);
+        }
+
+        // The database deletes the variants and images with it.
+        db.Remove(product);
+        audit.Record(new AuditEntry("ShopProduct.Deleted", nameof(ShopProduct), id));
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Result.Failure(ShopErrors.ProductConflict);
+        }
+
+        return Result.Success();
+    }
+
+    private static ShopProductInput ToInput(ShopProduct product) => new()
+    {
+        Version = product.RowVersion,
+        CategoryId = product.CategoryId,
+        Name = product.Name,
+        Slug = product.Slug,
+        ShortDescription = product.ShortDescription,
+        DescriptionHtml = product.DescriptionHtml,
+        SaleUnit = product.SaleUnit,
+        PriceToman = PersianNumber.Format(product.UnitPriceRial / ShopProductValidator.RialPerToman),
+        MinQuantity = PersianNumber.Format(product.MinQuantity),
+        QuantityStep = PersianNumber.Format(product.QuantityStep),
+        WidthCm = product.WidthCm is { } width ? PersianNumber.Format(width) : null,
+        Composition = product.Composition,
+        UsageText = product.UsageText,
+        CareText = product.CareText,
+        IsFeatured = product.IsFeatured,
+        Status = product.Status,
+        SortOrder = PersianNumber.Format(product.SortOrder),
+        SeoTitle = product.SeoTitle,
+        SeoDescription = product.SeoDescription,
+        Variants =
+        [
+            .. product.Variants.OrderBy(v => v.SortOrder).Select(v => new ShopProductVariantInput
+            {
+                Id = v.Id,
+                ColorName = v.ColorName,
+                ColorHex = v.ColorHex,
+                ImageMediaId = v.ImageMediaId,
+                Stock = PersianNumber.Format(v.StockQuantity),
+                StockSeen = v.StockQuantity,
+                IsActive = v.IsActive,
+            }),
+        ],
+        ImageIds = [.. product.Images.OrderBy(i => i.SortOrder).Select(i => i.MediaAssetId)],
+    };
+
+    /// <returns>The variants in the order of the form, or null when the form has one that is not stored.</returns>
+    private List<ShopProductVariant>? ApplyVariants(ShopProduct product, IReadOnlyList<ShopProductVariantValues> wanted)
+    {
+        var stored = product.Variants.ToDictionary(v => v.Id);
+        var variants = new List<ShopProductVariant>();
+        for (var i = 0; i < wanted.Count; i++)
+        {
+            ShopProductVariant? variant;
+            if (wanted[i].Id is not { } id)
+            {
+                variant = new ShopProductVariant();
+                product.Variants.Add(variant);
+                db.Entry(variant).State = EntityState.Added;
+            }
+            else if (!stored.Remove(id, out variant))
+            {
+                return null;
+            }
+
+            variant.Apply(wanted[i], i + 1);
+            variants.Add(variant);
+        }
+
+        foreach (var removed in stored.Values)
+        {
+            db.Remove(removed);
+            audit.Record(new AuditEntry("ShopProductVariant.Deleted", nameof(ShopProductVariant), removed.Id));
+        }
+
+        return variants;
+    }
+
+    /// <summary>A place in the gallery has nothing of its own to keep: a changed gallery is written anew.</summary>
+    private void ApplyImages(ShopProduct product, IReadOnlyList<Guid> wanted)
+    {
+        if (product.Images.OrderBy(i => i.SortOrder).Select(i => i.MediaAssetId).SequenceEqual(wanted))
+        {
+            return;
+        }
+
+        db.RemoveRange(product.Images);
+        foreach (var image in wanted.Select((mediaId, index) => ShopProductImage.At(index, mediaId)))
+        {
+            product.Images.Add(image);
+            db.Entry(image).State = EntityState.Added;
+        }
+    }
+
+    /// <summary>Adds to the stored value in the database, whatever sales have made of it. Needs a transaction.</summary>
+    /// <returns>False when there is less than would be taken away.</returns>
+    private async Task<bool> ChangeStockAsync(Guid variantId, decimal change, CancellationToken ct)
+    {
+        if (change == 0)
+        {
+            return true;
+        }
+
+        var variant = db.Set<ShopProductVariant>().Where(v => v.Id == variantId);
+        var changed = await variant
+            .Where(v => v.StockQuantity + change >= 0 && v.StockQuantity + change <= ShopProductValidator.MaxQuantity)
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.StockQuantity, v => v.StockQuantity + change), ct);
+        if (changed == 0)
+        {
+            return false;
+        }
+
+        // The row stays locked until the commit.
+        var stock = await variant.Select(v => v.StockQuantity).SingleAsync(ct);
+        audit.Record(new AuditEntry(
+            "ShopProductVariant.StockChanged",
+            nameof(ShopProductVariant),
+            variantId,
+            new Dictionary<string, string> { ["from"] = Invariant(stock - change), ["to"] = Invariant(stock) }));
+        return true;
+
+        static string Invariant(decimal value) => FormattableString.Invariant($"{value:0.##}");
+    }
+
+    private async Task<Error?> FindMissingReferenceAsync(ShopProductValues values, CancellationToken ct)
+    {
+        if (!await db.Set<ShopCategory>().AnyAsync(c => c.Id == values.CategoryId, ct))
+        {
+            return ShopErrors.CategoryNotFound.For(nameof(ShopProductInput.CategoryId));
+        }
+
+        Guid[] images = [.. values.ImageIds, .. values.Variants.Select(v => v.ImageMediaId).OfType<Guid>()];
+        var found = await media.FindAsync([.. images.Distinct()], ct);
+        if (values.ImageIds.Any(id => !found.ContainsKey(id)))
+        {
+            return ShopErrors.ImageNotFound.For(nameof(ShopProductInput.ImageIds));
+        }
+
+        for (var i = 0; i < values.Variants.Count; i++)
+        {
+            if (values.Variants[i].ImageMediaId is { } image && !found.ContainsKey(image))
+            {
+                return ShopErrors.ImageNotFound.For(VariantField(i, nameof(ShopProductVariantInput.ImageMediaId)));
+            }
+        }
+
+        return null;
+    }
+
+    private Task<bool> IsSlugTakenAsync(string slug, Guid exceptId, CancellationToken ct) =>
+        db.Set<ShopProduct>().AnyAsync(p => p.Slug == slug && p.Id != exceptId, ct);
+}

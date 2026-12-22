@@ -1,0 +1,199 @@
+@page "/shop/products/new"
+@page "/shop/products/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject ShopProductService ProductService
+@inject ShopCategoryService CategoryService
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IScrollManager ScrollManager
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@Title</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">@Title</MudText>
+
+@if (_loadError is not null)
+{
+  <MudAlert Severity="Severity.Error">@_loadError</MudAlert>
+}
+else if (_input is not null && _categories is { Count: 0 })
+{
+  <MudAlert Severity="Severity.Info">
+    @L["Cms.Products.NeedCategory"] <MudLink Href="/shop/categories/new">@L["Cms.Categories.Add"]</MudLink>
+  </MudAlert>
+}
+else if (_input is not null && _categories is not null)
+{
+  <EditForm Model="_input" OnSubmit="SaveAsync" novalidate>
+    <MudStack Spacing="4" Class="settings">
+      <MudPaper Class="pa-4">
+        <MudTextField @bind-Value="_input.Name" Label="@L["Cms.Product.Name"]" Required="true"
+                      MaxLength="ShopProductInput.NameMaxLength"
+                      Error="@IsWrong(nameof(_input.Name))" ErrorText="@_fieldError" data-field="@nameof(_input.Name)" />
+        <MudSelect T="Guid?" @bind-Value="_input.CategoryId" Label="@L["Cms.Product.Category"]" Required="true"
+                   ToStringFunc="@(id => _categories.FirstOrDefault(c => c.Id == id)?.Name)"
+                   Error="@IsWrong(nameof(_input.CategoryId))" ErrorText="@_fieldError" data-field="@nameof(_input.CategoryId)">
+          @foreach (var category in _categories)
+          {
+            <MudSelectItem T="Guid?" Value="category.Id">@category.Name</MudSelectItem>
+          }
+        </MudSelect>
+        <MudSelect @bind-Value="_input.Status" Label="@L["Cms.Catalog.Status"]" HelperText="@L["Cms.Catalog.StatusHelp"]"
+                   ToStringFunc="@(status => PublishStatusNames.For(L, status))"
+                   Error="@IsWrong(nameof(_input.Status))" ErrorText="@_fieldError" data-field="@nameof(_input.Status)">
+          @foreach (var status in Enum.GetValues<PublishStatus>())
+          {
+            <MudSelectItem Value="status">@PublishStatusNames.For(L, status)</MudSelectItem>
+          }
+        </MudSelect>
+        <MudTextField @bind-Value="_input.ShortDescription" Label="@L["Cms.Product.ShortDescription"]" Lines="2"
+                      HelperText="@L["Cms.Product.ShortDescriptionHelp"]" MaxLength="ShopProductInput.TextMaxLength"
+                      Error="@IsWrong(nameof(_input.ShortDescription))" ErrorText="@_fieldError" data-field="@nameof(_input.ShortDescription)" />
+        <MudSwitch @bind-Value="_input.IsFeatured" Label="@L["Cms.Product.Featured"]" Color="Color.Primary" />
+      </MudPaper>
+
+      <MudPaper Class="pa-4">
+        <MudText Typo="Typo.h6">@L["Cms.Product.Sale"]</MudText>
+        <MudSelect T="SaleUnit" Value="_input.SaleUnit" ValueChanged="ChangeUnit" Label="@L["Cms.Product.SaleUnit"]"
+                   ToStringFunc="@(unit => SaleUnitNames.For(L, unit))"
+                   Error="@IsWrong(nameof(_input.SaleUnit))" ErrorText="@_fieldError" data-field="@nameof(_input.SaleUnit)">
+          @foreach (var unit in Enum.GetValues<SaleUnit>())
+          {
+            <MudSelectItem Value="unit">@SaleUnitNames.For(L, unit)</MudSelectItem>
+          }
+        </MudSelect>
+        <MudTextField @bind-Value="_input.PriceToman" Label="@L["Cms.Product.Price"]" HelperText="@L["Cms.Product.PriceHelp"]"
+                      Required="true" InputMode="InputMode.numeric" MaxLength="NumberMaxLength"
+                      Error="@IsWrong(nameof(_input.PriceToman))" ErrorText="@_fieldError" data-field="@nameof(_input.PriceToman)" />
+        <div class="field-row">
+          <MudTextField @bind-Value="_input.MinQuantity" Label="@L["Cms.Product.MinQuantity"]" Required="true"
+                        InputMode="@(InputMode.@decimal)" MaxLength="NumberMaxLength"
+                        Adornment="Adornment.End" AdornmentText="@SaleUnitNames.For(L, _input.SaleUnit)"
+                        Error="@IsWrong(nameof(_input.MinQuantity))" ErrorText="@_fieldError" data-field="@nameof(_input.MinQuantity)" />
+          <MudTextField @bind-Value="_input.QuantityStep" Label="@L["Cms.Product.QuantityStep"]" Required="true"
+                        InputMode="@(InputMode.@decimal)" MaxLength="NumberMaxLength"
+                        Adornment="Adornment.End" AdornmentText="@SaleUnitNames.For(L, _input.SaleUnit)"
+                        Error="@IsWrong(nameof(_input.QuantityStep))" ErrorText="@_fieldError" data-field="@nameof(_input.QuantityStep)" />
+        </div>
+        @if (_input.SaleUnit == SaleUnit.Metre)
+        {
+          <MudText Typo="Typo.caption">@L["Cms.Product.QuantityHelp"]</MudText>
+        }
+      </MudPaper>
+
+      <MudPaper Class="pa-4" data-field="@nameof(_input.Variants)">
+        <MudText Typo="Typo.h6">@L["Cms.Product.Colors"]</MudText>
+        <MudText Typo="Typo.body2">@L["Cms.Product.ColorsHelp"]</MudText>
+        @if (IsWrong(nameof(_input.Variants)))
+        {
+          <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@_fieldError</MudText>
+        }
+        <ol class="variant-list">
+          @for (var i = 0; i < _input.Variants.Count; i++)
+          {
+            var (index, variant, name) = (i, _input.Variants[i], L["Cms.Product.ColorNumber", FaDigits.ToPersian(i + 1)].Value);
+            <li @key="variant" class="variant-list__item">
+              <div class="variant-list__header">
+                <MudText Typo="Typo.subtitle2">@name</MudText>
+                <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(index == 0)"
+                               aria-label="@L["Cms.List.MoveUp", name]" OnClick="@(() => MoveVariant(index, index - 1))" />
+                <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(index == _input.Variants.Count - 1)"
+                               aria-label="@L["Cms.List.MoveDown", name]" OnClick="@(() => MoveVariant(index, index + 1))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled="@(_input.Variants.Count == 1)"
+                               aria-label="@L["Cms.List.Remove", name]" OnClick="@(() => _input.Variants.RemoveAt(index))" />
+              </div>
+              <div class="field-row">
+                <MudTextField @bind-Value="variant.ColorName" Label="@L["Cms.Product.ColorName"]" MaxLength="ShopProductInput.NameMaxLength"
+                              Error="@IsWrong(index, nameof(variant.ColorName))" ErrorText="@_fieldError"
+                              data-field="@Field(index, nameof(variant.ColorName))" />
+                <MudTextField @bind-Value="variant.Stock" Label="@L["Cms.Product.Stock"]" InputMode="@(InputMode.@decimal)"
+                              MaxLength="NumberMaxLength"
+                              Adornment="Adornment.End" AdornmentText="@SaleUnitNames.For(L, _input.SaleUnit)"
+                              Error="@IsWrong(index, nameof(variant.Stock))" ErrorText="@_fieldError"
+                              data-field="@Field(index, nameof(variant.Stock))" />
+              </div>
+              <div class="color-sample" data-field="@Field(index, nameof(variant.ColorHex))">
+                <MudText Typo="Typo.subtitle2">@L["Cms.Product.ColorSample"]</MudText>
+                @if (variant.ColorHex is null)
+                {
+                  <MudButton Variant="Variant.Text" OnClick="@(() => variant.ColorHex = "#808080")">@L["Cms.Product.ColorPick"]</MudButton>
+                }
+                else
+                {
+                  <input type="color" @bind="variant.ColorHex" aria-label="@L["Cms.Product.ColorSample"]" />
+                  <MudButton Variant="Variant.Text" OnClick="@(() => variant.ColorHex = null)">@L["Cms.Product.ColorClear"]</MudButton>
+                }
+              </div>
+              @if (IsWrong(index, nameof(variant.ColorHex)))
+              {
+                <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@_fieldError</MudText>
+              }
+              <ImageUpload @bind-Value="variant.ImageMediaId" UploadingChanged="@(uploading => _uploading = uploading)" Disabled="IsBusy"
+                           Label="@L["Cms.Product.ColorImage"]"
+                           ErrorText="@(IsWrong(index, nameof(variant.ImageMediaId)) ? _fieldError : null)"
+                           data-field="@Field(index, nameof(variant.ImageMediaId))" />
+              <MudSwitch @bind-Value="variant.IsActive" Label="@L["Cms.Product.ColorActive"]" Color="Color.Primary" />
+            </li>
+          }
+        </ol>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add"
+                   Disabled="@(_input.Variants.Count >= ShopProductInput.MaxVariants)"
+                   OnClick="@(() => _input.Variants.Add(new ShopProductVariantInput()))">
+          @L["Cms.Product.AddColor"]
+        </MudButton>
+      </MudPaper>
+
+      <MudPaper Class="pa-4">
+        <MudText Typo="Typo.h6">@L["Cms.Product.Images"]</MudText>
+        <ImageGallery Images="_input.ImageIds" MaxCount="ShopProductInput.MaxImages" TooManyText="@L["Shop.Product.TooManyImages"]"
+                      UploadingChanged="@(uploading => _uploading = uploading)" Disabled="IsBusy"
+                           Help="@L["Cms.Product.ImagesHelp"]"
+                      ErrorText="@(IsWrong(nameof(_input.ImageIds)) ? _fieldError : null)" data-field="@nameof(_input.ImageIds)" />
+      </MudPaper>
+
+      <MudPaper Class="pa-4">
+        <MudText Typo="Typo.h6">@L["Cms.Product.Details"]</MudText>
+        <MudTextField @bind-Value="_input.WidthCm" Label="@L["Cms.Product.Width"]" InputMode="InputMode.numeric" MaxLength="NumberMaxLength"
+                      Error="@IsWrong(nameof(_input.WidthCm))" ErrorText="@_fieldError" data-field="@nameof(_input.WidthCm)" />
+        <MudTextField @bind-Value="_input.Composition" Label="@L["Cms.Product.Composition"]" MaxLength="ShopProductInput.TextMaxLength"
+                      Error="@IsWrong(nameof(_input.Composition))" ErrorText="@_fieldError" data-field="@nameof(_input.Composition)" />
+        <MudTextField @bind-Value="_input.UsageText" Label="@L["Cms.Product.Usage"]" MaxLength="ShopProductInput.TextMaxLength"
+                      Error="@IsWrong(nameof(_input.UsageText))" ErrorText="@_fieldError" data-field="@nameof(_input.UsageText)" />
+        <MudTextField @bind-Value="_input.CareText" Label="@L["Cms.Product.Care"]" Lines="2" MaxLength="ShopProductInput.TextMaxLength"
+                      Error="@IsWrong(nameof(_input.CareText))" ErrorText="@_fieldError" data-field="@nameof(_input.CareText)" />
+        <RichTextEditor @ref="_description" InitialHtml="@_input.DescriptionHtml" Label="@L["Cms.Product.Description"]"
+                        Error="@IsWrong(nameof(_input.DescriptionHtml))" ErrorText="@_fieldError" data-field="@nameof(_input.DescriptionHtml)" />
+        <MudTextField @bind-Value="_input.SortOrder" Label="@L["Cms.Product.SortOrder"]" HelperText="@L["Cms.Product.SortOrderHelp"]"
+                      InputMode="InputMode.numeric" MaxLength="NumberMaxLength"
+                      Error="@IsWrong(nameof(_input.SortOrder))" ErrorText="@_fieldError" data-field="@nameof(_input.SortOrder)" />
+      </MudPaper>
+
+      <MudPaper Class="pa-4">
+        <MudText Typo="Typo.h6">@L["Cms.Catalog.Seo"]</MudText>
+        <MudTextField @bind-Value="_input.Slug" Label="@L["Cms.Catalog.Slug"]" HelperText="@L["Cms.Catalog.SlugHelp"]"
+                      MaxLength="Slug.MaxLength"
+                      Error="@IsWrong(nameof(_input.Slug))" ErrorText="@_fieldError" data-field="@nameof(_input.Slug)" />
+        <MudTextField @bind-Value="_input.SeoTitle" Label="@L["Cms.Catalog.SeoTitle"]" HelperText="@L["Cms.Catalog.SeoTitleHelp"]"
+                      MaxLength="ShopProductInput.NameMaxLength"
+                      Error="@IsWrong(nameof(_input.SeoTitle))" ErrorText="@_fieldError" data-field="@nameof(_input.SeoTitle)" />
+        <MudTextField @bind-Value="_input.SeoDescription" Label="@L["Cms.Catalog.SeoDescription"]" Lines="3"
+                      HelperText="@L["Cms.Catalog.SeoDescriptionHelp"]" MaxLength="ShopProductInput.TextMaxLength"
+                      Error="@IsWrong(nameof(_input.SeoDescription))" ErrorText="@_fieldError" data-field="@nameof(_input.SeoDescription)" />
+      </MudPaper>
+    </MudStack>
+
+    <div class="save-bar">
+      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="IsBusy">
+        @L["Cms.Form.Save"]
+      </MudButton>
+      <MudButton Href="@ListAddress" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
+      @if (Id is not null)
+      {
+        <AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
+          <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="IsBusy" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudButton>
+        </AuthorizeView>
+      }
+    </div>
+  </EditForm>
+}

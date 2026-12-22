@@ -54,7 +54,7 @@ Transitions: `Trialing → Active | Expired | Cancelled`; `Active → PastDue | 
 
 **SubscriptionPayment [P]** — `SubscriptionId`, `Amount`, `Currency` (IRR/IRT unit TBD), `Status`, `GatewayReference?`, `PaidAt?`, `Method` (`Manual` | `Gateway`). Gateway integration is blocked on Q-09; `Manual` entry by Super Admin is MVP.
 
-**AuditLog [P]** — `TenantId?`, `ActorUserId?`, `Action`, `EntityType`, `EntityId?` (absent when the event has no entity, such as a failed login for an unknown mobile), `DetailsJson`, `At`, `IpHash?`. Append-only. Written for: login events, role/user changes, publish/unpublish (of a catalogue item as `ShopCategory.StatusChanged` and the like, with the old and new status), deletion of a catalogue item, domain changes, status changes of submissions, tenant switches by SuperAdmin, subscription changes. Read via `IAuditLogReader` with an explicit tenant predicate (the single non-filtered exception besides Platform tables).
+**AuditLog [P]** — `TenantId?`, `ActorUserId?`, `Action`, `EntityType`, `EntityId?` (absent when the event has no entity, such as a failed login for an unknown mobile), `DetailsJson`, `At`, `IpHash?`. Append-only. Written for: login events, role/user changes, publish/unpublish (of a catalogue item as `ShopCategory.StatusChanged` and the like, with the old and new status), deletion of a catalogue item, a stock change made by staff (`ShopProductVariant.StockChanged`, with the old and new amount), domain changes, status changes of submissions, tenant switches by SuperAdmin, subscription changes. Read via `IAuditLogReader` with an explicit tenant predicate (the single non-filtered exception besides Platform tables).
 `Action` is a stable `Subject.Verb` name, for example `User.Created`. Login events are `User.LoginSucceeded` and `User.LoginFailed` (`EntityType` `ApplicationUser`); they carry no `TenantId`, because no tenant context exists at login.
 
 ### 3.2 Identity module
@@ -100,7 +100,7 @@ Transitions: `New → InProgress → Contacted → Completed`; any non-terminal 
 
 **ProductCategory [T]** — `Name`, `Slug` (unique per tenant), `Description?`, `ImageMediaId?`, `SortOrder`, `Status`.
 **Product [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription`, `DescriptionHtml` (sanitized), `PriceText?` (informational, e.g. "از ۴۵۰٬۰۰۰ تومان", A-07), `Ingredients?`, `Allergens?`, `Weight/ServingsText?`, `IsFeatured`, `IsCustomizable`, `IsAvailable` (default true; `false` shows an "unavailable" badge and hides the order button, never a stock count, F-BAK-11), `DietaryTags` (set of `DietaryTag`), `Status`, `SortOrder`, SEO fields.
-**ProductImage [T]** — `ProductId`, `MediaAssetId`, `SortOrder`, `IsCover`.
+**ProductImage [T]** — `ProductId`, `MediaAssetId`, `SortOrder`, `IsCover` (the first image).
 **Branch [T]** — `Name`, `Address`, `City`, `Phone?`, `Latitude?`, `Longitude?`, `IsMain`, `SortOrder`, `Status`.
 **BranchOpeningHours [T]** — `BranchId`, `DayOfWeek` (Saturday-first week in UI), `IsClosed`, `OpensAt?`, `ClosesAt?` (local time; one interval per day in MVP; no holidays calendar).
 Business profile = `SiteSettings` + `About` page blocks (no separate entity).
@@ -120,8 +120,8 @@ Registrations: `FormSubmission` of type `CourseRegistration` (`RelatedEntityType
 
 **ShopSettings [T]** (1:1 per tenant) — `HeroTitle?`, `HeroText?`, `HeroMediaId?`, `IsOnlineOrderingEnabled` (default false), `GatewayCredentialsProtected?` (encrypted, write-only), `ENamadId?`, `ENamadCode?`.
 **ShopCategory [T]** — `Name`, `Slug` (unique per tenant), `DescriptionHtml?` (sanitized), `ImageMediaId?`, `SortOrder`, `Status` (`PublishStatus`), SEO fields.
-**ShopProduct [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription`, `DescriptionHtml` (sanitized), `SaleUnit`, `UnitPriceRial`, `MinQuantity`, `QuantityStep`, `WidthCm?`, `Composition?`, `UsageText?`, `CareText?`, `IsFeatured`, `Status`, `SortOrder`, SEO fields, `RowVersion`.
-**ShopProductVariant [T]** — `ProductId`, `ColorName?`, `ColorHex?`, `ImageMediaId?`, `StockQuantity` (never negative), `IsActive`, `SortOrder`. Every product has at least one.
+**ShopProduct [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription?`, `DescriptionHtml?` (sanitized), `SaleUnit`, `UnitPriceRial`, `MinQuantity`, `QuantityStep`, `WidthCm?`, `Composition?`, `UsageText?`, `CareText?`, `IsFeatured`, `Status`, `SortOrder`, SEO fields, `RowVersion`.
+**ShopProductVariant [T]** — `ProductId`, `ColorName?`, `ColorHex?`, `ImageMediaId?`, `StockQuantity` (never negative; changed only by an UPDATE that adds to the stored value, so that an edit and a sale never overwrite each other), `IsActive`, `SortOrder`. Every product has at least one; with more than one, each has its own `ColorName`.
 **ShopProductImage [T]** — `ProductId`, `MediaAssetId`, `SortOrder`, `IsCover`.
 **ShippingMethod [T]** — `Name`, `Description?`, `PriceRial`, `IsPaidToCarrier` (price is then 0 and the buyer pays the carrier), `IsActive`, `SortOrder`.
 **Order [T]** — `ReferenceCode` (unique per tenant, same generator as `FormSubmission`), `AccessToken` (random, at least 128 bits; the buyer's link), `Status` (`OrderStatus`), `FullName`, `Mobile`, `Province`, `City`, `Address`, `PostalCode`, `BuyerNote?`, `ShippingMethodName`, `ShippingPriceRial`, `ItemsTotalRial`, `TotalRial`, `ReservedUntil`, `PaidAt?`, `TrackingCode?`, `IpHash`, `RowVersion`.
