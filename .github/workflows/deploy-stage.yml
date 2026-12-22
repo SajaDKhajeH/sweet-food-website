@@ -56,10 +56,12 @@ jobs:
             dotnet publish "src/Orak.Web.$app" -c Release -r win-x64 --self-contained "$SELF_CONTAINED" -p:EnvironmentName=Staging -o "$RUNNER_TEMP/publish/$app"
           done
 
+      # Also goes to the host, into the CMS folder; IIS serves nothing from there but wwwroot.
       - name: Migration script
         run: |
           dotnet tool restore
           dotnet ef migrations script --idempotent -p src/Orak.Persistence -s src/Orak.Web.Cms -o "$RUNNER_TEMP/migrations.sql"
+          cp "$RUNNER_TEMP/migrations.sql" "$RUNNER_TEMP/publish/Cms/"
       - uses: actions/upload-artifact@v4
         with:
           name: migrations-sql
