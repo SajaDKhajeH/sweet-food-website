@@ -31,6 +31,7 @@ builder.Services.AddAntiforgery(options =>
 });
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddScoped<CircuitHandler, TenantCircuitHandler>();
+builder.Services.AddScoped<CmsRoutes>();
 builder.Services.AddMudServices();
 
 var app = builder.Build();

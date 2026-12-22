@@ -1,11 +1,23 @@
 @inject IStringLocalizer<SharedResource> L
+@inject CmsRoutes Existing
+@inject NavigationManager Navigation
 
 <Router AppAssembly="typeof(Routes).Assembly">
   <Found Context="routeData">
-    <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)">
-      <NotAuthorized>
+    @* A request for such a page gets a 404 before it comes here; this is for navigation inside the circuit. *@
+    @if (Existing.Exists("/" + Navigation.ToBaseRelativePath(Navigation.Uri)))
+    {
+      <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)">
+        <NotAuthorized>
+          <p>@L["Cms.Access.Denied"]</p>
+        </NotAuthorized>
+      </AuthorizeRouteView>
+    }
+    else
+    {
+      <LayoutView Layout="typeof(MainLayout)">
         <p>@L["Cms.Access.Denied"]</p>
-      </NotAuthorized>
-    </AuthorizeRouteView>
+      </LayoutView>
+    }
   </Found>
 </Router>

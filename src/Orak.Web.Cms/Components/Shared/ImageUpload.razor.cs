@@ -1,0 +1,91 @@
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+
+namespace Orak.Web.Cms.Components.Shared;
+
+/// <summary>
+/// One image of a form. A chosen file is stored at once and gives the form its asset id; the form decides with its
+/// own save whether the id is used.
+/// </summary>
+public sealed partial class ImageUpload : IDisposable
+{
+    private readonly CancellationTokenSource _closed = new();
+
+    private bool _uploading;
+    private string? _uploadError;
+
+    [Parameter]
+    public Guid? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid?> ValueChanged { get; set; }
+
+    /// <summary>True from the start of an upload to its end, for the form to wait with saving.</summary>
+    [Parameter]
+    public EventCallback<bool> UploadingChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Help { get; set; }
+
+    /// <summary>The form's own complaint about the image, if any.</summary>
+    [Parameter]
+    public string? ErrorText { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+
+    private async Task UploadAsync(IBrowserFile? file)
+    {
+        if (file is null || _uploading)
+        {
+            return;
+        }
+
+        await SetUploadingAsync(true);
+        _uploadError = null;
+        try
+        {
+            // The service enforces the size, whatever the browser claims.
+            await using var content = file.OpenReadStream(long.MaxValue, _closed.Token);
+            var result = await MediaService.UploadAsync(file.Name, content, _closed.Token);
+            if (result.IsSuccess)
+            {
+                await ValueChanged.InvokeAsync(result.Value);
+            }
+            else
+            {
+                _uploadError = L[result.Error!.MessageKey];
+            }
+        }
+        catch (OperationCanceledException) when (_closed.IsCancellationRequested)
+        {
+            // The page was closed.
+            return;
+        }
+        finally
+        {
+            await SetUploadingAsync(false);
+        }
+    }
+
+    private Task RemoveAsync()
+    {
+        _uploadError = null;
+        return ValueChanged.InvokeAsync(null);
+    }
+
+    private Task SetUploadingAsync(bool uploading)
+    {
+        _uploading = uploading;
+        return UploadingChanged.InvokeAsync(uploading);
+    }
+}

@@ -1,0 +1,69 @@
+@page "/shop/categories/new"
+@page "/shop/categories/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject ShopCategoryService CategoryService
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IScrollManager ScrollManager
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@Title</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">@Title</MudText>
+
+@if (_loadError is not null)
+{
+  <MudAlert Severity="Severity.Error">@_loadError</MudAlert>
+}
+else if (_input is not null)
+{
+  <EditForm Model="_input" OnSubmit="SaveAsync">
+    <MudStack Spacing="4" Class="settings">
+      <MudPaper Class="pa-4">
+        <MudTextField @bind-Value="_input.Name" Label="@L["Cms.Category.Name"]" Required="true"
+                      MaxLength="ShopCategoryInput.NameMaxLength"
+                      Error="@IsWrong(nameof(_input.Name))" ErrorText="@_fieldError" data-field="@nameof(_input.Name)" />
+        <MudSelect @bind-Value="_input.Status" Label="@L["Cms.Catalog.Status"]" HelperText="@L["Cms.Catalog.StatusHelp"]"
+                   ToStringFunc="@(status => PublishStatusNames.For(L, status))"
+                   Error="@IsWrong(nameof(_input.Status))" ErrorText="@_fieldError" data-field="@nameof(_input.Status)">
+          @foreach (var status in Enum.GetValues<PublishStatus>())
+          {
+            <MudSelectItem Value="status">@PublishStatusNames.For(L, status)</MudSelectItem>
+          }
+        </MudSelect>
+        <ImageUpload @bind-Value="_input.ImageMediaId" UploadingChanged="@(uploading => _uploading = uploading)"
+                     Label="@L["Cms.Category.Image"]" Help="@L["Cms.Image.Help"]"
+                     ErrorText="@(IsWrong(nameof(_input.ImageMediaId)) ? _fieldError : null)" data-field="@nameof(_input.ImageMediaId)" />
+        <RichTextEditor @ref="_description" InitialHtml="@_input.DescriptionHtml" Label="@L["Cms.Category.Description"]"
+                        Error="@IsWrong(nameof(_input.DescriptionHtml))" ErrorText="@_fieldError" data-field="@nameof(_input.DescriptionHtml)" />
+      </MudPaper>
+
+      <MudPaper Class="pa-4">
+        <MudText Typo="Typo.h6">@L["Cms.Catalog.Seo"]</MudText>
+        <MudTextField @bind-Value="_input.Slug" Label="@L["Cms.Catalog.Slug"]" HelperText="@L["Cms.Catalog.SlugHelp"]"
+                      MaxLength="Slug.MaxLength"
+                      Error="@IsWrong(nameof(_input.Slug))" ErrorText="@_fieldError" data-field="@nameof(_input.Slug)" />
+        <MudTextField @bind-Value="_input.SeoTitle" Label="@L["Cms.Catalog.SeoTitle"]" HelperText="@L["Cms.Catalog.SeoTitleHelp"]"
+                      MaxLength="ShopCategoryInput.NameMaxLength"
+                      Error="@IsWrong(nameof(_input.SeoTitle))" ErrorText="@_fieldError" data-field="@nameof(_input.SeoTitle)" />
+        <MudTextField @bind-Value="_input.SeoDescription" Label="@L["Cms.Catalog.SeoDescription"]" Lines="3"
+                      HelperText="@L["Cms.Catalog.SeoDescriptionHelp"]" MaxLength="ShopCategoryInput.TextMaxLength"
+                      Error="@IsWrong(nameof(_input.SeoDescription))" ErrorText="@_fieldError" data-field="@nameof(_input.SeoDescription)" />
+      </MudPaper>
+    </MudStack>
+
+    <div class="save-bar">
+      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy || _uploading">
+        @L["Cms.Form.Save"]
+      </MudButton>
+      <MudButton Href="@ListAddress" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
+      @if (Id is not null)
+      {
+        <AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
+          <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudButton>
+        </AuthorizeView>
+      }
+    </div>
+  </EditForm>
+}

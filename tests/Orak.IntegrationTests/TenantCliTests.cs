@@ -9,6 +9,7 @@ using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Content.Domain;
 using Orak.Modules.Identity.Domain;
 using Orak.Modules.Platform.Domain;
+using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
@@ -101,6 +102,7 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
             (await db.Set<Subscription>().SingleAsync(Ct)).Status.ShouldBe(SubscriptionStatus.Trialing);
 
             using var _ = services.GetRequiredService<ITenantContext>().BeginScope(tenant.Id);
+            (await db.Set<ShopSettings>().SingleAsync(Ct)).IsOnlineOrderingEnabled.ShouldBeFalse();
             var settings = await db.Set<SiteSettings>().SingleAsync(Ct);
             settings.BusinessName.ShouldBe("Parche");
             settings.NotificationMobile.ShouldBe(OwnerMobile);

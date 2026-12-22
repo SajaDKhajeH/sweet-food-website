@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Components.Forms;
 using Orak.Modules.Content.Services;
 using Orak.SharedKernel.Results;
 
@@ -31,40 +30,6 @@ public sealed partial class Settings : IDisposable
         else
         {
             _loadError = L[result.Error!.MessageKey];
-        }
-    }
-
-    // Stored at once; the site shows it when the form is saved.
-    private async Task UploadLogoAsync(IBrowserFile? file)
-    {
-        if (file is null || _uploading)
-        {
-            return;
-        }
-
-        _uploading = true;
-        _wrongField = _fieldError = null;
-        try
-        {
-            // The service enforces the size, whatever the browser claims.
-            await using var content = file.OpenReadStream(long.MaxValue, _closed.Token);
-            var result = await MediaService.UploadAsync(file.Name, content, _closed.Token);
-            if (result.IsSuccess)
-            {
-                _input!.LogoMediaId = result.Value;
-            }
-            else
-            {
-                (_wrongField, _fieldError) = (nameof(_input.LogoMediaId), L[result.Error!.MessageKey]);
-            }
-        }
-        catch (OperationCanceledException) when (_closed.IsCancellationRequested)
-        {
-            // The page was closed.
-        }
-        finally
-        {
-            _uploading = false;
         }
     }
 

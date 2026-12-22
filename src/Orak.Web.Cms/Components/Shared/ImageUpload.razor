@@ -1,0 +1,34 @@
+@inject IStringLocalizer<SharedResource> L
+@inject IMediaService MediaService
+
+<div class="image-upload" @attributes="Attributes">
+  <MudText Typo="Typo.subtitle2">@Label</MudText>
+  @if (Value is { } image)
+  {
+    <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="@L["Cms.Image.Preview"]" />
+  }
+  <div class="image-upload__actions">
+    <MudFileUpload T="IBrowserFile" Accept="image/jpeg,image/png,image/webp" FilesChanged="UploadAsync" Disabled="_uploading">
+      <CustomContent Context="picker">
+        <MudButton Variant="Variant.Outlined" Disabled="_uploading" OnClick="@picker.OpenFilePickerAsync">
+          @L["Cms.Image.Choose"]
+        </MudButton>
+      </CustomContent>
+      @* The preview shows what was chosen; the component would add the file name as a chip. *@
+      <SelectedTemplate Context="chosen"></SelectedTemplate>
+    </MudFileUpload>
+    @if (Value is not null)
+    {
+      <MudButton Variant="Variant.Text" Disabled="_uploading" OnClick="RemoveAsync">@L["Cms.Image.Remove"]</MudButton>
+    }
+    @if (_uploading)
+    {
+      <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+    }
+  </div>
+  <MudText Typo="Typo.caption">@Help</MudText>
+  @if ((_uploadError ?? ErrorText) is { } error)
+  {
+    <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@error</MudText>
+  }
+</div>

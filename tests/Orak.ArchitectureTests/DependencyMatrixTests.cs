@@ -18,7 +18,7 @@ public sealed class DependencyMatrixTests
     private static readonly string[] AllLibraries =
     [
         .. Base,
-        .. new[] { "Platform", "Identity", "Content", "Media", "Forms", "Bakery", "CookingTeacher" }
+        .. new[] { "Platform", "Identity", "Content", "Media", "Forms", "Bakery", "CookingTeacher", "Shop" }
             .Select(m => Modules + m),
     ];
 
@@ -34,6 +34,7 @@ public sealed class DependencyMatrixTests
         [Modules + "Forms"] = Base,
         [Modules + "Bakery"] = Vertical,
         [Modules + "CookingTeacher"] = Vertical,
+        [Modules + "Shop"] = Vertical,
         ["Orak.Web.Public"] = AllLibraries,
         ["Orak.Web.Cms"] = AllLibraries,
     };

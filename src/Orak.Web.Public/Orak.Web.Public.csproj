@@ -12,6 +12,7 @@
     <ProjectReference Include="../Orak.Modules.Forms/Orak.Modules.Forms.csproj" />
     <ProjectReference Include="../Orak.Modules.Bakery/Orak.Modules.Bakery.csproj" />
     <ProjectReference Include="../Orak.Modules.CookingTeacher/Orak.Modules.CookingTeacher.csproj" />
+    <ProjectReference Include="../Orak.Modules.Shop/Orak.Modules.Shop.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Common.Web/**/*.cs" LinkBase="Common" />

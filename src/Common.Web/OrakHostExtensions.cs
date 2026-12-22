@@ -14,6 +14,7 @@ using Orak.Modules.Forms;
 using Orak.Modules.Identity;
 using Orak.Modules.Media;
 using Orak.Modules.Platform;
+using Orak.Modules.Shop;
 using Orak.Persistence;
 using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Security;
@@ -44,7 +45,8 @@ internal static class OrakHostExtensions
             ContentModuleRegistration.Assembly,
             FormsModuleRegistration.Assembly,
             BakeryModuleRegistration.Assembly,
-            CookingTeacherModuleRegistration.Assembly);
+            CookingTeacherModuleRegistration.Assembly,
+            ShopModuleRegistration.Assembly);
 
         services.AddPlatformModule()
             .AddIdentityModule()
@@ -52,7 +54,8 @@ internal static class OrakHostExtensions
             .AddContentModule()
             .AddFormsModule()
             .AddBakeryModule()
-            .AddCookingTeacherModule();
+            .AddCookingTeacherModule()
+            .AddShopModule();
 
         services.Replace(ServiceDescriptor.Scoped<IClientIpHashProvider, HttpClientIpHashProvider>());
 

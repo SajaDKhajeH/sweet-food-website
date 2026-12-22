@@ -101,12 +101,13 @@ Phase 1, as of 2026-12-14:
 | F-MED-01 `IFileStorage` & local disk | Implemented | Checked on Linux only |
 | F-MED-02 Upload pipeline & variants | Implemented | Variants are made during the upload, not by a worker (ADR-0016). `og` and icon variants come with F-SEO-01 and F-PWA-02. Checked on Linux only |
 | F-MED-05 Public media endpoint | Implemented | Also in the CMS, for signed-in staff. The rate limit of `/media/*` comes with F-PUB-06 |
-| F-CNT-06 Rich text editor & sanitizer | Implemented | No screen uses the editor yet: the first is the category form (F-SHP-01), and `SafeHtml` for showing the text comes with F-SHP-03. No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
+| F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category form (F-SHP-01); `SafeHtml` for showing the text on the site comes with F-SHP-03. No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
+| F-SHP-01 Shop module & categories | Implemented | Refusing to delete a category that has products comes with products (F-SHP-02). `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. A changed slug makes no redirect, because `Redirect` does not exist yet; the form warns. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Step S1 of the Shop pilot is complete. Step S2 is under way: F-MED-01, F-MED-02, F-MED-05 and F-CNT-06 are done, next is F-SHP-01.
+Step S1 of the Shop pilot is complete. Step S2 is under way: F-MED-01, F-MED-02, F-MED-05, F-CNT-06 and F-SHP-01 are done, next is F-SHP-02.
 
 ## Sequencing rationale
 

@@ -67,9 +67,9 @@
   <data name="Content.SiteSettings.ColorUnreadable" xml:space="preserve"><value>این رنگ روی زمینه سفید خوانا نیست. رنگ تیره‌تری انتخاب کنید.</value></data>
   <data name="Content.SiteSettings.LogoNotFound" xml:space="preserve"><value>عکس لوگو پیدا نشد. آن را دوباره انتخاب کنید.</value></data>
   <data name="Cms.Settings.Logo" xml:space="preserve"><value>لوگو</value></data>
-  <data name="Cms.Settings.LogoPreview" xml:space="preserve"><value>لوگوی انتخاب‌شده</value></data>
-  <data name="Cms.Settings.ChooseLogo" xml:space="preserve"><value>انتخاب عکس لوگو</value></data>
-  <data name="Cms.Settings.RemoveLogo" xml:space="preserve"><value>حذف لوگو</value></data>
+  <data name="Cms.Image.Preview" xml:space="preserve"><value>عکس انتخاب‌شده</value></data>
+  <data name="Cms.Image.Choose" xml:space="preserve"><value>انتخاب عکس</value></data>
+  <data name="Cms.Image.Remove" xml:space="preserve"><value>حذف عکس</value></data>
   <data name="Cms.Settings.LogoHelp" xml:space="preserve"><value>عکس JPEG، PNG یا WebP. بعد از انتخاب، دکمه ذخیره را بزنید تا در سایت دیده شود. بدون لوگو، نام کسب‌وکار در بالای سایت می‌آید.</value></data>
   <data name="Cms.RichText.Toolbar" xml:space="preserve"><value>ابزار قالب‌بندی متن</value></data>
   <data name="Cms.RichText.Heading" xml:space="preserve"><value>تیتر</value></data>
@@ -86,6 +86,46 @@
   <data name="Cms.RichText.LinkHelp" xml:space="preserve"><value>مثلاً example.ir یا /shop</value></data>
   <data name="Cms.RichText.LinkApply" xml:space="preserve"><value>ثبت پیوند</value></data>
   <data name="Cms.RichText.LinkRemove" xml:space="preserve"><value>حذف پیوند</value></data>
+  <data name="Shop.Catalog.NameRequired" xml:space="preserve"><value>نام را وارد کنید.</value></data>
+  <data name="Shop.Catalog.TextTooLong" xml:space="preserve"><value>این متن بیش از حد طولانی است.</value></data>
+  <data name="Shop.Catalog.SlugInvalid" xml:space="preserve"><value>نشانی باید حداقل یک حرف یا عدد داشته باشد.</value></data>
+  <data name="Shop.Catalog.SlugTaken" xml:space="preserve"><value>این نشانی قبلاً استفاده شده است. نشانی دیگری انتخاب کنید.</value></data>
+  <data name="Shop.Catalog.StatusInvalid" xml:space="preserve"><value>وضعیت را انتخاب کنید.</value></data>
+  <data name="Shop.Catalog.ImageNotFound" xml:space="preserve"><value>عکس پیدا نشد. آن را دوباره انتخاب کنید.</value></data>
+  <data name="Shop.Category.NotFound" xml:space="preserve"><value>این دسته پیدا نشد. شاید حذف شده باشد.</value></data>
+  <data name="Publish.Status.Draft" xml:space="preserve"><value>پیش‌نویس</value></data>
+  <data name="Publish.Status.Published" xml:space="preserve"><value>منتشر شده</value></data>
+  <data name="Publish.Status.Archived" xml:space="preserve"><value>بایگانی</value></data>
+  <data name="Cms.Nav.Categories" xml:space="preserve"><value>دسته‌بندی‌ها</value></data>
+  <data name="Cms.Image.Help" xml:space="preserve"><value>عکس JPEG، PNG یا WebP.</value></data>
+  <data name="Cms.List.MoveUp" xml:space="preserve"><value>بالا بردن {0}</value></data>
+  <data name="Cms.List.MoveDown" xml:space="preserve"><value>پایین بردن {0}</value></data>
+  <data name="Cms.Form.Save" xml:space="preserve"><value>ذخیره</value></data>
+  <data name="Cms.Form.Saved" xml:space="preserve"><value>ذخیره شد.</value></data>
+  <data name="Cms.Form.Back" xml:space="preserve"><value>بازگشت</value></data>
+  <data name="Cms.Form.Cancel" xml:space="preserve"><value>انصراف</value></data>
+  <data name="Cms.Form.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Cms.Form.Deleted" xml:space="preserve"><value>حذف شد.</value></data>
+  <data name="Cms.Categories.Title" xml:space="preserve"><value>دسته‌بندی‌ها</value></data>
+  <data name="Cms.Categories.Add" xml:space="preserve"><value>دسته جدید</value></data>
+  <data name="Cms.Categories.Empty" xml:space="preserve"><value>هنوز دسته‌ای نساخته‌اید. با «دسته جدید» شروع کنید، مثلاً پارچه پرده‌ای یا مبلی.</value></data>
+  <data name="Cms.Categories.OrderHelp" xml:space="preserve"><value>دسته‌ها با همین ترتیب در سایت دیده می‌شوند.</value></data>
+  <data name="Cms.Category.NewTitle" xml:space="preserve"><value>دسته جدید</value></data>
+  <data name="Cms.Category.EditTitle" xml:space="preserve"><value>ویرایش دسته</value></data>
+  <data name="Cms.Category.Name" xml:space="preserve"><value>نام دسته</value></data>
+  <data name="Cms.Category.Image" xml:space="preserve"><value>عکس دسته</value></data>
+  <data name="Cms.Category.Description" xml:space="preserve"><value>توضیح دسته</value></data>
+  <data name="Cms.Category.DeleteTitle" xml:space="preserve"><value>حذف دسته</value></data>
+  <data name="Cms.Category.DeleteQuestion" xml:space="preserve"><value>دسته «{0}» حذف شود؟ این کار برگشت ندارد.</value></data>
+  <data name="Cms.Catalog.Status" xml:space="preserve"><value>وضعیت</value></data>
+  <data name="Cms.Catalog.StatusHelp" xml:space="preserve"><value>فقط موارد منتشر شده در سایت دیده می‌شوند.</value></data>
+  <data name="Cms.Catalog.Seo" xml:space="preserve"><value>نشانی و موتورهای جستجو</value></data>
+  <data name="Cms.Catalog.Slug" xml:space="preserve"><value>نشانی صفحه</value></data>
+  <data name="Cms.Catalog.SlugHelp" xml:space="preserve"><value>اگر خالی بماند از روی نام ساخته می‌شود. بعد از انتشار آن را تغییر ندهید، چون پیوندهای قبلی از کار می‌افتند.</value></data>
+  <data name="Cms.Catalog.SeoTitle" xml:space="preserve"><value>عنوان در نتایج جستجو</value></data>
+  <data name="Cms.Catalog.SeoTitleHelp" xml:space="preserve"><value>اگر خالی بماند از نام استفاده می‌شود. حدود ۶۰ حرف مناسب است.</value></data>
+  <data name="Cms.Catalog.SeoDescription" xml:space="preserve"><value>توضیح در نتایج جستجو</value></data>
+  <data name="Cms.Catalog.SeoDescriptionHelp" xml:space="preserve"><value>یک یا دو جمله، حدود ۱۵۰ حرف.</value></data>
   <data name="Content.SiteSettings.Conflict" xml:space="preserve"><value>این تنظیمات در جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید و تغییرات خود را از نو وارد کنید.</value></data>
   <data name="Media.Upload.TooLarge" xml:space="preserve"><value>حجم این عکس بیش از حد مجاز است. عکس کوچک‌تری انتخاب کنید.</value></data>
   <data name="Media.Upload.TypeNotAllowed" xml:space="preserve"><value>این فایل عکس JPEG، PNG یا WebP نیست.</value></data>

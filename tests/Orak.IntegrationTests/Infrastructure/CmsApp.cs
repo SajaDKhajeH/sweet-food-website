@@ -117,13 +117,13 @@ internal sealed class CmsApp(WebApplicationFactory<CmsHost> app, FakeTimeProvide
     }
 
     // Tenants have no production factory either (F-PLT-05), and only Activate has a transition yet.
-    public async Task<Guid> CreateTenant(TenantStatus status = TenantStatus.Active)
+    public async Task<Guid> CreateTenant(TenantStatus status = TenantStatus.Active, Vertical vertical = Vertical.Bakery)
     {
         await using var scope = app.Services.CreateAsyncScope();
         using var platform = scope.ServiceProvider.GetRequiredService<IPlatformOperationScope>().Begin();
         var db = scope.ServiceProvider.GetRequiredService<OrakDbContext>();
 
-        var tenant = Tenant.Create("Sweet", $"t{Guid.NewGuid():N}", Vertical.Bakery).Value;
+        var tenant = Tenant.Create("Sweet", $"t{Guid.NewGuid():N}", vertical).Value;
         db.Add(tenant);
         if (status == TenantStatus.Active)
         {

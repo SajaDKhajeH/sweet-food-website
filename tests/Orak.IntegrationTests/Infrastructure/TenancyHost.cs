@@ -9,6 +9,7 @@ using Orak.Modules.Identity;
 using Orak.Modules.Identity.Services;
 using Orak.Modules.Media;
 using Orak.Modules.Platform;
+using Orak.Modules.Shop;
 using Orak.Persistence;
 using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Configuration;
@@ -44,6 +45,7 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
         services.AddPlatformModule();
         services.AddMediaModule();
         services.AddContentModule();
+        services.AddShopModule();
         services.AddScoped<IPermissionGuard, PermissionGuard>();
         _services = services.BuildServiceProvider(validateScopes: true);
     }
@@ -57,6 +59,7 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
         FormsModuleRegistration.Assembly,
         BakeryModuleRegistration.Assembly,
         CookingTeacherModuleRegistration.Assembly,
+        ShopModuleRegistration.Assembly,
         typeof(TenancyHost).Assembly,
     ];
 

@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject IStringLocalizer<SharedResource> L
+@inject CmsRoutes Existing
 
 <MudRTLProvider RightToLeft="true">
   <MudThemeProvider Theme="Theme" />
@@ -24,6 +25,10 @@
       <MudDrawer @bind-Open="menuOpen" ClipMode="DrawerClipMode.Always" Elevation="1">
         <MudNavMenu aria-label="@L["Cms.Nav.Label"]">
           <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">@L["Cms.Nav.Home"]</MudNavLink>
+          @if (Existing.Exists("/shop"))
+          {
+            <MudNavLink Href="/shop/categories" Icon="@Icons.Material.Filled.Category">@L["Cms.Nav.Categories"]</MudNavLink>
+          }
           <AuthorizeView Policy="@Permissions.PolicyFor(Permission.EditSiteSettings)" Context="owner">
             <MudNavLink Href="/settings" Icon="@Icons.Material.Filled.Settings">@L["Cms.Nav.Settings"]</MudNavLink>
           </AuthorizeView>

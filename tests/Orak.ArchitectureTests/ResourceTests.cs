@@ -23,7 +23,7 @@ public sealed partial class ResourceTests
     [Fact]
     public void DefinedKeys_AreAllUsed() => Defined.Except(Used).ShouldBeEmpty();
 
-    [GeneratedRegex("""\b(L|localizer)\["(?<key>[^"]+)"\]""")]
+    [GeneratedRegex("""\b(L|localizer)\["(?<key>[^"]+)"[],]""")]
     private static partial Regex LocalizerKey();
 
     // Error(Code, MessageKey): the key is localized wherever the error is shown.

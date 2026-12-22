@@ -6,6 +6,7 @@ using Orak.Modules.Forms;
 using Orak.Modules.Identity;
 using Orak.Modules.Media;
 using Orak.Modules.Platform;
+using Orak.Modules.Shop;
 using Orak.Persistence;
 using Orak.SharedKernel.Tenancy;
 
@@ -26,6 +27,7 @@ public sealed class ModelRuleTests
             FormsModuleRegistration.Assembly,
             BakeryModuleRegistration.Assembly,
             CookingTeacherModuleRegistration.Assembly,
+            ShopModuleRegistration.Assembly,
         ]));
 
     [Fact]
