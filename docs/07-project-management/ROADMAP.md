@@ -53,9 +53,9 @@ Phase 1, as of 2026-12-14:
 | F-IDN-03 Lockout & login rate limit | Implemented | No unlock tool; a lock does not end open sessions. Set `TrustedProxies` at deployment (DEPLOYMENT §3). `ForwardedHeaders`, done here for both apps, covers that part of F-PUB-06 |
 | F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); the change page has not been checked in a real browser (RTL at 360 px and desktop) |
 | F-IDN-05 Tenant context from claims & session checks | Implemented | Blocking the login of a suspended tenant is F-PLT-05. The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
-| F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service, starting with F-IDN-07. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
+| F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
 
-Next is F-IDN-07.
+Next is F-PLT-08 (Shop pilot, step S1).
 
 ## Sequencing rationale
 
