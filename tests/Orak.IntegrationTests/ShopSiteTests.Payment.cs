@@ -229,6 +229,18 @@ public sealed partial class ShopSiteTests
         Should.Throw<Exception>(() => app.CreateClient()).ToString().ShouldContain("cannot be 'Fake' in Production");
     }
 
+    [Fact]
+    [Trait("Feature", "F-SHP-07")]
+    public void SandboxOfTheRealGateway_InProduction_StopsTheStart()
+    {
+        using var app = WebHosts.Host<PublicHost>(
+            site.ConnectionString,
+            "Production",
+            builder => builder.UseSetting("Payments:Provider", "Zarinpal").UseSetting("Payments:Sandbox", "true"));
+
+        Should.Throw<Exception>(() => app.CreateClient()).ToString().ShouldContain("Sandbox cannot be true in Production");
+    }
+
     private static bool IsAtGateway(HttpResponseMessage response) =>
         response.Headers.Location!.OriginalString.Contains(FakePaymentGateway.Path, StringComparison.Ordinal);
 

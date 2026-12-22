@@ -1,5 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
@@ -27,9 +28,18 @@ public static class ShopModuleRegistration
         services.AddScoped<PaymentService>();
         services.AddSingleton<PaymentReconciliation>();
         services.AddSingleton<IPaymentGateway>(sp =>
-            sp.GetRequiredService<IOptions<PaymentOptions>>().Value.Provider == PaymentOptions.FakeProvider
-                ? new FakePaymentGateway()
-                : new NoPaymentGateway());
+        {
+            var options = sp.GetRequiredService<IOptions<PaymentOptions>>().Value;
+            return options.Provider switch
+            {
+                PaymentOptions.FakeProvider => new FakePaymentGateway(),
+                PaymentOptions.ZarinpalProvider => new ZarinpalPaymentGateway(
+                    ZarinpalPaymentGateway.CreateClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }),
+                    options.Sandbox,
+                    sp.GetRequiredService<ILogger<ZarinpalPaymentGateway>>()),
+                _ => new NoPaymentGateway(),
+            };
+        });
         services.AddScoped<ShippingMethodService>();
         services.AddScoped<ShopSettingsService>();
         services.AddScoped<StorePageService>();

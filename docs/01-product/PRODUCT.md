@@ -101,7 +101,7 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | Q-20 | Is **WhatsApp/Telegram/Eitaa/Rubika** click-to-chat a required contact method? | Block props only | Supported as social links and `ContactInfo` block links |
 | Q-21 | **Email delivery**: SMTP provider usable from the hosting environment? | Notifications | Outbox retries; failures visible in CMS |
 | Q-22 | Support model / who onboards tenants and writes initial content? | Seed templates scope | Seeded starter content per vertical |
-| Q-23 | **Shop payment gateway** of the fabric customer: which provider, does the customer already have a contract, and do they have **e-Namad**? Sources conflict on which must come first (gateway or e-Namad), so ask the provider directly. | Real adapter in F-SHP-07, switching on online ordering | Fake gateway; the shop runs in catalogue mode |
+| Q-23 | **Shop payment gateway** of the fabric customer. **Provider answered 2026-12-22: Zarinpal.** Open: does the customer already have a contract, and do they have **e-Namad**? Sources conflict on which must come first (gateway or e-Namad), so ask the provider directly. | Switching on online ordering | Fake gateway; the shop runs in catalogue mode |
 | Q-24 | **Shipping**: methods, prices, free above an amount, cities served? | Data only; F-SHP-05 is built for flat prices | Flat price per method, entered by the owner |
 | Q-25 | **Tax and invoices** for shop orders (VAT, official invoice)? | none now | Prices are final; no tax line; a packing slip, not an invoice |
 | Q-26 | **Returns policy** for fabric cut to length, and the text of the terms page | Publishing the legal pages, therefore online ordering | Placeholder drafts, not publishable as they are |

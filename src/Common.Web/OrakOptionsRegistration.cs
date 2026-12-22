@@ -62,11 +62,14 @@ internal static class OrakOptionsRegistration
         services.AddOptions<PaymentOptions>().BindConfiguration(PaymentOptions.Section)
             .ValidateDataAnnotations()
             .Validate(
-                o => o.Provider is PaymentOptions.NoProvider or PaymentOptions.FakeProvider,
-                "Payments:Provider must be 'None' or 'Fake': no real gateway is built yet (F-SHP-07, Q-23).")
+                o => o.Provider is PaymentOptions.NoProvider or PaymentOptions.FakeProvider or PaymentOptions.ZarinpalProvider,
+                "Payments:Provider must be 'None', 'Fake' or 'Zarinpal'.")
             .Validate(
                 o => o.Provider != PaymentOptions.FakeProvider || !builder.Environment.IsProduction(),
                 "Payments:Provider cannot be 'Fake' in Production: every order would be paid for nothing.")
+            .Validate(
+                o => !o.Sandbox || !builder.Environment.IsProduction(),
+                "Payments:Sandbox cannot be true in Production: every order would be paid for nothing.")
             .ValidateOnStart();
 
         services.AddOptions<RateLimitOptions>().BindConfiguration(RateLimitOptions.Section)

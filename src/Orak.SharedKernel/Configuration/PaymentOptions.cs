@@ -12,6 +12,11 @@ public sealed class PaymentOptions
     /// <summary>A page of ours instead of a bank; never in Production.</summary>
     public const string FakeProvider = "Fake";
 
+    public const string ZarinpalProvider = "Zarinpal";
+
     [Required]
     public string Provider { get; set; } = NoProvider;
+
+    /// <summary>The test side of the real gateway, where no money moves; never in Production.</summary>
+    public bool Sandbox { get; set; }
 }
