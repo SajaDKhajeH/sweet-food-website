@@ -119,7 +119,7 @@ Hosting + TLS decided (Q-05/06/07) · backups verified · monitoring live · sec
 
 ## 12. Test host (Windows, IIS, FTP)
 
-`.github/workflows/deploy-stage.yml` publishes both apps on every push to the `stage` branch and uploads them with `deploy/iis/upload-ftp.sh`. To deploy what is on `main`: `git push origin main:stage`. The workflow does not run the tests; push only commits whose CI run on `main` passed.
+`.github/workflows/deploy-stage.yml` publishes both apps on every push to the `stage` branch and uploads them with `deploy/iis/upload-ftp.sh`. Work is pushed to `dev`, where no workflow runs. To try it on the test host: `git push origin dev:stage`. The deployment does not run the tests, so run them locally first; CI runs when `dev` goes to `main`.
 
 The upload takes the app offline (`app_offline.htm`), sends the changed files, compares the sizes and brings the app back. It never deletes other files on the host and never sends `appsettings.Production.json`, so settings, logs and media survive. `web.config` is replaced every time: keep host settings out of it. If an upload fails, the app stays offline until a run succeeds.
 
