@@ -52,12 +52,17 @@ internal sealed class ZarinpalPaymentGateway(HttpClient http, bool isSandbox, IL
 
         if (answer is not null)
         {
-            logger.LogWarning("Zarinpal refused a payment with code {Code}", answer.Code);
+            // Nearly always something the operator has to put right: the merchant id, the domain or the account.
+            logger.LogError("Zarinpal refused a payment with code {Code}", answer.Code);
         }
 
         return null;
     }
 
+    /// <remarks>
+    /// Their manual asks only after a return with <c>Status=OK</c>. We ask always: anybody can write that address, and a
+    /// buyer who paid may never come back. For a payment that was not made the answer is <see cref="NotPaid"/>.
+    /// </remarks>
     public async Task<PaymentVerification> VerifyAsync(string credentials, string reference, decimal amountRial, CancellationToken ct)
     {
         var answer = await PostAsync(

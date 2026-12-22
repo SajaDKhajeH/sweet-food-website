@@ -110,7 +110,7 @@ Phase 1, as of 2026-12-14:
 | F-SHP-04 Cart | Implemented | — |
 | F-SHP-05 Shop settings and shipping methods | Implemented | One merchant code; a gateway that needs more fields (Q-23) changes the form with F-SHP-07. Online ordering can be switched on only where a gateway is configured |
 | F-SHP-06 Checkout and order creation | Implemented | Checked in headless Chromium only |
-| F-SHP-07 Payment gateway contract and adapter | Implemented | Zarinpal, tested against made-up answers only: compare it with their documentation and try it in their sandbox before launch ([SHOP.md](../04-modules/SHOP.md) §4). To try payments on the test host: `Payments:Provider = Fake`, with `ASPNETCORE_ENVIRONMENT` other than Production |
+| F-SHP-07 Payment gateway contract and adapter | Implemented | Zarinpal, compared with their manual but tested against made-up answers only: try it in their sandbox before launch ([SHOP.md](../04-modules/SHOP.md) §4). To try payments on the test host: `Payments:Provider = Fake`, with `ASPNETCORE_ENVIRONMENT` other than Production |
 | F-SHP-08 Payment return, verification and reconciliation | Implemented | The worker runs in the CMS app, so that app has to be running all the time (IIS: `AlwaysRunning`, no idle time-out). An order whose payment stays unclear keeps its stock until the gateway answers or the owner cancels it. |
 | F-SHP-11 Buyer order page | Implemented | The page of an order never expires (retention: Q-15) |
 | F-SHP-09 Order management (CMS) | Implemented | No editing of an order and no partial refunds. The date filter has fixed periods, no date picker. Checked in headless Chromium only; the slip was not printed on paper |

@@ -72,7 +72,17 @@ stateDiagram-v2
 
 Gateways (F-SHP-07): `Payments:Provider` is `None` (default; online ordering cannot be switched on), `Zarinpal`, or `Fake`, which shows a page of ours at `/checkout/fake-gateway` where one chooses how the payment ends. The apps do not start with `Fake` in Production. The fake keeps its payments in the memory of the public app: the CMS worker sees each of them as not paid. 
 
-**Zarinpal** (Q-23) is the adapter of the real gateway, API version 4: `payment/request.json`, the page `StartPay/{authority}`, `payment/verify.json`. The merchant code of the shop settings is Zarinpal's merchant id. Amounts are sent with `currency = IRR`. Codes 100 and 101 are paid, -51 is not paid, and every other answer is `Unknown`: the order keeps its stock, the log has the code. `Payments:Sandbox = true` uses their test gateway and is refused in Production; its payments are stored as `ZarinpalSandbox`. **Not checked yet:** Zarinpal's own pages could not be opened where this was written, so the addresses and the meaning of -51 have to be compared with its documentation, and one payment each that is made, cancelled and left alone has to go through the sandbox before launch. A payment that was left alone must end with -51; with another code its order would wait for ever.
+**Zarinpal** (Q-23) is the adapter of the real gateway, API version 4: `payment/request.json`, the page `StartPay/{authority}`, `payment/verify.json`. The merchant code of the shop settings is Zarinpal's merchant id. Amounts are sent with `currency = IRR`. Codes 100 and 101 are paid, -51 is not paid, and every other answer is `Unknown`: the order keeps its stock, the log has the code. `Payments:Sandbox = true` uses their test gateway and is refused in Production; its payments are stored as `ZarinpalSandbox`. Compared on 2026-12-22 with the text of [their manual](https://www.zarinpal.com/docs/paymentGateway/connectToGateway) and [error list](https://www.zarinpal.com/docs/paymentGateway/errorList). **Not tried yet:** a payment that is made, one that is cancelled and one that is left alone, in the sandbox, before launch. The one that was left alone must end with -51; with another code its order would wait for ever.
+
+What their rules mean for a shop: the domain of the shop must be the one registered for the merchant id (-14, -18), a payment is at most 100 million Toman (-41), and an account that is not fully approved is limited (-13, -16, -17). A refused start is logged as an error with its code:
+
+| Code | Do |
+|---|---|
+| -9, -10 | Check the merchant id in the shop settings, and the IP address if the account at Zarinpal has one |
+| -11, -15, -19 | The account is off or suspended: the owner of the shop calls Zarinpal |
+| -13, -16, -17 | The owner completes the documents of the account |
+| -14, -18 | Register the domain of the shop at Zarinpal |
+| -12 | Too many tries in a short time; it passes, else call Zarinpal |
 
 An adapter implements `IPaymentGateway`: amounts are in Rial, no answer is `null` or `Unknown` and never an exception, `ReferenceParameter` names the query value of the return address, and a gateway that returns with a POST needs a handler in `PaymentReturn`.
 
