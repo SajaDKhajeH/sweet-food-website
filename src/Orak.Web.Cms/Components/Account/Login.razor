@@ -64,9 +64,10 @@
     errorKey = result.Error!.MessageKey;
   }
 
-  // A path on this site: browsers read "//host" and "/\host" as another site.
+  // A path on this site: browsers read "//host" and "/\host" as another site. "/" alone does not count, so that
+  // the role decides: it is the CMS root anyone may have typed, but a page for tenant staff only.
   private static bool IsLocal(string? url) =>
-    url is ['/'] or ['/', not ('/' or '\\'), ..] && !url.Any(char.IsControl);
+    url is ['/', not ('/' or '\\'), ..] && !url.Any(char.IsControl);
 
   private sealed class LoginInput
   {
