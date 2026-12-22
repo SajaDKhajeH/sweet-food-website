@@ -96,10 +96,11 @@ Phase 1, as of 2026-12-14:
 | F-IDN-05 Tenant context from claims & session checks | Implemented | Blocking the login of a suspended tenant is F-PLT-05. The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
 | F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
 | F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. Nothing creates domains yet (F-PLT-03) |
-| F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. The site name is the tenant's name until F-CNT-01, which also brings logo and colours; no menus. The home page is still the placeholder; themed 404/500, the 503 page and `noindex` for "coming soon" are F-PUB-05. The CMS security headers are not built |
+| F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. No menus; the logo comes with F-MED-02. The home page is still the placeholder; themed 404/500, the 503 page and `noindex` for "coming soon" are F-PUB-05. The CMS security headers are not built |
 | F-DOM-02 Platform subdomain handling | Implemented except creation | `TenantDomain.ForPlatform` builds the row; provisioning (F-PLT-03) saves it |
+| F-CNT-01 Site settings | Implemented (Shop pilot slice) | No logo, favicon or share image (F-MED-02). The settings row is created by the first save until F-PLT-03 seeds it. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 
-Next is F-CNT-01 (Shop pilot slice, step S1).
+Next is F-PLT-03 (Shop pilot slice, step S1).
 
 ## Sequencing rationale
 

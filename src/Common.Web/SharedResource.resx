@@ -57,4 +57,49 @@
   <data name="Cms.ChangePassword.Repeat" xml:space="preserve"><value>تکرار گذرواژه جدید</value></data>
   <data name="Cms.ChangePassword.Submit" xml:space="preserve"><value>ثبت گذرواژه جدید</value></data>
   <data name="Cms.ChangePassword.RepeatMismatch" xml:space="preserve"><value>گذرواژه جدید و تکرار آن یکسان نیستند.</value></data>
+  <data name="Content.SiteSettings.BusinessNameRequired" xml:space="preserve"><value>وارد کردن نام کسب‌وکار الزامی است.</value></data>
+  <data name="Content.SiteSettings.TextTooLong" xml:space="preserve"><value>این متن بیش از اندازه طولانی است.</value></data>
+  <data name="Content.SiteSettings.PhoneInvalid" xml:space="preserve"><value>شماره تلفن معتبر نیست. آن را با کد شهر بنویسید.</value></data>
+  <data name="Content.SiteSettings.MobileInvalid" xml:space="preserve"><value>شماره موبایل معتبر نیست.</value></data>
+  <data name="Content.SiteSettings.EmailInvalid" xml:space="preserve"><value>نشانی ایمیل معتبر نیست.</value></data>
+  <data name="Content.SiteSettings.SocialLinkInvalid" xml:space="preserve"><value>این شناسه یا نشانی معتبر نیست.</value></data>
+  <data name="Content.SiteSettings.ColorInvalid" xml:space="preserve"><value>این رنگ معتبر نیست.</value></data>
+  <data name="Content.SiteSettings.ColorUnreadable" xml:space="preserve"><value>این رنگ روی زمینه سفید خوانا نیست. رنگ تیره‌تری انتخاب کنید.</value></data>
+  <data name="Content.SiteSettings.Conflict" xml:space="preserve"><value>این تنظیمات در جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید و تغییرات خود را از نو وارد کنید.</value></data>
+  <data name="Social.Network.Instagram" xml:space="preserve"><value>اینستاگرام</value></data>
+  <data name="Social.Network.Telegram" xml:space="preserve"><value>تلگرام</value></data>
+  <data name="Social.Network.WhatsApp" xml:space="preserve"><value>واتساپ</value></data>
+  <data name="Social.Network.Eitaa" xml:space="preserve"><value>ایتا</value></data>
+  <data name="Social.Network.Rubika" xml:space="preserve"><value>روبیکا</value></data>
+  <data name="Social.Network.Aparat" xml:space="preserve"><value>آپارات</value></data>
+  <data name="Cms.Nav.Label" xml:space="preserve"><value>منوی اصلی</value></data>
+  <data name="Cms.Nav.Toggle" xml:space="preserve"><value>باز و بسته کردن منو</value></data>
+  <data name="Cms.Nav.Home" xml:space="preserve"><value>پیشخوان</value></data>
+  <data name="Cms.Nav.Settings" xml:space="preserve"><value>تنظیمات سایت</value></data>
+  <data name="Cms.Settings.Title" xml:space="preserve"><value>تنظیمات سایت</value></data>
+  <data name="Cms.Settings.Business" xml:space="preserve"><value>کسب‌وکار</value></data>
+  <data name="Cms.Settings.BusinessName" xml:space="preserve"><value>نام کسب‌وکار</value></data>
+  <data name="Cms.Settings.Tagline" xml:space="preserve"><value>شعار یا معرفی کوتاه</value></data>
+  <data name="Cms.Settings.Contact" xml:space="preserve"><value>اطلاعات تماس</value></data>
+  <data name="Cms.Settings.ContactHelp" xml:space="preserve"><value>هر چه اینجا بنویسید در پایین همه صفحه‌های سایت دیده می‌شود.</value></data>
+  <data name="Cms.Settings.Phone" xml:space="preserve"><value>تلفن ثابت</value></data>
+  <data name="Cms.Settings.Mobile" xml:space="preserve"><value>موبایل</value></data>
+  <data name="Cms.Settings.Email" xml:space="preserve"><value>ایمیل</value></data>
+  <data name="Cms.Settings.Address" xml:space="preserve"><value>نشانی</value></data>
+  <data name="Cms.Settings.Social" xml:space="preserve"><value>شبکه‌های اجتماعی</value></data>
+  <data name="Cms.Settings.SocialHelp" xml:space="preserve"><value>شناسه یا نشانی کامل صفحه را بنویسید. برای واتساپ شماره موبایل کافی است.</value></data>
+  <data name="Cms.Settings.Appearance" xml:space="preserve"><value>ظاهر سایت</value></data>
+  <data name="Cms.Settings.PrimaryColor" xml:space="preserve"><value>رنگ اصلی</value></data>
+  <data name="Cms.Settings.ResetColor" xml:space="preserve"><value>برگشت به رنگ پیش‌فرض</value></data>
+  <data name="Cms.Settings.Seo" xml:space="preserve"><value>موتورهای جست‌وجو</value></data>
+  <data name="Cms.Settings.SeoTitle" xml:space="preserve"><value>عنوان پیش‌فرض</value></data>
+  <data name="Cms.Settings.SeoTitleHelp" xml:space="preserve"><value>بهتر است کوتاه‌تر از ۶۰ نویسه باشد.</value></data>
+  <data name="Cms.Settings.SeoDescription" xml:space="preserve"><value>توضیح پیش‌فرض</value></data>
+  <data name="Cms.Settings.SeoDescriptionHelp" xml:space="preserve"><value>یک یا دو جمله که در نتیجه جست‌وجو زیر عنوان دیده می‌شود.</value></data>
+  <data name="Cms.Settings.Notifications" xml:space="preserve"><value>اطلاع‌رسانی به شما</value></data>
+  <data name="Cms.Settings.NotificationsHelp" xml:space="preserve"><value>این موارد در سایت نشان داده نمی‌شود.</value></data>
+  <data name="Cms.Settings.NotificationMobile" xml:space="preserve"><value>موبایل برای پیامک</value></data>
+  <data name="Cms.Settings.NotificationEmail" xml:space="preserve"><value>ایمیل برای اطلاع‌رسانی</value></data>
+  <data name="Cms.Settings.Save" xml:space="preserve"><value>ذخیره</value></data>
+  <data name="Cms.Settings.Saved" xml:space="preserve"><value>تنظیمات ذخیره شد.</value></data>
 </root>

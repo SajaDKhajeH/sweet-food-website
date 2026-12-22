@@ -86,3 +86,37 @@ main {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  overflow-wrap: anywhere;
+}
+
+.site-footer__name {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.site-footer__contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-inline-size: 24rem;
+  font-style: normal;
+}
+
+.site-footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__powered {
+  inline-size: 100%;
+  font-size: 0.875rem;
+}

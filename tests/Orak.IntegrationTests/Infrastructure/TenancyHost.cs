@@ -6,9 +6,11 @@ using Orak.Modules.Content;
 using Orak.Modules.CookingTeacher;
 using Orak.Modules.Forms;
 using Orak.Modules.Identity;
+using Orak.Modules.Identity.Services;
 using Orak.Modules.Media;
 using Orak.Modules.Platform;
 using Orak.Persistence;
+using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
@@ -39,6 +41,8 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
             o.CmsHost = "cms.orak.localhost";
         });
         services.AddPlatformModule();
+        services.AddContentModule();
+        services.AddScoped<IPermissionGuard, PermissionGuard>();
         _services = services.BuildServiceProvider(validateScopes: true);
     }
 

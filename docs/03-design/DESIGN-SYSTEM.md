@@ -28,6 +28,8 @@ Defined as CSS variables, emitted per tenant at `/theme.css?v={hash}` = theme de
 
 Validation: colors `#RRGGBB`; tokens are whitelisted; values never concatenated unvalidated into CSS.
 
+As built by F-CNT-01: only `--color-primary` can be changed, on the `/settings` page of the CMS until `/appearance` exists. `orak-base` writes it on white (links, site name) and white on it, so a colour below 4.5:1 against white is refused and `--color-on-primary` stays white. `/theme.css` is linked only by a tenant that has its own colour; its version is the colour itself.
+
 ## 3. Themes
 
 - Theme = code-defined entry in `IThemeCatalog` + folder `wwwroot/themes/{themeId}/` containing `theme.css`, optional partial overrides (`Header`, `Footer` Razor partials under `Views/Themes/{themeId}`), preview thumbnail, and a **token schema** (which tokens are editable, defaults).

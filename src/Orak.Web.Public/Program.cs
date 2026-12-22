@@ -12,6 +12,7 @@ app.UseOrakDefaults();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<TenantResolutionMiddleware>();
 app.MapStaticAssets();
+app.MapTenantStylesheet();
 app.MapRazorPages();
 
 await app.RunAsync();

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Orak.Modules.Content.Domain;
 using Orak.Modules.Platform.Domain;
 using Orak.SharedKernel.Entities;
 using Orak.SharedKernel.Tenancy;
@@ -14,9 +15,19 @@ internal static class TenantEntityFactory
 {
     private static readonly Dictionary<Type, Action<object>> Customizations = new()
     {
-        // ISJSON check constraint.
-        [typeof(AuditLog)] = e => typeof(AuditLog).GetProperty(nameof(AuditLog.DetailsJson))!.SetValue(e, "{}"),
+        // ISJSON check constraints.
+        [typeof(AuditLog)] = e => SetEmptyJson(e, nameof(AuditLog.DetailsJson)),
+        [typeof(SiteSettings)] = e =>
+            SetEmptyJson(e, nameof(SiteSettings.SocialLinksJson), nameof(SiteSettings.ThemeTokensJson)),
     };
+
+    private static void SetEmptyJson(object entity, params string[] properties)
+    {
+        foreach (var property in properties)
+        {
+            entity.GetType().GetProperty(property)!.SetValue(entity, "{}");
+        }
+    }
 
     public static object Add(DbContext db, IEntityType type)
     {

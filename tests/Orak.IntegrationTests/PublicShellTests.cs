@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
+using Orak.Modules.Content.Services;
 using Orak.Web.Public;
 
 namespace Orak.IntegrationTests;
@@ -22,7 +23,7 @@ public sealed partial class PublicShellTests
 
     private static WebApplicationFactory<PublicHost> App() => WebHosts.Host<PublicHost>(Unreachable, "Production", builder =>
     {
-        new KnownHost(SiteName).AddTo(builder);
+        new KnownHost(new SiteProfile(SiteName)).AddTo(builder);
         builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, Throwing>());
     });
 

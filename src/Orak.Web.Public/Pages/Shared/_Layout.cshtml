@@ -1,6 +1,8 @@
-@inject ITenantContext TenantContext
+@inject ISiteProfileReader Sites
 @{
-  var siteName = TenantContext.Tenant!.Name;
+  var site = await Sites.GetAsync(Context.RequestAborted);
+  var siteName = site.BusinessName;
+  var tenantStylesheet = TenantStylesheet.AddressFor(site);
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -11,6 +13,10 @@
   <link rel="preload" href="/fonts/Vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
   <link rel="stylesheet" href="~/themes/orak-base/theme.css" asp-append-version="true">
+  @if (tenantStylesheet is not null)
+  {
+    <link rel="stylesheet" href="@tenantStylesheet">
+  }
 </head>
 <body>
   <a class="skip-link" href="#content">@L["Public.Layout.SkipToContent"]</a>
@@ -24,8 +30,43 @@
   </main>
   <footer class="site-footer">
     <div class="container">
-      <p>@siteName</p>
-      <p>@L["Public.Layout.PoweredBy"]</p>
+      <div>
+        <p class="site-footer__name">@siteName</p>
+        @if (site.Tagline is not null)
+        {
+          <p>@FaDigits.ToPersian(site.Tagline)</p>
+        }
+      </div>
+      @if (site.Phone is not null || site.Mobile is not null || site.Email is not null || site.Address is not null)
+      {
+        <address class="site-footer__contact">
+          @foreach (var number in new[] { site.Phone, site.Mobile })
+          {
+            if (number is not null)
+            {
+              <a href="tel:@number" dir="ltr">@FaDigits.ToPersian(number)</a>
+            }
+          }
+          @if (site.Email is not null)
+          {
+            <a href="mailto:@site.Email" dir="ltr">@site.Email</a>
+          }
+          @if (site.Address is not null)
+          {
+            <p>@FaDigits.ToPersian(site.Address)</p>
+          }
+        </address>
+      }
+      @if (site.SocialLinks is { Count: > 0 } links)
+      {
+        <ul class="site-footer__social">
+          @foreach (var link in links)
+          {
+            <li><a href="@link.Url" rel="noopener">@SocialNetworkNames.For(L, link.Network)</a></li>
+          }
+        </ul>
+      }
+      <p class="site-footer__powered">@L["Public.Layout.PoweredBy"]</p>
     </div>
   </footer>
 </body>

@@ -56,7 +56,7 @@
 - Every routable component has `[Authorize(Policy=…)]`, except the account pages named in SECURITY §3; services re-authorize.
 - No business logic or EF in components — call services. Dispose subscriptions/JS references (`IAsyncDisposable`).
 - UI strings from `IStringLocalizer` (resx); no literals. Use `MudBlazor` components consistently; no raw CSS frameworks.
-- Avoid large state in circuits; reload from services.
+- Avoid large state in circuits; reload from services. A circuit keeps one `OrakDbContext` for its whole life, so a service method that loads an entity to change it calls `db.ChangeTracker.Clear()` first; otherwise it gets back the row it read earlier, or the leftovers of a failed save.
 - Forms use `EditForm` + DataAnnotations + server validation messages.
 
 ## 8. Razor Pages (public)

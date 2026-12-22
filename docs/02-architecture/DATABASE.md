@@ -40,7 +40,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 ### content
 | Table | Key columns / constraints |
 |---|---|
-| `SiteSettings` | UQ `(T)` (1:1) |
+| `SiteSettings` | UQ `(T)` (1:1); `RowVersion`; `SocialLinksJson`, `ThemeTokensJson` JSON-checked |
 | `Pages` | UQ `(T, Slug)`; filtered UQ `(T) WHERE Type = Home`; IX `(T, Status)`; `DraftVersionId`, `PublishedVersionId` nullable (no FK cycle: validated in code, FK `(T, Id)` composite to `PageVersions` added with `NO ACTION`) |
 | `PageVersions` | UQ `(T, PageId, VersionNumber)`; filtered UQ `(T, PageId) WHERE State = Draft`; filtered UQ `(T, PageId) WHERE State = Published`; `RowVersion`; `BlocksJson` JSON-checked |
 | `Menus` | UQ `(T, Location)` |
