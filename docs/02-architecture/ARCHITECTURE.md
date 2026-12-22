@@ -104,6 +104,8 @@ ModuleRegistration.cs   AddXxxModule(IServiceCollection)
 
 Platform (provisioning) needs to seed pages/menus: it depends on an `IVerticalTemplate` **interface in SharedKernel**, implemented by Content/Bakery/CookingTeacher and discovered via DI — so Platform does not reference them. Enforced by `Orak.ArchitectureTests`.
 
+What a vertical enables (modules, themes, public routes, CMS sections) is looked up through `IVerticalCatalog`, an interface in SharedKernel implemented by Platform. Blocks are not listed there: a block names its required module, and the catalogue says whether that module is enabled. A path is refused only when it belongs to a module the vertical does not have. The hosts apply the answer: public routes with F-PUB-03, the CMS menu and screens with each module's first screen.
+
 Modules write audit entries through `IAuditService`, an interface in SharedKernel implemented by Platform and resolved via DI, so no module references Platform for auditing.
 
 In the same way Identity and the CMS host look a tenant up through `ITenantDirectory`, an interface in SharedKernel implemented by Platform.

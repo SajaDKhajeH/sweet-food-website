@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Platform;
 
@@ -15,6 +16,7 @@ public static class PlatformModuleRegistration
     {
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<ITenantDirectory, TenantDirectory>();
+        services.AddSingleton<IVerticalCatalog, VerticalCatalog>();
         return services;
     }
 }

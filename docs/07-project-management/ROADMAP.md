@@ -88,6 +88,7 @@ Phase 1, as of 2026-12-14:
 |---|---|---|
 | F-IDN-01 Identity setup, roles, seeding CLI | Implemented | SuperAdmin creation is audited; other user and role changes are audited by their own features |
 | F-PLT-01 Tenant, Plan, Subscription entities & `AuditLog` | Implemented | Deny UPDATE/DELETE on `AuditLogs` to the app login through a database role at deployment |
+| F-PLT-08 Vertical catalogue & template contract | Implemented | No route, block or menu asks the catalogue yet: public routes do with F-PUB-03, blocks with F-CNT-02, CMS screens with each module's first screen. `orak-chef` is added with F-CKT-09, `Shop` with F-SHP-01 |
 | F-IDN-02 Login/logout (CMS) | Implemented | `__Host-` cookie over `http://localhost` checked in headless Edge only |
 | F-IDN-03 Lockout & login rate limit | Implemented | No unlock tool; a lock does not end open sessions. Set `TrustedProxies` at deployment (DEPLOYMENT §3). `ForwardedHeaders`, done here for both apps, covers that part of F-PUB-06 |
 | F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); the change page has not been checked in a real browser (RTL at 360 px and desktop) |
