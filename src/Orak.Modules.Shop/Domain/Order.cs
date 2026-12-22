@@ -46,6 +46,8 @@ internal sealed class Order : Entity, ITenantOwned
 
     public DateTimeOffset ReservedUntil { get; private set; }
 
+    public DateTimeOffset? PaidAt { get; private set; }
+
     public string? IpHash { get; private set; }
 
     public byte[] RowVersion { get; private set; } = [];

@@ -108,7 +108,7 @@ What a vertical enables (modules, themes, public routes, CMS sections) is looked
 
 Modules write audit entries through `IAuditService`, an interface in SharedKernel implemented by Platform and resolved via DI, so no module references Platform for auditing.
 
-In the same way Identity and the CMS host look a tenant up through `ITenantDirectory`, an interface in SharedKernel implemented by Platform.
+In the same way Identity and the CMS host look a tenant up through `ITenantDirectory`, an interface in SharedKernel implemented by Platform. Background jobs of a module get the tenants of its vertical from it and open a tenant scope for each, so they need no query across tenants.
 
 Services authorize through `IPermissionGuard`, an interface in SharedKernel implemented by Identity, so no module references Identity for authorization ([SECURITY.md](SECURITY.md) §3).
 

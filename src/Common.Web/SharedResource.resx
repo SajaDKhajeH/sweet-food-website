@@ -407,4 +407,16 @@
   <data name="Public.Order.PlacedAt" xml:space="preserve"><value>زمان ثبت</value></data>
   <data name="Public.Order.ReservedUntil" xml:space="preserve"><value>مهلت پرداخت</value></data>
   <data name="Public.Order.Address" xml:space="preserve"><value>{0}، {1}، {2}</value></data>
+  <data name="Shop.Settings.OrderingUnavailable" xml:space="preserve"><value>روی این سرور هنوز درگاه پرداختی راه‌اندازی نشده است و فروش آنلاین روشن نمی‌شود.</value></data>
+  <data name="Public.Order.Pay" xml:space="preserve"><value>پرداخت</value></data>
+  <data name="Public.Order.NotPaid" xml:space="preserve"><value>پرداخت انجام نشد. تا پایان مهلت پرداخت می‌توانید دوباره تلاش کنید.</value></data>
+  <data name="Public.Order.Waiting" xml:space="preserve"><value>هنوز نتیجه پرداخت را از درگاه نگرفته‌ایم. لطفاً دوباره پرداخت نکنید و چند دقیقه دیگر این صفحه را باز کنید.</value></data>
+  <data name="Public.Order.Unavailable" xml:space="preserve"><value>درگاه پرداخت الان جواب نمی‌دهد. سفارش شما ثبت شده است. چند دقیقه دیگر دوباره پرداخت را بزنید.</value></data>
+  <data name="Public.Order.RefundDue" xml:space="preserve"><value>مبلغی برای این سفارش دریافت شده که باید به شما برگردد. فروشگاه برای برگشت آن اقدام می‌کند.</value></data>
+  <data name="Public.Order.ExpiredHelp" xml:space="preserve"><value>مهلت پرداخت این سفارش تمام شده است. برای خرید، دوباره سفارش دهید.</value></data>
+  <data name="Public.FakeGateway.Title" xml:space="preserve"><value>درگاه پرداخت آزمایشی</value></data>
+  <data name="Public.FakeGateway.Explanation" xml:space="preserve"><value>این صفحه فقط برای آزمایش است و پولی جابه‌جا نمی‌شود.</value></data>
+  <data name="Public.FakeGateway.Pay" xml:space="preserve"><value>پرداخت موفق</value></data>
+  <data name="Public.FakeGateway.Cancel" xml:space="preserve"><value>انصراف از پرداخت</value></data>
+  <data name="Public.FakeGateway.NoAnswer" xml:space="preserve"><value>درگاه جواب روشنی ندهد</value></data>
 </root>

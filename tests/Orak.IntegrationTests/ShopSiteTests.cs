@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -674,6 +675,8 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
     {
         var settings = new ShopSettings();
         db.Add(settings);
+        settings.SetGatewayCredentials(GatewayCredentials
+            .For(site.App.Services.GetRequiredService<IDataProtectionProvider>(), _tenant).Protect("merchant"));
         db.Entry(settings).Property(s => s.IsOnlineOrderingEnabled).CurrentValue = true;
         await db.SaveChangesAsync(Ct);
     });

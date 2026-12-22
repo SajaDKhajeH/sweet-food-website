@@ -7,6 +7,26 @@
 }
 
 <h1>@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></h1>
+@if (order.IsRefundDue)
+{
+  <p class="notice" role="status">@L["Public.Order.RefundDue"]</p>
+}
+@switch (Model.Notice)
+{
+  case PaymentNotice.NotPaid:
+    <p class="notice" role="status">@L["Public.Order.NotPaid"]</p>
+    break;
+  case PaymentNotice.Waiting:
+    <p class="notice" role="status">@L["Public.Order.Waiting"]</p>
+    break;
+  case PaymentNotice.Unavailable:
+    <p class="notice" role="status">@L["Public.Order.Unavailable"]</p>
+    break;
+}
+@if (order.Status == OrderStatus.Expired)
+{
+  <p class="notice">@L["Public.Order.ExpiredHelp"]</p>
+}
 <dl class="facts">
   <div><dt>@L["Public.Order.Status"]</dt><dd><strong>@OrderStatusNames.For(L, order.Status)</strong></dd></div>
   <div><dt>@L["Public.Order.PlacedAt"]</dt><dd>@Dates.FormatDateTime(order.PlacedAt)</dd></div>
@@ -15,6 +35,13 @@
     <div><dt>@L["Public.Order.ReservedUntil"]</dt><dd>@Dates.FormatDateTime(order.ReservedUntil)</dd></div>
   }
 </dl>
+@* Nobody should pay twice while the first payment is not clear. *@
+@if (order.CanBePaid && Model.Notice != PaymentNotice.Waiting)
+{
+  <form method="post" action="@ShopAddress.Pay(Model.AccessToken)" asp-antiforgery="false">
+    <button class="button">@L["Public.Order.Pay"]</button>
+  </form>
+}
 
 <section>
   <h2>@L["Public.Checkout.Summary"]</h2>

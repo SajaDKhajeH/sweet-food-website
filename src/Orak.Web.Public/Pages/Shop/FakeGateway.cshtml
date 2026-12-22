@@ -1,0 +1,17 @@
+@page "/checkout/fake-gateway"
+@using Orak.Modules.Shop.Payments
+@model FakeGatewayModel
+@{
+  new SeoModel(L["Public.FakeGateway.Title"], NoIndex: true).AddTo(ViewData);
+}
+
+<h1>@L["Public.FakeGateway.Title"]</h1>
+<p class="notice">@L["Public.FakeGateway.Explanation"]</p>
+<p>@L["Public.Order.Heading"] <bdi dir="ltr">@Model.Payment.OrderCode</bdi></p>
+<p>@L["Shop.Price.Amount", PersianNumber.Format(Model.Payment.AmountRial / 10)]</p>
+<form class="checkout" method="post" action="@FakePaymentGateway.Path" asp-antiforgery="false">
+  <input type="hidden" name="reference" value="@Model.Reference">
+  <button class="button" name="outcome" value="@PaymentOutcome.Succeeded">@L["Public.FakeGateway.Pay"]</button>
+  <button class="button" name="outcome" value="@PaymentOutcome.NotPaid">@L["Public.FakeGateway.Cancel"]</button>
+  <button class="button" name="outcome" value="@PaymentOutcome.Unknown">@L["Public.FakeGateway.NoAnswer"]</button>
+</form>

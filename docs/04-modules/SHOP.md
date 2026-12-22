@@ -65,10 +65,12 @@ stateDiagram-v2
 ```
 
 1. `POST /checkout`: Origin check, signed form token, rate limit, validation. One transaction creates the `Order` and its lines and reserves stock.
-2. After the commit, `StartAsync` asks the gateway for a payment; its reference is stored on an `OrderPayment`, then the buyer is redirected. If the gateway does not answer, the order stays and the order page offers "retry".
-3. `GET /checkout/return`: finds the `OrderPayment` by gateway reference **within the resolved tenant**, calls `VerifyAsync` with the stored amount, and in one transaction sets the payment `Succeeded` and the order `Paid`, and queues the SMS messages. A unique index on `(TenantId, GatewayReference)` and a conditional status update make repeats harmless.
-4. `PaymentReconciliationWorker` (CMS app, every minute) verifies payments left `Pending`, then expires orders past `ReservedUntil` and returns their stock.
+2. After the commit, `StartAsync` asks the gateway for a payment, once and without a retry; its reference is stored on an `OrderPayment`, then the buyer is redirected. If the gateway does not answer, the order stays and the order page offers "retry".
+3. `GET /checkout/return`: finds the `OrderPayment` by gateway reference **within the resolved tenant**, calls `VerifyAsync` with the stored amount, and in one transaction sets the payment `Succeeded` and the order `Paid`, and queues the SMS messages (F-SHP-10). "Not paid" leaves the payment `Pending`, because the buyer can go back to the page of the gateway and still pay. A unique index on `(TenantId, GatewayReference)` and a conditional status update make repeats harmless.
+4. `PaymentReconciliationWorker` (CMS app, every minute) verifies payments left `Pending` for 2 minutes or more, sets those that are not paid 30 minutes after their start to `Failed`, then expires orders past `ReservedUntil` and returns their stock. An order with a `Pending` payment does not expire, so a second try shortly before the end keeps the stock a little longer, and a gateway without a clear answer keeps it until there is one. A `Failed` payment that is verified as paid later is still accepted.
 5. One order can have several payment attempts, at most one `Succeeded`. A second successful payment is flagged `RequiresRefund`.
+
+Gateways (F-SHP-07): `Payments:Provider` is `None` (default; online ordering cannot be switched on) or `Fake`, which shows a page of ours at `/checkout/fake-gateway` where one chooses how the payment ends. The apps do not start with `Fake` in Production. The fake keeps its payments in the memory of the public app: the CMS worker sees each of them as not paid. A real adapter implements `IPaymentGateway`: amounts are in Rial, no answer is `null` or `Unknown` and never an exception, `ReferenceParameter` names the query value of the return address, and a gateway that returns with a POST needs a handler in `PaymentReturn`.
 
 `OrderPayment.Status`: `Pending → Succeeded | Failed`. `RequiresRefund` is a flag with `RefundedAt`, `RefundReference` and `RefundNote`, filled in by the owner.
 

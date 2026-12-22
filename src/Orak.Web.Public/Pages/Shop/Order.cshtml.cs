@@ -1,16 +1,31 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
+using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
 
 namespace Orak.Web.Public.Pages.Shop;
 
 /// <summary>For whoever has the link: buyers have no account.</summary>
+[IgnoreAntiforgeryToken]
+[SameOrigin]
+[EnableRateLimiting(PublicRateLimit.Checkout)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class OrderModel(OrderReader orders) : PageModel
+public sealed class OrderModel(OrderReader orders, PaymentService payments) : PageModel
 {
     public OrderDetails Order { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(string accessToken, CancellationToken ct)
+    public string AccessToken { get; private set; } = string.Empty;
+
+    /// <summary>From the address, so it is shown only while it can be true.</summary>
+    public PaymentNotice Notice { get; private set; }
+
+    public async Task<IActionResult> OnPostPayAsync(string accessToken, CancellationToken ct) =>
+        Redirect(await payments.StartAsync(accessToken, Request.PaymentReturn(), ct) is { } paymentPage
+            ? paymentPage.AbsoluteUri
+            : ShopAddress.Order(accessToken, PaymentNotice.Unavailable));
+
+    public async Task<IActionResult> OnGetAsync(string accessToken, PaymentNotice payment, CancellationToken ct)
     {
         if (await orders.FindAsync(accessToken, ct) is not { } order)
         {
@@ -21,6 +36,8 @@ public sealed class OrderModel(OrderReader orders) : PageModel
         // the forms of the page with "Origin: null".
         Response.Headers["Referrer-Policy"] = "strict-origin";
         Order = order;
+        AccessToken = accessToken;
+        Notice = order.Status == OrderStatus.PendingPayment ? payment : PaymentNotice.None;
         return Page();
     }
 }

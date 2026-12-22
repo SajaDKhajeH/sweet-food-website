@@ -93,9 +93,9 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 | `ShopProductVariants` | IX `(T, ProductId, SortOrder)`; CHECK `StockQuantity >= 0` |
 | `ShopProductImages` | IX `(T, ProductId, SortOrder)`; filtered UQ `(T, ProductId) WHERE IsCover=1`; `MediaAssetId` plain Guid |
 | `ShippingMethods` | IX `(T, IsActive, SortOrder)`; CHECK `PriceRial >= 0` |
-| `Orders` | UQ `(T, ReferenceCode)`; UQ `(T, AccessToken)`; UQ `(T, CheckoutId)`; IX `(T, Status, CreatedAt DESC)`; IX `(T, Mobile)`; IX `(Status, ReservedUntil)` for the worker (comes with F-SHP-10); CHECK `TotalRial = ItemsTotalRial + ShippingPriceRial` |
+| `Orders` | UQ `(T, ReferenceCode)`; UQ `(T, AccessToken)`; UQ `(T, CheckoutId)`; IX `(T, Status, CreatedAt DESC)`; IX `(T, Mobile)`; CHECK `TotalRial = ItemsTotalRial + ShippingPriceRial` |
 | `OrderLines` | IX `(T, OrderId, LineNumber)`; composite FK `(T, OrderId)`; composite FKs to product and variant `NO ACTION`; CHECK `Quantity > 0` |
-| `OrderPayments` | filtered UQ `(T, GatewayReference) WHERE GatewayReference IS NOT NULL`; filtered UQ `(T, OrderId) WHERE Status = Succeeded AND RequiresRefund = 0`; IX `(Status, CreatedAt)` for the worker |
+| `OrderPayments` | UQ `(T, GatewayReference)`; filtered UQ `(T, OrderId) WHERE Status = Succeeded AND RequiresRefund = 0`; IX `(T, Status, CreatedAt)` for the worker, which goes through the shops one by one; composite FK `(T, OrderId)` `NO ACTION` |
 | `StorePages` | UQ `(T, Slug)` |
 
 ## 3. Migrations

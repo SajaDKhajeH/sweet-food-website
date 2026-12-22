@@ -1,0 +1,38 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
+using Orak.Persistence;
+
+namespace Orak.Modules.Shop.Persistence;
+
+internal sealed class OrderPaymentConfiguration : IEntityTypeConfiguration<OrderPayment>
+{
+    public void Configure(EntityTypeBuilder<OrderPayment> builder)
+    {
+        builder.ToTable("OrderPayments", Schemas.Shop, table =>
+            table.HasCheckConstraint("CK_OrderPayments_Status", "[Status] BETWEEN 1 AND 3"));
+        builder.HasKey(p => p.Id);
+
+        builder.Property(p => p.Gateway).HasMaxLength(20).IsRequired();
+        builder.Property(p => p.GatewayReference).HasMaxLength(PaymentStart.MaxReferenceLength).IsRequired();
+        builder.Property(p => p.AmountRial).HasPrecision(18, 0);
+        builder.Property(p => p.BankReference).HasMaxLength(PaymentVerification.MaxBankReferenceLength);
+
+        // Money is not deleted with an order.
+        builder.HasOne<Order>()
+            .WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.OrderId })
+            .HasPrincipalKey(o => new { o.TenantId, o.Id })
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasIndex(p => new { p.TenantId, p.GatewayReference }).IsUnique();
+        builder.HasIndex(p => new { p.TenantId, p.Status, p.CreatedAt });
+
+        // The database, too, lets one payment only pay an order.
+        builder.HasIndex(p => new { p.TenantId, p.OrderId }, "UX_OrderPayments_Paid")
+            .IsUnique()
+            .HasFilter("[Status] = 2 AND [RequiresRefund] = 0");
+        builder.HasIndex(p => new { p.TenantId, p.OrderId });
+    }
+}

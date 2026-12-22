@@ -1,0 +1,173 @@
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
+using Orak.Persistence;
+using Orak.SharedKernel.Auditing;
+using Orak.SharedKernel.Tenancy;
+
+namespace Orak.Modules.Shop.Services;
+
+/// <summary>
+/// Sends the buyer to the gateway and finds out what came of it (SHOP.md §4). Only the answer of the gateway to our own
+/// question pays an order, and asking again changes nothing.
+/// </summary>
+public sealed class PaymentService(
+    OrakDbContext db,
+    IPaymentGateway gateway,
+    IDataProtectionProvider protection,
+    ITenantContext tenantContext,
+    IAuditService audit,
+    TimeProvider clock,
+    ILogger<PaymentService> logger)
+{
+    /// <summary>How long after its start a payment that was not made counts as failed.</summary>
+    public static readonly TimeSpan PaymentTime = TimeSpan.FromMinutes(30);
+
+    /// <param name="accessToken">Of the order.</param>
+    /// <param name="returnUrl">Where the gateway sends the buyer afterwards.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>Where to pay; null when the order cannot be paid (any more) or the gateway does not answer.</returns>
+    public async Task<Uri?> StartAsync(string accessToken, Uri returnUrl, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var order = await db.Set<Order>()
+            .Where(o => o.AccessToken == accessToken && o.Status == OrderStatus.PendingPayment && o.ReservedUntil > now)
+            .Select(o => new { o.Id, o.ReferenceCode, o.TotalRial })
+            .SingleOrDefaultAsync(ct);
+        if (order is null || await ReadCredentialsAsync(ct) is not { } credentials)
+        {
+            return null;
+        }
+
+        var start = await gateway.StartAsync(new PaymentRequest(credentials, order.TotalRial, order.ReferenceCode, returnUrl), ct);
+        if (start is null)
+        {
+            logger.LogWarning("Gateway {Gateway} did not start a payment for order {OrderId}", gateway.Name, order.Id);
+            return null;
+        }
+
+        // Before the buyer goes there: a payment that is not stored could not be found again.
+        db.Add(new OrderPayment(order.Id, gateway.Name, start.Reference, order.TotalRial));
+        await db.SaveChangesAsync(ct);
+        return start.PaymentPage;
+    }
+
+    /// <param name="reference">From the return address, which anybody can write.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>Null when this shop has no such payment.</returns>
+    public async Task<PaymentReturn?> CompleteAsync(string? reference, CancellationToken ct)
+    {
+        var found = await db.Set<OrderPayment>().AsNoTracking()
+            .Where(p => p.GatewayReference == reference)
+            .Join(db.Set<Order>(), p => p.OrderId, o => o.Id, (payment, order) => new { payment, order.AccessToken })
+            .SingleOrDefaultAsync(ct);
+        return found is null ? null : new PaymentReturn(found.AccessToken, await SettleAsync(found.payment, ct));
+    }
+
+    /// <summary>Asks the gateway about a payment and, when it was made, pays the order with it.</summary>
+    internal async Task<PaymentOutcome> SettleAsync(OrderPayment payment, CancellationToken ct)
+    {
+        if (payment.Status == OrderPaymentStatus.Succeeded)
+        {
+            return PaymentOutcome.Succeeded;
+        }
+
+        if (payment.Gateway != gateway.Name || await ReadCredentialsAsync(ct) is not { } credentials)
+        {
+            // Nobody can be asked about it now.
+            logger.LogError("Payment {PaymentId} of gateway {Gateway} cannot be verified", payment.Id, payment.Gateway);
+            return PaymentOutcome.Unknown;
+        }
+
+        var verification = await gateway.VerifyAsync(credentials, payment.GatewayReference, payment.AmountRial, ct);
+        if (verification.Outcome == PaymentOutcome.Succeeded)
+        {
+            await AcceptAsync(payment, verification.BankReference, ct);
+        }
+
+        return verification.Outcome;
+    }
+
+    private async Task AcceptAsync(OrderPayment payment, string? bankReference, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        // The first of several answers at once gets the row, the others wait here and then find it done.
+        var payments = db.Set<OrderPayment>().Where(p => p.Id == payment.Id);
+        var accepted = await payments.Where(p => p.Status != OrderPaymentStatus.Succeeded).ExecuteUpdateAsync(
+            s => s.SetProperty(p => p.Status, OrderPaymentStatus.Succeeded)
+                .SetProperty(p => p.VerifiedAt, now)
+                .SetProperty(p => p.BankReference, bankReference)
+                .SetProperty(p => p.RequiresRefund, true),
+            ct);
+        if (accepted == 0)
+        {
+            return;
+        }
+
+        if (await PayAsync(payment.OrderId, now, ct))
+        {
+            await payments.ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, false), ct);
+            audit.Record(new AuditEntry("Order.Paid", nameof(Order), payment.OrderId));
+        }
+        else
+        {
+            logger.LogWarning("Payment {PaymentId} has to be refunded: its order cannot be paid any more", payment.Id);
+            audit.Record(new AuditEntry("OrderPayment.RefundDue", nameof(OrderPayment), payment.Id));
+        }
+
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+    }
+
+    /// <returns>False when the order was paid or cancelled before, or expired and its stock is gone.</returns>
+    private async Task<bool> PayAsync(Guid orderId, DateTimeOffset now, CancellationToken ct)
+    {
+        async Task<bool> PayFrom(OrderStatus status) => await db.Set<Order>()
+            .Where(o => o.Id == orderId && o.Status == status)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, OrderStatus.Paid).SetProperty(o => o.PaidAt, now), ct) == 1;
+
+        if (await PayFrom(OrderStatus.PendingPayment))
+        {
+            return true;
+        }
+
+        const string beforeStock = "BeforeStock";
+        var transaction = db.Database.CurrentTransaction!;
+        await transaction.CreateSavepointAsync(beforeStock, ct);
+        if (await PayFrom(OrderStatus.Expired))
+        {
+            var lines = await db.Set<OrderLine>().AsNoTracking().Where(l => l.OrderId == orderId).ToListAsync(ct);
+            if (await StockReservation.TakeAsync(db, lines, ct))
+            {
+                return true;
+            }
+        }
+
+        await transaction.RollbackToSavepointAsync(beforeStock, ct);
+        return false;
+    }
+
+    private async Task<string?> ReadCredentialsAsync(CancellationToken ct)
+    {
+        var stored = await db.Set<ShopSettings>().Select(s => s.GatewayCredentialsProtected).SingleOrDefaultAsync(ct);
+        if (stored is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return GatewayCredentials.For(protection, tenantContext.TenantId!.Value).Unprotect(stored);
+        }
+        catch (CryptographicException e)
+        {
+            logger.LogError(e, "The gateway credentials cannot be decrypted; the owner has to enter them again");
+            return null;
+        }
+    }
+}

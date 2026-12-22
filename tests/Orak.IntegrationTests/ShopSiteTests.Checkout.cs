@@ -33,7 +33,7 @@ public sealed partial class ShopSiteTests
         placed.StatusCode.ShouldBe(HttpStatusCode.Redirect);
         Cookie(placed).ShouldBeEmpty();
         var order = (await Orders()).ShouldHaveSingleItem();
-        placed.Headers.Location!.OriginalString.ShouldBe($"/order/{order.AccessToken}");
+        IsAtGateway(placed).ShouldBeTrue();
         order.AccessToken.ShouldMatch("^[0-9a-f]{32}$");
         order.ReferenceCode.ShouldMatch("^SH-[0-9]{6}-[2-9A-Z]{4}$");
         (order.Status, order.Mobile, order.PostalCode, order.BuyerNote)
@@ -112,8 +112,8 @@ public sealed partial class ShopSiteTests
         var together = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => SendCheckout(form, cart)));
         var later = await SendCheckout(form, string.Empty);
 
-        var address = $"/order/{(await Orders()).ShouldHaveSingleItem().AccessToken}";
-        together.Append(later).ShouldAllBe(r => r.Headers.Location!.OriginalString == address);
+        (await Orders()).ShouldHaveSingleItem();
+        together.Append(later).ShouldAllBe(r => IsAtGateway(r));
         (await Stock(velvet)).ShouldBe(4);
     }
 
@@ -133,9 +133,8 @@ public sealed partial class ShopSiteTests
 
             var responses = await Task.WhenAll(SendCheckout(forms[0], carts[0]), SendCheckout(forms[1], carts[1]));
 
-            var addresses = responses.Select(r => r.Headers.Location!.OriginalString).ToList();
-            addresses.Count(a => a == "/cart").ShouldBe(1);
-            addresses.Count(a => a.StartsWith("/order/", StringComparison.Ordinal)).ShouldBe(1);
+            responses.Count(r => r.Headers.Location!.OriginalString == "/cart").ShouldBe(1);
+            responses.Count(IsAtGateway).ShouldBe(1);
             (await Orders()).Count.ShouldBe(round);
             (await Stock(velvet), await Stock(linen)).ShouldBe((4, 4));
         }

@@ -33,6 +33,7 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddScoped<CircuitHandler, TenantCircuitHandler>();
 builder.Services.AddScoped<CmsRoutes>();
 builder.Services.AddMudServices();
+builder.Services.AddHostedService<PaymentReconciliationWorker>();
 
 var app = builder.Build();
 

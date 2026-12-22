@@ -12,4 +12,10 @@ internal sealed class TenantDirectory(OrakDbContext db) : ITenantDirectory
         .Where(t => t.Id == tenantId)
         .Select(t => new TenantInfo(t.Id, t.Slug, t.Name, t.Vertical, t.Status, null))
         .SingleOrDefaultAsync(ct);
+
+    public async Task<IReadOnlyList<Guid>> ListAsync(Vertical vertical, CancellationToken ct) => await db.Set<Tenant>()
+        .Where(t => t.Vertical == vertical)
+        .OrderBy(t => t.Id)
+        .Select(t => t.Id)
+        .ToListAsync(ct);
 }

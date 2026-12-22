@@ -1,0 +1,42 @@
+using Orak.SharedKernel.Entities;
+using Orak.SharedKernel.Tenancy;
+
+namespace Orak.Modules.Shop.Domain;
+
+/// <summary>One visit of the buyer to the gateway. An order can have several, of which one pays it.</summary>
+internal sealed class OrderPayment : Entity, ITenantOwned
+{
+    private OrderPayment()
+    {
+    }
+
+    public OrderPayment(Guid orderId, string gateway, string gatewayReference, decimal amountRial)
+    {
+        OrderId = orderId;
+        Gateway = gateway;
+        GatewayReference = gatewayReference;
+        AmountRial = amountRial;
+        Status = OrderPaymentStatus.Pending;
+    }
+
+    public Guid TenantId { get; private set; }
+
+    public Guid OrderId { get; private set; }
+
+    public string Gateway { get; private set; } = string.Empty;
+
+    /// <summary>Unique within the tenant.</summary>
+    public string GatewayReference { get; private set; } = string.Empty;
+
+    /// <summary>What the gateway was asked for and is verified with.</summary>
+    public decimal AmountRial { get; private set; }
+
+    public OrderPaymentStatus Status { get; private set; }
+
+    public DateTimeOffset? VerifiedAt { get; private set; }
+
+    public string? BankReference { get; private set; }
+
+    /// <summary>The money arrived, but the order was already paid or could not be kept.</summary>
+    public bool RequiresRefund { get; private set; }
+}

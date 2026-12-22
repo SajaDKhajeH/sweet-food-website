@@ -17,7 +17,12 @@ internal static class ShopAddress
 
     public const string Checkout = "/checkout";
 
-    public static string Order(string accessToken) => $"/order/{accessToken}";
+    public const string PaymentReturn = Checkout + "/return";
+
+    public static string Order(string accessToken, PaymentNotice notice = PaymentNotice.None) =>
+        $"/order/{accessToken}{(notice == PaymentNotice.None ? null : $"?payment={notice}")}";
+
+    public static string Pay(string accessToken) => $"/order/{accessToken}?handler=Pay";
 
     public static string Category(string slug) => $"{All}/c/{Uri.EscapeDataString(slug)}";
 

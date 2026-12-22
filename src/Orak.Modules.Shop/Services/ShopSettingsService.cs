@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
@@ -17,7 +18,8 @@ public sealed class ShopSettingsService(
     IPermissionGuard guard,
     IAuditService audit,
     IMediaReader media,
-    IDataProtectionProvider protection)
+    IDataProtectionProvider protection,
+    IPaymentGateway gateway)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = ShopErrors.Field;
@@ -74,6 +76,11 @@ public sealed class ShopSettingsService(
         else if (input.RemoveMerchantCode)
         {
             settings.SetGatewayCredentials(null);
+        }
+
+        if (settings.IsOnlineOrderingEnabled && !gateway.IsEnabled)
+        {
+            return Result.Failure<ShopSettingsInput>(ShopErrors.OrderingUnavailable.For(nameof(input.IsOnlineOrderingEnabled)));
         }
 
         if (settings.IsOnlineOrderingEnabled && await OnlineOrdering.FindMissingAsync(db, settings, ct) is { } missing)

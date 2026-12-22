@@ -1,6 +1,9 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop;
@@ -19,6 +22,12 @@ public static class ShopModuleRegistration
         services.AddScoped<ShopCartReader>();
         services.AddScoped<CheckoutService>();
         services.AddScoped<OrderReader>();
+        services.AddScoped<PaymentService>();
+        services.AddSingleton<PaymentReconciliation>();
+        services.AddSingleton<IPaymentGateway>(sp =>
+            sp.GetRequiredService<IOptions<PaymentOptions>>().Value.Provider == PaymentOptions.FakeProvider
+                ? new FakePaymentGateway()
+                : new NoPaymentGateway());
         services.AddScoped<ShippingMethodService>();
         services.AddScoped<ShopSettingsService>();
         services.AddScoped<StorePageService>();

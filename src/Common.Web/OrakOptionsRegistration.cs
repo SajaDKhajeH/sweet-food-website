@@ -58,6 +58,16 @@ internal static class OrakOptionsRegistration
                 "Sms:Provider must be 'Fake': the Kavenegar adapter does not exist yet (F-FND-10).")
             .ValidateOnStart();
 
+        services.AddOptions<PaymentOptions>().BindConfiguration(PaymentOptions.Section)
+            .ValidateDataAnnotations()
+            .Validate(
+                o => o.Provider is PaymentOptions.NoProvider or PaymentOptions.FakeProvider,
+                "Payments:Provider must be 'None' or 'Fake': no real gateway is built yet (F-SHP-07, Q-23).")
+            .Validate(
+                o => o.Provider != PaymentOptions.FakeProvider || !builder.Environment.IsProduction(),
+                "Payments:Provider cannot be 'Fake' in Production: every order would be paid for nothing.")
+            .ValidateOnStart();
+
         services.AddOptions<RateLimitOptions>().BindConfiguration(RateLimitOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
 

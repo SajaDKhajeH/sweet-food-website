@@ -79,7 +79,7 @@ public sealed class CheckoutService(
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             try
             {
-                if (!await ReserveAsync(order, ct))
+                if (!await StockReservation.TakeAsync(db, order.Lines, ct))
                 {
                     await transaction.RollbackAsync(ct);
                     return await FindPlacedAsync(checkoutId, ct) ?? new CheckoutOutcome(IsCartChanged: true);
@@ -107,24 +107,6 @@ public sealed class CheckoutService(
                 }
             }
         }
-    }
-
-    /// <summary>Takes the stock of every line, or says that some is gone. Needs a transaction.</summary>
-    private async Task<bool> ReserveAsync(Order order, CancellationToken ct)
-    {
-        // Always in the same sequence, so that two orders for the same variants cannot block each other.
-        foreach (var line in order.Lines.OrderBy(l => l.VariantId))
-        {
-            var reserved = await db.Set<ShopProductVariant>()
-                .Where(v => v.Id == line.VariantId && v.IsActive && v.StockQuantity >= line.Quantity)
-                .ExecuteUpdateAsync(s => s.SetProperty(v => v.StockQuantity, v => v.StockQuantity - line.Quantity), ct);
-            if (reserved == 0)
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private Order Create(Guid checkoutId, CheckoutQuote quote, OrderRecipient recipient, CheckoutShipping shipping)

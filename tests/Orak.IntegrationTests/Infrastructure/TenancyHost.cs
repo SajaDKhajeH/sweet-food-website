@@ -42,6 +42,7 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
             o.CmsHost = "cms.orak.localhost";
         });
         services.Configure<StorageOptions>(o => o.Root = StorageRoot);
+        services.Configure<PaymentOptions>(o => o.Provider = PaymentOptions.FakeProvider);
         services.AddPlatformModule();
         services.AddMediaModule();
         services.AddContentModule();
