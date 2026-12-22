@@ -12,7 +12,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
 
     /// <summary>Whether the shop takes orders on the site; otherwise it is a catalogue (SHOP.md §3).</summary>
     public async Task<bool> IsOrderingEnabledAsync(CancellationToken ct) =>
-        _isOrderingEnabled ??= await db.Set<ShopSettings>().AnyAsync(s => s.IsOnlineOrderingEnabled, ct);
+        _isOrderingEnabled ??= await OnlineOrdering.IsEnabledAsync(db, ct);
 
     /// <returns>
     /// The lines that are for sale, in the order of the cart. A variant that is unknown, inactive or not published is

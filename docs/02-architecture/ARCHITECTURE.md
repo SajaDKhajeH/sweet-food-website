@@ -16,7 +16,7 @@
 | Images | SkiaSharp ([ADR-0016](adr/ADR-0016-image-processing.md)) |
 | HTML sanitization | HtmlSanitizer (Ganss.Xss) |
 | Email | MailKit via `IEmailSender` (SMTP provider TBD) |
-| SMS | `ISmsSender` with one Iranian-provider adapter (provider TBD, Q-10) ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)) |
+| SMS | `ISmsSender` with one adapter for Kavenegar ([ADR-0017](adr/ADR-0017-windows-iis-host-and-kavenegar.md), not built yet) ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)) |
 
 No other framework dependencies without an ADR (no MediatR, AutoMapper, FluentValidation, Hangfire — see [ADR-0012](adr/ADR-0012-plain-application-services.md)).
 
@@ -36,7 +36,7 @@ flowchart LR
 ```
 
 - Single region, single instance per app in MVP (A-11). In-memory caches (domain resolution, output cache) are therefore safe; moving to multiple instances requires a distributed cache ADR.
-- The reverse proxy is Caddy/Nginx/IIS ARR depending on Q-05/Q-06 ([ADR-0010](adr/ADR-0010-custom-domain-tls-via-reverse-proxy.md)).
+- Production is one Windows server where IIS hosts both apps directly, without a separate reverse proxy ([ADR-0017](adr/ADR-0017-windows-iis-host-and-kavenegar.md)).
 
 ## 3. Solution layout
 
@@ -115,7 +115,7 @@ Services authorize through `IPermissionGuard`, an interface in SharedKernel impl
 ## 4. Request pipelines
 
 **Public (`Orak.Web.Public`)** — ordered middleware:
-1. `ForwardedHeaders` (trusted proxy only) → 2. exception handler (generic Persian error page) → 3. security headers (before anything that can answer, so error pages and the unknown-host 404 carry them too) → 4. `TenantResolutionMiddleware` ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md); `/health` and the files shipped with the app need no tenant) → 5. `CanonicalAddressMiddleware` (301 to the primary domain, without a slash at the end or Latin capitals; not for `/.well-known/acme-challenge`), `Redirect` table lookup → 6. rate limiter → 7. response compression → 8. OutputCache (vary by host + path + query allow-list; tagged `tenant:{id}`) → 9. routing → Razor Pages / endpoints.
+1. `ForwardedHeaders` (trusted proxy only) → 2. exception handler (generic Persian error page) → 3. security headers (before anything that can answer, so error pages and the unknown-host 404 carry them too) → 4. rate limiter → 5. response compression (Brotli/gzip) → 6. `TenantResolutionMiddleware` ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md); `/health` and the files shipped with the app need no tenant) → 7. `CanonicalAddressMiddleware` (301 to the primary domain, without a slash at the end or Latin capitals; not for `/.well-known/acme-challenge`), `Redirect` table lookup → 8. OutputCache (vary by host + path + query allow-list; tagged `tenant:{id}`) → 9. routing → Razor Pages / endpoints.
 Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed module routes (`/products`, `/products/{slug}`, `/branches`, `/cake-request`, `/order-request`, `/courses`, `/courses/{slug}`, `/course-registration`, `/instructor`, and for Shop the routes in [SHOP.md](../04-modules/SHOP.md) §2); `GET /forms/token`, `POST /forms/{type}`; `/media/{id}/{variant}` (WebP, or the format of the upload for a client whose `Accept` does not name WebP; the CMS has the same route for signed-in staff); `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/sw.js`, `/offline`; `/__preview/{token}`; `/health`.
 
 **CMS (`Orak.Web.Cms`)** — `ForwardedHeaders` (trusted proxy only) → exception handler → login rate limiter → cookie auth → password change gate → authorization policies → tenant context from claim → antiforgery → Blazor endpoints. Account endpoints (login/logout) are static SSR.

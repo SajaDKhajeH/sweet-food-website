@@ -1,6 +1,6 @@
 # Deployment, Operations, Backup and Monitoring
 
-> **Status:** environment-neutral until Q-05 (hosting) and Q-06 (TLS automation) are answered. Everything here is a recommendation designed to work on a single Linux or Windows host with SQL Server. Mark decisions finalized in an ADR once hosting is known.
+> **Status:** production is one Windows server with IIS and SQL Server, shared with the test sites ([ADR-0017](../02-architecture/adr/ADR-0017-windows-iis-host-and-kavenegar.md)); §12 describes its setup. Where §2 names Caddy or Linux, that is the general recommendation, not this host. TLS automation is open (Q-06).
 
 ## 1. Environments
 
@@ -81,7 +81,7 @@ Running workers only in the CMS app (single instance, A-11) avoids double execut
 | Config & secrets | Encrypted offline copy of non-repo config | on change | | |
 | Reverse proxy ACME data (certs) | Copy of cert storage | daily | 14 days | avoids re-issuance rate limits on restore |
 
-- Offsite copy: to a second provider/location reachable from the hosting (Q-05); backups **encrypted** (AES-256) with key stored separately.
+- Offsite copy: to a second provider/location reachable from the server; backups **encrypted** (AES-256) with key stored separately.
 - **Restore rehearsal** into a scratch environment monthly and before launch; documented runbook with measured RTO (target ≤ 4 h). Restore verification: app boots, sample tenants render, media loads.
 - Per-tenant restore is not supported (Q-19) — manual procedure: restore to scratch, export tenant rows via script.
 
@@ -115,7 +115,7 @@ Patch cadence: OS and .NET runtime monthly (LTS servicing), dependency scan on e
 
 ## 11. Go-live checklist
 
-Hosting + TLS decided (Q-05/06/07) · backups verified · monitoring live · security checklist signed · legal pages (Q-08) · pilot tenants onboarded · support contact published · rollback tested once in staging.
+Hosting + TLS decided (Q-06/07) · backups verified · monitoring live · security checklist signed · legal pages (Q-08) · pilot tenants onboarded · support contact published · rollback tested once in staging.
 
 ## 12. Test host (Windows, IIS, FTP)
 

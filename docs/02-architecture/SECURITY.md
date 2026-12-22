@@ -74,6 +74,7 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Media: upload, edit, delete (note 1) | `EditMedia` | – | ✔ | ✔ |
 | Products / courses / categories / branches / instructor: create/edit | `EditCatalog` | – | ✔ | ✔ |
 | Products / courses / categories / branches / instructor: delete | `DeleteCatalog` | – | ✔ | – |
+| Shop: settings, gateway credentials, online ordering, shipping methods | `EditShopSettings` | – | ✔ | – |
 | Submissions: view, change status, notes | `HandleSubmissions` | – | ✔ | ✔ |
 | Submissions: delete | `DeleteSubmissions` | – | ✔ | – |
 | Submissions: reopen terminal states | `ReopenSubmissions` | – | ✔ | – |
@@ -117,7 +118,7 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 | Upload (CMS) | 30/min per user; counted in the media service, because an upload arrives through the circuit |
 | Everything else public | 300/min per IP |
 
-Built so far: `/account/login` (F-IDN-03) and the CMS upload (F-MED-02, in memory, per CMS process); the others arrive with their features. For the login page it is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
+Built so far: `/account/login` (F-IDN-03), the CMS upload (F-MED-02, in memory, per CMS process), `/media/*` and "everything else public" (F-PUB-06, in memory, before the tenant is looked up); the others arrive with their features. On the public host `/health` and the files shipped with the app (CSS, scripts, fonts) are not limited. Mobile carriers put many visitors behind one address: if real visitors get 429, raise `RateLimits:DefaultPerMinutePerIp`. For the login page it is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
 
 ## 7. Third-party resources policy
 

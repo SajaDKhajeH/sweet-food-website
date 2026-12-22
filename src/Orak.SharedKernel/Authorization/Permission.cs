@@ -17,6 +17,7 @@ public enum Permission
     EditMedia,
     EditCatalog,
     DeleteCatalog,
+    EditShopSettings,
     HandleSubmissions,
     DeleteSubmissions,
     ReopenSubmissions,

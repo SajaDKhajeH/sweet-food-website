@@ -118,7 +118,7 @@ Registrations: `FormSubmission` of type `CourseRegistration` (`RelatedEntityType
 
 ### 3.8 Shop module (tenant `Vertical = Shop`, [ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md))
 
-**ShopSettings [T]** (1:1 per tenant) — `HeroTitle?`, `HeroText?`, `HeroMediaId?`, `IsOnlineOrderingEnabled` (default false), `GatewayCredentialsProtected?` (encrypted, write-only), `ENamadId?`, `ENamadCode?`.
+**ShopSettings [T]** (1:1 per tenant) — `HeroTitle?`, `HeroText?`, `HeroMediaId?`, `IsOnlineOrderingEnabled` (default false), `GatewayCredentialsProtected?` (encrypted, write-only), `ENamadId?`, `ENamadCode?` (both or neither), `RowVersion`.
 **ShopCategory [T]** — `Name`, `Slug` (unique per tenant), `DescriptionHtml?` (sanitized), `ImageMediaId?`, `SortOrder`, `Status` (`PublishStatus`), SEO fields.
 **ShopProduct [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription?`, `DescriptionHtml?` (sanitized), `SaleUnit`, `UnitPriceRial`, `MinQuantity`, `QuantityStep`, `WidthCm?`, `Composition?`, `UsageText?`, `CareText?`, `IsFeatured`, `Status`, `SortOrder`, SEO fields, `RowVersion`.
 **ShopProductVariant [T]** — `ProductId`, `ColorName?`, `ColorHex?`, `ImageMediaId?`, `StockQuantity` (never negative; changed only by an UPDATE that adds to the stored value, so that an edit and a sale never overwrite each other), `IsActive`, `SortOrder`. Every product has at least one; with more than one, each has its own `ColorName`.

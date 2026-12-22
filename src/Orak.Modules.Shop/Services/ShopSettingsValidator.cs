@@ -1,0 +1,44 @@
+using System.Text.RegularExpressions;
+using Orak.Modules.Shop.Domain;
+using Orak.SharedKernel.Results;
+
+namespace Orak.Modules.Shop.Services;
+
+internal static partial class ShopSettingsValidator
+{
+    /// <returns>The values to store, or the first problem with its <see cref="ShopErrors.Field"/>.</returns>
+    public static Result<ShopSettingsValues> Validate(ShopSettingsInput input)
+    {
+        var fields = new CatalogFields();
+        var heroTitle = fields.Text(input.HeroTitle, ShopSettingsInput.NameMaxLength, nameof(input.HeroTitle));
+        var heroText = fields.Text(input.HeroText, ShopSettingsInput.TextMaxLength, nameof(input.HeroText));
+
+        var merchantCode = fields.Text(input.MerchantCode, ShopSettingsInput.CodeMaxLength, nameof(input.MerchantCode));
+        if (merchantCode is not null && !Code().IsMatch(merchantCode))
+        {
+            fields.Fail(ShopErrors.MerchantCodeInvalid, nameof(input.MerchantCode));
+        }
+
+        var badgeId = fields.Text(input.ENamadId, ShopSettingsInput.CodeMaxLength, nameof(input.ENamadId));
+        var badgeCode = fields.Text(input.ENamadCode, ShopSettingsInput.CodeMaxLength, nameof(input.ENamadCode));
+        if (badgeId is null ? badgeCode is not null : !Digits().IsMatch(badgeId))
+        {
+            fields.Fail(ShopErrors.TrustBadgeInvalid, nameof(input.ENamadId));
+        }
+
+        if (badgeId is not null && (badgeCode is null || !Code().IsMatch(badgeCode)))
+        {
+            fields.Fail(ShopErrors.TrustBadgeInvalid, nameof(input.ENamadCode));
+        }
+
+        var values = new ShopSettingsValues(
+            heroTitle, heroText, input.HeroMediaId, badgeId, badgeCode, input.IsOnlineOrderingEnabled, merchantCode);
+        return fields.Error is { } error ? Result.Failure<ShopSettingsValues>(error) : Result.Success(values);
+    }
+
+    [GeneratedRegex(@"\A[A-Za-z0-9-]+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex Code();
+
+    [GeneratedRegex(@"\A[0-9]+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex Digits();
+}

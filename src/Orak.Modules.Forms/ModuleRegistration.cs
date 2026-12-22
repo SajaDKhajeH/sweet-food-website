@@ -12,7 +12,7 @@ public static class FormsModuleRegistration
 
     public static IServiceCollection AddFormsModule(this IServiceCollection services)
     {
-        // The only sender until a provider is chosen (Q-10); options validation rejects any other.
+        // The only sender until the Kavenegar adapter exists (F-FND-10); options validation rejects any other.
         services.AddSingleton<FakeSmsSender>();
         services.AddSingleton<ISmsSender>(sp => sp.GetRequiredService<FakeSmsSender>());
         return services;

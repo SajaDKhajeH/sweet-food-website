@@ -77,6 +77,39 @@ internal static class ShopErrors
     public static readonly Error TooManyImages =
         new Error("shop.product.too_many_images", "Shop.Product.TooManyImages");
 
+    /// <summary>A published page that a shop with online ordering must keep.</summary>
+    public static readonly Error PageNeeded =
+        new Error("shop.page.needed", "Shop.Page.Needed");
+
+    public static readonly Error ShippingNotFound =
+        new Error("shop.shipping.not_found", "Shop.Shipping.NotFound");
+
+    public static readonly Error ShippingPriceInvalid =
+        new Error("shop.shipping.price_invalid", "Shop.Shipping.PriceInvalid");
+
+    /// <summary>The only active shipping method of a shop with online ordering.</summary>
+    public static readonly Error ShippingNeeded =
+        new Error("shop.shipping.needed", "Shop.Shipping.Needed");
+
+    /// <summary>Somebody else saved the settings since they were opened.</summary>
+    public static readonly Error SettingsConflict =
+        new Error("shop.settings.conflict", "Shop.Settings.Conflict");
+
+    public static readonly Error MerchantCodeInvalid =
+        new Error("shop.settings.merchant_code_invalid", "Shop.Settings.MerchantCodeInvalid");
+
+    public static readonly Error TrustBadgeInvalid =
+        new Error("shop.settings.trust_badge_invalid", "Shop.Settings.TrustBadgeInvalid");
+
+    public static readonly Error OrderingNeedsGateway =
+        new Error("shop.settings.ordering_needs_gateway", "Shop.Settings.OrderingNeedsGateway");
+
+    public static readonly Error OrderingNeedsShipping =
+        new Error("shop.settings.ordering_needs_shipping", "Shop.Settings.OrderingNeedsShipping");
+
+    public static readonly Error OrderingNeedsPages =
+        new Error("shop.settings.ordering_needs_pages", "Shop.Settings.OrderingNeedsPages");
+
     internal static Error For(this Error error, string field) =>
         error with { Details = new Dictionary<string, string> { [Field] = field } };
 }

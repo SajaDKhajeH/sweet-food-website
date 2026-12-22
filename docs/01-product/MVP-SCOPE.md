@@ -62,4 +62,4 @@ From the 2026-12 feature research (common on strong bakery and cooking-class sit
 3. One Bakery pilot tenant runs on production infrastructure for 2 weeks without Sev-1 incidents (a Cooking Teacher pilot is the R1.1 exit criterion).
 4. Backup restore has been rehearsed successfully ([DEPLOYMENT.md](../06-development/DEPLOYMENT.md)).
 5. Lighthouse (mobile, throttled) on pilot public pages: Performance ≥ 90, SEO ≥ 95, Accessibility ≥ 90 (manual run); valid per-tenant web manifest.
-6. Open questions Q-01, Q-02, Q-05, Q-07, Q-08, Q-10 are answered (launch-blocking); the rest may remain open.
+6. Open questions Q-01, Q-02, Q-07, Q-08 are answered (Q-05 and Q-10 are) (launch-blocking); the rest may remain open.

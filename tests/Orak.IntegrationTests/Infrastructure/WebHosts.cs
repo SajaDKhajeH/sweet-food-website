@@ -23,6 +23,10 @@ internal static class WebHosts
             builder.UseSetting("Storage:Root", root);
             builder.UseSetting("Security:IpHashSalt", IpHashSalt);
             builder.UseSetting("Logging:FilePath", Path.Combine(root, "log-.json"));
+
+            // Tests of one host look like one client.
+            builder.UseSetting("RateLimits:DefaultPerMinutePerIp", "1000000");
+            builder.UseSetting("RateLimits:MediaPerMinutePerIp", "1000000");
             configure?.Invoke(builder);
         });
 }

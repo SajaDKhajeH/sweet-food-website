@@ -55,7 +55,7 @@ internal static class OrakOptionsRegistration
             .ValidateDataAnnotations()
             .Validate(
                 o => o.Provider == SmsOptions.FakeProvider,
-                "Sms:Provider must be 'Fake': no real adapter exists until a provider is chosen (Q-10).")
+                "Sms:Provider must be 'Fake': the Kavenegar adapter does not exist yet (F-FND-10).")
             .ValidateOnStart();
 
         services.AddOptions<RateLimitOptions>().BindConfiguration(RateLimitOptions.Section)

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Services;
 using Orak.Persistence;
 
 namespace Orak.Modules.Shop.Persistence;
@@ -12,8 +13,13 @@ internal sealed class ShopSettingsConfiguration : IEntityTypeConfiguration<ShopS
         builder.ToTable("ShopSettings", Schemas.Shop);
         builder.HasKey(s => s.Id);
 
-        builder.Property(s => s.HeroTitle).HasMaxLength(200);
-        builder.Property(s => s.HeroText).HasMaxLength(500);
+        builder.Property(s => s.HeroTitle).HasMaxLength(ShopSettingsInput.NameMaxLength);
+        builder.Property(s => s.HeroText).HasMaxLength(ShopSettingsInput.TextMaxLength);
+
+        builder.Property(s => s.GatewayCredentialsProtected).HasMaxLength(1000);
+        builder.Property(s => s.ENamadId).HasMaxLength(ShopSettingsInput.CodeMaxLength);
+        builder.Property(s => s.ENamadCode).HasMaxLength(ShopSettingsInput.CodeMaxLength);
+        builder.Property(s => s.RowVersion).IsRowVersion();
 
         builder.HasIndex(s => s.TenantId).IsUnique();
     }

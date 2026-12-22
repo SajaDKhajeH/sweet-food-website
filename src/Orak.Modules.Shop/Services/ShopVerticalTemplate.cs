@@ -16,6 +16,13 @@ internal sealed class ShopVerticalTemplate(OrakDbContext db) : IVerticalTemplate
     {
         db.Add(new ShopSettings());
 
+        var shipping = ShippingMethodStarter.Read();
+        var method = new ShippingMethod();
+        method.Apply(new ShippingMethodValues(
+            shipping.Name, shipping.Description, PriceRial: 0, IsPaidToCarrier: true, IsActive: false));
+        method.PlaceAt(1);
+        db.Add(method);
+
         var order = 0;
         foreach (var starter in StorePageStarter.ReadAll())
         {

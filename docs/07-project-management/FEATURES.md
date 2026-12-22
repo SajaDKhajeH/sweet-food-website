@@ -22,7 +22,7 @@
 | F-FND-07 | Localization, RTL, Jalali infrastructure | MVP | 02 | `IStringLocalizer` setup with `fa` resx; `IDateFormatter` (Jalali, Asia/Tehran), `FaDigits`; Vazirmatn self-hosted; `<html lang=fa dir=rtl>` layouts in both apps; Jalali conversion tests (leap years, boundaries); resx completeness test. |
 | F-FND-08 | Logging, correlation, health checks, error pages | MVP | 01 | Serilog JSON with `TenantId`/`CorrelationId`; mobile masking; `/health/live`,`/health/ready`; global exception handler returns Persian generic page with correlation id; no stack traces in prod. |
 | F-FND-09 | Options validation & config scaffolding | MVP | 01 | Options classes for settings listed in DEPLOYMENT §3 validated at startup; invalid config fails startup with clear message; dev defaults for `orak.localhost`. |
-| F-FND-10 | SMS sender abstraction | MVP | 01 | `ISmsSender` contract, fake sender (logs, captured in tests), one Iranian-provider adapter behind config (`Sms:*`); adapter has a contract test against the provider sandbox when credentials exist; real provider choice = Q-10 (the adapter PR is **BLOCKED(Q-10)**, the fake and contract are not). Persian text encoding (Unicode) verified. |
+| F-FND-10 | SMS sender abstraction | MVP | 01 | `ISmsSender` contract, fake sender (logs, captured in tests), one Iranian-provider adapter behind config (`Sms:*`); adapter has a contract test against the provider sandbox when credentials exist; the provider is Kavenegar (ADR-0017). Persian text encoding (Unicode) verified. |
 
 ## F-IDN — Identity and Authorization
 
@@ -170,7 +170,7 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 | F-DOM-02 | Platform subdomain handling | MVP | 01, PUB-01 | `{slug}.{platform-domain}` created at provisioning; reserved labels never resolve to tenants; `cms.` host excluded from tenant resolution; local `orak.localhost` works in dev. |
 | F-DOM-03 | Custom domain add & DNS verification | MVP | 01, IDN-06 | Owner adds domain (plan-gated); instructions with copy buttons; `DomainVerificationWorker` verifies TXT via fake/real `IDnsLookup`; statuses update in UI; 7-day failure; "Check now" rate-limited; duplicate host across tenants rejected; audited. |
 | F-DOM-04 | Primary domain & redirects | MVP | 03, PUB-01 | Owner sets primary among `Active`; other hosts 301 to primary preserving path/query (except ACME/health/internal); canonical/sitemap use primary; platform subdomain `noindex` once custom primary active. |
-| F-DOM-05 | Automated TLS for custom domains | BLOCKED(Q-05,Q-06) | 03 | Proxy "ask" endpoint allows only verified hosts; certificate issued/renewed automatically; status moves to `Active`; abuse test: unknown host gets no cert. |
+| F-DOM-05 | Automated TLS for custom domains | BLOCKED(Q-06) | 03 | Proxy "ask" endpoint allows only verified hosts; certificate issued/renewed automatically; status moves to `Active`; abuse test: unknown host gets no cert. |
 | F-DOM-06 | Manual certificate fallback flow | MVP | 03 | Super Admin tool to mark `ProvisioningCertificate → Active` with reason (audited); runbook for installing cert; host unserved until Active. |
 | F-DOM-07 | Domain release & takeover protection | POST | 03, PLT-05 | Re-verification worker (24 h; 7 failures notify; 30 days `Failed`); removed domains held 30 days before reuse; archiving a tenant disables hosts; tests for takeover scenario. |
 | F-DOM-08 | Super Admin domain overview | POST | 03, PLT-02 | Cross-tenant list with status/last check/failure reason; force re-check; manual state set (audited). |

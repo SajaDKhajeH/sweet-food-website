@@ -43,6 +43,7 @@ All pages work without JavaScript; the script (`js/buy.js`) only adds the live t
 5. `OrderLine` keeps a snapshot (product name, colour, unit, unit price, quantity, total), so later catalogue edits never alter an order.
 6. A product that appears in an order can be archived, never deleted.
 7. While `IsOnlineOrderingEnabled` is false (no gateway yet), the shop is a catalogue: prices are shown, cart and checkout answer 404, and the product page shows call and messenger buttons.
+   It can be switched on only with a stored merchant code, an active shipping method and the published pages `terms` and `returns` (by address), and none of them can be taken away while it is on.
 8. Displayed prices are final. ORAK does not calculate or list tax separately (Q-25).
 
 ## 4. Order and payment flow
@@ -75,6 +76,8 @@ Products (one page with sections: basic, price and sale, colours and stock, imag
 
 The stock field of a colour stores the difference to the amount the user saw, so a sale made while the form is open is kept; if more is taken away than is left, saving is refused. Numbers may be typed with Persian digits, `٫` and `٬`. Two people cannot save over each other (`RowVersion`). Technical limits: 50 colours and 12 images per product, a price up to 1,000,000,000 Toman, quantities with two decimals.
 
+Shop settings (`/shop/settings`) store one merchant code for the gateway, encrypted with a key that depends on the tenant; the page only says whether one is stored. The price of a shipping method is for the whole order, and 0 means free. Orders keep the name and price of the method, so a method can be deleted.
+
 Permissions, to be added to the matrix in [SECURITY.md](../02-architecture/SECURITY.md) §3 with the feature that uses them: catalogue, pages and order status — owner and editor (delete: owner); shipping, shop settings, gateway credentials, cancel and refund record — owner.
 
 ## 6. SEO
@@ -92,3 +95,15 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 ## 9. Out of scope in this release
 
 Buyer accounts, discount codes, reviews, wish list, product search and attribute filters, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, official tax invoices, several gateways per tenant.
+
+## 10. SMS texts (F-SHP-10)
+
+Registered as templates in the Kavenegar panel under these names; the text there must be the same as here. The first goes to the owner and holds no buyer data, the others go to the buyer.
+
+| Template | Sent when | Text |
+|---|---|---|
+| `orak-order-new` | order `Paid`, to the owner | `سفارش جدید در %token10` ⏎ `کد سفارش: %token` ⏎ `مبلغ: %token2 تومان` |
+| `orak-order-paid` | order `Paid`, to the buyer | `%token10` ⏎ `سفارش شما ثبت و پرداخت شد.` ⏎ `کد سفارش: %token` ⏎ `پیگیری: %token2` |
+| `orak-order-shipped` | order `Shipped`, to the buyer | `%token10` ⏎ `سفارش %token ارسال شد.` ⏎ `کد رهگیری: %token2` |
+
+`%token` is the order code. `%token2` is the amount, the link of the order page or the tracking code, always without spaces. `%token10` is the business name, which may contain spaces. The rules for tokens and links could not be read from the provider's documentation on 2026-12-22 (not reachable from the build environment): check them when the panel approves the templates.

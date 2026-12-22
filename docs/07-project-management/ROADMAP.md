@@ -35,20 +35,20 @@ It is tight. The list has 40 items. 14 features are implemented so far. Six of t
 
 | Date | Must be true | If not |
 |---|---|---|
-| **27 Dec** (6 Dey) | Hosting (Q-05) and the shop's domain (Q-27) are chosen; the customer has started e-Namad and the gateway (Q-23); the CMS was tried from an Iranian network (F-FND-06) | Each lost day moves the launch by a day |
+| **27 Dec** (6 Dey) | Hosting (chosen: the owner's Windows server) and the shop's domain (Q-27) are settled; the customer has started e-Namad and the gateway (Q-23); the CMS was tried from an Iranian network (F-FND-06) | Each lost day moves the launch by a day |
 | **3 Jan** (13 Dey) | S2 is done: real fabrics are visible on a public address | **Switch this customer to a ready-made shop** (WooCommerce on an Iranian host). 18 days are enough for that; later they may not be. ORAK continues without the deadline |
 | **14 Jan** (24 Dey) | A sandbox payment runs end to end with the F-SHP-08 failure tests green | Launch on 21 Jan as a catalogue with orders by phone, and switch payment on later. Do not launch payment with failing tests |
 | **18 Jan** (28 Dey) | e-Namad and gateway are active, products and legal pages are entered by the customer | Same: catalogue launch, payment when they arrive |
 
 ### What only the customer or the product owner can do
 
-Domain · hosting · e-Namad · gateway contract · SMS provider (Q-10) · shipping methods and prices (Q-24) · returns policy for cut fabric (Q-26) · photos, prices, colours and stock of the products · one test payment with a real card.
+Domain · e-Namad · gateway contract · Kavenegar account and message templates ([SHOP.md](../04-modules/SHOP.md) §10) · shipping methods and prices (Q-24) · returns policy for cut fabric (Q-26) · photos, prices, colours and stock of the products · one test payment with a real card.
 
 ## Phase overview
 
 | Phase | Theme | Features | Exit gate (demo + tests) |
 |---|---|---|---|
-| **0** | Foundation | F-FND-01 → 10 (F-FND-10 real adapter when Q-10 is answered) | Two apps boot; DB + tenancy infra; isolation & architecture suites green in CI; Blazor circuit spike decision recorded |
+| **0** | Foundation | F-FND-01 → 10 (F-FND-10 real adapter: Kavenegar) | Two apps boot; DB + tenancy infra; isolation & architecture suites green in CI; Blazor circuit spike decision recorded |
 | **1** | Identity & Platform core | F-IDN-01 → 09, F-PLT-01, 03, 07, 08, F-SUB-01 | SuperAdmin logs in, provisions a tenant (service-level), owner logs in to an empty CMS; matrix tests green |
 | **2** | Super Admin UI & tenant lifecycle | F-PLT-02, 04, 05, F-SUB-02, 03, 05, F-DOM-01, 02 | Super Admin manages tenants end-to-end on `*.orak.localhost`; suspend/archive proven |
 | **3** | Media | F-MED-01 → 04, 06 | Owner uploads/organizes images; variants generated; usage tracking; hostile-upload fixtures rejected |
@@ -81,7 +81,7 @@ Phase 0, as of 2026-12-12:
 | F-FND-07 Localization, RTL, Jalali | Implemented | RTL screenshot checks come with E2E |
 | F-FND-08 Logging, health, error pages | Implemented | CMS request logs carry `TenantId` (tested with F-IDN-05); the public app's carry it since F-DOM-01 (not tested separately) |
 | F-FND-09 Options validation | Implemented | – |
-| F-FND-10 SMS abstraction | Contract and fake sender | Real adapter **BLOCKED(Q-10)** |
+| F-FND-10 SMS abstraction | Contract and fake sender | Kavenegar adapter (ADR-0017), built with F-SHP-10 |
 
 Phase 1, as of 2026-12-14:
 
@@ -100,25 +100,27 @@ Phase 1, as of 2026-12-14:
 | F-DOM-02 Platform subdomain handling | Implemented | — |
 | F-MED-01 `IFileStorage` & local disk | Implemented | Checked on Linux only |
 | F-MED-02 Upload pipeline & variants | Implemented | Variants are made during the upload, not by a worker (ADR-0016). `og` and icon variants come with F-SEO-01 and F-PWA-02. Checked on Linux only |
-| F-MED-05 Public media endpoint | Implemented | Also in the CMS, for signed-in staff. The rate limit of `/media/*` comes with F-PUB-06 |
+| F-MED-05 Public media endpoint | Implemented | Also in the CMS, for signed-in staff. |
 | F-CNT-06 Rich text editor & sanitizer | Implemented | Used by the category form (F-SHP-01); No image button (F-MED-04). The editor was checked in headless Chromium only, not on a real phone keyboard |
 | F-SHP-01 Shop module & categories | Implemented | `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. A changed slug makes no redirect, because `Redirect` does not exist yet; the form warns. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
 | F-SHP-02 Products, colours, stock and images | Implemented | "Archive instead of delete once ordered" comes with orders (F-SHP-06), which also has to keep a colour that was ordered. No bulk archive and no warning about unsaved changes. A changed slug makes no redirect yet (F-SHP-13). Checked in headless Chromium only |
 | F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. – |
-| F-SHP-03 Public catalogue | Implemented | Catalogue mode is the only mode until F-SHP-05. The hero shows the business name until its form exists (F-SHP-05). No output cache (F-PUB-04). Checked in headless Chromium only, with JavaScript off |
-| F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The inactive shipping method of SHOP §8 comes with its entity (F-SHP-05). The legal texts are the owner's to write (Q-08, Q-26) |
-| F-SHP-04 Cart | Implemented | No link to the checkout until F-SHP-06. Not visible in a real shop until online ordering can be switched on (F-SHP-05) |
+| F-SHP-03 Public catalogue | Implemented | No output cache (F-PUB-04). Checked in headless Chromium only, with JavaScript off |
+| F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The legal texts are the owner's to write (Q-08, Q-26) |
+| F-SHP-04 Cart | Implemented | No link to the checkout until F-SHP-06 |
+| F-SHP-05 Shop settings and shipping methods | Implemented | One merchant code; a gateway that needs more fields (Q-23) changes the form with F-SHP-07. The badge is not shown on the site yet. **Do not switch online ordering on in a real shop before F-SHP-08:** the cart has no checkout yet |
+| F-PUB-06 Rate limiting & hardening | Implemented | The limits of forms and checkout come with them (F-FRM-02, F-SHP-06). `ForwardedHeaders` was done in F-IDN-03. Limits are per process |
 | F-PUB-05 Error pages & status pages | Implemented | The 500 page stays the plain one without the layout, because the cause may be in the layout or the database. While a tenant is `PendingSetup` nobody can see the site, its owner included (no preview yet): run `activate-tenant` to look at it. Nothing suspends a tenant yet (F-PLT-05) |
 | F-SEO-01 Head metadata | Implemented (Shop pilot slice) | Preview images use the `lg` size, no 1200×630 variant. No `CanonicalUrl` or `NoIndex` fields to edit |
 | F-SEO-05 Clean URLs | Implemented (Shop pilot slice) | HTTP to HTTPS is left to the web server; HSTS is sent on HTTPS |
 | F-DOM-04 Primary domain & redirects | Implemented (Shop pilot slice) | The primary domain is set with `set-domain`; owners cannot choose it yet. A change takes up to 60 s |
-| F-OPS-01 CI/CD pipeline | Partly (Shop pilot slice) | The test host is deployed from `stage` ([DEPLOYMENT §12](../06-development/DEPLOYMENT.md)), with a migration script instead of a bundle. Production waits for the hosting (Q-05) |
-| F-OPS-02 Backups & restore rehearsal | **BLOCKED(Q-05)** | The method and the offsite copy depend on what the host allows |
+| F-OPS-01 CI/CD pipeline | Partly (Shop pilot slice) | The test host is deployed from `stage` ([DEPLOYMENT §12](../06-development/DEPLOYMENT.md)), with a migration script instead of a bundle. Production sites on the same server are not set up yet (ADR-0017) |
+| F-OPS-02 Backups & restore rehearsal | Not done | Unblocked (ADR-0017). Needs a second place for the copies |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 wait for the hosting (Q-05). Step S4 is under way: F-SHP-04 is done, next is F-SHP-05.
+Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are done (F-SHP-12, F-PUB-05, F-SEO-01, F-SEO-05, F-DOM-04); F-OPS-01 for production and F-OPS-02 are still to do. Step S4 is under way: F-SHP-04, F-SHP-05 and F-PUB-06 are done, next is F-SHP-06.
 
 ## Sequencing rationale
 
@@ -133,12 +135,11 @@ Steps S1 and S2 of the Shop pilot are complete. The site features of step S3 are
 
 | Question | Needed by phase | Fallback |
 |---|---|---|
-| Q-05 hosting, Q-07 platform domain | Phase 2 (staging) / 9 | Develop on `orak.localhost`; stage on any Linux/Windows VM |
+| Q-07 platform domain | Phase 2 (staging) / 9 | Develop on `orak.localhost`; stage on any Linux/Windows VM |
 | Q-06 TLS automation | Phase 9 | Manual cert flow (F-DOM-06) |
 | Q-01, Q-02 plans & expiry | Phase 11 | Placeholder plan, A-16 behaviour behind config switch |
 | Q-03 self-signup | none (post-MVP) | Super Admin provisions |
 | Q-08 legal (incl. e-Namad) | Phase 12; start e-Namad application now — it gates Q-09 | Launch gate |
-| Q-10 SMS provider | Phase 1 (OTP) / 6 (notifications) for real sending; launch-blocking | Fake `ISmsSender`; outbox queues |
 | Q-21 SMTP provider | Phase 6 (real sending) | Fake sender in tests; outbox queues |
 | Q-23, Q-24, Q-26, Q-27 shop gateway, shipping, returns, domain | Shop pilot S3–S5 | Catalogue mode without online payment |
 | Q-12 map provider | post-MVP | link-out only |

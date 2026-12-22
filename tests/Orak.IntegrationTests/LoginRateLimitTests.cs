@@ -157,14 +157,6 @@ public sealed class LoginRateLimitTests(SqlServerFixture sql)
         (await Get(cms, Proxy, "192.0.2.9, 198.51.100.2")).ShouldBe(HttpStatusCode.TooManyRequests);
     }
 
-    [Fact]
-    public async Task PublicHost_HasNoRateLimiterYet()
-    {
-        await using var publicApp = WebHosts.Host<PublicHost>(sql.ConnectionString(SqlServerFixture.UniqueName("public")));
-
-        publicApp.Services.GetServices<IConfigureOptions<RateLimiterOptions>>().ShouldBeEmpty();
-    }
-
     // A wrong password, posted with a token already fetched, so that each call is one request.
     private static Task<HttpResponseMessage> Post(HttpClient client, string token, string mobile) =>
         client.PostAsync(

@@ -3,6 +3,7 @@ using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 
 namespace Orak.Modules.Shop.Services;
@@ -97,7 +98,14 @@ public sealed class StorePageService(
         }
 
         var before = id is null ? (object)"-" : page.Status;
+        var wasNeeded = OnlineOrdering.IsPage(page);
         page.Apply(values);
+        if (wasNeeded && !OnlineOrdering.IsPage(page) && await OnlineOrdering.IsEnabledAsync(db, ct))
+        {
+            return Result.Failure<Guid>(ShopErrors.PageNeeded.For(
+                page.Status == PublishStatus.Published ? nameof(input.Slug) : nameof(input.Status)));
+        }
+
         if (!before.Equals(page.Status))
         {
             audit.Record(new AuditEntry(
@@ -164,6 +172,11 @@ public sealed class StorePageService(
         if (await db.Set<StorePage>().SingleOrDefaultAsync(p => p.Id == id, ct) is not { } page)
         {
             return Result.Failure(ShopErrors.PageNotFound);
+        }
+
+        if (OnlineOrdering.IsPage(page) && await OnlineOrdering.IsEnabledAsync(db, ct))
+        {
+            return Result.Failure(ShopErrors.PageNeeded);
         }
 
         db.Remove(page);

@@ -1,0 +1,22 @@
+namespace Orak.Modules.Shop.Domain;
+
+/// <summary>Validated and normalized; only <see cref="Services.ShopSettingsValidator"/> makes them from input.</summary>
+/// <param name="HeroTitle">On the home page.</param>
+/// <param name="HeroText">On the home page.</param>
+/// <param name="HeroMediaId">On the home page.</param>
+/// <param name="ENamadId">Digits.</param>
+/// <param name="ENamadCode">Latin letters and digits; given exactly when the id is.</param>
+/// <param name="IsOnlineOrderingEnabled">What the owner wants; the service checks whether it is possible.</param>
+/// <param name="MerchantCode">A new one, not encrypted; null keeps the stored one.</param>
+internal sealed record ShopSettingsValues(
+    string? HeroTitle,
+    string? HeroText,
+    Guid? HeroMediaId,
+    string? ENamadId,
+    string? ENamadCode,
+    bool IsOnlineOrderingEnabled,
+    string? MerchantCode)
+{
+    /// <summary>The secret stays out of logs.</summary>
+    public override string ToString() => nameof(ShopSettingsValues);
+}

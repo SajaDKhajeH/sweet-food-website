@@ -17,4 +17,27 @@ internal sealed class ShopSettings : Entity, ITenantOwned
 
     /// <summary>While false, the shop is a catalogue: prices without a cart (SHOP.md §3).</summary>
     public bool IsOnlineOrderingEnabled { get; private set; }
+
+    /// <summary>What the payment gateway knows the shop by, encrypted; never shown again after it was entered.</summary>
+    public string? GatewayCredentialsProtected { get; private set; }
+
+    /// <summary>The number of the trust badge; together with <see cref="ENamadCode"/> or not at all.</summary>
+    public string? ENamadId { get; private set; }
+
+    public string? ENamadCode { get; private set; }
+
+    public byte[] RowVersion { get; private set; } = [];
+
+    /// <summary>Everything except the credentials.</summary>
+    internal void Apply(ShopSettingsValues values)
+    {
+        HeroTitle = values.HeroTitle;
+        HeroText = values.HeroText;
+        HeroMediaId = values.HeroMediaId;
+        ENamadId = values.ENamadId;
+        ENamadCode = values.ENamadCode;
+        IsOnlineOrderingEnabled = values.IsOnlineOrderingEnabled;
+    }
+
+    internal void SetGatewayCredentials(string? encrypted) => GatewayCredentialsProtected = encrypted;
 }

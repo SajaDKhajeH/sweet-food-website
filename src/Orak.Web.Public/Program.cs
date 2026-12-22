@@ -6,15 +6,25 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddOrakDefaults(writesStorage: false);
 builder.Services.AddRazorPages();
+builder.Services.AddPublicRateLimit();
+
+// Compressing over HTTPS is safe here: no page shows a secret beside something a visitor typed.
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 
 var app = builder.Build();
 
 app.UseOrakDefaults();
 app.UseMiddleware<SecurityHeadersMiddleware>();
+
+// Ahead of the tenant, which may cost a query.
+app.UseRateLimiter();
+app.UseResponseCompression();
 app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseMiddleware<CanonicalAddressMiddleware>();
 app.UseStatusCodePagesWithReExecute(ErrorModel.Path);
-app.MapStaticAssets();
+
+// Files of the app cost next to nothing.
+app.MapStaticAssets().DisableRateLimiting();
 app.MapTenantStylesheet();
 app.MapMedia("public");
 app.MapRazorPages();

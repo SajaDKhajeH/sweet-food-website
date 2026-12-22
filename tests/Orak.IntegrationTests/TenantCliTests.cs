@@ -104,6 +104,7 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
 
             using var _ = services.GetRequiredService<ITenantContext>().BeginScope(tenant.Id);
             (await db.Set<ShopSettings>().SingleAsync(Ct)).IsOnlineOrderingEnabled.ShouldBeFalse();
+            (await db.Set<ShippingMethod>().SingleAsync(Ct)).IsActive.ShouldBeFalse();
             (await db.Set<StorePage>().OrderBy(p => p.SortOrder).ToListAsync(Ct))
                 .Select(p => (p.Slug, p.Status, p.ShowInFooter)).ShouldBe(
                 [

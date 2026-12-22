@@ -316,4 +316,54 @@
   <data name="Public.Cart.RemoveNamed" xml:space="preserve"><value>حذف {0} از سبد خرید</value></data>
   <data name="Public.Cart.Subtotal" xml:space="preserve"><value>جمع سبد:</value></data>
   <data name="Public.Cart.Continue" xml:space="preserve"><value>ادامه خرید</value></data>
+  <data name="Shop.Page.Needed" xml:space="preserve"><value>تا وقتی سفارش آنلاین روشن است، صفحه‌های قوانین و شرایط بازگشت باید با همین نشانی منتشر بمانند.</value></data>
+  <data name="Shop.Shipping.NotFound" xml:space="preserve"><value>این روش ارسال پیدا نشد. شاید حذف شده باشد.</value></data>
+  <data name="Shop.Shipping.PriceInvalid" xml:space="preserve"><value>هزینه را به تومان و بدون اعشار وارد کنید. برای ارسال رایگان صفر بنویسید.</value></data>
+  <data name="Shop.Shipping.Needed" xml:space="preserve"><value>تا وقتی سفارش آنلاین روشن است، دست‌کم یک روش ارسال باید فعال بماند.</value></data>
+  <data name="Shop.Shipping.PaidToCarrier" xml:space="preserve"><value>پس‌کرایه</value></data>
+  <data name="Shop.Shipping.Free" xml:space="preserve"><value>رایگان</value></data>
+  <data name="Shop.Settings.Conflict" xml:space="preserve"><value>این تنظیمات در جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید و تغییرات خود را از نو وارد کنید.</value></data>
+  <data name="Shop.Settings.MerchantCodeInvalid" xml:space="preserve"><value>کد پذیرنده فقط حرف انگلیسی، عدد و خط تیره دارد.</value></data>
+  <data name="Shop.Settings.TrustBadgeInvalid" xml:space="preserve"><value>شناسه و کد نماد را هر دو و درست وارد کنید، یا هر دو را خالی بگذارید.</value></data>
+  <data name="Shop.Settings.OrderingNeedsGateway" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول کد پذیرنده درگاه پرداخت را وارد کنید.</value></data>
+  <data name="Shop.Settings.OrderingNeedsShipping" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول دست‌کم یک روش ارسال را فعال کنید.</value></data>
+  <data name="Shop.Settings.OrderingNeedsPages" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول صفحه قوانین (نشانی terms) و صفحه شرایط بازگشت (نشانی returns) را منتشر کنید.</value></data>
+  <data name="Cms.Nav.Shipping" xml:space="preserve"><value>روش‌های ارسال</value></data>
+  <data name="Cms.Nav.ShopSettings" xml:space="preserve"><value>تنظیمات فروشگاه</value></data>
+  <data name="Cms.Shipping.Title" xml:space="preserve"><value>روش‌های ارسال</value></data>
+  <data name="Cms.Shipping.Add" xml:space="preserve"><value>روش جدید</value></data>
+  <data name="Cms.Shipping.Empty" xml:space="preserve"><value>هنوز روش ارسالی ندارید. با «روش جدید» شروع کنید.</value></data>
+  <data name="Cms.Shipping.OrderHelp" xml:space="preserve"><value>خریدار روش‌های فعال را با همین ترتیب می‌بیند.</value></data>
+  <data name="Cms.Shipping.Active" xml:space="preserve"><value>فعال</value></data>
+  <data name="Cms.Shipping.Inactive" xml:space="preserve"><value>غیرفعال</value></data>
+  <data name="Cms.Shipping.NewTitle" xml:space="preserve"><value>روش ارسال جدید</value></data>
+  <data name="Cms.Shipping.EditTitle" xml:space="preserve"><value>ویرایش روش ارسال</value></data>
+  <data name="Cms.Shipping.Name" xml:space="preserve"><value>نام روش</value></data>
+  <data name="Cms.Shipping.Description" xml:space="preserve"><value>توضیح برای خریدار</value></data>
+  <data name="Cms.Shipping.DescriptionHelp" xml:space="preserve"><value>مثلاً زمان تحویل یا شهرهایی که ارسال می‌شود.</value></data>
+  <data name="Cms.Shipping.PaidToCarrier" xml:space="preserve"><value>پس‌کرایه: خریدار هزینه را هنگام تحویل می‌پردازد</value></data>
+  <data name="Cms.Shipping.Price" xml:space="preserve"><value>هزینه ارسال (تومان)</value></data>
+  <data name="Cms.Shipping.PriceHelp" xml:space="preserve"><value>برای کل سفارش. صفر یعنی رایگان.</value></data>
+  <data name="Cms.Shipping.ActiveLabel" xml:space="preserve"><value>فعال و قابل انتخاب برای خریدار</value></data>
+  <data name="Cms.Shipping.DeleteTitle" xml:space="preserve"><value>حذف روش ارسال</value></data>
+  <data name="Cms.Shipping.DeleteQuestion" xml:space="preserve"><value>روش ارسال «{0}» حذف شود؟ سفارش‌های قبلی تغییر نمی‌کنند.</value></data>
+  <data name="Cms.ShopSettings.Title" xml:space="preserve"><value>تنظیمات فروشگاه</value></data>
+  <data name="Cms.ShopSettings.Hero" xml:space="preserve"><value>بالای صفحه اصلی</value></data>
+  <data name="Cms.ShopSettings.HeroHelp" xml:space="preserve"><value>اولین چیزی که بازدیدکننده می‌بیند. اگر عنوان خالی بماند، نام فروشگاه نشان داده می‌شود.</value></data>
+  <data name="Cms.ShopSettings.HeroTitle" xml:space="preserve"><value>عنوان</value></data>
+  <data name="Cms.ShopSettings.HeroText" xml:space="preserve"><value>متن کوتاه</value></data>
+  <data name="Cms.ShopSettings.HeroImage" xml:space="preserve"><value>عکس</value></data>
+  <data name="Cms.ShopSettings.Ordering" xml:space="preserve"><value>سفارش آنلاین</value></data>
+  <data name="Cms.ShopSettings.OrderingHelp" xml:space="preserve"><value>وقتی خاموش است، سایت محصولات و قیمت‌ها را نشان می‌دهد و خریدار تماس می‌گیرد. برای روشن کردن آن درگاه پرداخت، یک روش ارسال فعال و صفحه‌های قوانین و شرایط بازگشت لازم است.</value></data>
+  <data name="Cms.ShopSettings.OrderingSwitch" xml:space="preserve"><value>فروش آنلاین روشن باشد</value></data>
+  <data name="Cms.ShopSettings.Gateway" xml:space="preserve"><value>درگاه پرداخت</value></data>
+  <data name="Cms.ShopSettings.GatewayStored" xml:space="preserve"><value>کد پذیرنده ذخیره شده است و برای امنیت نشان داده نمی‌شود.</value></data>
+  <data name="Cms.ShopSettings.GatewayMissing" xml:space="preserve"><value>هنوز کد پذیرنده‌ای وارد نشده است.</value></data>
+  <data name="Cms.ShopSettings.MerchantCode" xml:space="preserve"><value>کد پذیرنده جدید</value></data>
+  <data name="Cms.ShopSettings.MerchantCodeHelp" xml:space="preserve"><value>کدی که شرکت درگاه پرداخت به شما داده است. اگر خالی بماند، کد قبلی حفظ می‌شود.</value></data>
+  <data name="Cms.ShopSettings.RemoveMerchantCode" xml:space="preserve"><value>کد ذخیره‌شده پاک شود</value></data>
+  <data name="Cms.ShopSettings.TrustBadge" xml:space="preserve"><value>نماد اعتماد الکترونیکی</value></data>
+  <data name="Cms.ShopSettings.TrustBadgeHelp" xml:space="preserve"><value>این دو مقدار در پیوندی هست که اینماد به شما می‌دهد: id و Code.</value></data>
+  <data name="Cms.ShopSettings.ENamadId" xml:space="preserve"><value>شناسه (id)</value></data>
+  <data name="Cms.ShopSettings.ENamadCode" xml:space="preserve"><value>کد (Code)</value></data>
 </root>

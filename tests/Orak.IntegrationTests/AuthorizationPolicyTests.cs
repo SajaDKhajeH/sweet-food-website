@@ -48,7 +48,7 @@ public sealed class AuthorizationPolicyTests(SqlServerFixture sql)
     // the counts (hand-counted in SECURITY.md §3) keep two layers that refuse everything from passing.
     [Theory]
     [InlineData(Roles.SuperAdmin, 2)]
-    [InlineData(Roles.TenantOwner, 16)]
+    [InlineData(Roles.TenantOwner, 17)]
     [InlineData(Roles.TenantEditor, 6)]
     [InlineData(null, 0)]
     public async Task GuardAndPolicy_EveryPermission_AgreeInACircuit(string? role, int allowed)

@@ -83,12 +83,12 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | Q-02 | What happens when a subscription expires/`PastDue` — site offline, banner, read-only CMS, grace period? | F-SUB-04 | A-16 |
 | Q-03 | **Self-signup** vs Super-Admin-provisioned tenants? | F-PLT-xx onboarding scope | A-08 |
 | Q-04 | **Persian-only** or bilingual (e.g. fa + en)? | i18n scope | A-01 |
-| Q-05 | **Hosting provider, OS, data residency** requirements (shared hosting type, Windows/IIS vs Linux, SQL Server hosted where, shell access?) | Deployment doc finalization, ADR-0010 | Kestrel behind a reverse proxy, Linux or Windows; no assumptions on orchestration |
+| Q-05 | **Answered 2026-12-22:** the product owner's own Windows server with IIS and SQL Server, the same one that is used for testing. ([ADR-0017](../02-architecture/adr/ADR-0017-windows-iis-host-and-kavenegar.md)) | – | – |
 | Q-06 | **TLS automation for custom domains** feasible in the hosting environment? | F-DOM-05 | Manual provisioning fallback ([ADR-0010](../02-architecture/adr/ADR-0010-custom-domain-tls-via-reverse-proxy.md)) |
 | Q-07 | **Platform domain name** (for `{slug}.{platform-domain}` and `cms.{platform-domain}`) | Config, TLS, cookies | Placeholder `{platform-domain}`; local dev uses `orak.localhost` |
 | Q-08 | **Legal/regulatory**: e-Namad (also a prerequisite for any Iranian payment gateway, Q-09 — start the application early, it takes weeks), privacy policy and terms, data protection obligations, content liability, tax/invoice requirements for subscription | Launch gate | Templates for privacy/terms pages are in scope; wording is the owner's responsibility |
 | Q-09 | **Payment gateway** for subscription billing (a licensed Iranian PSP; requires e-Namad, see Q-08) | F-SUB gateway integration | Manual payments (A-10) |
-| Q-10 | **SMS provider** (licensed Iranian provider, dedicated sender line, cost per SMS) for owner notifications and password-reset OTP | Real SMS sending (F-FND-10 adapter) — launch-blocking | Fake `ISmsSender` in dev/tests; everything else is built ([ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md)) |
+| Q-10 | **Answered 2026-12-22:** Kavenegar. Open: the sender line, if one is used, and approval of the message templates ([SHOP.md](../04-modules/SHOP.md) §10). ([ADR-0017](../02-architecture/adr/ADR-0017-windows-iis-host-and-kavenegar.md)) | – | – |
 | Q-11 | **PWA push notifications**: FCM/web-push may be unreliable in Iran — required in MVP or not? | F-PWA push | Not in MVP; installable + offline only |
 | Q-12 | **Map provider**: Neshan or Balad (or static link-only)? Needs API key/terms. | Map block | Map block shows address + "open in map app" deep links (geo:/Neshan/Balad URL); embedded interactive map deferred |
 | Q-13 | Do tenants need a **Gregorian** date option? | none now | No |
