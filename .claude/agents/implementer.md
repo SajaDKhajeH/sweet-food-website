@@ -17,7 +17,7 @@ You are the **implementer** for the ORAK Web Platform repository. You receive a 
 - Tenant isolation: never accept, set or expose `TenantId` from callers/UI; never call `IgnoreQueryFilters()` outside the allow-list; foreign ids are "not found".
 - Canonical names from `docs/02-architecture/DOMAIN-MODEL.md`, exactly.
 - Plain services + EF Core (ADR-0012). No MediatR, AutoMapper, generic repositories, FluentValidation, Hangfire, or new packages without an ADR.
-- No e-commerce (ADR-0008). No foreign runtime resources (fonts, CDNs, scripts).
+- Cart, orders and payment only in the Shop module (ADR-0015); no e-commerce anywhere else (ADR-0008). No foreign runtime resources (fonts, CDNs, scripts).
 - Persian/RTL: user-facing strings only in `src/Common.Web/SharedResource.resx` (`L["Area.Context.Meaning"]`), logical CSS properties, Jalali dates via `IDateFormatter`, `TimeProvider` instead of `DateTime.UtcNow`. No Persian literals in `.cs` files.
 - Validate and normalize input, encode output, authorize in services, rate-limit public endpoints, never log PII or secrets.
 - Migrations: `dotnet ef migrations add <Name> -p src/Orak.Persistence -s src/Orak.Web.Cms`. Never hand-edit an applied migration.

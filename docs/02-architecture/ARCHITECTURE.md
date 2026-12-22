@@ -59,6 +59,7 @@ Solution name: `OrakWebPlatform.sln`. Root namespace `Orak`.
 │  ├─ Orak.Modules.Forms/         # FormSubmission, notes, FormSettings, outbox, anti-spam
 │  ├─ Orak.Modules.Bakery/        # Products, categories, branches, hours, bakery block definitions + submission schemas
 │  ├─ Orak.Modules.CookingTeacher/# Instructor, specialties, courses, curriculum, block definitions + submission schema
+│  ├─ Orak.Modules.Shop/          # Shop catalogue, orders, payments, IPaymentGateway and its adapter (ADR-0015)
 │  ├─ Orak.Web.Public/            # Razor Pages, view components for blocks, middleware, themes (wwwroot), PWA endpoints
 │  └─ Orak.Web.Cms/               # Blazor app: tenant CMS (/), Super Admin (/platform), editors for blocks
 └─ tests/
@@ -97,6 +98,7 @@ ModuleRegistration.cs   AddXxxModule(IServiceCollection)
 | Forms | SharedKernel, Persistence |
 | Bakery | SharedKernel, Persistence, Content (block + SEO contracts), Media, Forms |
 | CookingTeacher | SharedKernel, Persistence, Content, Media, Forms |
+| Shop | SharedKernel, Persistence, Content, Media, Forms (outbox, form token) |
 | Web.Public | all modules |
 | Web.Cms | all modules |
 
@@ -110,7 +112,7 @@ In the same way Identity and the CMS host look a tenant up through `ITenantDirec
 
 **Public (`Orak.Web.Public`)** — ordered middleware:
 1. `ForwardedHeaders` (trusted proxy only) → 2. exception handler (generic Persian error page) → 3. `TenantResolutionMiddleware` ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)) → 4. HTTPS/primary-domain redirect, `Redirect` table lookup → 5. security headers → 6. rate limiter → 7. response compression → 8. OutputCache (vary by host + path + query allow-list; tagged `tenant:{id}`) → 9. routing → Razor Pages / endpoints.
-Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed module routes (`/products`, `/products/{slug}`, `/branches`, `/cake-request`, `/order-request`, `/courses`, `/courses/{slug}`, `/course-registration`, `/instructor`); `GET /forms/token`, `POST /forms/{type}`; `/media/{id}/{variant}`; `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/sw.js`, `/offline`; `/__preview/{token}`; `/health`.
+Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed module routes (`/products`, `/products/{slug}`, `/branches`, `/cake-request`, `/order-request`, `/courses`, `/courses/{slug}`, `/course-registration`, `/instructor`, and for Shop the routes in [SHOP.md](../04-modules/SHOP.md) §2); `GET /forms/token`, `POST /forms/{type}`; `/media/{id}/{variant}`; `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/sw.js`, `/offline`; `/__preview/{token}`; `/health`.
 
 **CMS (`Orak.Web.Cms`)** — `ForwardedHeaders` (trusted proxy only) → exception handler → login rate limiter → cookie auth → password change gate → authorization policies → tenant context from claim → antiforgery → Blazor endpoints. Account endpoints (login/logout) are static SSR.
 
@@ -130,7 +132,7 @@ Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed m
 | Localization | `.resx`, fa-IR, Jalali | [ADR-0007](adr/ADR-0007-persian-rtl-first.md) |
 | Config | `appsettings` + env vars + secrets store; options classes validated at startup | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 | Errors | `Result<T>` for expected failures; global handler logs with correlation id | [CODING-STANDARDS.md](../06-development/CODING-STANDARDS.md) |
-| Background work | `IHostedService`: outbox email/SMS sender, cache invalidation poller (Public, [ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)), domain verification poller, media variant processing queue (`Channel<T>`), subscription status updater | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
+| Background work | `IHostedService`: outbox email/SMS sender, cache invalidation poller (Public, [ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)), domain verification poller, shop payment reconciliation (CMS), media variant processing queue (`Channel<T>`), subscription status updater | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 | Logging | Serilog enriched with `TenantId`, `CorrelationId`, host; no PII (mobile numbers masked) | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 | Health | `/health/live`, `/health/ready` (DB + storage writable) | [DEPLOYMENT.md](../06-development/DEPLOYMENT.md) |
 
@@ -139,6 +141,6 @@ Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed m
 - **Migrations:** EF Core migrations in `Orak.Persistence`; a single migration history; applied by a migration bundle during deployment, never on app startup in production.
 - **Time:** inject `TimeProvider`; never `DateTime.UtcNow` directly.
 - **Ids:** `Guid.CreateVersion7()`.
-- **Money:** `decimal(18,0)` for IRR/IRT amounts in platform billing only (catalog prices are free text, A-07).
+- **Money:** `decimal(18,0)` for IRR/IRT amounts in platform billing and in the Shop module (whole Rial, shown as Toman, [ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md)); Bakery and course prices are free text (A-07).
 - **JSON columns:** `nvarchar(max)` + `CHECK (ISJSON(col)=1)`; serialized with `System.Text.Json` source-generated contexts per module.
 - **API surface:** no public REST API in MVP. Only the specific HTTP endpoints listed in §4.

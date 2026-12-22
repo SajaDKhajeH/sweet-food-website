@@ -4,6 +4,45 @@
 >
 > The product owner asked for implementation to start on 2026-12-12.
 
+## Shop pilot: one-month plan
+
+Decided by the product owner on 2026-12-22: a fabric shop with online payment goes live **first**, by **2027-01-21** (1 Bahman 1405). Until the pilot is live, **"the next feature" is the first unfinished row below**, not the next phase; the phases then continue with what is left. Scope: [SHOP.md](../04-modules/SHOP.md).
+
+### Is a month enough?
+
+It is tight. The list has 40 items. 14 features are implemented so far. Six of them (F-IDN-01 to 05 and F-PLT-01) took 12 to 15 December, about two per working day, and nothing was merged from then until 22 December. At the pace of the active days the list fits with little room; at the average pace of the last ten days it does not. It therefore needs work on nearly every day, quick merges, and the checkpoints below taken seriously. e-Namad and the gateway contract run on other people's schedules and can be late even if the code is not.
+
+### Order of work
+
+| Step | Target | Features (in order) | Result |
+|---|---|---|---|
+| **S1** Site skeleton | 28 Dec (7 Dey) | F-IDN-06 · F-PLT-08 · F-DOM-01 · F-PUB-01ˢ · F-DOM-02 · F-CNT-01ˢ · F-PLT-03ˢ · F-PLT-09 | A Shop tenant is created from the command line, its owner signs in, its empty site answers on its address |
+| **S2** Catalogue | 3 Jan (13 Dey) | F-MED-01 · F-MED-02 · F-MED-05 · F-CNT-06 · F-SHP-01 · F-SHP-02 · F-PUB-03 · F-SHP-03 | The customer enters fabrics with photos and sees them on the site |
+| **S3** Live as a catalogue | 7 Jan (17 Dey) | F-SHP-12 · F-PUB-05 · F-SEO-01ˢ · F-SEO-05ˢ · F-DOM-04ˢ · F-OPS-01ˢ · F-OPS-02 | The shop is on its own domain without online payment, which is what e-Namad and the gateway can review |
+| **S4** Orders and payment | 14 Jan (24 Dey) | F-SHP-04 · F-SHP-05 · F-PUB-06 · F-SHP-06 · F-SHP-07 · F-SHP-08 · F-SHP-11 · F-SHP-09 | A test order is paid in the gateway sandbox and handled in the CMS |
+| **S5** Finish and launch | 21 Jan (1 Bahman) | F-FRM-06ˢ · F-FND-10 · F-SHP-10 · F-SEO-03 · F-SEO-04 · F-SHP-13 · F-SHP-14 · F-OPS-03ˢ · F-OPS-05ˢ | One real payment made and refunded, then online ordering switched on |
+
+ˢ = a smaller first slice for the pilot; the rest of the feature stays in its phase. Where a `Dep` in FEATURES.md names a deferred feature, this table wins:
+- F-PUB-01, F-CNT-01, F-PLT-03: `orak-base` theme with logo and colours only; settings without the media library (the logo upload is added with F-MED-02); no menus or block pages in provisioning; the `Trial` plan row is seeded, limits are not enforced.
+- F-SEO-01, F-SEO-05, F-DOM-04: for the shop's own pages and the domain set by the CLI, without F-PUB-02 and F-DOM-03.
+- F-FRM-06: the `OutboxMessage` table and its worker, for SMS; no form submissions. The signed form token of F-FRM-02 is built with F-SHP-06.
+- F-OPS-01: build artifact, migration bundle and a documented manual deployment. F-OPS-03: uptime probe, error and backup alerts. F-OPS-05: the SECURITY §11 items that apply to the pilot.
+
+**Deferred until after the pilot:** the block editor and pages (F-CNT-02 to 05, 07 to 12), output cache (F-PUB-02, 04; one shop does not need it), media library (F-MED-03, 04, 06, 07; no media deletion until 06), Super Admin UI (F-PLT-02, 04, 05, 07), staff users and self-service reset (F-IDN-07 to 09; the CLI covers it), forms and inbox, subscriptions, self-service domains, PWA, and the whole Bakery vertical.
+
+### Checkpoints
+
+| Date | Must be true | If not |
+|---|---|---|
+| **27 Dec** (6 Dey) | Hosting (Q-05) and the shop's domain (Q-27) are chosen; the customer has started e-Namad and the gateway (Q-23); the CMS was tried from an Iranian network (F-FND-06) | Each lost day moves the launch by a day |
+| **3 Jan** (13 Dey) | S2 is done: real fabrics are visible on a public address | **Switch this customer to a ready-made shop** (WooCommerce on an Iranian host). 18 days are enough for that; later they may not be. ORAK continues without the deadline |
+| **14 Jan** (24 Dey) | A sandbox payment runs end to end with the F-SHP-08 failure tests green | Launch on 21 Jan as a catalogue with orders by phone, and switch payment on later. Do not launch payment with failing tests |
+| **18 Jan** (28 Dey) | e-Namad and gateway are active, products and legal pages are entered by the customer | Same: catalogue launch, payment when they arrive |
+
+### What only the customer or the product owner can do
+
+Domain · hosting · e-Namad · gateway contract · SMS provider (Q-10) · shipping methods and prices (Q-24) · returns policy for cut fabric (Q-26) · photos, prices, colours and stock of the products · one test payment with a real card.
+
 ## Phase overview
 
 | Phase | Theme | Features | Exit gate (demo + tests) |
@@ -76,6 +115,7 @@ Next is F-IDN-06.
 | Q-08 legal (incl. e-Namad) | Phase 12; start e-Namad application now — it gates Q-09 | Launch gate |
 | Q-10 SMS provider | Phase 1 (OTP) / 6 (notifications) for real sending; launch-blocking | Fake `ISmsSender`; outbox queues |
 | Q-21 SMTP provider | Phase 6 (real sending) | Fake sender in tests; outbox queues |
+| Q-23, Q-24, Q-26, Q-27 shop gateway, shipping, returns, domain | Shop pilot S3–S5 | Catalogue mode without online payment |
 | Q-12 map provider | post-MVP | link-out only |
 | Q-09/Q-11 gateway/push | post-MVP | Manual payments; no push |
 
@@ -89,9 +129,12 @@ Next is F-IDN-06.
 | R-04 | Hosting restrictions (no reverse proxy / background services / SQL features) | M/H | Q-05 answered early; keep infra abstractions (`IFileStorage`, workers in CMS) | before Phase 2 |
 | R-05 | Foreign dependency inadvertently loaded (fonts, CDN, NuGet restore blocked) | M/M | CSP tests, offline-restorable NuGet cache / internal mirror | Phase 0 |
 | R-06 | Image library license/perf issue | L/M | License review in F-MED-02; swap behind interface | Phase 3 |
-| R-07 | Scope creep toward e-commerce | M/M | MVP-SCOPE exclusions; ADR-0008 boundary | continuous |
+| R-07 | Scope creep of e-commerce into other verticals or beyond SHOP §1 | H/M | SHOP §9 exclusions; ADR-0008 and ADR-0015 boundary | continuous |
 | R-08 | Persian typography/RTL regressions | M/M | RTL screenshot tests, logical CSS only | continuous |
 | R-09 | Spam on public forms without reCAPTCHA | M/M | Layered defences; self-hosted captcha fallback feature if needed | Phase 6 + pilot |
+| R-11 | Shop pilot misses the customer's date | H/H | Reduced scope, dated checkpoints, catalogue launch and ready-made shop as fallbacks | 3 and 14 Jan 2027 |
+| R-12 | e-Namad or gateway contract late | H/H | Start in week 1; live catalogue by S3 so that there is a site to review; launch without payment | 27 Dec 2026, 18 Jan 2027 |
+| R-13 | Payment defects: paid twice, paid but not recorded, oversold | M/Critical | ADR-0015 rules 6, 9, 10; F-SHP-06/08 tests; reconciliation worker; real low-value payment before launch | S4, S5 |
 | R-10 | Limit values/policies not decided in time | M/M | Config-driven; defaults documented | Phase 11 |
 
 ## Working agreement for AI-assisted implementation

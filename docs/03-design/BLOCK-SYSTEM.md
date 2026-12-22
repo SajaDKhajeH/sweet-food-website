@@ -45,7 +45,7 @@ Adding a block = implement definition + renderer + editor component + unit tests
 ## 4. Page types and routing
 
 - `Home` — route `/`, exactly one, not deletable, slug empty.
-- `Standard` — route `/{slug}` (single segment in MVP; no nested paths). Reserved slugs (cannot be used): `products`, `product-categories`, `branches`, `courses`, `course-categories`, `instructor`, `cake-request`, `order-request`, `course-registration`, `forms`, `media`, `account`, `cms`, `platform`, `admin`, `api`, `health`, `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `sw.js`, `offline`, `theme.css`, `__preview`, `static`, `assets`.
+- `Standard` — route `/{slug}` (single segment in MVP; no nested paths). Reserved slugs (cannot be used): `products`, `product-categories`, `branches`, `courses`, `course-categories`, `instructor`, `cake-request`, `order-request`, `course-registration`, `shop`, `p`, `cart`, `checkout`, `order`, `forms`, `media`, `account`, `cms`, `platform`, `admin`, `api`, `health`, `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `sw.js`, `offline`, `theme.css`, `__preview`, `static`, `assets`.
 - Module routes (rendered by module Razor Pages in theme layout, not block-based): `/products`, `/products/{slug}`, `/branches`, `/courses`, `/courses/{slug}`, `/instructor`. A tenant may *also* build a custom "Menu" or "About" page using blocks. Module routes are enabled according to `Vertical`.
 - Starter pages seeded by `IVerticalTemplate`: Bakery → Home, About, Contact (+ module routes); Cooking Teacher → Home, About (instructor-focused), Contact.
 - Contact page uses the `ContactInfo` + `ContactForm` + `MapLink` blocks, editable like any page.

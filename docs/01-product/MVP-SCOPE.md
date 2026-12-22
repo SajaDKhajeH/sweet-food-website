@@ -6,6 +6,8 @@
 
 The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provision a Bakery tenant; each tenant's owner can log into their own isolated CMS, build and publish pages from blocks, manage vertical content, upload media, receive and process visitor requests; the public site is reachable on a platform subdomain and a custom domain, is SEO-ready and has a per-tenant web manifest; and subscription status can be managed. The **Cooking Teacher** vertical is committed for **Release 1.1**, right after launch, on the same engine (`R1.1` in FEATURES.md). Rationale: reach the first paying customer sooner and let pilot feedback correct the shared core before a second vertical depends on it.
 
+**Shop pilot (decided 2026-12-22):** one fabric shop with online payment is delivered **before** the Bakery launch, for a customer deadline of 2027-01-21. It uses a reduced set of the features below plus `F-SHP-*`; the set, the deferrals and the checkpoints are in [ROADMAP.md](../07-project-management/ROADMAP.md#shop-pilot-one-month-plan). The scope in §2–§5 still defines the Bakery launch that follows.
+
 ## 2. In scope
 
 | Area | In MVP |
@@ -28,7 +30,7 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 
 ## 3. Explicitly out of scope (MVP)
 
-- E-commerce: cart, checkout, online payment for products/courses, inventory, shipping, discounts, invoices to visitors.
+- E-commerce in Bakery and Cooking Teacher: cart, checkout, online payment for products/courses, inventory, shipping, discounts, invoices to visitors. (The Shop vertical has its own scope: [SHOP.md](../04-modules/SHOP.md) §1 and §9.)
 - Online course delivery (video hosting, LMS, quizzes, student accounts, certificates).
 - Visitor accounts/login on public sites.
 - Generic form builder; custom fields per tenant.

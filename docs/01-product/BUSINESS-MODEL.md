@@ -12,7 +12,7 @@ Subscription-based SaaS. Each `Tenant` has exactly one current `Subscription` to
 |---|---|---|
 | `maxPages` | Standard pages count | Content |
 | `maxMediaStorageMb` | Sum of `MediaAsset` + variants size | Media |
-| `maxProducts` | Products (Bakery) | Bakery |
+| `maxProducts` | Products (Bakery, Shop) | Bakery, Shop |
 | `maxCourses` | Courses (Cooking Teacher) | CookingTeacher |
 | `maxBranches` | Branches (Bakery) | Bakery |
 | `maxUsers` | Active users per tenant | Identity |

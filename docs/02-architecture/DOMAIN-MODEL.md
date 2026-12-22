@@ -14,7 +14,7 @@
 
 | Enum | Values |
 |---|---|
-| `Vertical` | `Bakery`, `CookingTeacher` |
+| `Vertical` | `Bakery`, `CookingTeacher`, `Shop` |
 | `TenantStatus` | `PendingSetup`, `Active`, `Suspended`, `Archived` |
 | `SubscriptionStatus` | `Trialing`, `Active`, `PastDue`, `Expired`, `Cancelled` |
 | `DomainKind` | `PlatformSubdomain`, `Custom` |
@@ -29,6 +29,9 @@
 | `CourseFormat` | `InPerson`, `Online`, `Hybrid` |
 | `MenuLocation` | `Header`, `Footer` |
 | `DietaryTag` (products, informational badges) | `SugarFree`, `GlutenFree`, `Vegan`, `EggFree`, `LactoseFree` |
+| `SaleUnit` (shop products) | `Metre`, `Piece` |
+| `OrderStatus` | `PendingPayment`, `Paid`, `Preparing`, `Shipped`, `Delivered`, `Cancelled`, `Expired` |
+| `OrderPaymentStatus` | `Pending`, `Succeeded`, `Failed` |
 
 **Roles** (ASP.NET Identity role names, exactly): `SuperAdmin`, `TenantOwner`, `TenantEditor`. (More roles: Q-14.)
 
@@ -112,6 +115,20 @@ Requests: `FormSubmission` of type `CakeRequest` (payload: occasion, desired dat
 **CurriculumSection [T]** — `CourseId`, `Title`, `SortOrder`. **CurriculumItem [T]** — `SectionId`, `Title`, `Description?`, `DurationText?`, `SortOrder`.
 Registrations: `FormSubmission` of type `CourseRegistration` (`RelatedEntityType=Course`, payload: preferred session note, experience level, how-heard). Details: [COOKING-TEACHER.md](../04-modules/COOKING-TEACHER.md).
 
+### 3.8 Shop module (tenant `Vertical = Shop`, [ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md))
+
+**ShopSettings [T]** (1:1 per tenant) — `HeroTitle?`, `HeroText?`, `HeroMediaId?`, `IsOnlineOrderingEnabled` (default false), `GatewayCredentialsProtected?` (encrypted, write-only), `ENamadId?`, `ENamadCode?`.
+**ShopCategory [T]** — `Name`, `Slug` (unique per tenant), `DescriptionHtml?` (sanitized), `ImageMediaId?`, `SortOrder`, `Status` (`PublishStatus`), SEO fields.
+**ShopProduct [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription`, `DescriptionHtml` (sanitized), `SaleUnit`, `UnitPriceRial`, `MinQuantity`, `QuantityStep`, `WidthCm?`, `Composition?`, `UsageText?`, `CareText?`, `IsFeatured`, `Status`, `SortOrder`, SEO fields, `RowVersion`.
+**ShopProductVariant [T]** — `ProductId`, `ColorName?`, `ColorHex?`, `ImageMediaId?`, `StockQuantity` (never negative), `IsActive`, `SortOrder`. Every product has at least one.
+**ShopProductImage [T]** — `ProductId`, `MediaAssetId`, `SortOrder`, `IsCover`.
+**ShippingMethod [T]** — `Name`, `Description?`, `PriceRial`, `IsPaidToCarrier` (price is then 0 and the buyer pays the carrier), `IsActive`, `SortOrder`.
+**Order [T]** — `ReferenceCode` (unique per tenant, same generator as `FormSubmission`), `AccessToken` (random, at least 128 bits; the buyer's link), `Status` (`OrderStatus`), `FullName`, `Mobile`, `Province`, `City`, `Address`, `PostalCode`, `BuyerNote?`, `ShippingMethodName`, `ShippingPriceRial`, `ItemsTotalRial`, `TotalRial`, `ReservedUntil`, `PaidAt?`, `TrackingCode?`, `IpHash`, `RowVersion`.
+**OrderLine [T]** — `OrderId`, `ProductId`, `VariantId`, and the snapshot `ProductName`, `ColorName?`, `SaleUnit`, `UnitPriceRial`, `Quantity`, `LineTotalRial`. Immutable.
+**OrderPayment [T]** — `OrderId`, `Gateway`, `GatewayReference?` (unique per tenant), `AmountRial`, `Status` (`OrderPaymentStatus`), `VerifiedAt?`, `BankReference?`, `RequiresRefund`, `RefundedAt?`, `RefundReference?`, `RefundNote?`. At most one `Succeeded` without `RequiresRefund` per order.
+**StorePage [T]** — `Title`, `Slug` (unique per tenant), `BodyHtml` (sanitized), `Status` (`PublishStatus`), `ShowInFooter`, `SortOrder`, SEO fields. A simple text page used until the block-based `Page` exists; its content then moves to a `Page` with one `RichText` block and this entity is dropped.
+Transitions, reservation and payment rules: [SHOP.md](../04-modules/SHOP.md) §3–§4. Status changes, cancellation, refund records and credential changes are audited.
+
 ## 4. Relationships (conceptual ER)
 
 ```mermaid
@@ -142,6 +159,14 @@ erDiagram
   CourseCategory ||--o{ Course : groups
   Course ||--o{ CurriculumSection : outlines
   CurriculumSection ||--o{ CurriculumItem : lists
+  Tenant ||--o| ShopSettings : "shop"
+  Tenant ||--o{ ShopCategory : "shop"
+  ShopCategory ||--o{ ShopProduct : groups
+  ShopProduct ||--|{ ShopProductVariant : "has colours"
+  ShopProduct ||--o{ ShopProductImage : gallery
+  Tenant ||--o{ Order : receives
+  Order ||--|{ OrderLine : contains
+  Order ||--o{ OrderPayment : "paid by"
 ```
 
 Cross-module references (e.g. `Product.ImageMediaId`, `FormSubmission.RelatedEntityId`) are plain `Guid` without a code-level navigation property across modules; database FKs are allowed within the same tenant for integrity where listed in [DATABASE.md](DATABASE.md).
@@ -154,5 +179,5 @@ Cross-module references (e.g. `Product.ImageMediaId`, `FormSubmission.RelatedEnt
 4. **Counts/limits:** plan limits (pages, media storage, products, courses, users, custom domain allowed) are checked in services, not UI only. Values TBD (Q-01).
 5. **Time:** UTC in storage; Jalali in UI ([ADR-0007](adr/ADR-0007-persian-rtl-first.md)).
 6. **Deletion:** categories with children cannot be deleted (archive instead); pages/products/courses are hard-deleted only when never published, otherwise archived/unpublished.
-7. **Personal data:** `FormSubmission` holds visitor PII (name, mobile); retention TBD (Q-15). IP stored only as salted hash.
+7. **Personal data:** `FormSubmission` holds visitor PII (name, mobile), and `Order` also the postal address; retention TBD (Q-15). IP stored only as salted hash.
 8. **Auditability:** actions listed under `AuditLog` are always logged.
