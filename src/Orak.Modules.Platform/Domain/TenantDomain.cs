@@ -44,4 +44,25 @@ internal sealed class TenantDomain : Entity, IPlatformOwned
         Status = DomainStatus.Active,
         IsPrimary = true,
     };
+
+    /// <param name="tenant">The owner.</param>
+    /// <param name="hostname">As <see cref="HostName.Normalize"/> spells it, outside the platform domain.</param>
+    internal static TenantDomain ForCustom(Tenant tenant, string hostname) => new()
+    {
+        TenantId = tenant.Id,
+        Hostname = hostname,
+        Kind = DomainKind.Custom,
+        Status = DomainStatus.PendingVerification,
+    };
+
+    /// <summary>An operator vouches for ownership, DNS and certificate (DOMAIN-MANAGEMENT.md §5).</summary>
+    internal void ActivateAsPrimary(DateTimeOffset now)
+    {
+        Status = DomainStatus.Active;
+        VerifiedAt ??= now;
+        FailureReason = null;
+        IsPrimary = true;
+    }
+
+    internal void StopBeingPrimary() => IsPrimary = false;
 }

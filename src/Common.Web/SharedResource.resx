@@ -102,4 +102,9 @@
   <data name="Cms.Settings.NotificationEmail" xml:space="preserve"><value>ایمیل برای اطلاع‌رسانی</value></data>
   <data name="Cms.Settings.Save" xml:space="preserve"><value>ذخیره</value></data>
   <data name="Cms.Settings.Saved" xml:space="preserve"><value>تنظیمات ذخیره شد.</value></data>
+  <data name="Platform.Tenant.SlugTaken" xml:space="preserve"><value>این نشانی پیش‌تر گرفته شده است. نشانی دیگری انتخاب کنید.</value></data>
+  <data name="Platform.Tenant.NotFound" xml:space="preserve"><value>سایتی با این نشانی پیدا نشد.</value></data>
+  <data name="Platform.Domain.Invalid" xml:space="preserve"><value>این دامنه معتبر نیست.</value></data>
+  <data name="Platform.Domain.Taken" xml:space="preserve"><value>این دامنه پیش‌تر برای سایت دیگری ثبت شده است.</value></data>
+  <data name="Identity.User.OwnerNotFound" xml:space="preserve"><value>صاحب سایتی با این شماره موبایل پیدا نشد.</value></data>
 </root>

@@ -84,6 +84,7 @@ dotnet ef migrations add <Name> -p src/Orak.Persistence -s src/Orak.Web.Cms
 dotnet ef database update -p src/Orak.Persistence -s src/Orak.Web.Cms   # development only
 dotnet run --project src/Orak.Web.Cms -- seed                  # reference data; idempotent
 dotnet run --project src/Orak.Web.Cms -- create-superadmin --mobile <mobile> --name <name>   # password: prompt, or one line on stdin
+dotnet run --project src/Orak.Web.Cms -- create-tenant --name <name> --slug <slug> --vertical <Bakery|CookingTeacher|Shop> --owner-name <name> --owner-mobile <mobile>   # prints a temporary password once
 ```
 
 Do not guess other commands; add verified ones here.

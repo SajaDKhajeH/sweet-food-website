@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.Modules.Content.Services;
+using Orak.SharedKernel.Provisioning;
 
 namespace Orak.Modules.Content;
 
@@ -12,6 +13,7 @@ public static class ContentModuleRegistration
     public static IServiceCollection AddContentModule(this IServiceCollection services)
     {
         services.AddScoped<SiteSettingsService>();
+        services.AddScoped<ITenantDefaults, SiteSettingsDefaults>();
         services.AddScoped<ISiteProfileReader, SiteProfileReader>();
         return services;
     }

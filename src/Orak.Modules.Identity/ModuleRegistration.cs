@@ -7,6 +7,7 @@ using Orak.Modules.Identity.Domain;
 using Orak.Modules.Identity.Services;
 using Orak.Persistence;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Provisioning;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Seeding;
 
@@ -57,6 +58,8 @@ public static class IdentityModuleRegistration
 
         services.AddScoped<IDataSeeder, RoleSeeder>();
         services.AddScoped<SuperAdminCreator>();
+        services.AddScoped<ITenantOwnerCreator, TenantOwnerCreator>();
+        services.AddScoped<OwnerPasswordReset>();
 
         // On the public host there is no current user, so it refuses everything.
         services.AddScoped<IPermissionGuard, PermissionGuard>();

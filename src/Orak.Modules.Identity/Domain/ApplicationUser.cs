@@ -38,6 +38,8 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
 
     public Guid? UpdatedBy { get; private set; }
 
+    internal void RequirePasswordChange() => MustChangePassword = true;
+
     internal void CompletePasswordChange() => MustChangePassword = false;
 
     /// <summary>Stands in where the password hasher needs a user and there is none. Never persisted.</summary>
@@ -51,5 +53,19 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
         UserName = mobile,
         DisplayName = displayName,
         IsActive = true,
+    };
+
+    /// <summary>With a temporary password, so the first login leads to changing it.</summary>
+    /// <param name="tenantId">Of the current tenant context.</param>
+    /// <param name="mobile">Already normalized to <c>09xxxxxxxxx</c>.</param>
+    /// <param name="displayName">Already normalized.</param>
+    internal static ApplicationUser CreateTenantOwner(Guid tenantId, string mobile, string displayName) => new()
+    {
+        Id = Guid.CreateVersion7(),
+        TenantId = tenantId,
+        UserName = mobile,
+        DisplayName = displayName,
+        IsActive = true,
+        MustChangePassword = true,
     };
 }

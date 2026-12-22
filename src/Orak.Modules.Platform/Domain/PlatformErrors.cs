@@ -8,6 +8,14 @@ internal static class PlatformErrors
 
     public static readonly Error SlugReserved = new Error("platform.tenant.slug_reserved", "Platform.Tenant.SlugReserved");
 
+    public static readonly Error SlugTaken = new Error("platform.tenant.slug_taken", "Platform.Tenant.SlugTaken");
+
+    public static readonly Error TenantNotFound = new Error("platform.tenant.not_found", "Platform.Tenant.NotFound");
+
+    public static readonly Error DomainInvalid = new Error("platform.domain.invalid", "Platform.Domain.Invalid");
+
+    public static readonly Error DomainTaken = new Error("platform.domain.taken", "Platform.Domain.Taken");
+
     public static readonly Error NameRequired = new Error("platform.tenant.name_required", "Platform.Tenant.NameRequired");
 
     public static readonly Error NameTooLong = new Error("platform.tenant.name_too_long", "Platform.Tenant.NameTooLong");

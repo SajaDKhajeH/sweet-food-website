@@ -48,6 +48,12 @@ public sealed class VerticalCatalogTests
     [InlineData(Vertical.CookingTeacher, Vertical.Bakery, "/instructor")]
     [InlineData(Vertical.CookingTeacher, Vertical.Bakery, "/courses/bread")]
     [InlineData(Vertical.CookingTeacher, Vertical.Bakery, "/course-registration")]
+    [InlineData(Vertical.Shop, Vertical.Bakery, "/shop/p/cotton")]
+    [InlineData(Vertical.Shop, Vertical.Bakery, "/p/terms")]
+    [InlineData(Vertical.Shop, Vertical.CookingTeacher, "/cart")]
+    [InlineData(Vertical.Shop, Vertical.CookingTeacher, "/checkout/return")]
+    [InlineData(Vertical.Shop, Vertical.Bakery, "/order/abc")]
+    [InlineData(Vertical.Bakery, Vertical.Shop, "/products")]
     public void AllowsPublicPath_ModuleRoute_OnlyForItsVertical(Vertical owner, Vertical other, string path)
     {
         Catalog.Get(owner).AllowsPublicPath(path).ShouldBeTrue();
@@ -72,6 +78,7 @@ public sealed class VerticalCatalogTests
     [Theory]
     [InlineData(Vertical.Bakery, Vertical.CookingTeacher, "/bakery/products")]
     [InlineData(Vertical.CookingTeacher, Vertical.Bakery, "/cooking/courses")]
+    [InlineData(Vertical.Shop, Vertical.Bakery, "/shop/orders")]
     public void AllowsCmsPath_ModuleScreen_OnlyForItsVertical(Vertical owner, Vertical other, string path)
     {
         Catalog.Get(owner).AllowsCmsPath(path).ShouldBeTrue();
@@ -84,5 +91,6 @@ public sealed class VerticalCatalogTests
     {
         Catalog.Get(Vertical.Bakery).ThemeIds.ShouldBe(["orak-bakery", "orak-base"]);
         Catalog.Get(Vertical.CookingTeacher).ThemeIds.ShouldBe(["orak-base"]);
+        Catalog.Get(Vertical.Shop).ThemeIds.ShouldBe(["orak-base"]);
     }
 }

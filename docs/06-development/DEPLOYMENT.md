@@ -48,9 +48,15 @@ Downtime: brief restart acceptable in MVP (A-11). Zero-downtime blue/green is po
 ```bash
 dotnet Orak.Web.Cms.dll seed                 # idempotent; after every migration bundle
 dotnet Orak.Web.Cms.dll create-superadmin --mobile 09xxxxxxxxx --name "<display name>"   # first deployment
+dotnet Orak.Web.Cms.dll create-tenant --name "<business name>" --slug <slug> --vertical Shop --owner-name "<name>" --owner-mobile 09xxxxxxxxx
+dotnet Orak.Web.Cms.dll set-domain --slug <slug> --domain www.customer.ir       # DNS and certificate first
+dotnet Orak.Web.Cms.dll activate-tenant --slug <slug>                          # ends the "coming soon" state
+dotnet Orak.Web.Cms.dll reset-owner-password --mobile 09xxxxxxxxx
 ```
 
-`create-superadmin` seeds first, then prompts for the password twice (or reads one line from standard input when redirected). Exit code 0 is success, 1 a failure with an error code, 2 wrong usage. Both commands exit without starting the web server.
+`create-tenant` and `reset-owner-password` print a temporary password once. Do not redirect their output to a file.
+
+`create-superadmin` seeds first, then prompts for the password twice (or reads one line from standard input when redirected). Exit code 0 is success, 1 a failure with an error code, 2 wrong usage. The commands exit without starting the web server, and options can come in any order.
 
 ## 5. Background workers (hosted in which app)
 

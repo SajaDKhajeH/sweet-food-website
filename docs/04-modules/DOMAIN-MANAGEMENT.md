@@ -43,7 +43,7 @@ stateDiagram-v2
 
 As built by F-DOM-01: at most 10,000 hosts are remembered, because anyone can send any host; beyond that each lookup asks the database. `TenantResolutionMiddleware` runs in the public app right after the shared middleware and the security headers. It skips `/health` and the static files shipped with the app, sets the tenant context, and answers a host that leads to no tenant with a generic Persian 404 (`noindex`, F-PUB-01). **The `domains` invalidation is not built yet**: it needs the `CacheInvalidations` poller of F-PUB-04, so until then a domain or tenant change reaches the public app within 60 s (a new host within 15 s).
 
-As built by F-DOM-02: before the cache and the database are asked, `DomainResolver` refuses the platform's own addresses: the platform domain itself, `CmsHost`, every reserved label ([ADR-0003](../02-architecture/adr/ADR-0003-host-based-tenant-resolution.md)) and anything deeper than one label below the platform domain (`www.{slug}.{platform-domain}`). A row in `TenantDomains` cannot change that. If `CmsHost` is ever given a label that is not reserved, provisioning (F-PLT-03) must refuse that label as a slug.
+As built by F-DOM-02: before the cache and the database are asked, `DomainResolver` refuses the platform's own addresses: the platform domain itself, `CmsHost`, every reserved label ([ADR-0003](../02-architecture/adr/ADR-0003-host-based-tenant-resolution.md)) and anything deeper than one label below the platform domain (`www.{slug}.{platform-domain}`). A row in `TenantDomains` cannot change that. A `CmsHost` whose label is not reserved is refused as a slug by provisioning.
 
 ## 4. Security rules
 
@@ -56,11 +56,13 @@ As built by F-DOM-02: before the cache and the database are asked, `DomainResolv
 
 ## 5. Super Admin tools
 
+**Until these tools exist:** `set-domain --slug <slug> --domain <host>` (F-PLT-09) makes a custom host `Active` and primary at once. It checks neither ownership nor DNS nor certificate: the operator vouches for them. The previous primary stays active; redirecting it is F-DOM-04. `www` and the bare domain are two hosts, so run it for both, the primary one last.
+
 Domain list across tenants (status, last check, failure reason), force re-check, manual state set (with reason, audited) for the manual-certificate fallback, release hostname.
 
 ## 6. Local development
 
-`{slug}.orak.localhost` resolves to loopback natively in modern browsers; the dev seeder creates sample tenants (not built yet). `localhost` itself is not a tenant's address and answers 404. Custom-domain flow is testable via a fake DNS resolver (`IDnsLookup`) in tests.
+`{slug}.orak.localhost` resolves to loopback natively in modern browsers; `create-tenant` makes one (DEPLOYMENT §4); there is no seeder of sample tenants. `localhost` itself is not a tenant's address and answers 404. Custom-domain flow is testable via a fake DNS resolver (`IDnsLookup`) in tests.
 
 ## 7. Open points
 

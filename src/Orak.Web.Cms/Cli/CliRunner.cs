@@ -1,8 +1,13 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Orak.Modules.Identity.Services;
+using Orak.Modules.Platform.Services;
 using Orak.Persistence;
+using Orak.SharedKernel.Configuration;
+using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Seeding;
+using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Web.Cms.Cli;
 
@@ -24,12 +29,31 @@ internal sealed class CliRunner(
     public const int Failed = 1;
     public const int InvalidUsage = 2;
 
-    private const string Seed = "seed";
-    private const string CreateSuperAdmin = "create-superadmin";
     private const string MobileOption = "--mobile";
     private const string NameOption = "--name";
+    private const string SlugOption = "--slug";
+    private const string VerticalOption = "--vertical";
+    private const string OwnerNameOption = "--owner-name";
+    private const string OwnerMobileOption = "--owner-mobile";
+    private const string DomainOption = "--domain";
 
-    public static bool IsCliCommand(string[] args) => args is [Seed or CreateSuperAdmin, ..];
+    // Every option of a command is required.
+    private static readonly Dictionary<string, Command> Commands = new(StringComparer.Ordinal)
+    {
+        ["seed"] = new([], (_, _, _, _) => Task.FromResult(Succeeded)),
+        ["create-superadmin"] = new([MobileOption, NameOption], (cli, sp, o, ct) => cli.CreateSuperAdminAsync(sp, o, ct)),
+        ["create-tenant"] = new(
+            [NameOption, SlugOption, VerticalOption, OwnerNameOption, OwnerMobileOption],
+            (cli, sp, o, ct) => cli.CreateTenantAsync(sp, o, ct)),
+        ["activate-tenant"] = new([SlugOption], (cli, sp, o, ct) => cli.ActivateTenantAsync(sp, o, ct)),
+        ["set-domain"] = new([SlugOption, DomainOption], (cli, sp, o, ct) => cli.SetDomainAsync(sp, o, ct)),
+        ["reset-owner-password"] = new([MobileOption], (cli, sp, o, ct) => cli.ResetOwnerPasswordAsync(sp, o, ct)),
+    };
+
+    private delegate Task<int> Handler(
+        CliRunner cli, IServiceProvider scoped, IReadOnlyDictionary<string, string> options, CancellationToken ct);
+
+    public static bool IsCliCommand(string[] args) => args.Length > 0 && Commands.ContainsKey(args[0]);
 
     public static async Task<int> RunFromConsoleAsync(IServiceProvider services, string[] args)
     {
@@ -45,16 +69,18 @@ internal sealed class CliRunner(
 
     public async Task<int> RunAsync(string[] args, CancellationToken ct)
     {
-        var mobile = string.Empty;
-        var name = string.Empty;
-        var createsSuperAdmin = args is [CreateSuperAdmin, ..];
-
-        if (createsSuperAdmin ? !TryReadOptions(args[1..], out mobile, out name) : args is not [Seed])
+        if (args.Length == 0
+            || !Commands.TryGetValue(args[0], out var command)
+            || ReadOptions(args[1..], command.Options) is not { } options)
         {
             output.WriteLine("Usage:");
-            output.WriteLine($"  {Seed}");
-            output.WriteLine($"  {CreateSuperAdmin} {MobileOption} <mobile> {NameOption} <display name>");
-            output.WriteLine("The password is prompted for, or read as one line from standard input.");
+            foreach (var (name, known) in Commands)
+            {
+                output.WriteLine($"  {name}{string.Concat(known.Options.Select(o => $" {o} <{o[2..]}>"))}");
+            }
+
+            output.WriteLine($"Verticals: {string.Join(", ", Enum.GetNames<Vertical>())}.");
+            output.WriteLine("A SuperAdmin password is prompted for, or read as one line from standard input.");
             return InvalidUsage;
         }
 
@@ -77,9 +103,7 @@ internal sealed class CliRunner(
 
             output.WriteLine("Seeding completed.");
 
-            return createsSuperAdmin
-                ? await CreateSuperAdminAsync(scope.ServiceProvider, mobile, name, ct)
-                : Succeeded;
+            return await command.Run(this, scope.ServiceProvider, options, ct);
         }
         catch (Exception exception)
         {
@@ -90,7 +114,8 @@ internal sealed class CliRunner(
         }
     }
 
-    private async Task<int> CreateSuperAdminAsync(IServiceProvider scoped, string mobile, string name, CancellationToken ct)
+    private async Task<int> CreateSuperAdminAsync(
+        IServiceProvider scoped, IReadOnlyDictionary<string, string> options, CancellationToken ct)
     {
         string? password;
         if (promptSecret is null)
@@ -108,29 +133,98 @@ internal sealed class CliRunner(
         }
 
         var result = await scoped.GetRequiredService<SuperAdminCreator>()
-            .CreateAsync(mobile, name, password ?? string.Empty, ct);
+            .CreateAsync(options[MobileOption], options[NameOption], password ?? string.Empty, ct);
 
+        return Report(result, () => output.WriteLine($"SuperAdmin created: {result.Value}"));
+    }
+
+    private async Task<int> CreateTenantAsync(
+        IServiceProvider scoped, IReadOnlyDictionary<string, string> options, CancellationToken ct)
+    {
+        // By name only: Enum.TryParse would also take a number.
+        var vertical = Enum.GetValues<Vertical>().Cast<Vertical?>().FirstOrDefault(
+            v => string.Equals(v.ToString(), options[VerticalOption], StringComparison.OrdinalIgnoreCase));
+        if (vertical is null)
+        {
+            output.WriteLine($"error: cli.vertical.unknown; use one of: {string.Join(", ", Enum.GetNames<Vertical>())}");
+            return Failed;
+        }
+
+        var result = await scoped.GetRequiredService<ITenantProvisioningService>().ProvisionAsync(
+            options[NameOption],
+            options[SlugOption],
+            vertical.Value,
+            options[OwnerNameOption],
+            options[OwnerMobileOption],
+            ct);
+
+        return Report(result, () =>
+        {
+            output.WriteLine($"Tenant created: {result.Value.Id}");
+            output.WriteLine($"Site: {result.Value.Hostname}");
+            WriteTemporaryPassword(scoped, result.Value.TemporaryPassword);
+            output.WriteLine($"Visitors are told that the site is coming soon, until: activate-tenant {SlugOption} <slug>");
+        });
+    }
+
+    private async Task<int> ActivateTenantAsync(
+        IServiceProvider scoped, IReadOnlyDictionary<string, string> options, CancellationToken ct)
+    {
+        var result = await scoped.GetRequiredService<ITenantAdministration>().ActivateAsync(options[SlugOption], ct);
+        return Report(result, () => output.WriteLine("Tenant activated. The site follows within a minute."));
+    }
+
+    private async Task<int> SetDomainAsync(
+        IServiceProvider scoped, IReadOnlyDictionary<string, string> options, CancellationToken ct)
+    {
+        var result = await scoped.GetRequiredService<ITenantAdministration>()
+            .SetPrimaryDomainAsync(options[SlugOption], options[DomainOption], ct);
+
+        return Report(result, () =>
+        {
+            output.WriteLine($"Primary domain: {result.Value}");
+            output.WriteLine("Its ownership, DNS and certificate were not checked: that is up to you.");
+        });
+    }
+
+    private async Task<int> ResetOwnerPasswordAsync(
+        IServiceProvider scoped, IReadOnlyDictionary<string, string> options, CancellationToken ct)
+    {
+        var result = await scoped.GetRequiredService<OwnerPasswordReset>().ResetAsync(options[MobileOption], ct);
+        return Report(result, () => WriteTemporaryPassword(scoped, result.Value));
+    }
+
+    private void WriteTemporaryPassword(IServiceProvider scoped, string password)
+    {
+        output.WriteLine($"Temporary password of the owner, shown only this once: {password}");
+        output.WriteLine($"Login: https://{scoped.GetRequiredService<IOptions<PlatformOptions>>().Value.CmsHost}");
+    }
+
+    private int Report(Result result, Action onSuccess)
+    {
         if (!result.IsSuccess)
         {
             output.WriteLine($"error: {result.Error!.Code}");
             return Failed;
         }
 
-        output.WriteLine($"SuperAdmin created: {result.Value}");
+        onSuccess();
         return Succeeded;
     }
 
-    // Exactly the two options, each once, in either order.
-    private static bool TryReadOptions(string[] options, out string mobile, out string name)
+    // Exactly the known options, each once, in any order.
+    private static Dictionary<string, string>? ReadOptions(string[] args, string[] known)
     {
-        (mobile, name) = options switch
+        var options = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in args.Chunk(2))
         {
-            [MobileOption, var m, NameOption, var n] => (m, n),
-            [NameOption, var n, MobileOption, var m] => (m, n),
-            _ => (string.Empty, string.Empty),
-        };
+            if (pair is not [var option, var value] || !known.Contains(option) || !options.TryAdd(option, value))
+            {
+                return null;
+            }
+        }
 
-        return options is [MobileOption, _, NameOption, _] or [NameOption, _, MobileOption, _];
+        return options.Count == known.Length ? options : null;
     }
 
     private static string ReadMasked(string label)
@@ -162,4 +256,6 @@ internal sealed class CliRunner(
             }
         }
     }
+
+    private sealed record Command(string[] Options, Handler Run);
 }

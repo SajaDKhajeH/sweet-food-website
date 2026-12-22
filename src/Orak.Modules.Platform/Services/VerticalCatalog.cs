@@ -8,17 +8,20 @@ internal sealed class VerticalCatalog : IVerticalCatalog
 {
     private const string BaseTheme = "orak-base";
 
-    // The routes each module owns, by first path segment: BAKERY.md §2, COOKING-TEACHER.md §2, CMS-UX.md §2.
+    // The routes each module owns, by first path segment: BAKERY.md §2, COOKING-TEACHER.md §2, SHOP.md §2,
+    // CMS-UX.md §2.
     private static readonly ModuleRoutes[] Routes =
     [
         new(VerticalModule.Bakery, ["products", "branches", "cake-request", "order-request"], ["bakery"]),
         new(VerticalModule.CookingTeacher, ["instructor", "courses", "course-registration"], ["cooking"]),
+        new(VerticalModule.Shop, ["shop", "p", "cart", "checkout", "order"], ["shop"]),
     ];
 
     private static readonly Dictionary<Vertical, VerticalDefinition> Definitions = new[]
     {
         Define(Vertical.Bakery, VerticalModule.Bakery, "orak-bakery", BaseTheme),
         Define(Vertical.CookingTeacher, VerticalModule.CookingTeacher, BaseTheme),
+        Define(Vertical.Shop, VerticalModule.Shop, BaseTheme),
     }.ToDictionary(d => d.Vertical);
 
     public VerticalDefinition Get(Vertical vertical) =>

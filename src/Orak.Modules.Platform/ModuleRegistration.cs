@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Auditing;
+using Orak.SharedKernel.Seeding;
 using Orak.SharedKernel.Tenancy;
 using Orak.SharedKernel.Verticals;
 
@@ -19,6 +20,9 @@ public static class PlatformModuleRegistration
         services.AddSingleton<DomainCache>();
         services.AddSingleton<PlatformHosts>();
         services.AddScoped<IDomainResolver, DomainResolver>();
+        services.AddScoped<IDataSeeder, PlanSeeder>();
+        services.AddScoped<ITenantProvisioningService, TenantProvisioningService>();
+        services.AddScoped<ITenantAdministration, TenantAdministration>();
         services.AddSingleton<IVerticalCatalog, VerticalCatalog>();
         return services;
     }

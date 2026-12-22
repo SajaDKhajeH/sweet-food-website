@@ -89,18 +89,20 @@ Phase 1, as of 2026-12-14:
 |---|---|---|
 | F-IDN-01 Identity setup, roles, seeding CLI | Implemented | SuperAdmin creation is audited; other user and role changes are audited by their own features |
 | F-PLT-01 Tenant, Plan, Subscription entities & `AuditLog` | Implemented | Deny UPDATE/DELETE on `AuditLogs` to the app login through a database role at deployment |
-| F-PLT-08 Vertical catalogue & template contract | Implemented | No route, block or menu asks the catalogue yet: public routes do with F-PUB-03, blocks with F-CNT-02, CMS screens with each module's first screen. `orak-chef` is added with F-CKT-09, `Shop` with F-SHP-01 |
+| F-PLT-08 Vertical catalogue & template contract | Implemented | No route, block or menu asks the catalogue yet: public routes do with F-PUB-03, blocks with F-CNT-02, CMS screens with each module's first screen. `orak-chef` is added with F-CKT-09, `Shop` came with F-PLT-03 |
 | F-IDN-02 Login/logout (CMS) | Implemented | `__Host-` cookie over `http://localhost` checked in headless Edge only |
 | F-IDN-03 Lockout & login rate limit | Implemented | No unlock tool; a lock does not end open sessions. Set `TrustedProxies` at deployment (DEPLOYMENT §3). `ForwardedHeaders`, done here for both apps, covers that part of F-PUB-06 |
 | F-IDN-04 Forced password change | Implemented | Nothing sets `MustChangePassword` yet (F-PLT-03, F-IDN-07); the change page has not been checked in a real browser (RTL at 360 px and desktop) |
 | F-IDN-05 Tenant context from claims & session checks | Implemented | Blocking the login of a suspended tenant is F-PLT-05. The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
 | F-IDN-06 Authorization policies & matrix tests | Implemented | No service calls `IPermissionGuard` yet; each feature adds the call with its service. The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
-| F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. Nothing creates domains yet (F-PLT-03) |
+| F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. |
 | F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. No menus; the logo comes with F-MED-02. The home page is still the placeholder; themed 404/500, the 503 page and `noindex` for "coming soon" are F-PUB-05. The CMS security headers are not built |
-| F-DOM-02 Platform subdomain handling | Implemented except creation | `TenantDomain.ForPlatform` builds the row; provisioning (F-PLT-03) saves it |
-| F-CNT-01 Site settings | Implemented (Shop pilot slice) | No logo, favicon or share image (F-MED-02). The settings row is created by the first save until F-PLT-03 seeds it. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
+| F-DOM-02 Platform subdomain handling | Implemented | — |
+| F-CNT-01 Site settings | Implemented (Shop pilot slice) | No logo, favicon or share image (F-MED-02). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
+| F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
+| F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Next is F-PLT-03 (Shop pilot slice, step S1).
+Step S1 of the Shop pilot is complete. Next is F-MED-01 (step S2).
 
 ## Sequencing rationale
 

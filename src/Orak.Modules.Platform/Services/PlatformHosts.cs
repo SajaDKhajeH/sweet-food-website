@@ -32,9 +32,13 @@ internal sealed class PlatformHosts
         }
 
         // A slug has no dot, so its rules also refuse deeper names.
-        return !hostname.EndsWith("." + _apex, StringComparison.Ordinal)
+        return !IsOnPlatformDomain(hostname)
             || TenantSlug.Validate(hostname[..^(_apex.Length + 1)]).IsSuccess;
     }
+
+    /// <summary>True for the platform domain and everything below it, where nobody brings a domain of their own.</summary>
+    public bool IsOnPlatformDomain(string hostname) =>
+        hostname == _apex || hostname.EndsWith("." + _apex, StringComparison.Ordinal);
 
     private static string Normalize(string host, string setting) =>
         HostName.Normalize(host) ?? throw new InvalidOperationException($"{setting} is not a host name of two or more labels.");

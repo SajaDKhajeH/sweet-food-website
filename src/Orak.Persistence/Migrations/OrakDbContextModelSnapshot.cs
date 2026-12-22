@@ -592,7 +592,7 @@ namespace Orak.Persistence.Migrations
                         {
                             t.HasCheckConstraint("CK_Tenants_Status", "[Status] IN (1, 2, 3, 4)");
 
-                            t.HasCheckConstraint("CK_Tenants_Vertical", "[Vertical] IN (1, 2)");
+                            t.HasCheckConstraint("CK_Tenants_Vertical", "[Vertical] IN (1, 2, 3)");
                         });
                 });
 
