@@ -94,6 +94,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || vars.TELEGRAM_CHAT_ID }}
+          TELEGRAM_MESSAGE_THREAD_ID: ${{ secrets.TELEGRAM_MESSAGE_THREAD_ID || vars.TELEGRAM_MESSAGE_THREAD_ID }}
           STATUS: ${{ job.status }}
           COMMIT: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -109,8 +110,10 @@ jobs:
             *) title="❌ انتشار روی stage ناموفق بود" ;;
           esac
           text=$(printf '%s\n\n%s %s\n%s' "$title" "${COMMIT:0:7}" "$(head -n 1 <<< "$COMMIT_MESSAGE")" "$RUN_URL")
+          topic=() # a topic of a group, if one is set
+          if [ -n "$TELEGRAM_MESSAGE_THREAD_ID" ]; then topic=(--form-string "message_thread_id=$TELEGRAM_MESSAGE_THREAD_ID"); fi
           # The address holds the token, so it goes through standard input. A failed message does not fail the deployment.
           printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_BOT_TOKEN" |
             curl --config - --silent --show-error --fail-with-body --max-time 20 --retry 3 --output /tmp/telegram.json \
-              --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "text=$text" ||
+              --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "text=$text" "${topic[@]}" ||
             echo "::warning::Telegram refused the message: $(cat /tmp/telegram.json 2>/dev/null)"
