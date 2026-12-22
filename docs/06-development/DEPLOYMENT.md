@@ -37,7 +37,7 @@ The PR gate is GitHub Actions (`.github/workflows/ci.yml`), assumed because the 
 
 1. **Build & test** on every PR ([TESTING-STRATEGY.md](TESTING-STRATEGY.md) §5).
 2. **Publish** artifacts on `main`: `dotnet publish -c Release` for both apps (framework-dependent or self-contained per host), EF **migration bundle**, version stamp (`yyyy.MM.dd.build`).
-3. **Deploy to Staging** automatically; smoke tests (`/health/ready`, sample tenant pages, login).
+3. **Deploy to Staging** automatically (today: the test host of §12, on a push to `stage`); smoke tests (`/health/ready`, sample tenant pages, login).
 4. **Deploy to Production** on manual approval: backup DB (differential) → apply migration bundle → deploy Public and CMS (stop/replace/start; app starts fail-fast on bad config) → `seed` → smoke tests → keep previous release dir for rollback.
 5. **Rollback:** switch back to previous build; DB rollback = restore from pre-deploy backup only if migration was not backward-compatible → hence **expand/contract migrations** ([DATABASE.md](../02-architecture/DATABASE.md) §3), so the previous app version runs on the new schema.
 
@@ -116,3 +116,31 @@ Patch cadence: OS and .NET runtime monthly (LTS servicing), dependency scan on e
 ## 11. Go-live checklist
 
 Hosting + TLS decided (Q-05/06/07) · backups verified · monitoring live · security checklist signed · legal pages (Q-08) · pilot tenants onboarded · support contact published · rollback tested once in staging.
+
+## 12. Test host (Windows, IIS, FTP)
+
+`.github/workflows/deploy-stage.yml` publishes both apps on every push to the `stage` branch and uploads them with `deploy/iis/upload-ftp.sh`. To deploy what is on `main`: `git push origin main:stage`. The workflow does not run the tests; push only commits whose CI run on `main` passed.
+
+The upload takes the app offline (`app_offline.htm`), sends the changed files, compares the sizes and brings the app back. It never deletes other files on the host and never sends `appsettings.Production.json`, so settings, logs and media survive. `web.config` is replaced every time: keep host settings out of it. If an upload fails, the app stays offline until a run succeeds.
+
+**GitHub settings** (repository, or an environment named `stage`):
+
+| Name | Kind | Value |
+|---|---|---|
+| `FTP_SERVER` | variable | Host name, with `:port` if it is not 21 |
+| `FTP_USERNAME`, `FTP_PASSWORD` | secrets | An FTP account limited to the two app folders |
+| `FTP_CMS_DIR`, `FTP_PUBLIC_DIR` | variables | Folder of each app as the FTP account sees it, e.g. `/cms`. It must exist. An app without a value is skipped |
+| `FTP_TLS` | variable, optional | `verify` (default: encrypted, valid certificate), `no-verify` (self-signed certificate), `off` (the password travels unencrypted; avoid) |
+| `SELF_CONTAINED` | variable, optional | `true` if the host lacks the .NET 10 runtime. The ASP.NET Core Module (Hosting Bundle) is needed either way |
+
+**Once on the host:**
+
+1. Install the .NET 10 Hosting Bundle and the IIS WebSocket Protocol feature.
+2. Create two IIS sites, each with its own 64-bit application pool ("No Managed Code") and an HTTPS binding. The CMS host must be below the platform domain, and a tenant's site is `{slug}.` + the platform domain: for example `cms.example.ir` and `shop.example.ir`, where `PlatformDomain` is `example.ir` and the slug is `shop`.
+3. Create the media folder outside both sites. The CMS pool identity needs write access to it, the Public one read access; both need write access to `logs` in their own folder.
+4. Copy `deploy/iis/appsettings.Production.example.json` to both app folders as `appsettings.Production.json` and fill it in, with the same values in both. It holds the database password: never commit it.
+5. Create the database (`deploy/sql/create-database.sql`).
+
+**Schema:** the workflow does not touch the database. Each run attaches an idempotent script as the artifact `migrations-sql`; run it after a deployment that has new migrations, in SSMS or with `sqlcmd -I` (without `-I` the filtered indexes fail). Then, in the CMS folder on the host, run the operator commands of §4 with `.\Orak.Web.Cms.exe` in place of `dotnet Orak.Web.Cms.dll`: `seed` every time, `create-superadmin` and `create-tenant` the first time.
+
+**Check:** `/health/ready` of both sites.

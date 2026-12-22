@@ -1,0 +1,90 @@
+name: Deploy to stage
+
+# Setup of the host and of the variables and secrets: docs/06-development/DEPLOYMENT.md, section 12.
+on:
+  push:
+    branches: [stage]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-stage
+  cancel-in-progress: false # an interrupted upload would leave the app offline
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/stage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: stage # variables and secrets of the repository work too
+    steps:
+      - name: Check the settings
+        env:
+          FTP_SERVER: ${{ vars.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PUBLIC_DIR: ${{ vars.FTP_PUBLIC_DIR }}
+          FTP_CMS_DIR: ${{ vars.FTP_CMS_DIR }}
+        run: |
+          failed=0
+          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set."; failed=1; fi
+          done
+          if [ -z "$FTP_PUBLIC_DIR$FTP_CMS_DIR" ]; then
+            echo "::error::Set the variable FTP_PUBLIC_DIR, FTP_CMS_DIR or both: the FTP folder of each app."; failed=1
+          elif [ "$FTP_PUBLIC_DIR" = "$FTP_CMS_DIR" ]; then
+            echo "::error::FTP_PUBLIC_DIR and FTP_CMS_DIR must be different folders."; failed=1
+          fi
+          [ -n "$FTP_PUBLIC_DIR" ] || echo "::warning::FTP_PUBLIC_DIR is not set; the public site is not deployed."
+          [ -n "$FTP_CMS_DIR" ] || echo "::warning::FTP_CMS_DIR is not set; the CMS is not deployed."
+          exit $failed
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Publish both apps
+        env:
+          # The host has the .NET 10 runtime. "true" brings the runtime along: ten times the upload.
+          SELF_CONTAINED: ${{ vars.SELF_CONTAINED || 'false' }}
+        run: |
+          for app in Public Cms; do
+            dotnet publish "src/Orak.Web.$app" -c Release -r win-x64 --self-contained "$SELF_CONTAINED" -o "$RUNNER_TEMP/publish/$app"
+          done
+
+      - name: Migration script
+        run: |
+          dotnet tool restore
+          dotnet ef migrations script --idempotent -p src/Orak.Persistence -s src/Orak.Web.Cms -o "$RUNNER_TEMP/migrations.sql"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: migrations-sql
+          path: ${{ runner.temp }}/migrations.sql
+          retention-days: 14
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      # The CMS first: it creates the media folder that the public site reads.
+      - name: Upload the CMS
+        if: vars.FTP_CMS_DIR != ''
+        env:
+          FTP_SERVER: ${{ vars.FTP_SERVER }}
+          FTP_TLS: ${{ vars.FTP_TLS }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          REMOTE_DIR: ${{ vars.FTP_CMS_DIR }}
+        run: deploy/iis/upload-ftp.sh "$RUNNER_TEMP/publish/Cms" "$REMOTE_DIR"
+
+      - name: Upload the public site
+        if: vars.FTP_PUBLIC_DIR != ''
+        env:
+          FTP_SERVER: ${{ vars.FTP_SERVER }}
+          FTP_TLS: ${{ vars.FTP_TLS }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          REMOTE_DIR: ${{ vars.FTP_PUBLIC_DIR }}
+        run: deploy/iis/upload-ftp.sh "$RUNNER_TEMP/publish/Public" "$REMOTE_DIR"
