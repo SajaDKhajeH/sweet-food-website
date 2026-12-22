@@ -13,6 +13,8 @@ internal static class ShopAddress
 
     public static string Color(string slug, Guid variant) => $"{Product(slug)}?color={variant:N}";
 
+    public static string Page(string slug) => $"/p/{Uri.EscapeDataString(slug)}";
+
     /// <param name="path">The address of a list.</param>
     /// <param name="sort">Null for the order the list has by itself.</param>
     /// <param name="page">Counted from 1.</param>

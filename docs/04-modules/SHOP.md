@@ -85,7 +85,7 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 
 ## 8. Starter template (`ShopVerticalTemplate : IVerticalTemplate`)
 
-`ShopSettings` in catalogue mode, theme `orak-base`, one shipping method (inactive), and draft pages: about, contact, terms, returns, privacy. The legal texts are marked placeholders; their wording is the tenant's responsibility (Q-08, Q-26).
+`ShopSettings` in catalogue mode, theme `orak-base`, one shipping method (inactive), and draft pages: about, contact, terms, returns, privacy. What the owner has to write stands in double square brackets, `[[opening hours]]`; a page that still contains `[[`, or has no text, cannot be published. The wording of the legal texts is the tenant's responsibility (Q-08, Q-26).
 
 ## 9. Out of scope in this release
 

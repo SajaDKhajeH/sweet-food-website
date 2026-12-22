@@ -1,0 +1,30 @@
+using Microsoft.EntityFrameworkCore;
+using Orak.Modules.Shop.Domain;
+using Orak.Persistence;
+using Orak.SharedKernel.Publishing;
+
+namespace Orak.Modules.Shop.Services;
+
+/// <summary>What visitors see of the text pages: the published ones.</summary>
+public sealed class StorePageReader(OrakDbContext db)
+{
+    private IQueryable<StorePage> Pages =>
+        db.Set<StorePage>().AsNoTracking().Where(p => p.Status == PublishStatus.Published);
+
+    public Task<StorePageDetails?> FindAsync(string slug, CancellationToken ct) =>
+        Pages.Where(p => p.Slug == slug)
+            .Select(p => new StorePageDetails(p.Title, p.Slug, p.BodyHtml, p.SeoTitle, p.SeoDescription))
+            .SingleOrDefaultAsync(ct);
+
+    public async Task<IReadOnlyList<StorePageLink>> ListFooterAsync(CancellationToken ct) =>
+        await Pages.Where(p => p.ShowInFooter)
+            .OrderBy(p => p.SortOrder).ThenBy(p => p.Id)
+            .Select(p => new StorePageLink(p.Title, p.Slug))
+            .ToListAsync(ct);
+}
+
+/// <param name="BodyHtml">Sanitized.</param>
+public sealed record StorePageDetails(
+    string Title, string Slug, string? BodyHtml, string? SeoTitle, string? SeoDescription);
+
+public sealed record StorePageLink(string Title, string Slug);

@@ -278,4 +278,20 @@
   <data name="Public.Product.Care" xml:space="preserve"><value>شستشو و نگهداری</value></data>
   <data name="Public.Product.Description" xml:space="preserve"><value>توضیحات</value></data>
   <data name="Public.Product.Related" xml:space="preserve"><value>محصولات مشابه</value></data>
+  <data name="Shop.Page.NotFound" xml:space="preserve"><value>این صفحه پیدا نشد. شاید حذف شده باشد.</value></data>
+  <data name="Shop.Page.Empty" xml:space="preserve"><value>برای انتشار، متن صفحه را بنویسید.</value></data>
+  <data name="Shop.Page.HasPlaceholder" xml:space="preserve"><value>قبل از انتشار، قسمت‌های داخل [[ ]] را با متن خودتان جایگزین یا حذف کنید.</value></data>
+  <data name="Cms.Nav.Pages" xml:space="preserve"><value>صفحه‌ها</value></data>
+  <data name="Cms.Pages.Title" xml:space="preserve"><value>صفحه‌ها</value></data>
+  <data name="Cms.Pages.Add" xml:space="preserve"><value>صفحه جدید</value></data>
+  <data name="Cms.Pages.Empty" xml:space="preserve"><value>هنوز صفحه‌ای نساخته‌اید. با «صفحه جدید» شروع کنید، مثلاً درباره ما یا قوانین.</value></data>
+  <data name="Cms.Pages.OrderHelp" xml:space="preserve"><value>پیوند صفحه‌ها با همین ترتیب در پایین سایت دیده می‌شود.</value></data>
+  <data name="Cms.Page.NewTitle" xml:space="preserve"><value>صفحه جدید</value></data>
+  <data name="Cms.Page.EditTitle" xml:space="preserve"><value>ویرایش صفحه</value></data>
+  <data name="Cms.Page.Name" xml:space="preserve"><value>عنوان صفحه</value></data>
+  <data name="Cms.Page.ShowInFooter" xml:space="preserve"><value>پیوند در پایین سایت</value></data>
+  <data name="Cms.Page.Body" xml:space="preserve"><value>متن صفحه</value></data>
+  <data name="Cms.Page.DeleteTitle" xml:space="preserve"><value>حذف صفحه</value></data>
+  <data name="Cms.Page.DeleteQuestion" xml:space="preserve"><value>صفحه «{0}» حذف شود؟ این کار برگشت ندارد.</value></data>
+  <data name="Public.Layout.FooterMenu" xml:space="preserve"><value>صفحه‌های سایت</value></data>
 </root>

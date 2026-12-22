@@ -106,11 +106,12 @@ Phase 1, as of 2026-12-14:
 | F-SHP-02 Products, colours, stock and images | Implemented | "Archive instead of delete once ordered" comes with orders (F-SHP-06), which also has to keep a colour that was ordered. No bulk archive and no warning about unsaved changes. A changed slug makes no redirect yet (F-SHP-13). Checked in headless Chromium only |
 | F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path; it is still the empty one until F-PUB-05. `SeoModel` has title and description; the rest comes with F-SEO-01 |
 | F-SHP-03 Public catalogue | Implemented | Catalogue mode is the only mode until F-SHP-05: every product page shows call and messenger buttons, and no quantity field or live total (F-SHP-04). The hero shows the business name until its form exists (F-SHP-05). No output cache (F-PUB-04). `rel=canonical` for the `sort` and `color` addresses comes with F-SEO-01. Checked in headless Chromium only, with JavaScript off |
+| F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The inactive shipping method of SHOP §8 comes with its entity (F-SHP-05). The legal texts are the owner's to write (Q-08, Q-26) |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | Logo without the media picker (F-MED-04): every choice is a new upload. No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: F-PLT-04 adds it with the screen. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 
-Steps S1 and S2 of the Shop pilot are complete. Next is step S3, starting with F-SHP-12.
+Steps S1 and S2 of the Shop pilot are complete. Step S3 is under way: F-SHP-12 is done, next is F-PUB-05.
 
 ## Sequencing rationale
 

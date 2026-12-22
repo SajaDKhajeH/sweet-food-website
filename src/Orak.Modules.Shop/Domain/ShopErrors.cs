@@ -24,6 +24,14 @@ internal static class ShopErrors
     public static readonly Error CategoryHasProducts =
         new Error("shop.category.has_products", "Shop.Category.HasProducts");
 
+    public static readonly Error PageNotFound = new Error("shop.page.not_found", "Shop.Page.NotFound");
+
+    public static readonly Error PageEmpty = new Error("shop.page.empty", "Shop.Page.Empty");
+
+    /// <summary>A starter page whose text nobody has written yet.</summary>
+    public static readonly Error PageHasPlaceholder =
+        new Error("shop.page.has_placeholder", "Shop.Page.HasPlaceholder");
+
     public static readonly Error ProductNotFound = new Error("shop.product.not_found", "Shop.Product.NotFound");
 
     /// <summary>Somebody else saved the product since it was opened.</summary>

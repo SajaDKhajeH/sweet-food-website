@@ -266,6 +266,34 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         (await Html("/")).ShouldContain("href=\"/shop\"");
     }
 
+    [Fact]
+    [Trait("Feature", "F-SHP-12")]
+    public async Task StorePage_IsShownAndLinkedOnlyWhilePublished()
+    {
+        async Task<Guid> Save(StorePageInput input, Guid? id = null) => await InTenant(
+            s => s.GetRequiredService<StorePageService>().SaveAsync(id, input, Ct));
+        var about = new StorePageInput { Title = "About us 2", BodyHtml = "<p>Since <strong>1990</strong></p>" };
+        var id = await Save(about);
+        (await Status("/p/about-us-2")).ShouldBe(HttpStatusCode.NotFound);
+        (await Html("/shop")).ShouldNotContain("/p/about-us-2");
+
+        (about.Status, about.SeoDescription) = (PublishStatus.Published, "Who we are");
+        await Save(about, id);
+        await Save(new StorePageInput { Title = "Quiet", BodyHtml = "x", ShowInFooter = false, Status = PublishStatus.Published });
+
+        var html = await Html("/p/about-us-2");
+        html.ShouldContain("<title>About us ۲ | Test shop</title>");
+        html.ShouldContain("content=\"Who we are\"");
+        html.ShouldContain("<p>Since <strong>1990</strong></p>");
+        (await Status("/p/quiet")).ShouldBe(HttpStatusCode.OK);
+        var shop = await Html("/shop");
+        shop.ShouldContain("href=\"/p/about-us-2\"");
+        shop.ShouldNotContain("/p/quiet");
+
+        var (bakery, _) = await AddTenant(Vertical.Bakery);
+        (await site.Client.GetAsync($"{bakery}/p/about-us-2", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
     private static string Chosen(string html) =>
         Regex.Match(html, "aria-current=\"true\"[^>]*>(.*?)</a>", RegexOptions.Singleline).Groups[1].Value is var link
             ? Regex.Replace(link, "<svg.*?</svg>|<span.*?</span>", string.Empty, RegexOptions.Singleline).Trim()

@@ -1,0 +1,9 @@
+@page "/p/{slug}"
+@model StorePageModel
+@{
+  var title = FaDigits.ToPersian(Model.Content.Title);
+  new SeoModel(FaDigits.ToPersian(Model.Content.SeoTitle ?? Model.Content.Title), Model.Content.SeoDescription).AddTo(ViewData);
+}
+
+<h1>@title</h1>
+<div class="rich-text">@SafeHtml.From(Model.Content.BodyHtml)</div>

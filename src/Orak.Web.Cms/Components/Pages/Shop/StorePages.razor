@@ -1,0 +1,83 @@
+@page "/shop/pages"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject StorePageService PageService
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Cms.Pages.Title"]</PageTitle>
+
+<div class="page-header">
+  <MudText Typo="Typo.h4">@L["Cms.Pages.Title"]</MudText>
+  <MudButton Href="/shop/pages/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
+    @L["Cms.Pages.Add"]
+  </MudButton>
+</div>
+
+@if (_error is not null)
+{
+  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_pages is { Count: 0 })
+{
+  <MudAlert Severity="Severity.Info">@L["Cms.Pages.Empty"]</MudAlert>
+}
+else if (_pages is not null)
+{
+  <MudText Typo="Typo.body2" GutterBottom="true">@L["Cms.Pages.OrderHelp"]</MudText>
+  <ol class="item-list">
+    @for (var i = 0; i < _pages.Count; i++)
+    {
+      var storePage = _pages[i];
+      <li @key="storePage.Id" class="item-list__item">
+        <a class="item-list__name" href="/shop/pages/@storePage.Id">@storePage.Title</a>
+        <MudChip T="string" Size="Size.Small" Color="@(storePage.Status == PublishStatus.Published ? Color.Success : Color.Default)">
+          @PublishStatusNames.For(L, storePage.Status)
+        </MudChip>
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(_moving || i == 0)"
+                       aria-label="@L["Cms.List.MoveUp", storePage.Title]" OnClick="@(() => MoveAsync(storePage.Id, up: true))" />
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(_moving || i == _pages.Count - 1)"
+                       aria-label="@L["Cms.List.MoveDown", storePage.Title]" OnClick="@(() => MoveAsync(storePage.Id, up: false))" />
+      </li>
+    }
+  </ol>
+}
+
+@code {
+  private IReadOnlyList<StorePageItem>? _pages;
+  private string? _error;
+  private bool _moving;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var result = await PageService.ListAsync(CancellationToken.None);
+    if (result.IsSuccess)
+    {
+      _pages = result.Value;
+    }
+    else
+    {
+      _error = L[result.Error!.MessageKey];
+    }
+  }
+
+  private async Task MoveAsync(Guid id, bool up)
+  {
+    _moving = true;
+    try
+    {
+      var result = await PageService.MoveAsync(id, up, CancellationToken.None);
+      if (!result.IsSuccess)
+      {
+        Snackbar.Add(L[result.Error!.MessageKey].Value, Severity.Error);
+      }
+
+      await LoadAsync();
+    }
+    finally
+    {
+      _moving = false;
+    }
+  }
+}

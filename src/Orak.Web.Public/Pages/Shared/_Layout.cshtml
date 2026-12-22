@@ -1,11 +1,13 @@
 @using Orak.SharedKernel.Tenancy
 @inject ISiteProfileReader Sites
 @inject ITenantContext TenantContext
+@inject StorePageReader StorePages
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
   var siteName = site.BusinessName;
   var seo = SeoModel.From(ViewData);
   var isShop = TenantContext.Tenant?.Vertical == Vertical.Shop;
+  var pages = isShop ? await StorePages.ListFooterAsync(Context.RequestAborted) : [];
   var tenantStylesheet = TenantStylesheet.AddressFor(site);
 }
 <!DOCTYPE html>
@@ -60,6 +62,17 @@
           <p>@FaDigits.ToPersian(site.Tagline)</p>
         }
       </div>
+      @if (pages.Count > 0)
+      {
+        <nav aria-label="@L["Public.Layout.FooterMenu"]">
+          <ul class="site-footer__pages">
+            @foreach (var storePage in pages)
+            {
+              <li><a href="@ShopAddress.Page(storePage.Slug)">@FaDigits.ToPersian(storePage.Title)</a></li>
+            }
+          </ul>
+        </nav>
+      }
       @if (site.Phone is not null || site.Mobile is not null || site.Email is not null || site.Address is not null)
       {
         <address class="site-footer__contact">

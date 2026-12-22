@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <EmbeddedResource Include="StarterContent/*.json" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Orak.UnitTests" />
     <InternalsVisibleTo Include="Orak.IntegrationTests" />
   </ItemGroup>

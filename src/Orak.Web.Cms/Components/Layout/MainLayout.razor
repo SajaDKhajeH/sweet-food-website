@@ -29,6 +29,7 @@
           {
             <MudNavLink Href="/shop/products" Icon="@Icons.Material.Filled.Inventory2">@L["Cms.Nav.Products"]</MudNavLink>
             <MudNavLink Href="/shop/categories" Icon="@Icons.Material.Filled.Category">@L["Cms.Nav.Categories"]</MudNavLink>
+            <MudNavLink Href="/shop/pages" Icon="@Icons.Material.Filled.Article">@L["Cms.Nav.Pages"]</MudNavLink>
           }
           <AuthorizeView Policy="@Permissions.PolicyFor(Permission.EditSiteSettings)" Context="owner">
             <MudNavLink Href="/settings" Icon="@Icons.Material.Filled.Settings">@L["Cms.Nav.Settings"]</MudNavLink>
