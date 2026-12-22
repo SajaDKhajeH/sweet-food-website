@@ -96,7 +96,7 @@ Transitions: `New → InProgress → Contacted → Completed`; any non-terminal 
 **FormSettings [T]** — per tenant per `SubmissionType`: `IsEnabled`, `SuccessMessage`, `NotifyBySms` (default true), `NotifyByEmail` (default false), `MinLeadDays?` (cake/order requests only; technical default 2).
 **OutboxMessage [T]** — `Channel` (`Email` | `Sms`; [ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)), `To`, `Subject`, `Body`, `Status` (`Pending` | `Sent` | `Failed`), `Attempts`, `NextAttemptAt`, `SentAt?`. For an SMS, `Subject` is the template name and `Body` its values as JSON. Written in the same transaction as the submission or order change; sent by a hosted worker.
 
-**CacheInvalidation [T]** (SharedKernel contract, Persistence table) — `Id` (bigint identity), `Tag`, `CreatedAt`. Written via `ICacheInvalidationPublisher` in the same transaction as the change; consumed by the Public app ([ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)).
+**CacheInvalidation [T]** (SharedKernel contract, Persistence table) — `Id` (bigint identity), `Tag` (`pages` or `domains`), `CreatedAt`. Written via `ICacheInvalidationPublisher` in the same transaction as the change; consumed by the Public app ([ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)).
 
 ### 3.6 Bakery module (tenant `Vertical = Bakery`)
 

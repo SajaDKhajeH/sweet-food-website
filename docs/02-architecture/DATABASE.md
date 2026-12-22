@@ -29,6 +29,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 | `Subscriptions` | UQ `(TenantId)` (one current); IX `(Status, CurrentPeriodEnd)` |
 | `SubscriptionPayments` | IX `(SubscriptionId, PaidAt)` |
 | `AuditLogs` | IX `(TenantId, At DESC)`, IX `(ActorUserId, At DESC)`; append-only (no UPDATE/DELETE permission for app login — enforced via DB role in prod) |
+| `CacheInvalidations` | PK `Id` bigint identity (read by the poller of the public app); IX `(CreatedAt)` for the hourly cleanup of rows older than 24 h; tenant-prefixed IX `(T, Id)`; [ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md) |
 
 ### identity
 | Table | Notes |
@@ -60,7 +61,6 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 | `FormSubmissions` | UQ `(T, ReferenceCode)`; IX `(T, Status, SubmittedAt DESC)`; IX `(T, Type, SubmittedAt DESC)`; IX `(T, IsRead)` filtered `WHERE IsRead=0`; `PayloadJson` JSON-checked |
 | `SubmissionNotes` | IX `(T, SubmissionId, CreatedAt)` |
 | `FormSettings` | UQ `(T, Type)` |
-| `CacheInvalidations` | PK `Id` bigint identity (poller reads `Id > @last`); IX `(CreatedAt)` for cleanup; tenant-prefixed IX `(T, Id)`; [ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md) |
 | `OutboxMessages` | IX `(TenantId, Status)`; IX `(Status, NextAttemptAt)` (worker scans across tenants through an explicit cross-tenant outbox reader — one of the few permitted `IgnoreQueryFilters` sites, listed in MULTITENANCY.md) |
 
 ### bakery

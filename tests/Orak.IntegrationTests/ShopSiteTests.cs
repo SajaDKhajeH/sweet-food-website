@@ -29,6 +29,9 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 {
     private static int _tenants;
 
+    /// <summary>Of the app that makes every page anew, unless a test chooses the other one.</summary>
+    private HttpClient _client = site.Client;
+
     private string _address = null!;
     private Guid _tenant;
 
@@ -241,9 +244,9 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         await AddProduct(await AddCategory("Curtain"), "Velvet");
         var (other, _) = await AddTenant(Vertical.Shop);
 
-        (await site.Client.GetAsync($"{other}/shop/p/velvet", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        (await site.Client.GetAsync($"{other}/shop/c/curtain", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        (await site.Client.GetStringAsync($"{other}/shop", Ct)).ShouldNotContain("Velvet");
+        (await _client.GetAsync($"{other}/shop/p/velvet", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetAsync($"{other}/shop/c/curtain", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetStringAsync($"{other}/shop", Ct)).ShouldNotContain("Velvet");
     }
 
     [Fact]
@@ -253,7 +256,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         var (bakery, _) = await AddTenant(Vertical.Bakery);
         async Task<(HttpStatusCode, string)> Get(string path)
         {
-            var response = await site.Client.GetAsync(bakery + path, Ct);
+            var response = await _client.GetAsync(bakery + path, Ct);
             return (response.StatusCode, await response.Content.ReadAsStringAsync(Ct));
         }
 
@@ -295,7 +298,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         shop.ShouldNotContain("/p/quiet");
 
         var (bakery, _) = await AddTenant(Vertical.Bakery);
-        (await site.Client.GetAsync($"{bakery}/p/about-us-2", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetAsync($"{bakery}/p/about-us-2", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -304,7 +307,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
     {
         foreach (var path in new[] { "/none", "/shop/p/none", "/shop?page=9", "/error" })
         {
-            var response = await site.Client.GetAsync(_address + path, Ct);
+            var response = await _client.GetAsync(_address + path, Ct);
             response.StatusCode.ShouldBe(HttpStatusCode.NotFound, path);
             response.Headers.GetValues("X-Robots-Tag").ShouldBe(["noindex"]);
             response.Headers.CacheControl.ShouldNotBeNull().NoStore.ShouldBeTrue();
@@ -314,7 +317,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         }
 
         // No page takes a form yet; the refusal of the antiforgery check has a page as well.
-        var refused = await site.Client.PostAsync(_address + "/shop", null, Ct);
+        var refused = await _client.PostAsync(_address + "/shop", null, Ct);
         refused.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await refused.Content.ReadAsStringAsync(Ct)).ShouldContain("<title>خطایی رخ داد | Test shop</title>");
     }
@@ -328,7 +331,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
         foreach (var path in new[] { "/", "/shop", "/shop/p/velvet" })
         {
-            var response = await site.Client.GetAsync(_address + path, Ct);
+            var response = await _client.GetAsync(_address + path, Ct);
             response.StatusCode.ShouldBe(HttpStatusCode.OK, path);
             response.Headers.GetValues("X-Robots-Tag").ShouldBe(["noindex"]);
             var html = await response.Content.ReadAsStringAsync(Ct);
@@ -347,14 +350,14 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
         foreach (var path in new[] { "/", "/shop", "/theme.css" })
         {
-            var response = await site.Client.GetAsync(suspended + path, Ct);
+            var response = await _client.GetAsync(suspended + path, Ct);
             response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, path);
             response.Headers.GetValues("X-Robots-Tag").ShouldBe(["noindex"]);
             response.Headers.CacheControl.ShouldNotBeNull().NoStore.ShouldBeTrue();
             (await response.Content.ReadAsStringAsync(Ct)).ShouldContain("موقتاً در دسترس نیست");
         }
 
-        (await site.Client.GetAsync(archived, Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetAsync(archived, Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -393,7 +396,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         product.ShouldNotContain("All fabrics");
         product.ShouldNotContain("name=\"robots\"");
 
-        var missing = await (await site.Client.GetAsync(_address + "/none", Ct)).Content.ReadAsStringAsync(Ct);
+        var missing = await (await _client.GetAsync(_address + "/none", Ct)).Content.ReadAsStringAsync(Ct);
         missing.ShouldContain("<meta name=\"robots\" content=\"noindex\">");
         missing.ShouldNotContain("canonical");
     }
@@ -405,7 +408,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
     [InlineData("/shop/p/%D9%85%D8%AE%D9%85%D9%84/", "/shop/p/%D9%85%D8%AE%D9%85%D9%84")]
     public async Task UnusualSpelling_LeadsToTheOneAddress(string path, string expected)
     {
-        var response = await site.Client.GetAsync(_address + path, Ct);
+        var response = await _client.GetAsync(_address + path, Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.MovedPermanently);
         response.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe(_address + expected);
@@ -430,12 +433,12 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
             await db.SaveChangesAsync(Ct);
         }
 
-        var moved = await site.Client.GetAsync($"{_address}/Shop/?page=1", Ct);
+        var moved = await _client.GetAsync($"{_address}/Shop/?page=1", Ct);
         moved.StatusCode.ShouldBe(HttpStatusCode.MovedPermanently);
         moved.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe($"http://{host}/shop?page=1");
-        (await site.Client.PostAsync($"{_address}/shop", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.PermanentRedirect);
+        (await _client.PostAsync($"{_address}/shop", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.PermanentRedirect);
 
-        (await site.Client.GetStringAsync($"http://{host}/shop", Ct))
+        (await _client.GetStringAsync($"http://{host}/shop", Ct))
             .ShouldContain($"<link rel=\"canonical\" href=\"http://{host}/shop\">");
         (await Status("/.well-known/acme-challenge/x")).ShouldBe(HttpStatusCode.NotFound);
         (await Status("/health/live")).ShouldBe(HttpStatusCode.OK);
@@ -629,7 +632,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
             request.Headers.Add("Origin", origin);
         }
 
-        var response = await site.Client.SendAsync(request, Ct);
+        var response = await _client.SendAsync(request, Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         response.Headers.Contains("Set-Cookie").ShouldBeFalse();
@@ -645,7 +648,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
             request.Headers.Add("Cookie", $"orak.cart={cart}");
         }
 
-        return await site.Client.SendAsync(request, Ct);
+        return await _client.SendAsync(request, Ct);
     }
 
     private Task<HttpResponseMessage> Get(string path, string? cart) =>
@@ -694,9 +697,9 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
             ? Regex.Replace(link, "<svg.*?</svg>|<span.*?</span>", string.Empty, RegexOptions.Singleline).Trim()
             : string.Empty;
 
-    private Task<string> Html(string path) => site.Client.GetStringAsync(_address + path, Ct);
+    private Task<string> Html(string path) => _client.GetStringAsync(_address + path, Ct);
 
-    private async Task<HttpStatusCode> Status(string path) => (await site.Client.GetAsync(_address + path, Ct)).StatusCode;
+    private async Task<HttpStatusCode> Status(string path) => (await _client.GetAsync(_address + path, Ct)).StatusCode;
 
     private async Task<int> Queries(string path)
     {
@@ -778,6 +781,14 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
         public HttpClient Client { get; private set; } = null!;
 
+        /// <summary>
+        /// The site as visitors get it, with the page cache and the real clock. Only visited: <see cref="App"/> makes the
+        /// changes, as the CMS does in a process of its own.
+        /// </summary>
+        public WebApplicationFactory<PublicHost> CachedApp { get; private set; } = null!;
+
+        public HttpClient CachedClient { get; private set; } = null!;
+
         public FakeTimeProvider Clock { get; } = new(TimeProvider.System.GetUtcNow());
 
         public string ConnectionString { get; } = sql.ConnectionString(SqlServerFixture.UniqueName("shopsite"));
@@ -799,9 +810,17 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
             Client = App.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
             await using var scope = App.Services.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<OrakDbContext>().Database.MigrateAsync();
+            CachedApp = App.WithWebHostBuilder(builder => builder
+                .UseSetting("Features:PageCache", "true")
+                .ConfigureTestServices(services => services.AddSingleton(TimeProvider.System)));
+            CachedClient = CachedApp.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         }
 
-        public async ValueTask DisposeAsync() => await App.DisposeAsync();
+        public async ValueTask DisposeAsync()
+        {
+            await CachedApp.DisposeAsync();
+            await App.DisposeAsync();
+        }
     }
 
     internal sealed class CommandCounter : DbCommandInterceptor
@@ -810,14 +829,22 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
         public int Count => _count;
 
-        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+        /// <summary>Runs before each query.</summary>
+        public Func<Task>? BeforeQuery { get; set; }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
             DbCommand command,
             CommandEventData eventData,
             InterceptionResult<DbDataReader> result,
             CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref _count);
-            return ValueTask.FromResult(result);
+            if (BeforeQuery is { } before)
+            {
+                await before();
+            }
+
+            return result;
         }
     }
 }

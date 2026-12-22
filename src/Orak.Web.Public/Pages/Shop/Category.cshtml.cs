@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.OutputCaching;
 using Orak.Modules.Shop.Services;
 
 namespace Orak.Web.Public.Pages.Shop;
 
+[OutputCache(PolicyName = PageCachePolicy.List)]
 public sealed class CategoryModel(ShopCatalogReader catalog) : PageModel
 {
     public ShopCategoryDetails Category { get; private set; } = null!;

@@ -29,6 +29,18 @@ internal sealed class DomainCache(TimeProvider timeProvider) : IDisposable
         AbsoluteExpirationRelativeToNow = tenant is null ? UnknownFor : FoundFor,
     });
 
+    /// <summary>A host that was unknown until now is not among them; it is asked about again soon anyway.</summary>
+    public void Forget(Guid tenantId)
+    {
+        foreach (var host in _entries.Keys)
+        {
+            if (_entries.TryGetValue(host, out TenantInfo? tenant) && tenant?.Id == tenantId)
+            {
+                _entries.Remove(host);
+            }
+        }
+    }
+
     public void Dispose() => _entries.Dispose();
 
     private sealed class Clock(TimeProvider timeProvider) : ISystemClock

@@ -18,6 +18,12 @@ internal static class ShopAddress
 
     public const string Checkout = "/checkout";
 
+    /// <summary>Of a product: the variant to show.</summary>
+    public const string ColorName = "color";
+
+    /// <summary>Of a product: what the buyer typed.</summary>
+    public const string QuantityName = "quantity";
+
     public const string PaymentReturn = Checkout + "/return";
 
     public static string Order(string accessToken, PaymentNotice notice = PaymentNotice.None) =>
@@ -29,11 +35,11 @@ internal static class ShopAddress
 
     public static string Product(string slug) => $"{ShopPath.Product}{Uri.EscapeDataString(slug)}";
 
-    public static string Color(string slug, Guid variant) => $"{Product(slug)}?color={variant:N}";
+    public static string Color(string slug, Guid variant) => $"{Product(slug)}?{ColorName}={variant:N}";
 
     /// <summary>The product page with a quantity typed in, which it checks.</summary>
     public static string Quantity(string slug, Guid variant, string? quantity) =>
-        $"{Color(slug, variant)}&quantity={Uri.EscapeDataString(quantity ?? string.Empty)}";
+        $"{Color(slug, variant)}&{QuantityName}={Uri.EscapeDataString(quantity ?? string.Empty)}";
 
     public static string Page(string slug) => $"{ShopPath.Page}{Uri.EscapeDataString(slug)}";
 

@@ -25,11 +25,10 @@ On 2026-12-22 the code for all items of the list is written; the adapter for Zar
 ˢ = a smaller first slice for the pilot; the rest of the feature stays in its phase. Where a `Dep` in FEATURES.md names a deferred feature, this table wins:
 - F-PUB-01, F-CNT-01, F-PLT-03: `orak-base` theme with logo and colours only; settings without the media library (the logo upload is added with F-MED-05); no menus or block pages in provisioning; the `Trial` plan row is seeded, limits are not enforced.
 - F-SEO-01, F-SEO-05, F-DOM-04: for the shop's own pages and the domain set by the CLI, without F-PUB-02 and F-DOM-03.
-- F-DOM-01: without the cross-app cache invalidation, which comes with F-PUB-04; the cache times (60 s and 15 s) apply until then.
 - F-FRM-06: the `OutboxMessage` table and its worker, for SMS; no form submissions. The signed form token of F-FRM-02 is built with F-SHP-06.
 - F-OPS-01: build artifact, migration bundle and a documented manual deployment. F-OPS-03: uptime probe, error and backup alerts. F-OPS-05: the SECURITY §11 items that apply to the pilot.
 
-**Deferred until after the pilot:** the block editor and pages (F-CNT-02 to 05, 07 to 12), output cache (F-PUB-02, 04; one shop does not need it), storage quota (F-MED-07), forms and inbox, subscriptions, self-service domains, PWA, and the whole Bakery vertical.
+**Deferred until after the pilot:** the block editor and pages (F-CNT-02 to 05, 07 to 12), rendering of block pages (F-PUB-02), storage quota (F-MED-07), forms and inbox, subscriptions, self-service domains, PWA, and the whole Bakery vertical.
 
 ### Checkpoints
 
@@ -75,7 +74,7 @@ Phase 0, as of 2026-12-12:
 | F-FND-01 Solution skeleton & CI | Implemented | – (CI green on `main` since f20d32b) |
 | F-FND-02 SharedKernel | Implemented | – |
 | F-FND-03 DbContext & first migration | Implemented | Re-verify collation support on the real host (Q-05) |
-| F-FND-04 Tenancy infrastructure | Implemented | `ITenantCache` (MULTITENANCY §3.5) arrives with the first cache |
+| F-FND-04 Tenancy infrastructure | Implemented | `ITenantCache` (MULTITENANCY §3.5) arrives with the first cache that needs it; the page cache does not (ARCHITECTURE §5) |
 | F-FND-05 Isolation & architecture tests | Implemented | Real tenant-owned entities and HTTP-level IDOR tests arrive with features |
 | F-FND-06 Blazor circuit spike | **Not done** | Needs a manual test from Iranian networks; required before editor UI (Phase 5) |
 | F-FND-07 Localization, RTL, Jalali | Implemented | RTL screenshot checks come with E2E |
@@ -95,7 +94,7 @@ Phase 1, as of 2026-12-14:
 | F-IDN-04 Forced password change | Implemented | – |
 | F-IDN-05 Tenant context from claims & session checks | Implemented | The circuit handler is tested by calling it directly with a recording `NavigationManager`, not over a real SignalR connection; the redirect in a browser was checked by hand in headless Edge (as the circuit opens, on a new connection, and on activity after 5 minutes). Circuit limits: SECURITY §2 |
 | F-IDN-06 Authorization policies & matrix tests | Implemented | The reload link of the reconnect dialog and the in-circuit access-denied message have not been checked in a real browser |
-| F-DOM-01 `TenantDomain`, resolver & cache | Implemented except invalidation | The `domains` invalidation comes with F-PUB-04; changes take up to 60 s until then. |
+| F-DOM-01 `TenantDomain`, resolver & cache | Implemented | – |
 | F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. No menus. The CMS security headers are not built |
 | F-DOM-02 Platform subdomain handling | Implemented | — |
 | F-MED-01 `IFileStorage` & local disk | Implemented | Checked on Linux only |
@@ -109,8 +108,9 @@ Phase 1, as of 2026-12-14:
 | F-SHP-01 Shop module & categories | Implemented | `ShopSettings` has the hero fields and the ordering switch only; its form and the other fields come with their features. CMS pages of another vertical answer 404; the public routes follow with F-PUB-03 |
 | F-SHP-02 Products, colours, stock and images | Implemented | No bulk archive and no warning about unsaved changes. Checked in headless Chromium only |
 | F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. – |
-| F-SHP-03 Public catalogue | Implemented | No output cache (F-PUB-04). Checked in headless Chromium only, with JavaScript off |
+| F-SHP-03 Public catalogue | Implemented | Checked in headless Chromium only, with JavaScript off |
 | F-SHP-15 Product search and filters | Implemented | Looks in names only. No number of products beside each choice. Checked in headless Chromium only |
+| F-PUB-04 Output caching & invalidation | Implemented (for the pages that exist) | Built before F-PUB-02, on which it depends in FEATURES.md: block pages, preview and themes join with their features. In the memory of one public process. Searches are not kept. Not measured under load (F-OPS-04) |
 | F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The legal texts are the owner's to write (Q-08, Q-26) |
 | F-SHP-04 Cart | Implemented | — |
 | F-SHP-05 Shop settings and shipping methods | Implemented | One merchant code; a gateway that needs more fields (Q-23) changes the form with F-SHP-07. Online ordering can be switched on only where a gateway is configured |
@@ -124,22 +124,22 @@ Phase 1, as of 2026-12-14:
 | F-PUB-06 Rate limiting & hardening | Implemented | The limits of forms and checkout come with them (F-FRM-02). `ForwardedHeaders` was done in F-IDN-03. Limits are per process |
 | F-PUB-05 Error pages & status pages | Implemented | The 500 page stays the plain one without the layout, because the cause may be in the layout or the database. While a tenant is `PendingSetup` nobody can see the site, its owner included (no preview yet): run `activate-tenant` to look at it. |
 | F-SEO-01 Head metadata | Implemented (Shop pilot slice) | Preview images use the `lg` size, no 1200×630 variant. No `CanonicalUrl` or `NoIndex` fields to edit |
-| F-SEO-03 Sitemap & robots | Implemented (Shop pilot slice) | Shop only; the pages of other verticals join with their features. Made for each request (F-PUB-04). Not yet given to Google: the owner adds the domain in Search Console after launch |
+| F-SEO-03 Sitemap & robots | Implemented (Shop pilot slice) | Shop only; the pages of other verticals join with their features. Not yet given to Google: the owner adds the domain in Search Console after launch |
 | F-SEO-04 JSON-LD builders | Implemented (Shop pilot slice) | `Store`, `Product` with `Offer`, `BreadcrumbList`. Not checked with the test tool of Google, which needs a public address |
 | F-SHP-13 Shop SEO | Implemented | Redirects for products, categories and store pages; F-CNT-11 reuses the table and lookup for pages |
 | F-SHP-14 Trust badge | Implemented | Address and markup of e-Namad are from general knowledge: compare them with the code the customer receives |
 | F-SEO-05 Clean URLs | Implemented (Shop pilot slice) | HTTP to HTTPS is left to the web server; HSTS is sent on HTTPS |
-| F-DOM-04 Primary domain & redirects | Implemented (Shop pilot slice) | The primary domain is set with `set-domain`; owners cannot choose it yet. A change takes up to 60 s |
+| F-DOM-04 Primary domain & redirects | Implemented (Shop pilot slice) | The primary domain is set with `set-domain`; owners cannot choose it yet |
 | F-OPS-01 CI/CD pipeline | Partly (Shop pilot slice) | The test host is deployed from `stage` ([DEPLOYMENT §12](../06-development/DEPLOYMENT.md)), with a migration script instead of a bundle. Production sites on the same server are not set up yet (ADR-0017) |
 | F-OPS-02 Backups & restore rehearsal | Script ready, not running | `deploy/windows/backup.ps1` was tested with PowerShell on Linux and SQL Server 2022, not on the Windows host. To do there: the scheduled task and one restore rehearsal. The product owner downloads the backups every night; a second place on another machine comes later |
 | F-OPS-03 Monitoring, alerts, runbooks | Script ready, not running (Shop pilot slice) | `deploy/windows/watch.ps1` was tested with PowerShell on Linux, not on the Windows host. To do there: the scheduled task and a try with Telegram. No probe from another network yet |
 | F-OPS-05 Security verification | Partly (Shop pilot slice) | CMS security headers built; no package with a known vulnerability on 2026-12-22. Left of SECURITY §11: scan of the live hosts, limits under load, restore rehearsal, secrets of production, one real payment and refund |
-| F-CNT-01 Site settings | Implemented (Shop pilot slice) | No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. No cache invalidation, because the public app reads the settings on every request; F-PUB-04 adds both |
+| F-CNT-01 Site settings | Implemented (Shop pilot slice) | No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: `TenantManagement` adds it for the CMS. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 | F-PLT-02 Super Admin shell | Implemented | The menu has no entries for features that do not exist yet. Checked in headless Chromium only |
 | F-PLT-04 Tenant management UI | Implemented | No plan field and no plan filter until there is more than one plan (F-SUB-01, Q-01). A new password for an owner and a custom domain are still set from the command line |
-| F-PLT-05 Suspend / reactivate / archive tenant | Implemented | The public site follows within 60 s (F-PUB-04). The hostname of an archived tenant is not freed. Archiving can be undone |
+| F-PLT-05 Suspend / reactivate / archive tenant | Implemented | The hostname of an archived tenant is not freed. Archiving can be undone |
 | F-PLT-07 Audit log viewers | Implemented | Fixed periods, no date picker. Logins belong to no tenant, so they are found by user, not by tenant. No index for the unfiltered list: add one when the table grows |
 | F-IDN-07 Tenant user management | Implemented | Editors only: a second owner cannot be added, and a role cannot be changed. An account cannot be deleted, and its mobile stays taken after deactivation. `maxUsers` is the placeholder of the `Trial` plan (20, Q-01). Checked in headless Chromium only |
 | F-IDN-08 Account page | Implemented | The mobile number cannot be changed. Checked in headless Chromium only |

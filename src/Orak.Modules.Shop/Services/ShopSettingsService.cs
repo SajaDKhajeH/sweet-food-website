@@ -6,6 +6,7 @@ using Orak.Modules.Shop.Payments;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
 
@@ -20,7 +21,8 @@ public sealed class ShopSettingsService(
     IMediaReader media,
     IMediaUsageWriter mediaUsage,
     IDataProtectionProvider protection,
-    IPaymentGateway gateway)
+    IPaymentGateway gateway,
+    ICacheInvalidationPublisher cache)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = ShopErrors.Field;
@@ -117,6 +119,7 @@ public sealed class ShopSettingsService(
             return Result.Failure<ShopSettingsInput>(ShopErrors.ImageNotFound.For(nameof(input.HeroMediaId)));
         }
 
+        cache.Publish(CacheTags.Pages);
         try
         {
             await db.SaveChangesAsync(ct);

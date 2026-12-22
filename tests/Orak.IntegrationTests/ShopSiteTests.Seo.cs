@@ -28,7 +28,7 @@ public sealed partial class ShopSiteTests
                 .SaveAsync(null, new StorePageInput { Title = title, BodyHtml = "x", ShowInFooter = false, Status = status }, Ct));
         }
 
-        var response = await site.Client.GetAsync(_address + "/sitemap.xml", Ct);
+        var response = await _client.GetAsync(_address + "/sitemap.xml", Ct);
 
         response.Content.Headers.ContentType.ShouldNotBeNull().MediaType.ShouldBe("application/xml");
         XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
@@ -41,7 +41,7 @@ public sealed partial class ShopSiteTests
         urls.Count(u => Regex.IsMatch(u.Element(ns + "lastmod")?.Value ?? string.Empty, @"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")).ShouldBe(3);
         foreach (var url in urls)
         {
-            (await site.Client.GetAsync(url.Element(ns + "loc")!.Value, Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+            (await _client.GetAsync(url.Element(ns + "loc")!.Value, Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
         }
     }
 
@@ -189,7 +189,7 @@ public sealed partial class ShopSiteTests
 
         // Another shop knows nothing of it.
         var (other, _) = await AddTenant(Vertical.Shop);
-        (await site.Client.GetAsync($"{other}/p/guide", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetAsync($"{other}/p/guide", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -209,22 +209,22 @@ public sealed partial class ShopSiteTests
     {
         const string Host = "trustseal.enamad.ir";
         static string Policy(HttpResponseMessage response) => response.Headers.GetValues("Content-Security-Policy").Single();
-        var before = await site.Client.GetAsync(_address + "/shop", Ct);
+        var before = await _client.GetAsync(_address + "/shop", Ct);
         (await before.Content.ReadAsStringAsync(Ct)).ShouldNotContain(Host);
         Policy(before).ShouldNotContain(Host);
 
         await InTenant(s => s.GetRequiredService<ShopSettingsService>()
             .SaveAsync(new ShopSettingsInput { ENamadId = "12345", ENamadCode = "AbC9" }, Ct));
 
-        var response = await site.Client.GetAsync(_address + "/shop", Ct);
+        var response = await _client.GetAsync(_address + "/shop", Ct);
         var html = await response.Content.ReadAsStringAsync(Ct);
         html.ShouldContain($"href=\"https://{Host}/?id=12345&amp;Code=AbC9\"");
         html.ShouldContain($"src=\"https://{Host}/logo.aspx?id=12345&amp;Code=AbC9\"");
         Policy(response).ShouldBe(Policy(before).Replace("data:", $"data: https://{Host}", StringComparison.Ordinal));
-        Policy(await site.Client.GetAsync(_address + "/robots.txt", Ct)).ShouldNotContain(Host);
+        Policy(await _client.GetAsync(_address + "/robots.txt", Ct)).ShouldNotContain(Host);
 
         var (other, _) = await AddTenant(Vertical.Shop);
-        Policy(await site.Client.GetAsync(other + "/shop", Ct)).ShouldNotContain(Host);
+        Policy(await _client.GetAsync(other + "/shop", Ct)).ShouldNotContain(Host);
     }
 
     private Task<Guid> Rename(Guid product, string slug, PublishStatus? status = null) => InTenant(async s =>
@@ -237,7 +237,7 @@ public sealed partial class ShopSiteTests
 
     private async Task Moved(string from, string to)
     {
-        var response = await site.Client.GetAsync(_address + from, Ct);
+        var response = await _client.GetAsync(_address + from, Ct);
         response.StatusCode.ShouldBe(HttpStatusCode.MovedPermanently, from);
         response.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe(to);
     }

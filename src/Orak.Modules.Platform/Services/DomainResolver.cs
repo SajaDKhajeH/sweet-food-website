@@ -41,4 +41,6 @@ internal sealed class DomainResolver(OrakDbContext db, DomainCache cache, Platfo
         cache.Set(hostname, tenant);
         return tenant;
     }
+
+    public void Forget(Guid tenantId) => cache.Forget(tenantId);
 }

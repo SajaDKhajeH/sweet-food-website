@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Orak.Persistence.Caching;
 using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Persistence;
@@ -33,6 +34,7 @@ public sealed class OrakDbContext(
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<DataProtectionKey>().ToTable("DataProtectionKeys", Schemas.Platform);
+        modelBuilder.ApplyConfiguration(new CacheInvalidationConfiguration());
 
         foreach (var assembly in modelOptions.Assemblies)
         {

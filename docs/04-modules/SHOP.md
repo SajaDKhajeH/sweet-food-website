@@ -37,7 +37,13 @@ As built (F-SHP-15): the search box in the header leads to `/shop?q=…`, and a 
 
 As built (F-SHP-04): the cart cookie `orak.cart` holds `{variant id}-{quantity}` lines, lasts 30 days and is `HttpOnly`. A line that cannot be bought as it is (stock, step) stays with the reason and is left out of the subtotal; one that is no longer for sale is taken out, and the page says so. The old price is not in the cookie, so the cart shows the new one without naming the change; the checkout asks for confirmation (§3.4). Adding a colour again adds to its quantity. The cart opens only with `IsOnlineOrderingEnabled`.
 
-All pages work without JavaScript; the script (`js/buy.js`) only adds the live total. The header counts the lines of the cart on the server, so an output cache has to leave that part out. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
+All pages work without JavaScript; the script (`js/buy.js`) only adds the live total. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
+
+As built (F-PUB-04): the home page, `/shop`, categories, products, `/p/{slug}` and the sitemap come from the page cache ([ARCHITECTURE.md](../02-architecture/ARCHITECTURE.md) §5).
+- A change in the panel shows within about 2 seconds, 5 at most. An order or a payment on the site itself shows at once.
+- Searches and filtered lists are made for each request; there is no end to them. The same goes for a product page with a typed quantity.
+- The header shows the number of lines in the cart. That number is part of the key, so visitors with the same number share a page; a page shows nothing else of its visitor.
+- Cart, checkout, order, payment and every `POST` never touch the cache. The price and the stock that count are read there, from the database. A page that is some seconds old can so never sell at an old price or sell what is gone.
 
 ## 3. Business rules
 

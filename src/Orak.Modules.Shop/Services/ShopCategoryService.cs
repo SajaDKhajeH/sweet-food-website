@@ -5,6 +5,7 @@ using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 
@@ -17,7 +18,8 @@ public sealed class ShopCategoryService(
     IAuditService audit,
     IMediaReader media,
     IMediaUsageWriter mediaUsage,
-    Redirects redirects)
+    Redirects redirects,
+    ICacheInvalidationPublisher cache)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = ShopErrors.Field;
@@ -132,6 +134,7 @@ public sealed class ShopCategoryService(
             return Result.Failure<Guid>(ShopErrors.ImageNotFound.For(nameof(input.DescriptionHtml)));
         }
 
+        cache.Publish(CacheTags.Pages);
         try
         {
             await db.SaveChangesAsync(ct);
@@ -176,6 +179,7 @@ public sealed class ShopCategoryService(
             categories[i].PlaceAt(i + 1);
         }
 
+        cache.Publish(CacheTags.Pages);
         await db.SaveChangesAsync(ct);
         return Result.Success();
     }
@@ -202,6 +206,7 @@ public sealed class ShopCategoryService(
         await mediaUsage.SetAsync(nameof(ShopCategory), id, [], ct);
         db.Remove(category);
         audit.Record(new AuditEntry("ShopCategory.Deleted", nameof(ShopCategory), id));
+        cache.Publish(CacheTags.Pages);
         try
         {
             await db.SaveChangesAsync(ct);

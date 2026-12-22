@@ -131,7 +131,7 @@ public sealed class TenantIsolationTests(TenantIsolationTests.Database database)
     public async Task AppendOnly_CanBeInsertedByAnyoneAndNeverChanged(string entityName)
     {
         // No tenant, no role, no platform scope.
-        Guid id;
+        object id;
         await using (var session = database.Host.Open())
         {
             var entity = TenantEntityFactory.Add(session.Db, session.Db.Model.FindEntityType(entityName)!);
@@ -146,7 +146,7 @@ public sealed class TenantIsolationTests(TenantIsolationTests.Database database)
             database.Host.User.Role = Roles.SuperAdmin;
             try
             {
-                var stored = (await LoadAsync(session.Db, entityName)).Single(e => Id(e) == id);
+                var stored = (await LoadAsync(session.Db, entityName)).Single(e => Id(e).Equals(id));
                 session.Db.Entry(stored).State = state;
 
                 var failure = await Should.ThrowAsync<InvalidOperationException>(
@@ -160,11 +160,11 @@ public sealed class TenantIsolationTests(TenantIsolationTests.Database database)
         }
 
         await using var verification = database.Host.Open();
-        var unchanged = (await LoadAsync(verification.Db, entityName)).Single(e => Id(e) == id);
+        var unchanged = (await LoadAsync(verification.Db, entityName)).Single(e => Id(e).Equals(id));
         verification.Db.Entry(unchanged).Property("UpdatedAt").CurrentValue.ShouldBeNull();
     }
 
-    private static Guid Id(object entity) => (Guid)entity.GetType().GetProperty("Id")!.GetValue(entity)!;
+    private static object Id(object entity) => entity.GetType().GetProperty("Id")!.GetValue(entity)!;
 
     private static Task<List<object>> LoadAsync(OrakDbContext db, string entityName)
     {
@@ -175,13 +175,13 @@ public sealed class TenantIsolationTests(TenantIsolationTests.Database database)
         return query.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken);
     }
 
-    private async Task<object> LoadOneAsync(Guid tenantId, string entityName, Guid id)
+    private async Task<object> LoadOneAsync(Guid tenantId, string entityName, object id)
     {
         await using var session = database.Host.Open(tenantId);
-        return (await LoadAsync(session.Db, entityName)).Single(e => Id(e) == id);
+        return (await LoadAsync(session.Db, entityName)).Single(e => Id(e).Equals(id));
     }
 
-    private async Task<(Guid Tenant, Guid Id)> SeedAsync(string entityName)
+    private async Task<(Guid Tenant, object Id)> SeedAsync(string entityName)
     {
         var tenant = Guid.CreateVersion7();
         await using var session = database.Host.Open(tenant);

@@ -5,6 +5,7 @@ using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Payments;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Shop.Services;
@@ -80,7 +81,7 @@ public sealed class PaymentReconciliation(
         }
 
         var lines = await db.Set<OrderLine>().AsNoTracking().Where(l => l.OrderId == orderId).ToListAsync(ct);
-        await StockReservation.ReturnAsync(db, lines, ct);
+        await StockReservation.ReturnAsync(db, services.GetRequiredService<ICacheInvalidationPublisher>(), lines, ct);
         services.GetRequiredService<IAuditService>().Record(new AuditEntry("Order.Expired", nameof(Order), orderId));
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);

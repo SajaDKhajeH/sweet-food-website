@@ -4,6 +4,7 @@ using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Text;
 using Orak.SharedKernel.Time;
@@ -12,7 +13,13 @@ namespace Orak.Modules.Shop.Services;
 
 /// <summary>The orders of the shop, as its staff handles them (SHOP.md §4, §5).</summary>
 public sealed class OrderService(
-    OrakDbContext db, OrderReader reader, OrderMessages messages, IPermissionGuard guard, IAuditService audit, TimeProvider clock)
+    OrakDbContext db,
+    OrderReader reader,
+    OrderMessages messages,
+    IPermissionGuard guard,
+    IAuditService audit,
+    ICacheInvalidationPublisher cache,
+    TimeProvider clock)
 {
     public const int PageSize = 25;
     public const int TextMaxLength = 500;
@@ -176,7 +183,7 @@ public sealed class OrderService(
 
         // The order is ours from here on: a payment that arrives now finds it cancelled.
         var lines = await db.Set<OrderLine>().AsNoTracking().Where(l => l.OrderId == id).ToListAsync(ct);
-        await StockReservation.ReturnAsync(db, lines, ct);
+        await StockReservation.ReturnAsync(db, cache, lines, ct);
         if (wasPaid)
         {
             var paid = await db.Set<OrderPayment>()
@@ -187,6 +194,7 @@ public sealed class OrderService(
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, true), ct);
         }
 
+        await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Result.Success();
     }

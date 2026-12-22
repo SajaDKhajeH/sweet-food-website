@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Orak.Modules.Platform.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
 
@@ -14,6 +15,7 @@ internal sealed class TenantAdministration(
     IPlatformOperationScope platformScope,
     PlatformHosts platformHosts,
     IAuditService audit,
+    ICacheInvalidationPublisher cache,
     TimeProvider timeProvider,
     ILogger<TenantAdministration> logger) : ITenantAdministration
 {
@@ -33,6 +35,7 @@ internal sealed class TenantAdministration(
         using var platform = platformScope.Begin();
         using var scope = tenantContext.BeginScope(tenant.Id);
         audit.Record(new AuditEntry("Tenant.Activated", nameof(Tenant), tenant.Id));
+        cache.Publish(CacheTags.Domains);
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("Tenant {TenantId} activated", tenant.Id);
@@ -83,6 +86,7 @@ internal sealed class TenantAdministration(
             nameof(TenantDomain),
             domain.Id,
             new Dictionary<string, string> { ["hostname"] = hostname }));
+        cache.Publish(CacheTags.Domains);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 

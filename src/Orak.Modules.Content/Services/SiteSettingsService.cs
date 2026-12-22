@@ -4,6 +4,7 @@ using Orak.Modules.Media.Services;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
 
@@ -16,7 +17,8 @@ public sealed class SiteSettingsService(
     IPermissionGuard guard,
     IAuditService audit,
     IMediaReader media,
-    IMediaUsageWriter mediaUsage)
+    IMediaUsageWriter mediaUsage,
+    ICacheInvalidationPublisher cache)
 {
     /// <summary>Key in the details of a validation error: the property or social network that caused it.</summary>
     public const string ErrorField = "field";
@@ -99,6 +101,7 @@ public sealed class SiteSettingsService(
             return LogoNotFound();
         }
 
+        cache.Publish(CacheTags.Pages);
         try
         {
             await db.SaveChangesAsync(ct);

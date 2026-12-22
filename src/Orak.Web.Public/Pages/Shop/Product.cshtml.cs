@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.OutputCaching;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Services;
@@ -7,6 +8,7 @@ using Orak.SharedKernel.Text;
 
 namespace Orak.Web.Public.Pages.Shop;
 
+[OutputCache(PolicyName = PageCachePolicy.Product)]
 public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts, CurrentSite sites) : PageModel
 {
     private static readonly SocialNetwork[] MessengerNetworks =
@@ -42,6 +44,12 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
 
         Product = product;
         var chosen = Guid.TryParse(color, out var id) ? product.Variants.FirstOrDefault(v => v.Id == id) : null;
+        if (color is not null && chosen is null)
+        {
+            // Anybody can make up as many of these addresses as they like.
+            PageCachePolicy.DoNotKeep(HttpContext);
+        }
+
         Color = chosen ?? product.Variants.FirstOrDefault(v => v.IsAvailable) ?? product.Variants.FirstOrDefault();
 
         // Without a choice the cover stays first; the other colours' own pictures follow the gallery.

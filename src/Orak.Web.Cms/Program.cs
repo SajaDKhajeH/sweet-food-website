@@ -36,6 +36,7 @@ builder.Services.AddMudServices();
 builder.Services.AddHostedService<PaymentReconciliationWorker>();
 builder.Services.AddHostedService<OutboxWorker>();
 builder.Services.AddHostedService<MediaCleanupWorker>();
+builder.Services.AddHostedService<CacheInvalidationCleanupJob>();
 
 var app = builder.Build();
 

@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Orak.Persistence.Caching;
 using Orak.Persistence.Tenancy;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
 
@@ -30,6 +32,8 @@ public static class PersistenceRegistration
         services.TryAddScoped<ICurrentUser, AnonymousCurrentUser>();
         services.TryAddScoped<IClientIpHashProvider, NoClientIpHashProvider>();
         services.TryAddScoped<IPlatformOperationScope, PlatformOperationScope>();
+
+        services.AddScoped<ICacheInvalidationPublisher, CacheInvalidationPublisher>();
 
         services.AddScoped<AuditStampInterceptor>();
         services.AddScoped<TenantGuardInterceptor>();

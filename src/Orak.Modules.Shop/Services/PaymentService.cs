@@ -6,6 +6,7 @@ using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Payments;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Shop.Services;
@@ -20,6 +21,7 @@ public sealed class PaymentService(
     IDataProtectionProvider protection,
     ITenantContext tenantContext,
     IAuditService audit,
+    ICacheInvalidationPublisher cache,
     OrderMessages messages,
     TimeProvider clock,
     ILogger<PaymentService> logger)
@@ -144,7 +146,7 @@ public sealed class PaymentService(
         if (await PayFrom(OrderStatus.Expired))
         {
             var lines = await db.Set<OrderLine>().AsNoTracking().Where(l => l.OrderId == orderId).ToListAsync(ct);
-            if (await StockReservation.TakeAsync(db, lines, ct))
+            if (await StockReservation.TakeAsync(db, cache, lines, ct))
             {
                 return true;
             }

@@ -4,6 +4,7 @@ using Orak.Modules.Platform.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
 
@@ -11,7 +12,7 @@ namespace Orak.Modules.Platform.Services;
 
 /// <summary>
 /// What a SuperAdmin does to tenants in the CMS (CMS-UX.md §3.1). It names the tenant itself, unlike everything a
-/// tenant's own user can call. The public app follows within the cache times of DOMAIN-MANAGEMENT.md §3.
+/// tenant's own user can call. The public app follows within seconds (DOMAIN-MANAGEMENT.md §3).
 /// </summary>
 public sealed class TenantManagement(
     OrakDbContext db,
@@ -19,6 +20,7 @@ public sealed class TenantManagement(
     ITenantContext tenantContext,
     IPermissionGuard guard,
     IAuditService audit,
+    ICacheInvalidationPublisher cache,
     TimeProvider timeProvider,
     ILogger<TenantManagement> logger)
 {
@@ -105,6 +107,7 @@ public sealed class TenantManagement(
             nameof(Tenant),
             tenant.Id,
             reason is null ? null : new Dictionary<string, string> { ["reason"] = reason }));
+        cache.Publish(CacheTags.Domains);
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("{Action} for tenant {TenantId}", action, tenant.Id);

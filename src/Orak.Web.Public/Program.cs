@@ -9,6 +9,7 @@ builder.Services.AddRazorPages();
 builder.Services.AddPublicRateLimit();
 builder.Services.AddScoped<FormTokens>();
 builder.Services.AddScoped<CurrentSite>();
+builder.Services.AddPageCache();
 
 // Compressing over HTTPS is safe here: no page shows a secret beside something a visitor typed.
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
@@ -25,6 +26,9 @@ app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseMiddleware<CanonicalAddressMiddleware>();
 app.UseStatusCodePagesWithReExecute(ErrorModel.Path);
 app.UseMiddleware<MovedPageMiddleware>();
+
+// After everything that depends on the visitor or the tenant; only pages that ask for it are kept.
+app.UseOutputCache();
 
 // Files of the app cost next to nothing.
 app.MapStaticAssets().DisableRateLimiting();

@@ -134,7 +134,7 @@ public sealed partial class ShopSiteTests
         Found(wrong).Count.ShouldBe(3);
 
         var (other, _) = await AddTenant(Vertical.Shop);
-        var foreign = await site.Client.GetStringAsync($"{other}/shop?color={E("آبی")}", Ct);
+        var foreign = await _client.GetStringAsync($"{other}/shop?color={E("آبی")}", Ct);
         foreign.ShouldNotContain("class=\"card\"");
         foreign.ShouldNotContain("#0000ff");
     }

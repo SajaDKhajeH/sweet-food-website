@@ -33,7 +33,7 @@ internal static class SearchEngineFiles
 
             var shop = tenantContext.Tenant!.Vertical == Vertical.Shop ? await shops.GetAsync(context.RequestAborted) : null;
             return Results.Text(Sitemap(context.Request.Origin(), shop), "application/xml");
-        });
+        }).CacheOutput(PageCachePolicy.Plain);
     }
 
     private static string Sitemap(string origin, ShopSitemap? shop)

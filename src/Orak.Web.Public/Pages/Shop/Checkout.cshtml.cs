@@ -10,7 +10,7 @@ namespace Orak.Web.Public.Pages.Shop;
 [SameOrigin]
 [EnableRateLimiting(PublicRateLimit.Checkout)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class CheckoutModel(CheckoutService checkout, ShopCartReader carts, PaymentService payments, IServiceProvider services) : PageModel
+public sealed class CheckoutModel(CheckoutService checkout, ShopCartReader carts, PaymentService payments, PageCache pageCache, IServiceProvider services) : PageModel
 {
     // Internal, so it cannot be a parameter of this public constructor.
     private readonly FormTokens _tokens = services.GetRequiredService<FormTokens>();
@@ -60,6 +60,7 @@ public sealed class CheckoutModel(CheckoutService checkout, ShopCartReader carts
         if (outcome.AccessToken is { } accessToken)
         {
             CartCookie.Write(Response, ShopCart.Parse(null));
+            await pageCache.ForgetCurrentAsync(HttpContext);
 
             // The order stays when the gateway does not answer; its page offers to pay again.
             return Redirect(await payments.StartAsync(accessToken, Request.PaymentReturn(), ct) is { } paymentPage

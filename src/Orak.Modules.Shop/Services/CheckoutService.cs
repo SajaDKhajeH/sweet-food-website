@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Text;
@@ -13,7 +14,7 @@ namespace Orak.Modules.Shop.Services;
 
 /// <summary>Turns a cart into an order and reserves its stock (SHOP.md §4). For guests: nobody is signed in.</summary>
 public sealed class CheckoutService(
-    OrakDbContext db, ShopCartReader carts, IClientIpHashProvider clientIp, TimeProvider clock)
+    OrakDbContext db, ShopCartReader carts, IClientIpHashProvider clientIp, ICacheInvalidationPublisher cache, TimeProvider clock)
 {
     public const int AccessTokenLength = 32;
 
@@ -79,7 +80,7 @@ public sealed class CheckoutService(
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             try
             {
-                if (!await StockReservation.TakeAsync(db, order.Lines, ct))
+                if (!await StockReservation.TakeAsync(db, cache, order.Lines, ct))
                 {
                     await transaction.RollbackAsync(ct);
                     return await FindPlacedAsync(checkoutId, ct) ?? new CheckoutOutcome(IsCartChanged: true);

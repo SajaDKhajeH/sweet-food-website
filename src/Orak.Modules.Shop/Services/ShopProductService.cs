@@ -5,6 +5,7 @@ using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Text;
@@ -18,7 +19,8 @@ public sealed class ShopProductService(
     IAuditService audit,
     IMediaReader media,
     IMediaUsageWriter mediaUsage,
-    Redirects redirects)
+    Redirects redirects,
+    ICacheInvalidationPublisher cache)
 {
     public const int PageSize = 25;
 
@@ -237,6 +239,7 @@ public sealed class ShopProductService(
             }
         }
 
+        cache.Publish(CacheTags.Pages);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Result.Success(product.Id);
@@ -266,6 +269,7 @@ public sealed class ShopProductService(
         // The database deletes the variants and images with it.
         db.Remove(product);
         audit.Record(new AuditEntry("ShopProduct.Deleted", nameof(ShopProduct), id));
+        cache.Publish(CacheTags.Pages);
         try
         {
             await db.SaveChangesAsync(ct);

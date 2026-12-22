@@ -3,6 +3,7 @@ using Orak.Modules.Media.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Text;
@@ -14,6 +15,7 @@ internal sealed class MediaLibrary(
     IPermissionGuard guard,
     ICurrentUser currentUser,
     IAuditService audit,
+    ICacheInvalidationPublisher cache,
     IEnumerable<IMediaOwnerNames> ownerNames,
     TimeProvider clock) : IMediaLibrary
 {
@@ -125,6 +127,7 @@ internal sealed class MediaLibrary(
         }
 
         asset.Describe(text);
+        cache.Publish(CacheTags.Pages);
         await db.SaveChangesAsync(ct);
         return Result.Success(text);
     }

@@ -9,16 +9,13 @@ internal static class TrustBadgeAddress
 {
     public const string Origin = "https://trustseal.enamad.ir";
 
-    private static readonly object Shown = new();
-
     public static string Page(TrustBadge badge) => $"{Origin}/?{Query(badge)}";
 
     public static string Image(TrustBadge badge) => $"{Origin}/logo.aspx?{Query(badge)}";
 
-    /// <summary>Lets this response, and no other, load the image.</summary>
-    public static void Allow(HttpContext context) => context.Items[Shown] = true;
-
-    public static bool IsAllowed(HttpContext context) => context.Items.ContainsKey(Shown);
+    /// <summary>Lets this response, and no other, load the image. The header stays with the page in the cache.</summary>
+    public static void Allow(HttpContext context) =>
+        context.Response.Headers.ContentSecurityPolicy = SecurityHeadersMiddleware.Policy($" {Origin}");
 
     private static string Query(TrustBadge badge) => $"id={Uri.EscapeDataString(badge.Id)}&Code={Uri.EscapeDataString(badge.Code)}";
 }

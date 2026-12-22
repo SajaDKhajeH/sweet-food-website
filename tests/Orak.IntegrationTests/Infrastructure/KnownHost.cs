@@ -16,6 +16,10 @@ internal sealed class KnownHost(SiteProfile site) : IDomainResolver, ISiteProfil
     public Task<TenantInfo?> ResolveAsync(string? host, CancellationToken ct) =>
         Task.FromResult(host == "localhost" ? Tenant : null);
 
+    public void Forget(Guid tenantId)
+    {
+    }
+
     public Task<SiteProfile> GetAsync(CancellationToken ct) => Task.FromResult(site);
 
     public static void Use(IWebHostBuilder builder) => new KnownHost(new SiteProfile("Sweet")).AddTo(builder);
