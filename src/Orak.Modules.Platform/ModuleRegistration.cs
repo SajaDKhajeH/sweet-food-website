@@ -16,6 +16,8 @@ public static class PlatformModuleRegistration
     {
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<ITenantDirectory, TenantDirectory>();
+        services.AddSingleton<DomainCache>();
+        services.AddScoped<IDomainResolver, DomainResolver>();
         services.AddSingleton<IVerticalCatalog, VerticalCatalog>();
         return services;
     }

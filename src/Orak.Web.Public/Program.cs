@@ -1,4 +1,5 @@
 using Orak.Web.Common;
+using Orak.Web.Public;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,7 @@ builder.Services.AddRazorPages();
 var app = builder.Build();
 
 app.UseOrakDefaults();
+app.UseMiddleware<TenantResolutionMiddleware>();
 app.MapStaticAssets();
 app.MapRazorPages();
 

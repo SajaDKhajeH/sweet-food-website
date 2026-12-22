@@ -83,6 +83,10 @@ public sealed class PlatformEntitiesTests(PlatformEntitiesTests.Database databas
             "Plans UQ (Code)",
             "Subscriptions UQ (TenantId)",
             "Subscriptions IX (Status, CurrentPeriodEnd)",
+            "TenantDomains UQ (Hostname)",
+            "TenantDomains IX (TenantId)",
+            "TenantDomains UQ (TenantId)",
+            "TenantDomains IX (Status, LastCheckAt)",
             "AuditLogs IX (TenantId, At DESC)",
             "AuditLogs IX (ActorUserId, At DESC)",
         ];
