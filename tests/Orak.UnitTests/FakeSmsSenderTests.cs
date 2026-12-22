@@ -11,7 +11,7 @@ public sealed class FakeSmsSenderTests
     public async Task SendAsync_PersianText_IsCapturedUnchanged()
     {
         var sender = new FakeSmsSender(new RecordingLogger());
-        var message = new SmsMessage("09121234567", "درخواست تازه\u200Cای ثبت شد: CK-1");
+        var message = new SmsMessage("09121234567", "orak-x", "CK-1", Name: "پارچه\u200Cسرا");
 
         var result = await sender.SendAsync(message, TestContext.Current.CancellationToken);
 
@@ -24,7 +24,7 @@ public sealed class FakeSmsSenderTests
     {
         var logger = new RecordingLogger();
 
-        await new FakeSmsSender(logger).SendAsync(new SmsMessage("09121234567", "code 482913"), TestContext.Current.CancellationToken);
+        await new FakeSmsSender(logger).SendAsync(new SmsMessage("09121234567", "orak-x", "482913"), TestContext.Current.CancellationToken);
 
         var line = logger.Lines.ShouldHaveSingleItem();
         line.ShouldContain("0912***4567");

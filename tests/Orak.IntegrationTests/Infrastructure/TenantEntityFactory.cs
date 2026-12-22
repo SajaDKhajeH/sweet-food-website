@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Orak.Modules.Content.Domain;
+using Orak.Modules.Forms.Domain;
 using Orak.Modules.Platform.Domain;
 using Orak.Modules.Shop.Domain;
 using Orak.SharedKernel.Entities;
@@ -32,6 +33,7 @@ internal static class TenantEntityFactory
                 typeof(ShopProduct).GetProperty(property)!.SetValue(e, 1m);
             }
         },
+        [typeof(OutboxMessage)] = e => SetEmptyJson(e, nameof(OutboxMessage.Body)),
         [typeof(OrderLine)] = e => typeof(OrderLine).GetProperty(nameof(OrderLine.Quantity))!.SetValue(e, 1m),
     };
 

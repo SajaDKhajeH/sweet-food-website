@@ -12,7 +12,7 @@ namespace Orak.Modules.Shop.Services;
 
 /// <summary>The orders of the shop, as its staff handles them (SHOP.md §4, §5).</summary>
 public sealed class OrderService(
-    OrakDbContext db, OrderReader reader, IPermissionGuard guard, IAuditService audit, TimeProvider clock)
+    OrakDbContext db, OrderReader reader, OrderMessages messages, IPermissionGuard guard, IAuditService audit, TimeProvider clock)
 {
     public const int PageSize = 25;
     public const int TextMaxLength = 500;
@@ -249,6 +249,11 @@ public sealed class OrderService(
         }
 
         audit.Record(describe());
+        if (order is { Status: OrderStatus.Shipped, TrackingCode: not null })
+        {
+            await messages.AddShippedAsync(order, ct);
+        }
+
         try
         {
             await db.SaveChangesAsync(ct);

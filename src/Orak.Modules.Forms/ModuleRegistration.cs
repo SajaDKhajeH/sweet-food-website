@@ -1,6 +1,10 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Orak.Modules.Forms.Services;
 using Orak.Modules.Forms.Sms;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Messaging;
 
 namespace Orak.Modules.Forms;
@@ -12,9 +16,17 @@ public static class FormsModuleRegistration
 
     public static IServiceCollection AddFormsModule(this IServiceCollection services)
     {
-        // The only sender until the Kavenegar adapter exists (F-FND-10); options validation rejects any other.
+        services.AddScoped<Outbox>();
+        services.AddSingleton<OutboxDispatcher>();
+
         services.AddSingleton<FakeSmsSender>();
-        services.AddSingleton<ISmsSender>(sp => sp.GetRequiredService<FakeSmsSender>());
+        services.AddSingleton<ISmsSender>(sp =>
+            sp.GetRequiredService<IOptions<SmsOptions>>().Value.Provider == SmsOptions.KavenegarProvider
+                ? new KavenegarSmsSender(
+                    KavenegarSmsSender.CreateClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }),
+                    sp.GetRequiredService<IOptions<SmsOptions>>(),
+                    sp.GetRequiredService<ILogger<KavenegarSmsSender>>())
+                : sp.GetRequiredService<FakeSmsSender>());
         return services;
     }
 }

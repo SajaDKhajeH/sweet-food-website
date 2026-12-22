@@ -458,4 +458,5 @@
   <data name="Cms.Order.SlipPrint" xml:space="preserve"><value>چاپ</value></data>
   <data name="Cms.Order.SlipSender" xml:space="preserve"><value>فرستنده</value></data>
   <data name="Cms.Order.SlipRecipient" xml:space="preserve"><value>گیرنده</value></data>
+  <data name="Sms.Error.NotSent" xml:space="preserve"><value>پیامک ارسال نشد.</value></data>
 </root>

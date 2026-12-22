@@ -47,7 +47,6 @@ Exactly these call sites may bypass the filter; an architecture test greps for `
 | `CacheInvalidationPoller` (Public) and its cleanup job (CMS) | Read/delete `CacheInvalidations` rows across tenants; evictions are always scoped to the row's `tenant:{TenantId}` ([ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)) |
 | `SubscriptionStatusWorker`, `DomainVerificationWorker` | Platform tables only |
 | `MediaCleanupWorker` | Purge soft-deleted assets across tenants, per-tenant scope for file deletion |
-| `PaymentReconciliationWorker` (Shop) | Finds pending payments and expired orders of all tenants, then processes each in `BeginScope(tenantId)` ([ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md)) |
 | `AuditLogReader` | Reads `AuditLog` with explicit predicate |
 
 ## 5. Lifecycle of a request

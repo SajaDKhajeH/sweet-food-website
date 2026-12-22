@@ -113,3 +113,5 @@ Registered as templates in the Kavenegar panel under these names; the text there
 | `orak-order-shipped` | order `Shipped`, to the buyer | `%token10` ⏎ `سفارش %token ارسال شد.` ⏎ `کد رهگیری: %token2` |
 
 `%token` is the order code. `%token2` is the amount, the link of the order page or the tracking code, always without spaces. `%token10` is the business name, which may contain spaces. The rules for tokens and links could not be read from the provider's documentation on 2026-12-22 (not reachable from the build environment): check them when the panel approves the templates.
+
+The messages go through the outbox: one that fails is tried again for about a day (8 attempts), then it is marked `Failed` and an error is logged. The order does not wait for it. An order that is shipped without a tracking code sends none, because the template needs one. Without a notification mobile in the site settings the owner gets none. The link needs an active primary domain.

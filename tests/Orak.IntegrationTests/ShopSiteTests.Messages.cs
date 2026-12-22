@@ -1,0 +1,150 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Orak.Modules.Forms.Domain;
+using Orak.Modules.Forms.Services;
+using Orak.Modules.Forms.Sms;
+using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
+using Orak.Modules.Shop.Services;
+using Orak.SharedKernel.Messaging;
+
+namespace Orak.IntegrationTests;
+
+/// <summary>The SMS about orders, and the outbox that carries them.</summary>
+public sealed partial class ShopSiteTests
+{
+    [Fact]
+    [Trait("Feature", "F-SHP-10")]
+    public async Task Messages_AreQueuedOncePerEvent()
+    {
+        await SaveSettings();
+        await SetOwnerMobile("09129998877");
+        var (order, reference, _) = await PlaceOrder();
+        (await Queue()).ShouldBeEmpty();
+        Gateway.Decide(reference, PaymentOutcome.Succeeded);
+        await Task.WhenAll(Return(reference), Return(reference), Return(reference));
+        await Reconcile();
+
+        var queued = await Queue();
+        queued.Select(m => m.ToSms()).ShouldBe(
+            [
+                new SmsMessage("09129998877", OrderMessages.NewTemplate, order.ReferenceCode, "230,000", "Test shop"),
+                new SmsMessage(
+                    order.Mobile,
+                    OrderMessages.PaidTemplate,
+                    order.ReferenceCode,
+                    $"{_address.Replace("http:", "https:", StringComparison.Ordinal)}/order/{order.AccessToken}",
+                    "Test shop"),
+            ],
+            ignoreOrder: true);
+
+        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Preparing, null, Ct));
+        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Shipped, "TR-5", Ct));
+        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Shipped, "TR-5", Ct));
+        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Delivered, null, Ct));
+        (await Queue()).Select(m => m.ToSms()).Except(queued.Select(m => m.ToSms())).ShouldBe(
+            [new SmsMessage(order.Mobile, OrderMessages.ShippedTemplate, order.ReferenceCode, "TR-5", "Test shop")]);
+        (await Queue()).Count.ShouldBe(3);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-10")]
+    public async Task Messages_WithoutAnOwnerMobile_GoToTheBuyerOnly()
+    {
+        var (order, _, _) = await PlacePaidOrder();
+
+        (await Queue()).ShouldHaveSingleItem().To.ShouldBe(order.Mobile);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-10")]
+    public async Task Messages_ShippedWithoutATrackingCode_QueuesNone()
+    {
+        var (order, _, _) = await PlacePaidOrder();
+        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Preparing, null, Ct));
+        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Shipped, null, Ct));
+
+        (await Queue()).ShouldHaveSingleItem().Subject.ShouldBe(OrderMessages.PaidTemplate);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-FRM-06")]
+    public async Task Outbox_IsSentOnceEvenByTwoDispatchers()
+    {
+        var (order, _, _) = await PlacePaidOrder();
+        var dispatcher = site.App.Services.GetRequiredService<OutboxDispatcher>();
+
+        await Task.WhenAll(dispatcher.RunAsync(Ct), dispatcher.RunAsync(Ct), dispatcher.RunAsync(Ct));
+        await dispatcher.RunAsync(Ct);
+
+        site.App.Services.GetRequiredService<FakeSmsSender>().Sent.Count(m => m.Code == order.ReferenceCode).ShouldBe(1);
+        var message = (await Queue()).Single();
+        (message.Status, message.Attempts, message.SentAt.HasValue).ShouldBe((OutboxStatus.Sent, 1, true));
+    }
+
+    [Fact]
+    [Trait("Feature", "F-FRM-06")]
+    [Trait("Feature", "F-SHP-10")]
+    public async Task Outbox_ProviderThatFails_IsAskedAgainAndGivenUpInTheEnd()
+    {
+        var (order, _, _) = await PlacePaidOrder();
+        var sender = new RefusingSender();
+        var services = site.App.Services;
+        var dispatcher = new OutboxDispatcher(
+            new ScopesWith(services.GetRequiredService<IServiceScopeFactory>(), sender),
+            site.Clock,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<OutboxDispatcher>.Instance);
+
+        await dispatcher.RunAsync(Ct);
+        await dispatcher.RunAsync(Ct);
+        sender.Codes.Count(c => c == order.ReferenceCode).ShouldBe(1);
+        for (var i = 0; i < 10; i++)
+        {
+            site.Clock.Advance(TimeSpan.FromHours(7));
+            await dispatcher.RunAsync(Ct);
+        }
+
+        sender.Codes.Count(c => c == order.ReferenceCode).ShouldBe(OutboxDispatcher.MaxAttempts);
+        (await Queue()).Single().Status.ShouldBe(OutboxStatus.Failed);
+        (await Orders()).Single().Status.ShouldBe(OrderStatus.Paid);
+    }
+
+    private Task SetOwnerMobile(string mobile) => Change(db => db.Set<Orak.Modules.Content.Domain.SiteSettings>()
+        .ExecuteUpdateAsync(s => s.SetProperty(x => x.NotificationMobile, mobile), Ct));
+
+    private async Task<List<OutboxMessage>> Queue()
+    {
+        List<OutboxMessage> messages = [];
+        await Change(async db => messages = await db.Set<OutboxMessage>().AsNoTracking().ToListAsync(Ct));
+        return messages;
+    }
+
+    /// <summary>Answers with an error and an exception in turn.</summary>
+    private sealed class RefusingSender : ISmsSender
+    {
+        public List<string> Codes { get; } = [];
+
+        public Task<Orak.SharedKernel.Results.Result> SendAsync(SmsMessage message, CancellationToken ct)
+        {
+            Codes.Add(message.Code);
+            return Codes.Count(c => c == message.Code) % 2 == 0
+                ? throw new InvalidOperationException("broken")
+                : Task.FromResult(Orak.SharedKernel.Results.Result.Failure(new("x", "x")));
+        }
+    }
+
+    private sealed class ScopesWith(IServiceScopeFactory scopes, ISmsSender sender) : IServiceScopeFactory
+    {
+        public IServiceScope CreateScope() => new Scope(scopes.CreateScope(), sender);
+
+        private sealed class Scope(IServiceScope inner, ISmsSender sender) : IServiceScope, IServiceProvider
+        {
+            public IServiceProvider ServiceProvider => this;
+
+            public object? GetService(Type serviceType) =>
+                serviceType == typeof(ISmsSender) ? sender : inner.ServiceProvider.GetService(serviceType);
+
+            public void Dispose() => inner.Dispose();
+        }
+    }
+}

@@ -92,7 +92,7 @@ Rules: an asset in use (referenced by SiteSettings, Product, Course, PageVersion
 Transitions: `New → InProgress → Contacted → Completed`; any non-terminal → `Cancelled` | `Spam`; `Cancelled`/`Spam`/`Completed` can be reopened to `InProgress` by `TenantOwner`/`TenantEditor` (audited).
 **SubmissionNote [T]** — `SubmissionId`, `Body`, `AuthorUserId`.
 **FormSettings [T]** — per tenant per `SubmissionType`: `IsEnabled`, `SuccessMessage`, `NotifyBySms` (default true), `NotifyByEmail` (default false), `MinLeadDays?` (cake/order requests only; technical default 2).
-**OutboxMessage [T]** — `Channel` (`Email` | `Sms`; [ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)), `To`, `Subject`, `Body`, `Status`, `Attempts`, `NextAttemptAt`, `SentAt?`. Written in the same transaction as the submission; sent by a hosted worker.
+**OutboxMessage [T]** — `Channel` (`Email` | `Sms`; [ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)), `To`, `Subject`, `Body`, `Status` (`Pending` | `Sent` | `Failed`), `Attempts`, `NextAttemptAt`, `SentAt?`. For an SMS, `Subject` is the template name and `Body` its values as JSON. Written in the same transaction as the submission or order change; sent by a hosted worker.
 
 **CacheInvalidation [T]** (SharedKernel contract, Persistence table) — `Id` (bigint identity), `Tag`, `CreatedAt`. Written via `ICacheInvalidationPublisher` in the same transaction as the change; consumed by the Public app ([ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)).
 

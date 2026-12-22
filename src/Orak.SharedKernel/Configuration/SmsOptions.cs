@@ -8,10 +8,11 @@ public sealed class SmsOptions
 
     public const string FakeProvider = "Fake";
 
+    /// <summary>Kavenegar; needs <see cref="ApiKey"/>.</summary>
+    public const string KavenegarProvider = "Kavenegar";
+
     [Required]
     public string Provider { get; set; } = FakeProvider;
 
     public string? ApiKey { get; set; }
-
-    public string? SenderLine { get; set; }
 }

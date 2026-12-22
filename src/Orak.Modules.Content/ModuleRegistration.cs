@@ -15,6 +15,7 @@ public static class ContentModuleRegistration
         services.AddScoped<SiteSettingsService>();
         services.AddScoped<ITenantDefaults, SiteSettingsDefaults>();
         services.AddScoped<ISiteProfileReader, SiteProfileReader>();
+        services.AddScoped<IOwnerContactReader, OwnerContactReader>();
         return services;
     }
 }

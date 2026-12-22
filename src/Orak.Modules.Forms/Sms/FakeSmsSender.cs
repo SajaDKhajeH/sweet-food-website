@@ -26,11 +26,8 @@ public sealed class FakeSmsSender(ILogger<FakeSmsSender> logger) : ISmsSender
             _sent.TryDequeue(out _);
         }
 
-        // The body is never logged: it may carry a one-time code.
-        logger.LogInformation(
-            "Fake SMS to {Mobile} ({Length} characters)",
-            LogRedaction.MaskMobiles(message.To),
-            message.Text.Length);
+        // The values are never logged: one may be a one-time code.
+        logger.LogInformation("Fake SMS {Template} to {Mobile}", message.Template, LogRedaction.MaskMobiles(message.To));
 
         return Task.FromResult(Result.Success());
     }

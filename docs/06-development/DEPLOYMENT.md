@@ -27,7 +27,7 @@ SQL Server (same host or private network)    Media storage root (local disk, bac
 ## 3. Configuration
 
 - `appsettings.json` (non-secret defaults) → `appsettings.{Env}.json` → environment variables → secret store. Options classes validated on startup (`ValidateOnStart`) — app refuses to start on invalid config.
-- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root` (the same folder for both apps; a relative path counts from the folder of each app), `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (provider, API key, sender line), `Payments:Provider` (both apps the same: `None`, or `Fake` outside Production), `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only), `Logging:FilePath` (default `logs/orak-.json`). `Sms:Provider` accepts only `Fake` until Q-10 is answered.
+- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root` (the same folder for both apps; a relative path counts from the folder of each app), `Security:IpHashSalt`, `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (`Provider`: `Fake` or `Kavenegar`, which needs `ApiKey`; only the CMS sends, so only its settings file needs the key), `Payments:Provider` (both apps the same: `None`, or `Fake` outside Production), `RateLimits:*`, `Media:MaxUploadMb`, `Features:*` (kill-switches only), `Logging:FilePath` (default `logs/orak-.json`).
 - The CMS app also runs background work (shop payments, every minute), so it must be running without visitors. On IIS: application pool `startMode=AlwaysRunning` and idle time-out 0, site `preloadEnabled=true`. Run one instance only.
 - Secrets never in repo ([SECURITY.md](../02-architecture/SECURITY.md) §8).
 - `TrustedProxies` must list the addresses the reverse proxy connects from. For a proxy on the same host list both `127.0.0.1` and `::1` (`TrustedProxies:0`, `TrustedProxies:1`). If it is empty or wrong, the forwarded headers are ignored: every visitor then appears to be the proxy, so all users share one login rate-limit budget (10 requests a minute in total) and one `IpHash`. Startup validation only checks that the entries are IP addresses, so an empty list is accepted; check it at every deployment. Do not set `ASPNETCORE_FORWARDEDHEADERS_ENABLED`: it adds the framework's own forwarded-headers handling beside this one.
@@ -64,6 +64,7 @@ dotnet Orak.Web.Cms.dll reset-owner-password --mobile 09xxxxxxxxx
 | Worker | Host app | Schedule | Purpose |
 |---|---|---|---|
 | `OutboxDispatcher` | CMS | every 10 s | Send emails and SMS, retries with back-off (max 8 attempts) |
+| `PaymentReconciliation` | CMS | every minute | Ask the gateway about open payments, expire unpaid orders ([SHOP.md](../04-modules/SHOP.md) §4) |
 | `CacheInvalidationPoller` | **Public** | every 2 s | Evict Public caches from `CacheInvalidations` ([ADR-0014](../02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md)); CMS deletes rows older than 24 h daily |
 | `DomainVerificationWorker` | CMS | 5 min | DNS checks/lifecycle ([DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md)) |
 | `SubscriptionStatusWorker` | CMS | daily + startup | Status transitions ([BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md)) |

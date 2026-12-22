@@ -46,6 +46,7 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
         services.AddPlatformModule();
         services.AddMediaModule();
         services.AddContentModule();
+        services.AddFormsModule();
         services.AddShopModule();
         services.AddScoped<IPermissionGuard, PermissionGuard>();
         _services = services.BuildServiceProvider(validateScopes: true);

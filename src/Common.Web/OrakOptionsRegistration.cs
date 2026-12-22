@@ -54,8 +54,9 @@ internal static class OrakOptionsRegistration
         services.AddOptions<SmsOptions>().BindConfiguration(SmsOptions.Section)
             .ValidateDataAnnotations()
             .Validate(
-                o => o.Provider == SmsOptions.FakeProvider,
-                "Sms:Provider must be 'Fake': the Kavenegar adapter does not exist yet (F-FND-10).")
+                o => o.Provider == SmsOptions.FakeProvider
+                    || (o.Provider == SmsOptions.KavenegarProvider && !string.IsNullOrWhiteSpace(o.ApiKey)),
+                "Sms:Provider must be 'Fake', or 'Kavenegar' with Sms:ApiKey.")
             .ValidateOnStart();
 
         services.AddOptions<PaymentOptions>().BindConfiguration(PaymentOptions.Section)

@@ -16,7 +16,7 @@
 | Images | SkiaSharp ([ADR-0016](adr/ADR-0016-image-processing.md)) |
 | HTML sanitization | HtmlSanitizer (Ganss.Xss) |
 | Email | MailKit via `IEmailSender` (SMTP provider TBD) |
-| SMS | `ISmsSender` with one adapter for Kavenegar ([ADR-0017](adr/ADR-0017-windows-iis-host-and-kavenegar.md), not built yet) ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)) |
+| SMS | `ISmsSender` with one adapter for Kavenegar ([ADR-0017](adr/ADR-0017-windows-iis-host-and-kavenegar.md)) ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md)) |
 
 No other framework dependencies without an ADR (no MediatR, AutoMapper, FluentValidation, Hangfire — see [ADR-0012](adr/ADR-0012-plain-application-services.md)).
 
@@ -83,7 +83,7 @@ ModuleRegistration.cs   AddXxxModule(IServiceCollection)
 
 `Orak.Persistence` does not reference modules. Each module's `ModuleRegistration` contributes its configuration assembly; the host passes the list to `AddOrakPersistence(params Assembly[])`, which calls `ApplyConfigurationsFromAssembly` for each. Modules use `OrakDbContext` via `DbSet<T> Set<T>()` (no per-entity `DbSet` properties).
 
-`Common.Web` holds what both hosts must do identically (logging, options validation, health checks, error page, culture, shared strings). It is linked source so that the project set and its reference matrix stay as listed here. The fake SMS sender lives in `Orak.Modules.Forms/Sms`.
+`Common.Web` holds what both hosts must do identically (logging, options validation, health checks, error page, culture, shared strings). It is linked source so that the project set and its reference matrix stay as listed here. Both SMS senders live in `Orak.Modules.Forms/Sms`.
 
 ### 3.1 Allowed project references
 

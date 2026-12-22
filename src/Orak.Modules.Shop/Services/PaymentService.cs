@@ -20,6 +20,7 @@ public sealed class PaymentService(
     IDataProtectionProvider protection,
     ITenantContext tenantContext,
     IAuditService audit,
+    OrderMessages messages,
     TimeProvider clock,
     ILogger<PaymentService> logger)
 {
@@ -113,6 +114,7 @@ public sealed class PaymentService(
         {
             await payments.ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, false), ct);
             audit.Record(new AuditEntry("Order.Paid", nameof(Order), payment.OrderId));
+            await messages.AddPaidAsync(payment.OrderId, ct);
         }
         else
         {
