@@ -45,7 +45,7 @@ Form: business name, slug (live availability + reserved check, preview of `{slug
 Login page has a "فراموشی رمز عبور" link → enter mobile → "اگر این شماره ثبت شده باشد، کد ارسال شد" → enter 6-digit code (2-minute countdown, resend after countdown) → set new password → back to login. Rules: [SECURITY.md](../02-architecture/SECURITY.md) §2.
 
 ### 3.2 First-time owner experience
-Login → forced password change (temporary password, new password, new password again; a logout button; no other navigation) → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags.
+Login → forced password change (temporary password, new password, new password again; a logout button; no other navigation) → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags. Built so far, for the Shop vertical and its owner only: published product, active shipping method, the pages `terms` and `returns`, merchant code, online ordering; the list disappears when all are done. A `PendingSetup` tenant gets a notice that visitors see "coming soon". The start page of the Super Admin only says that a site is managed with the account of its owner, until F-PLT-04 exists.
 
 ### 3.3 Page editing
 Page list (title, status chip `پیش‌نویس/منتشر شده/لغو انتشار`, "unpublished changes" dot, updated at). Editor layout:

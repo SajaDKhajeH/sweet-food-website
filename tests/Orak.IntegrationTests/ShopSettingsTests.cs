@@ -72,6 +72,27 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
     }
 
     [Fact]
+    public async Task Setup_FollowsTheData_AndIsForTheOwner()
+    {
+        Task<Result<ShopSetup>> Read() => Run<ShopSetupReader, Result<ShopSetup>>(s => s.GetAsync(Ct));
+
+        (await Read()).Value.ShouldBe(new ShopSetup(false, false, false, false, false));
+
+        await Save(s => s.MerchantCode = Secret);
+        await AddShipping("Post");
+        await SavePage(null, "terms", PublishStatus.Published);
+        (await Read()).Value.ShouldBe(new ShopSetup(false, true, false, true, false));
+        await SavePage(null, "returns", PublishStatus.Published);
+        await Save(s => s.IsOnlineOrderingEnabled = true);
+        var setup = (await Read()).Value;
+        setup.ShouldBe(new ShopSetup(false, true, true, true, true));
+        setup.IsComplete.ShouldBeFalse();
+
+        database.Host.User.Role = Roles.TenantEditor;
+        (await Read()).IsSuccess.ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task OnlineOrdering_NeedsGatewayShippingAndPages_AndKeepsThem()
     {
         Task<Result<ShopSettingsInput>> Enable() => Save(s => s.IsOnlineOrderingEnabled = true);

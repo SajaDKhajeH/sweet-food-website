@@ -26,10 +26,12 @@ internal static class OnlineOrdering
             return ShopErrors.OrderingNeedsShipping;
         }
 
-        var pages = await db.Set<StorePage>()
-            .CountAsync(p => p.Status == PublishStatus.Published && PageSlugs.Contains(p.Slug), ct);
-        return pages < PageSlugs.Length ? ShopErrors.OrderingNeedsPages : null;
+        return await HasPagesAsync(db, ct) ? null : ShopErrors.OrderingNeedsPages;
     }
+
+    public static async Task<bool> HasPagesAsync(OrakDbContext db, CancellationToken ct) =>
+        await db.Set<StorePage>().CountAsync(p => p.Status == PublishStatus.Published && PageSlugs.Contains(p.Slug), ct)
+            == PageSlugs.Length;
 
     /// <summary>Whether the page is one of those, as it is now.</summary>
     public static bool IsPage(StorePage page) => page.Status == PublishStatus.Published && PageSlugs.Contains(page.Slug);

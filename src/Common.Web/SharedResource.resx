@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="App.Brand.Name" xml:space="preserve"><value>ORAK</value></data>
   <data name="Cms.Home.Title" xml:space="preserve"><value>پنل مدیریت</value></data>
-  <data name="Cms.Home.Intro" xml:space="preserve"><value>زیرساخت سامانه آماده است. امکانات مدیریت به‌زودی در اینجا فعال می‌شوند.</value></data>
+  <data name="Cms.Home.Intro" xml:space="preserve"><value>بخش‌های سایت را از منو انتخاب کنید. در گوشی، دکمه سه‌خط بالای صفحه منو را باز می‌کند.</value></data>
   <data name="Cms.Reconnect.Trying" xml:space="preserve"><value>ارتباط با سرور قطع شد. در حال اتصال دوباره…</value></data>
   <data name="Cms.Reconnect.Failed" xml:space="preserve"><value>اتصال دوباره ناموفق بود. اتصال اینترنت خود را بررسی کنید.</value></data>
   <data name="Cms.Reconnect.Rejected" xml:space="preserve"><value>نشست شما پایان یافته است. صفحه را دوباره بارگذاری کنید.</value></data>
@@ -44,6 +44,16 @@
   <data name="Cms.Login.RememberMe" xml:space="preserve"><value>مرا به خاطر بسپار</value></data>
   <data name="Cms.Login.Submit" xml:space="preserve"><value>ورود</value></data>
   <data name="Cms.Logout.Submit" xml:space="preserve"><value>خروج</value></data>
+  <data name="Cms.Platform.Intro" xml:space="preserve"><value>این حساب مدیر سامانه است و هنوز صفحه‌ای برای مدیریت ندارد. برای کار با یک فروشگاه یا سایت، خارج شوید و با شماره موبایل صاحب آن وارد شوید.</value></data>
+  <data name="Cms.Setup.Title" xml:space="preserve"><value>راه‌اندازی فروشگاه</value></data>
+  <data name="Cms.Setup.Done" xml:space="preserve"><value>انجام شده</value></data>
+  <data name="Cms.Setup.Open" xml:space="preserve"><value>مانده</value></data>
+  <data name="Cms.Setup.Product" xml:space="preserve"><value>انتشار دست‌کم یک محصول</value></data>
+  <data name="Cms.Setup.Shipping" xml:space="preserve"><value>فعال کردن یک روش ارسال</value></data>
+  <data name="Cms.Setup.Pages" xml:space="preserve"><value>انتشار صفحه قوانین (terms) و شرایط بازگشت (returns)</value></data>
+  <data name="Cms.Setup.MerchantCode" xml:space="preserve"><value>وارد کردن کد پذیرنده درگاه پرداخت</value></data>
+  <data name="Cms.Setup.Ordering" xml:space="preserve"><value>روشن کردن سفارش آنلاین</value></data>
+  <data name="Cms.Setup.NotActive" xml:space="preserve"><value>این سایت هنوز فعال نشده است و بازدیدکننده‌ها فقط صفحه «به‌زودی» را می‌بینند. فعال کردن آن کار مدیر سامانه است.</value></data>
   <data name="Cms.Platform.Title" xml:space="preserve"><value>مدیریت سامانه</value></data>
   <data name="Cms.Access.Denied" xml:space="preserve"><value>به این بخش دسترسی ندارید.</value></data>
   <data name="Identity.Password.SameAsTemporary" xml:space="preserve"><value>گذرواژه جدید باید با گذرواژه موقت متفاوت باشد.</value></data>

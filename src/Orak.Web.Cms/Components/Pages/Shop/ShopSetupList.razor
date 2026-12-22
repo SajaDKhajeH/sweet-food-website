@@ -1,0 +1,32 @@
+@inject ShopSetupReader Reader
+@inject IStringLocalizer<SharedResource> L
+
+@if (_setup is { IsComplete: false } setup)
+{
+  <MudText Typo="Typo.h5" Class="mt-6">@L["Cms.Setup.Title"]</MudText>
+  <ol class="item-list">
+    @Step(setup.HasProduct, "/shop/products", L["Cms.Setup.Product"])
+    @Step(setup.HasShipping, "/shop/shipping", L["Cms.Setup.Shipping"])
+    @Step(setup.HasPages, "/shop/pages", L["Cms.Setup.Pages"])
+    @Step(setup.HasMerchantCode, "/shop/settings", L["Cms.Setup.MerchantCode"])
+    @Step(setup.IsOnlineOrderingEnabled, "/shop/settings", L["Cms.Setup.Ordering"])
+  </ol>
+}
+
+@code {
+  private ShopSetup? _setup;
+
+  protected override async Task OnInitializedAsync()
+  {
+    var result = await Reader.GetAsync(CancellationToken.None);
+    _setup = result.IsSuccess ? result.Value : null;
+  }
+
+  private RenderFragment Step(bool isDone, string address, string text) =>
+    @<li class="item-list__item">
+      <a class="item-list__name" href="@address">@text</a>
+      <MudChip T="string" Size="Size.Small" Color="@(isDone ? Color.Success : Color.Default)">
+        @(isDone ? L["Cms.Setup.Done"] : L["Cms.Setup.Open"])
+      </MudChip>
+    </li>;
+}

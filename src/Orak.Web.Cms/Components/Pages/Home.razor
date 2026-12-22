@@ -1,8 +1,21 @@
 @page "/"
+@using Orak.SharedKernel.Tenancy
+@using Orak.Web.Cms.Components.Pages.Shop
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject ITenantContext Tenants
 @inject IStringLocalizer<SharedResource> L
 
 <PageTitle>@L["Cms.Home.Title"]</PageTitle>
 
 <MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.Home.Title"]</MudText>
+@if (Tenants.Tenant is { Status: TenantStatus.PendingSetup })
+{
+  <MudAlert Severity="Severity.Warning" Class="mb-4">@L["Cms.Setup.NotActive"]</MudAlert>
+}
 <MudText>@L["Cms.Home.Intro"]</MudText>
+@if (Tenants.Tenant is { Vertical: Vertical.Shop })
+{
+  <AuthorizeView Policy="@Permissions.PolicyFor(Permission.EditShopSettings)">
+    <ShopSetupList />
+  </AuthorizeView>
+}
