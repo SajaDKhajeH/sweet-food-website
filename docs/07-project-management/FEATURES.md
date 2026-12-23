@@ -193,11 +193,11 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 
 | ID | Feature | Pri | Dep | Acceptance criteria |
 |---|---|---|---|---|
-| F-PWA-01 | Dynamic manifest | MVP | CNT-12, PUB-01 | `/manifest.webmanifest` per tenant host with values per SEO-PWA §2.1; valid JSON; reflects settings changes within 1 h (cache invalidated on change). |
-| F-PWA-02 | App icons from logo | MVP | MED-02, CNT-01 | 192/512/maskable variants generated on logo change; monogram fallback with no logo; served via `/media`. |
+| F-PWA-01 | Dynamic manifest | MVP | CNT-12, PUB-01 | `/manifest.webmanifest` per tenant host with values per SEO-PWA §2.1; valid JSON; reflects settings changes within 1 h (cache invalidated on change); not linked while the tenant is in setup. |
+| F-PWA-02 | App icons from logo | MVP | MED-02, CNT-01 | 192, 512, maskable and Apple (180) icons from a logo that is about square, in its own background colour or white; first letter of the name otherwise; a change of logo, colour or name is seen at once (SEO-PWA §2.1). |
 | F-PWA-03 | Service worker | POST | 01 | `/sw.js` strategies per §2.2; per-tenant cache name/version; bypass rules; Playwright test: visited pages available offline, forms never cached. |
 | F-PWA-04 | Offline page | POST | 03 | `/offline` themed page with business name/phone/address; shown for uncached navigations when offline (Playwright). |
-| F-PWA-05 | Install hint | POST | 03 | Optional dismissible footer hint on `beforeinstallprompt`; remembered dismissal; CSP-safe; Lighthouse installable check passes on pilot tenant. |
+| F-PWA-05 | Install hint | MVP | 01, 02 | Small closable bar on phones: a button where the browser sends `beforeinstallprompt`, the two steps on an iPhone; from the third page on, never on a page of a purchase or in the installed site; remembered dismissal; CSP-safe (SEO-PWA §2.3). Moved before launch by the product owner on 2026-12-23. |
 | F-PWA-06 | Web push notifications | POST (Q-11) | – | Not in MVP; listed for traceability. |
 
 ## F-SUB — Subscriptions

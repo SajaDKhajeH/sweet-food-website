@@ -34,6 +34,8 @@ app.UseOutputCache();
 app.MapStaticAssets().DisableRateLimiting();
 app.MapTenantStylesheet();
 app.MapSiteIcon();
+AppIcon.MapAll(app);
+app.MapWebManifest();
 app.MapSearchEngineFiles();
 app.MapMedia("public");
 app.MapRazorPages();

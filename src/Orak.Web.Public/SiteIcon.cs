@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using Orak.Modules.Content.Services;
+using Orak.Modules.Media.Services;
 using Orak.Web.Common;
 
 namespace Orak.Web.Public;
@@ -13,13 +14,20 @@ internal static class SiteIcon
     private const string Path = "/icon.svg";
 
     /// <summary>The colour of the theme (<c>--color-primary</c>).</summary>
-    private const string DefaultColor = "#1f4e5f";
+    private const string DefaultColor = SiteSettingsService.DefaultPrimaryColor;
+
+    public static string ColorOf(SiteProfile site) => site.PrimaryColor ?? DefaultColor;
+
+    /// <summary>The logo if it can stand for the site in a small square; a long one cannot be read there.</summary>
+    public static MediaImage? LogoOf(SiteProfile site) =>
+        site.Logo is { Width: > 0, Height: > 0 } logo && logo.Width <= logo.Height * 1.5 && logo.Height <= logo.Width * 1.5
+            ? logo
+            : null;
 
     /// <returns>Null for a name without a letter or digit.</returns>
     public static string? AddressFor(SiteProfile site)
     {
-        // A long logo cannot be read in a tab.
-        if (site.Logo is { Width: > 0, Height: > 0 } logo && logo.Width <= logo.Height * 1.5 && logo.Height <= logo.Width * 1.5)
+        if (LogoOf(site) is { } logo)
         {
             return MediaEndpoint.AddressOf(logo.Id, "thumb");
         }
@@ -42,14 +50,15 @@ internal static class SiteIcon
             return Results.Text(
                 $"""
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-                <rect width="64" height="64" rx="14" fill="{site.PrimaryColor ?? DefaultColor}"/>
+                <rect width="64" height="64" rx="14" fill="{ColorOf(site)}"/>
                 <text x="32" y="32" dominant-baseline="central" font-family="Tahoma, sans-serif" font-size="36" font-weight="700" text-anchor="middle" fill="#fff">{WebUtility.HtmlEncode(letter)}</text>
                 </svg>
                 """,
                 "image/svg+xml");
         });
 
-    private static string? Letter(SiteProfile site)
+    /// <summary>The first one of the name.</summary>
+    public static string? Letter(SiteProfile site)
     {
         var elements = StringInfo.GetTextElementEnumerator(site.BusinessName);
         while (elements.MoveNext())
@@ -64,5 +73,5 @@ internal static class SiteIcon
     }
 
     private static string Version(SiteProfile site, string letter) =>
-        $"{(site.PrimaryColor ?? DefaultColor).TrimStart('#')}-{char.ConvertToUtf32(letter, 0):x}";
+        $"{ColorOf(site).TrimStart('#')}-{char.ConvertToUtf32(letter, 0):x}";
 }

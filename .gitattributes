@@ -9,4 +9,5 @@
 *.js        text eol=lf
 *.yml       text eol=lf
 *.woff2     binary
+*.ttf       binary
 *.sh        text eol=lf

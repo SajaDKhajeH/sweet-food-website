@@ -37,10 +37,15 @@ Budgets in the design system; SSR HTML; image `srcset`; cache headers (`ETag`/`L
 
 ## 2. PWA
 
-Goal: public site is **installable** and **degrades gracefully offline**. Push notifications are *not* in MVP (Q-11). **MVP ships §2.1 only** (manifest and icons, F-PWA-01/02); §2.2 service worker, the offline page and §2.3 install hint (F-PWA-03/04/05) were moved post-MVP on 2026-12-14 and stay specified here for when they are built.
+Goal: public site is **installable** and **degrades gracefully offline**. Push notifications are *not* in MVP (Q-11). **Built before launch: §2.1 and §2.3** (F-PWA-01, 02, 05; the product owner moved the install hint forward on 2026-12-23). §2.2 service worker and the offline page (F-PWA-03, 04) come after launch and stay specified here. Installing does not need them: Chrome dropped that condition (tried with Chromium 159), an iPhone never had it.
 
-### 2.1 Manifest — `GET /manifest.webmanifest` (dynamic per tenant host)
-`name` = BusinessName, `short_name` = trimmed (≤ 12), `description`, `lang: "fa"`, `dir: "rtl"`, `start_url: "/?source=pwa"`, `scope: "/"`, `display: "standalone"`, `theme_color` = `--color-primary`, `background_color` = `--color-bg`, `icons`: 192, 512 and maskable 512 PNGs generated from the tenant logo (centered on `--color-primary`/white background if non-square; fallback to generated monogram icon when no logo). Cached 1 h; invalidated on settings/theme change. Icons served via `/media/{id}/icon-192|icon-512|icon-512-maskable` variants created on logo change (`MediaVariant`).
+### 2.1 Manifest and icons
+**`GET /manifest.webmanifest`** (`WebManifest`), per tenant host: `name` = BusinessName, `description` = default SEO description or tagline, `lang: "fa"`, `dir: "rtl"`, `id`, `start_url` and `scope` = `/`, `display: "standalone"`, `theme_color` = `--color-primary`, `background_color` = white, `icons`. No `short_name`: a phone cuts a long name itself, and a name cut by rule would often leave only the word for "shop". Browsers keep it for 1 hour. A site in `PendingSetup` does not link to it. The page also names the title (`apple-mobile-web-app-title`) and the icon (`apple-touch-icon`) for an iPhone.
+
+**`GET /app-icon/{name}`** (`AppIcon`, drawn by `IAppIconPainter` in the Media module): `192.png` and `512.png` with round corners, `512-maskable.png` for Android, `180.png` for an iPhone. Other names are not found.
+- **A logo that is about square** (up to 3:2, the same rule as for the icon of the tab) stands on its own background colour if all four corners have one, and on white otherwise. The empty margins of the file are left out. In the maskable icon it stays inside the circle that every phone keeps.
+- **Without such a logo** it is the first letter of the name in white on `--color-primary`. A long logo cannot be read at that size, so it counts as none. The letters are those of Vazirmatn Bold (OFL), kept in the module, because a server may have no Persian font.
+- They are drawn when asked for and not stored: the letter belongs to no image, and nothing has to be redone for logos that were uploaded before. The page cache keeps them; the address holds the id of the logo, or the colour and the letter, so a change is seen at once.
 
 ### 2.2 Service worker — `GET /sw.js` (per host, `Service-Worker-Allowed: /`)
 Static template with tenant-specific cache version `tenantId+assetsHash` injected server-side (served `Cache-Control: no-cache`).
@@ -52,11 +57,18 @@ Static template with tenant-specific cache version `tenantId+assetsHash` injecte
 - Registration script is inline-free (`/static/pwa.js`, CSP-safe); registers only on HTTPS.
 
 ### 2.3 Install UX
-Public site: no intrusive banner in MVP; browsers' native install prompt works. Optional small "افزودن به صفحه اصلی" hint in footer (JS, shown only on `beforeinstallprompt`, dismissible, remembered in `localStorage`) — F-PWA-05. CMS itself is **not** a PWA in MVP.
+A small bar at the bottom of a phone (`_InstallHint`, `js/install.js`, F-PWA-05), hidden in the HTML and shown by the script:
+- **When:** on the home page, the lists and the pages of text, from the third such page on. Never on a product, in the cart, the checkout or an order: that place belongs to the button of the purchase. Not on a wide screen, where browsers offer it themselves, and not in the installed site.
+- **Android** (and every browser that sends `beforeinstallprompt`): one sentence and the button «نصب», which opens the question of the browser. On every page of the shop the script keeps the browser from showing its own bar.
+- **iPhone:** there is no button to offer, so the bar tells the two steps: Share, then "Add to Home Screen". Not in the browser inside another app, which cannot do it.
+- **Closed or answered once, it does not come back.** `localStorage` remembers that and the number of pages; without storage nothing is shown.
+
+The CMS itself is **not** a PWA.
 
 ### 2.4 Constraints
 - SW scope per host; each custom domain/subdomain is its own origin → independent installs.
 - Changing primary domain means a new origin; existing installs on the old host keep working through redirect behaviour until reinstalled (documented to owners).
+- An installed site has no address bar and no reload button, and a payment leaves it for the pages of the bank and comes back. That has to be tried on real phones (RQ-32).
 - Cached pages can be stale up to the network-first fallback; acceptable.
 - Lighthouse PWA/installability checks are part of acceptance ([MVP-SCOPE.md](../01-product/MVP-SCOPE.md) §5).
 

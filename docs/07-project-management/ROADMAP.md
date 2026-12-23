@@ -28,7 +28,7 @@ On 2026-12-22 the code for all items of the list is written; the adapter for Zar
 - F-FRM-06: the `OutboxMessage` table and its worker, for SMS; no form submissions. The signed form token of F-FRM-02 is built with F-SHP-06.
 - F-OPS-01: build artifact, migration bundle and a documented manual deployment. F-OPS-03: uptime probe, error and backup alerts. F-OPS-05: the SECURITY §11 items that apply to the pilot.
 
-**Deferred until after the pilot:** the block editor and pages (F-CNT-02 to 05, 07 to 12), rendering of block pages (F-PUB-02), storage quota (F-MED-07), forms and inbox, subscriptions, self-service domains, PWA, and the whole Bakery vertical.
+**Deferred until after the pilot:** the block editor and pages (F-CNT-02 to 05, 07 to 12), rendering of block pages (F-PUB-02), storage quota (F-MED-07), forms and inbox, subscriptions, self-service domains, the offline part of the PWA (F-PWA-03, 04), and the whole Bakery vertical.
 
 ### Checkpoints
 
@@ -57,11 +57,11 @@ Domain · e-Namad · gateway contract · Kavenegar account and message templates
 | **7** | Bakery vertical | F-BAK-01 → 11 · F-PUB-03 · F-SEO-03, 04 | Bakery pilot site complete on staging: catalog, branches, cake/order requests, SEO |
 | **8** | *(intentionally empty: Cooking Teacher moved to Phase 13, R1.1; numbers kept stable for cross-references)* | – | – |
 | **9** | Domains | F-DOM-03, 04, 06 (F-DOM-05 when unblocked) | Custom domain verified, primary redirect, takeover tests green; TLS automated or manual runbook proven |
-| **10** | PWA | F-PWA-01, 02 | Valid manifest and icons on pilot tenants (service worker/offline/install hint are post-MVP) |
+| **10** | PWA | F-PWA-01, 02, 05 | Valid manifest, icons and install hint on pilot tenants (service worker and offline page are post-MVP) |
 | **11** | Subscription enforcement & hardening | F-SUB-04, F-MED-07, F-OPS-01, 02, 03, 05 | Limits enforced, backups/monitoring live, security checklist done (load tests F-OPS-04 post-MVP) |
 | **12** | Bakery pilot & launch | F-OPS-06 | MVP exit criteria in MVP-SCOPE §5 met |
 | **13** | Cooking Teacher vertical (R1.1) | F-CKT-01 → 10 | Cooking pilot tenant live on production for 2 weeks; follows [ADDING-A-VERTICAL.md](../04-modules/ADDING-A-VERTICAL.md) as its first real test |
-| **Post-MVP** | — | F-PLT-06, F-CNT-13, F-CNT-16, F-PWA-03, 04, 05, F-OPS-04, F-DOM-07, F-DOM-08, F-PWA-06, F-SUB-06, F-OPS-07, items in MVP-SCOPE §3–4 | Re-plan after pilot |
+| **Post-MVP** | — | F-PLT-06, F-CNT-13, F-CNT-16, F-PWA-03, 04, F-OPS-04, F-DOM-07, F-DOM-08, F-PWA-06, F-SUB-06, F-OPS-07, items in MVP-SCOPE §3–4 | Re-plan after pilot |
 
 > F-OPS-01 (CI/CD) should be started with Phase 0 for PR gates and completed (deploy stages) in Phase 11; F-OPS-02/03 may begin as soon as a staging environment exists (earliest after Phase 2). Practical rule: **set up staging by the end of Phase 2.**
 
@@ -98,7 +98,7 @@ Phase 1, as of 2026-12-14:
 | F-PUB-01 Public app shell & theme layout | Implemented (Shop pilot slice) | `orak-base` only. No menus. The CMS security headers are not built |
 | F-DOM-02 Platform subdomain handling | Implemented | — |
 | F-MED-01 `IFileStorage` & local disk | Implemented | Checked on Linux only |
-| F-MED-02 Upload pipeline & variants | Implemented | Variants are made during the upload, not by a worker (ADR-0016). `og` and icon variants come with F-SEO-01 and F-PWA-02. Checked on Linux only |
+| F-MED-02 Upload pipeline & variants | Implemented | Variants are made during the upload, not by a worker (ADR-0016). The `og` variant comes with F-SEO-01; the icons of F-PWA-02 are drawn on demand. Checked on Linux only |
 | F-MED-03 Media library UI | Implemented | No sorting and no selection of several images to delete. Checked in headless Chromium only |
 | F-MED-04 Media picker component | Implemented | Used by the logo, the hero, categories, colours, product images and the rich text editor |
 | F-MED-06 Usage tracking & delete rules | Implemented | For what exists so far: settings, shop settings, categories, products and store pages. A deleted image cannot be restored in the CMS, although its files stay for 30 days |
@@ -113,6 +113,7 @@ Phase 1, as of 2026-12-14:
 | F-SHP-16 Buying without mistakes | Implemented | What needs JavaScript (− and +, the bar on a phone, the live total, copying) has no automated test, because there are no browser tests yet: checked by script in headless Chromium at 360, 820 and 1366 px, and the whole way without JavaScript at 360 px. Not tried on a real phone |
 | F-SHP-17 Look of the shop | Implemented | The gallery script has no automated test: checked in headless Chromium at 360, 390, 820 and 1366 px, with a throttled network too. Not tried on a real phone. The rich text editor has no tables, so a table pasted into a guide loses its columns |
 | F-SHP-18 Finding a fabric | Implemented | The families of colours were tried with the 32 colours of the demo shop and some more. No tolerance for typing mistakes |
+| F-PWA-01, 02, 05 Installing the site on a phone | Implemented | The bar and the condition of the browser were tried in Chromium 159 at the size of phones, not on a real phone; neither was a payment inside the installed site (RQ-32). No service worker, so without a connection the browser shows its own error |
 | F-PUB-04 Output caching & invalidation | Implemented (for the pages that exist) | Built before F-PUB-02, on which it depends in FEATURES.md: block pages, preview and themes join with their features. In the memory of one public process. Searches are not kept. Not measured under load (F-OPS-04) |
 | F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The legal texts are the owner's to write (Q-08, Q-26) |
 | F-SHP-04 Cart | Implemented | — |
@@ -137,7 +138,7 @@ Phase 1, as of 2026-12-14:
 | F-OPS-02 Backups & restore rehearsal | Script ready, not running | `deploy/windows/backup.ps1` was tested with PowerShell on Linux and SQL Server 2022, not on the Windows host. To do there: the scheduled task and one restore rehearsal. The product owner downloads the backups every night; a second place on another machine comes later |
 | F-OPS-03 Monitoring, alerts, runbooks | Script ready, not running (Shop pilot slice) | `deploy/windows/watch.ps1` was tested with PowerShell on Linux, not on the Windows host. To do there: the scheduled task and a try with Telegram. No probe from another network yet |
 | F-OPS-05 Security verification | Partly (Shop pilot slice) | CMS security headers built; no package with a known vulnerability on 2026-12-22. Left of SECURITY §11: scan of the live hosts, limits under load, restore rehearsal, secrets of production, one real payment and refund |
-| F-CNT-01 Site settings | Implemented (Shop pilot slice) | No favicon (F-PWA-02) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. |
+| F-CNT-01 Site settings | Implemented (Shop pilot slice) | No favicon of its own (F-PWA-02 draws the icons from the logo) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: `TenantManagement` adds it for the CMS. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
 | F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
 | F-PLT-02 Super Admin shell | Implemented | The menu has no entries for features that do not exist yet. Checked in headless Chromium only |

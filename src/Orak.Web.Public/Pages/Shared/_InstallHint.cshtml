@@ -1,0 +1,14 @@
+@* Shown by install.js on a phone that can do it. Not on a page of a purchase, whose button has that place. *@
+@inject CurrentSite Sites
+@{
+  var name = (await Sites.GetAsync(Context.RequestAborted)).BusinessName;
+}
+<aside class="install" data-install aria-label="@L["Public.Install.Label"]" hidden>
+  <div class="install__text">
+    <p class="install__title">@L["Public.Install.Title", name]</p>
+    <p data-install-on="android" hidden>@L["Public.Install.Reason"]</p>
+    <p data-install-on="iphone" hidden>@L["Public.Install.Share"] <span class="install__share"><partial name="_Icon" model="Icon.AppleShare" /><bdi class="visually-hidden">Share</bdi></span> @L["Public.Install.ThenAdd"] <bdi>Add to Home Screen</bdi> @L["Public.Install.Choose"]</p>
+  </div>
+  <button class="button" type="button" data-install-now data-install-on="android" hidden>@L["Public.Install.Submit"]</button>
+  <button class="install__close" type="button" data-install-close aria-label="@L["Public.Install.Close"]"><partial name="_Icon" model="Icon.Remove" /></button>
+</aside>

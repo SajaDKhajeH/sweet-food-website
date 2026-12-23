@@ -34,6 +34,12 @@
   {
     <link rel="icon" href="@icon">
   }
+  @if (isReady)
+  {
+    <link rel="manifest" href="@WebManifest.Path">
+    <link rel="apple-touch-icon" href="@AppIcon.Apple.AddressFor(site)">
+    <meta name="apple-mobile-web-app-title" content="@siteName">
+  }
   @if (tenantStylesheet is not null)
   {
     <link rel="stylesheet" href="@tenantStylesheet">
@@ -157,5 +163,9 @@
       <p class="site-footer__powered">@L["Public.Layout.PoweredBy"]</p>
     </div>
   </footer>
+  @if (isShop)
+  {
+    <script src="~/js/install.js" asp-append-version="true" defer></script>
+  }
 </body>
 </html>

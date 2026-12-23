@@ -681,7 +681,8 @@ main {
   margin: 0;
 }
 
-.buy-bar {
+.buy-bar,
+.install {
   display: none;
 }
 
@@ -1475,13 +1476,65 @@ main {
     flex: 1 0 auto;
   }
 
+  .install:not([hidden]) {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+    padding-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
+    border-block-start: 1px solid var(--color-line);
+    background: var(--color-surface);
+    font-size: var(--font-size-s);
+  }
+
+  .install__text {
+    flex: 1;
+  }
+
+  .install p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .install .install__title {
+    color: var(--color-text);
+    font-size: var(--font-size-m);
+    font-weight: 700;
+  }
+
+  .install__share {
+    color: var(--color-text);
+  }
+
+  .install__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    margin-inline-end: calc(-1 * var(--space-3));
+    border: 0;
+    color: var(--color-text);
+    background: none;
+    cursor: pointer;
+  }
+
   /* Nothing stays under the bar, neither the end of the page nor what the keyboard goes to. */
-  html:has(.buy-bar:not([hidden])) {
+  html:has(:is(.buy-bar, .install):not([hidden])) {
     scroll-padding-block-end: 6rem;
   }
 
-  body:has(.buy-bar:not([hidden])) {
+  body:has(:is(.buy-bar, .install):not([hidden])) {
     padding-block-end: calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  /* The way of an iPhone is told in more lines. */
+  body:has([data-install-on="iphone"]:not([hidden])) {
+    padding-block-end: calc(8rem + env(safe-area-inset-bottom));
   }
 }
 

@@ -79,7 +79,7 @@
   <data name="Cms.Image.Preview" xml:space="preserve"><value>عکس انتخاب‌شده</value></data>
   <data name="Cms.Image.Choose" xml:space="preserve"><value>بارگذاری عکس</value></data>
   <data name="Cms.Image.Remove" xml:space="preserve"><value>حذف عکس</value></data>
-  <data name="Cms.Settings.LogoHelp" xml:space="preserve"><value>عکس JPEG، PNG یا WebP. بعد از انتخاب، دکمه ذخیره را بزنید تا در سایت دیده شود. بدون لوگو، نام کسب‌وکار در بالای سایت می‌آید.</value></data>
+  <data name="Cms.Settings.LogoHelp" xml:space="preserve"><value>عکس JPEG، PNG یا WebP. بعد از انتخاب، دکمه ذخیره را بزنید تا در سایت دیده شود. بدون لوگو، نام کسب‌وکار در بالای سایت می‌آید. لوگوی مربعی، آیکون سایت روی گوشی مشتری هم می‌شود؛ وگرنه حرف اول نام می‌آید.</value></data>
   <data name="Cms.RichText.Toolbar" xml:space="preserve"><value>ابزار قالب‌بندی متن</value></data>
   <data name="Cms.RichText.Heading" xml:space="preserve"><value>تیتر</value></data>
   <data name="Cms.RichText.Subheading" xml:space="preserve"><value>تیتر کوچک</value></data>
@@ -715,6 +715,14 @@
   <data name="Media.Asset.NotFound" xml:space="preserve"><value>این عکس پیدا نشد. شاید همکارتان آن را حذف کرده است.</value></data>
   <data name="Media.Asset.InUse" xml:space="preserve"><value>این عکس استفاده شده است و حذف نمی‌شود. اول آن را از جایی که استفاده شده بردارید.</value></data>
   <data name="Media.Asset.AltTextTooLong" xml:space="preserve"><value>توضیح عکس بلند است. آن را کوتاه‌تر کنید.</value></data>
+  <data name="Public.Install.Label" xml:space="preserve"><value>نصب سایت روی گوشی</value></data>
+  <data name="Public.Install.Title" xml:space="preserve"><value>{0} روی گوشی شما</value></data>
+  <data name="Public.Install.Reason" xml:space="preserve"><value>دفعه بعد با یک لمس باز می‌شود.</value></data>
+  <data name="Public.Install.Submit" xml:space="preserve"><value>نصب</value></data>
+  <data name="Public.Install.Close" xml:space="preserve"><value>بستن</value></data>
+  <data name="Public.Install.Share" xml:space="preserve"><value>در مرورگر</value></data>
+  <data name="Public.Install.ThenAdd" xml:space="preserve"><value>را بزنید (اگر نبود، اول منوی سه‌نقطه) و</value></data>
+  <data name="Public.Install.Choose" xml:space="preserve"><value>را انتخاب کنید.</value></data>
   <data name="Public.Layout.Menu" xml:space="preserve"><value>منو</value></data>
   <data name="Public.Shop.All" xml:space="preserve"><value>همه محصولات</value></data>
   <data name="Public.Card.Colors" xml:space="preserve"><value>{0} رنگ</value></data>

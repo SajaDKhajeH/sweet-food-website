@@ -28,6 +28,7 @@
 </nav>
 <h1>@name</h1>
 <partial name="_ProductList" model="Model.List" />
+<partial name="_InstallHint" />
 @if (isFirstPage && category.DescriptionHtml is not null)
 {
   <div class="rich-text">@SafeHtml.From(category.DescriptionHtml)</div>

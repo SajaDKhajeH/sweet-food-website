@@ -78,6 +78,7 @@ public sealed partial class ShopSiteTests
     [InlineData("move category", "/shop")]
     [InlineData("hero", "/")]
     [InlineData("site", "/p/about")]
+    [InlineData("site", "/manifest.webmanifest")]
     [InlineData("page", "/p/about")]
     [InlineData("delete page", "/shop")]
     [InlineData("alt text", "/shop/p/velvet")]
@@ -194,7 +195,7 @@ public sealed partial class ShopSiteTests
         site.CachedApp.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
             .Where(e => e.Metadata.GetMetadata<IOutputCachePolicy>() is not null || e.Metadata.GetMetadata<OutputCacheAttribute>() is not null)
             .Select(e => "/" + e.RoutePattern.RawText!.Trim('/')).Distinct()
-            .ShouldBe(["/", "/Index", "/shop", "/shop/c/{slug}", "/shop/p/{slug}", "/p/{slug}", "/sitemap.xml"], ignoreOrder: true);
+            .ShouldBe(["/", "/Index", "/shop", "/shop/c/{slug}", "/shop/p/{slug}", "/p/{slug}", "/sitemap.xml", "/manifest.webmanifest", "/app-icon/{name}"], ignoreOrder: true);
 
         (_address, _tenant) = await AddTenant(Vertical.Shop, TenantStatus.PendingSetup);
         Tag(await _client.GetAsync(_address + "/shop", Ct)).ShouldBeNull();

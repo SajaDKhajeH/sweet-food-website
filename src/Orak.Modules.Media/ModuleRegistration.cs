@@ -19,6 +19,7 @@ public static class MediaModuleRegistration
         services.AddScoped<IMediaService, MediaService>();
         services.AddScoped<IMediaReader, MediaReader>();
         services.AddScoped<IMediaLibrary, MediaLibrary>();
+        services.AddScoped<IAppIconPainter, AppIconPainter>();
         services.AddScoped<IMediaUsageWriter, MediaUsageWriter>();
         services.AddSingleton<MediaCleanup>();
         return services;

@@ -5,6 +5,9 @@
     <InternalsVisibleTo Include="Orak.ComponentTests" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Imaging/Fonts/Vazirmatn-Bold-letters.ttf" LogicalName="Orak.Modules.Media.Letters.ttf" />
+  </ItemGroup>
+  <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>

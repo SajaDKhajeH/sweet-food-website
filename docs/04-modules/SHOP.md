@@ -63,9 +63,9 @@ As built (F-SHP-17), the look of the shop (tokens and components in [DESIGN-SYST
 - **Product card.** Five colours at most, those with a colour code first in the order of the staff, and the number of the rest; read in the query of the products. A sold-out product stays in the lists with a label on its picture.
 - **Product page.** Picture, name, price, colour, quantity, button, shipping and returns in one line, short text, facts, questions, description, related products. Each picture is a link to its largest size; `js/gallery.js` opens it in place, first whole and then in its real size, and the small pictures move the large one. Without the script the links do both.
 - **Images.** A phone gets the `md` size of a wide picture and `thumb` for a card (`ImagePlace`), because a browser goes by the pixels of the screen and would take one size more.
-- **Tab.** `/icon.svg` draws the first letter of the name in the colour of the site; a logo that is about square takes its place.
+- **Tab.** `/icon.svg` draws the first letter of the name in the colour of the site; a logo that is about square takes its place. The icons of the installed site follow the same rule ([SEO-PWA.md](SEO-PWA.md) §2.1).
 
-All pages work without JavaScript; the scripts (`js/quantity.js`, `js/gallery.js`, `js/checkout.js`, `js/copy.js`) only add to them. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
+All pages work without JavaScript; the scripts (`js/quantity.js`, `js/gallery.js`, `js/checkout.js`, `js/copy.js`, `js/install.js`) only add to them. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
 
 As built (F-PUB-04): the home page, `/shop`, categories, products, `/p/{slug}` and the sitemap come from the page cache ([ARCHITECTURE.md](../02-architecture/ARCHITECTURE.md) §5).
 - A change in the panel shows within about 2 seconds, 5 at most. An order or a payment on the site itself shows at once.

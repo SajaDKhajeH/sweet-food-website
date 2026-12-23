@@ -23,7 +23,7 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 | Cooking Teacher (**R1.1**, right after launch) | Instructor profile, specialties, experience, course categories, courses, curriculum, registration form, blocks |
 | Domains | Platform subdomain, custom domain add/verify (DNS TXT), primary domain & redirects, TLS (automated if feasible, else operator-assisted) |
 | SEO | Per-page and per-entity meta, Open Graph, canonical, `sitemap.xml`, `robots.txt`, JSON-LD (LocalBusiness/Bakery, Product-lite, Course, Person), clean Unicode URLs |
-| PWA | Per-tenant dynamic manifest and icons from logo, so the site can be added to the home screen (service worker, offline page and install hint are post-MVP, decided 2026-12-14) |
+| PWA | Per-tenant dynamic manifest and icons from logo, so the site can be added to the home screen and a small install hint on phones (service worker and offline page are post-MVP, decided 2026-12-14; the hint was moved back in on 2026-12-23) |
 | Subscriptions | Plans with limit dimensions, subscription status, manual payment records, limit enforcement, expiry behaviour (A-16) |
 | Ops | Health checks, structured logs, backups, deployment pipeline, monitoring/alerts |
 | Language | Persian only (A-01) |
@@ -46,7 +46,7 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 - Horizontal scaling, CDN, multi-region.
 - Super Admin "support access" into a tenant CMS (F-PLT-06), tenant-facing activity log, page version history UI (F-CNT-13), domain re-verification/takeover hold (F-DOM-07), cross-tenant domain overview (F-DOM-08), OpenTelemetry metrics pipeline.
 - Page scheduling (publish at future time).
-- Deferred on 2026-12-14 to reach launch sooner: service worker, offline page and install hint (F-PWA-03/04/05), manual redirect management UI (F-CNT-16; automatic slug-change redirects stay in MVP), scripted load and performance tests (F-OPS-04; Lighthouse budgets are still checked manually per §5).
+- Deferred on 2026-12-14 to reach launch sooner: service worker and offline page (F-PWA-03/04), manual redirect management UI (F-CNT-16; automatic slug-change redirects stay in MVP), scripted load and performance tests (F-OPS-04; Lighthouse budgets are still checked manually per §5).
 - Visual drag-and-drop on a live canvas (the editor is a structured list-based block editor with live preview — see [CMS-UX.md](../03-design/CMS-UX.md)).
 
 ## 4. Post-MVP candidates (not committed)

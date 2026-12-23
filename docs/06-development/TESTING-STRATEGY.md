@@ -36,7 +36,7 @@ Each submission type: schema validation, honeypot/timing/Origin/rate-limit rejec
 Fake `IDnsLookup`: verification success/mismatch/timeouts; lifecycle transitions; primary redirect rules; unverified host never resolves; takeover scenario (tenant B cannot add A's host); resolver cache TTL and invalidation.
 
 ### 2.7 SEO/PWA
-Sitemap contents per vertical; robots variants; canonical on primary host; JSON-LD validity (parsed + required fields); manifest per tenant (colors/icons from settings); SW script served with correct headers; offline route works (Playwright, network off).
+Sitemap contents per vertical; robots variants; canonical on primary host; JSON-LD validity (parsed + required fields); manifest per tenant (colors/icons from settings); app icons (shape, letter, logo); SW script served with correct headers; offline route works (Playwright, network off).
 
 ### 2.8 Localization/RTL
 Unit tests for digit/Arabic-letter normalization and Jalali conversion (incl. leap years, month boundaries, Persian week); Playwright RTL screenshot checks of key pages; resx completeness test (no missing keys, no unused keys).
