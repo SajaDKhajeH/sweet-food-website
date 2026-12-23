@@ -16,6 +16,10 @@
 {
   <p class="notice" role="alert">@L["Public.Checkout.HasErrors"]</p>
 }
+@if (Model.Id is not null)
+{
+  <p>@L["Public.Account.EditHelp"]</p>
+}
 <form class="address-form" method="post" action="@(Model.Id is { } id ? AccountAddress.Edit(id) : AccountAddress.NewAddress)" asp-antiforgery="false" novalidate>
   @foreach (var field in fields)
   {

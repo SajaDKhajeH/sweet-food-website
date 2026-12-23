@@ -27,7 +27,9 @@ public sealed class AddressModel(CurrentBuyer currentBuyer, BuyerAddressService 
     {
         if (Id is not { } id)
         {
+            // As a rule the buyer has one more address, not another name.
             Input.Mobile = Buyer.Mobile;
+            Input.FullName = (await addresses.ListAsync(Buyer, ct)).FirstOrDefault(a => a.Mobile == Buyer.Mobile)?.FullName;
             return Page();
         }
 
@@ -45,7 +47,7 @@ public sealed class AddressModel(CurrentBuyer currentBuyer, BuyerAddressService 
         var outcome = await addresses.SaveAsync(Buyer, Id, Input, ct);
         if (outcome.IsSaved)
         {
-            return Redirect(AccountAddress.Addresses);
+            return Redirect(AccountAddress.AddressesAfter(AddressNotice.Saved));
         }
 
         Refusal = outcome.Refusal;

@@ -1,16 +1,29 @@
 @page "/order/{accessToken}"
 @model OrderModel
+@inject CurrentSite Sites
 @inject Orak.SharedKernel.Time.IDateFormatter Dates
 @{
-  var order = Model.Order;
+  var order = Model.Order.Details;
+  var state = Model.Order.State;
+  var times = Model.Order.Times;
   new SeoModel(L["Public.Order.Title", order.ReferenceCode], NoIndex: true).AddTo(ViewData);
 
   // The way of an order that nothing stops.
   OrderStatus[] steps = [OrderStatus.PendingPayment, OrderStatus.Paid, OrderStatus.Preparing, OrderStatus.Shipped, OrderStatus.Delivered];
-  var step = Array.IndexOf(steps, order.Status);
+  var step = state.IsSent ? Array.IndexOf(steps, order.Status) : -1;
+  DateTimeOffset? TimeOf(int i) => i == 0 ? order.PlacedAt : i <= step && times.TryGetValue(steps[i], out var at) ? at : null;
+
+  var contact = ContactWays.Of(await Sites.GetAsync(HttpContext.RequestAborted));
+  var help = order.Status switch
+  {
+    OrderStatus.PendingPayment or OrderStatus.Paid or OrderStatus.Preparing => L["Public.Order.HelpBeforeShipping"],
+    OrderStatus.Shipped => L["Public.Order.HelpShipped"],
+    OrderStatus.Cancelled => L["Public.Order.HelpCancelled"],
+    _ => L["Public.Order.HelpAny"],
+  };
 }
 
-@if (Model.IsSignedIn)
+@if (Model.Order.IsOfSignedInBuyer)
 {
   <nav class="breadcrumb"><ol><li><a href="@AccountAddress.Orders">@L["Public.Account.Orders"]</a></li></ol></nav>
 }
@@ -20,7 +33,6 @@
 {
   <div class="notice notice--good" role="status">
     <p><strong>@L["Public.Order.PaidTitle"] <bdi dir="ltr">@order.ReferenceCode</bdi></strong></p>
-    <p>@L["Public.Order.PaidNext"]</p>
     @if (Model.HasMessage || !Model.IsInAccount)
     {
       <p>@(Model.HasMessage ? L["Public.Order.KeepAddressOrMessage"] : L["Public.Order.KeepAddress"])</p>
@@ -30,18 +42,6 @@
       <p>@L["Public.Order.InAccount"] <a href="@AccountAddress.Orders">@L["Public.Account.Orders"]</a></p>
     }
   </div>
-}
-@if (order.IsRefundDue)
-{
-  <p class="notice" role="status">@L["Public.Order.RefundDue"]</p>
-}
-else if (order.IsRefunded)
-{
-  <p class="notice" role="status">@L["Public.Order.Refunded"]</p>
-}
-@if (order.ReturnedToman > 0)
-{
-  <p class="notice" role="status">@(order.IsReturnRefunded ? L["Public.Order.ReturnRefunded", PersianNumber.Format(order.ReturnedToman)] : L["Public.Order.ReturnDue", PersianNumber.Format(order.ReturnedToman)])</p>
 }
 @switch (Model.Notice)
 {
@@ -55,73 +55,123 @@ else if (order.IsRefunded)
     <p class="notice" role="status">@L["Public.Order.Unavailable"]</p>
     break;
 }
-@if (order.Status == OrderStatus.Expired)
+<div class="order-state">
+  <partial name="_OrderStatus" model="order.Status" />
+  @* Nobody should pay twice while the first payment is not clear. *@
+  @if (Model.Notice != PaymentNotice.Waiting)
+  {
+    <p>@OrderStateText.For(L, Dates, state)</p>
+  }
+  @if (order.CanBePaid && Model.Notice != PaymentNotice.Waiting)
+  {
+    <form method="post" action="@ShopAddress.Pay(Model.AccessToken)" asp-antiforgery="false">
+      <button class="button button--main">@L["Public.Order.PayAmount", PersianNumber.Format(order.TotalToman)]</button>
+    </form>
+  }
+  @if (order.TrackingCode is not null)
+  {
+    <partial name="_Tracking" model="order.TrackingCode" />
+  }
+  @if (step < 0)
+  {
+    <p class="order-state__placed">@L["Public.Order.PlacedAt"]: @Dates.FormatDateTime(order.PlacedAt)</p>
+  }
+</div>
+@if (state.RefundDueToman > 0)
 {
-  <p class="notice">@L["Public.Order.ExpiredHelp"]</p>
+  <p class="notice" role="status">@L["Public.Order.RefundDue", PersianNumber.Format(state.RefundDueToman)]</p>
+}
+@if (state.RefundedToman > 0)
+{
+  <p class="notice notice--good" role="status">@L["Public.Order.Refunded", PersianNumber.Format(state.RefundedToman)]</p>
 }
 @if (step >= 0)
 {
   <ol class="steps" aria-label="@L["Public.Order.Steps"]">
     @for (var i = 0; i < steps.Length; i++)
     {
-      <li class="@(i < step ? "steps__done" : null)" aria-current="@(i == step ? "step" : null)">@(i == 0 && step > 0 ? L["Public.Order.Placed"] : OrderStatusNames.For(L, steps[i]))</li>
+      <li class="@(i < step ? "steps__done" : null)" aria-current="@(i == step ? "step" : null)">
+        <span>@(i == 0 && step > 0 ? L["Public.Order.Placed"] : OrderStatusNames.For(L, steps[i]))</span>
+        @if (TimeOf(i) is { } at)
+        {
+          <span class="steps__time">@Dates.FormatDate(at)</span>
+        }
+      </li>
     }
   </ol>
 }
-@* Shown by the script, which it needs. *@
-<p class="copy" data-copy hidden>
-  <button class="button button--quiet" type="button">@L["Public.Order.CopyAddress"]</button>
-  <span role="status" data-copied="@L["Public.Order.Copied"]"></span>
-</p>
-<script src="~/js/copy.js" asp-append-version="true" defer></script>
-<dl class="facts">
-  <div><dt>@L["Public.Order.Status"]</dt><dd><strong>@OrderStatusNames.For(L, order.Status)</strong></dd></div>
-  <div><dt>@L["Public.Order.PlacedAt"]</dt><dd>@Dates.FormatDateTime(order.PlacedAt)</dd></div>
-  @if (order.Status == OrderStatus.PendingPayment)
-  {
-    <div><dt>@L["Public.Order.ReservedUntil"]</dt><dd>@Dates.FormatDateTime(order.ReservedUntil)</dd></div>
-  }
-  @if (order.TrackingCode is not null)
-  {
-    <div><dt>@L["Public.Order.TrackingCode"]</dt><dd><bdi dir="ltr">@order.TrackingCode</bdi></dd></div>
-  }
-</dl>
-@* Nobody should pay twice while the first payment is not clear. *@
-@if (order.CanBePaid && Model.Notice != PaymentNotice.Waiting)
+@if (!Model.Order.IsOfSignedInBuyer)
 {
-  <form method="post" action="@ShopAddress.Pay(Model.AccessToken)" asp-antiforgery="false">
-    <button class="button">@L["Public.Order.Pay"]</button>
-  </form>
+  <partial name="_CopyOrderLink" />
 }
 
-<section>
-  <h2>@L["Public.Checkout.Summary"]</h2>
-  <ul class="order-lines">
-    @foreach (var line in order.Lines)
-    {
-      <li>
-        <span>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName) <span class="order-lines__quantity">@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</span></span>
-        <span>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</span>
-      </li>
-    }
-    @if (order.ShippingMethodName.Length > 0)
-    {
-      <li>
-        <span>@FaDigits.ToPersian(order.ShippingMethodName)</span>
-        <span>@ShippingPriceNames.For(L, order.ShippingPriceToman, order.IsShippingPaidToCarrier)</span>
-      </li>
-    }
-    <li><strong>@L["Public.Checkout.Total"]</strong> <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong></li>
-  </ul>
-</section>
-
-<section>
-  <h2>@L["Public.Checkout.Recipient"]</h2>
-  <p>@FaDigits.ToPersian(order.FullName) <bdi dir="ltr">@FaDigits.ToPersian(order.MaskedMobile)</bdi></p>
-  <p>@L["Public.Order.Address", FaDigits.ToPersian(order.Province), FaDigits.ToPersian(order.City), FaDigits.ToPersian(order.Address)]</p>
-  <p>@L["Public.Checkout.PostalCode"]: @FaDigits.ToPersian(order.PostalCode)</p>
-  @if (order.BuyerNote is not null)
+<div class="order-parts">
+  <section>
+    <h2>@L["Public.Checkout.Summary"]</h2>
+    <ul class="order-lines">
+      @foreach (var line in order.Lines)
+      {
+        var product = Model.Order.Products.GetValueOrDefault(line.VariantId);
+        <li class="order-line">
+          @if (product?.Image is { } image)
+          {
+            <partial name="_OrderThumb" model="image" />
+          }
+          <span class="order-line__name">
+            @if (product?.Slug is { } slug)
+            {
+              <a href="@ShopAddress.Color(slug, line.VariantId)">@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName)</a>
+            }
+            else
+            {
+              <span>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName)</span>
+            }
+            <span class="order-lines__quantity">@L["Public.Order.LineQuantity", PersianNumber.Format(line.Quantity), SaleUnitNames.For(L, line.SaleUnit), PersianNumber.Format(line.PriceToman)]</span>
+          </span>
+          <span>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</span>
+        </li>
+      }
+      @if (order.ShippingMethodName.Length > 0)
+      {
+        <li>
+          <span>@FaDigits.ToPersian(order.ShippingMethodName)</span>
+          <span>@ShippingPriceNames.For(L, order.ShippingPriceToman, order.IsShippingPaidToCarrier)</span>
+        </li>
+      }
+      <li><strong>@L["Public.Checkout.Total"]</strong> <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong></li>
+    </ul>
+  </section>
+  @if (state.IsSent)
   {
-    <p>@L["Public.Checkout.Note"]: @FaDigits.ToPersian(order.BuyerNote)</p>
+    <section>
+      <h2>@L["Public.Checkout.Recipient"]</h2>
+      <p>@FaDigits.ToPersian(order.FullName) <bdi dir="ltr">@FaDigits.ToPersian(order.MaskedMobile)</bdi></p>
+      <p>@L["Public.Order.Address", FaDigits.ToPersian(order.Province), FaDigits.ToPersian(order.City), FaDigits.ToPersian(order.Address)]</p>
+      <p>@L["Public.Checkout.PostalCode"]: @FaDigits.ToPersian(order.PostalCode)</p>
+      @if (order.BuyerNote is not null)
+      {
+        <p>@L["Public.Checkout.Note"]: @FaDigits.ToPersian(order.BuyerNote)</p>
+      }
+    </section>
   }
-</section>
+  @if (contact.Any || Model.Returns is not null)
+  {
+    <section>
+      <h2>@L["Public.Order.Help"]</h2>
+      @if (contact.Any)
+      {
+        <p>@help @L["Public.Order.HelpCode"]</p>
+        <partial name="_ContactWays" model="contact" />
+      }
+      @if (Model.Returns is { } returns)
+      {
+        <p><a class="order-parts__link" href="@ShopAddress.Page(returns.Slug)">@FaDigits.ToPersian(returns.Title)</a></p>
+      }
+    </section>
+  }
+</div>
+@if (Model.Order.IsOfSignedInBuyer)
+{
+  <partial name="_CopyOrderLink" />
+}
+<script src="~/js/copy.js" asp-append-version="true" defer></script>

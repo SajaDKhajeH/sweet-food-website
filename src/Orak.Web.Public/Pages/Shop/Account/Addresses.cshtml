@@ -3,19 +3,42 @@
 @{
   new SeoModel(L["Public.Account.Addresses"], NoIndex: true).AddTo(ViewData);
   var head = new AccountHead(L["Public.Account.Addresses"], Model.Buyer.Mobile, IsOrders: false);
+  var next = Model.Addresses.Count > 1 ? Model.Addresses[0] : null;
 }
 
 <partial name="_AccountHead" model="head" />
+@switch (Model.Notice)
+{
+  case AddressNotice.Saved:
+    <p class="notice notice--good" role="status">@L["Public.Account.AddressSaved"]</p>
+    break;
+  case AddressNotice.Deleted:
+    <p class="notice notice--good" role="status">@L["Public.Account.AddressDeleted"]</p>
+    break;
+  case AddressNotice.Chosen:
+    <p class="notice notice--good" role="status">@L["Public.Account.AddressChosen"]</p>
+    break;
+}
 <p>@(Model.Addresses.Count == 0 ? L["Public.Account.NoAddresses"] : L["Public.Account.AddressesHelp"])</p>
 @if (Model.Addresses.Count > 0)
 {
-  <ul class="orders">
+  <ul class="orders orders--addresses">
     @foreach (var address in Model.Addresses)
     {
       <li class="order-card">
+        @if (address == next)
+        {
+          <p><span class="status status--delivered">@L["Public.Account.NextAddress"]</span></p>
+        }
         <partial name="_SavedAddress" model="address" />
         <div class="order-card__actions">
           <a class="button button--quiet" href="@AccountAddress.Edit(address.Id)" aria-label="@L["Public.Account.EditNamed", address.Address]">@L["Public.Account.Edit"]</a>
+          @if (next is not null && address != next)
+          {
+            <form method="post" action="@AccountAddress.Use(address.Id)" asp-antiforgery="false">
+              <button class="button button--plain" aria-label="@L["Public.Account.UseNamed", address.Address]">@L["Public.Account.Use"]</button>
+            </form>
+          }
           @* Asks once more without a script. *@
           <details class="confirm">
             <summary class="button button--plain" aria-label="@L["Public.Account.DeleteNamed", address.Address]">@L["Public.Account.Delete"]</summary>
@@ -32,4 +55,8 @@
 @if (Model.Addresses.Count < BuyerAddressService.MaxCount)
 {
   <p><a class="button" href="@AccountAddress.NewAddress">@L["Public.Account.AddAddress"]</a></p>
+}
+else
+{
+  <p>@L["Public.Account.AddressesFull", FaDigits.ToPersian(BuyerAddressService.MaxCount)]</p>
 }

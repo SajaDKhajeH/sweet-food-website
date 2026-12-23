@@ -648,6 +648,45 @@ main {
   color: var(--color-muted);
 }
 
+.order-lines .order-line {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.order-line > :last-child {
+  flex: none;
+}
+
+.order-line__name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.order-line__name a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-start: calc(-1 * var(--space-2));
+}
+
+.order-thumb {
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.order-thumb img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
 .notice {
   padding: var(--space-3) var(--space-4);
   border-inline-start: 4px solid var(--color-error);
@@ -734,6 +773,36 @@ main {
   color: var(--color-muted);
 }
 
+.order-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin-block: 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.order-filter a {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-block-end: 2px solid transparent;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.order-filter [aria-current] {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* On a wide screen the date and the price of a card would stand far apart. */
+.orders:not(.orders--addresses) {
+  max-inline-size: 45rem;
+}
+
 .orders {
   display: grid;
   gap: var(--space-4);
@@ -753,12 +822,55 @@ main {
   overflow-wrap: anywhere;
 }
 
+.order-card--due {
+  border-color: var(--color-error);
+}
+
+/* The whole card leads to the order, except for what does something else. */
+.order-card--link {
+  position: relative;
+}
+
+.order-card--link h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.order-card--link .tracking {
+  position: relative;
+}
+
 .order-card :is(h2, p) {
   margin: 0;
 }
 
 .order-card h2 {
-  font-size: var(--font-size-l);
+  font-size: var(--font-size-m);
+}
+
+.order-card__images {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.order-card__refund {
+  font-weight: 700;
+}
+
+.tracking {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  inline-size: fit-content;
+  overflow-wrap: anywhere;
+}
+
+.tracking a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
 }
 
 .order-card h2 a {
@@ -789,7 +901,7 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-2) var(--space-4);
 }
 
 .status {
@@ -801,7 +913,11 @@ main {
   line-height: 2;
 }
 
-.status:is(.status--paid, .status--preparing, .status--shipped, .status--delivered) {
+.status:is(.status--paid, .status--preparing, .status--shipped) {
+  color: var(--color-primary);
+}
+
+.status--delivered {
   color: var(--color-good);
 }
 
@@ -854,19 +970,70 @@ main {
   display: none;
 }
 
-.steps {
+.order-state {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-inline-size: 45rem;
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-l);
+}
+
+.order-state p {
+  margin: 0;
+}
+
+.order-state__placed {
+  color: var(--color-muted);
+}
+
+.order-parts {
+  display: grid;
+  gap: var(--space-6);
+  margin-block: var(--space-5);
+}
+
+.order-parts > * {
+  min-inline-size: 0;
+}
+
+.order-parts h2 {
+  margin-block-start: 0;
+}
+
+.order-parts__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+/* One below the other, with the line at the side; on a wide screen side by side, with the line on top. */
+.steps {
+  display: grid;
+  max-inline-size: 45rem;
   margin-block: var(--space-5);
   padding: 0;
   list-style: none;
 }
 
 .steps li {
-  padding-block-start: var(--space-2);
-  border-block-start: 4px solid var(--color-surface);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  padding-block: var(--space-1);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 4px solid var(--color-surface);
   color: var(--color-muted);
+}
+
+.steps__time {
+  margin-inline-start: auto;
+  color: var(--color-muted);
+  font-size: var(--font-size-s);
+  font-weight: 400;
 }
 
 .steps .steps__done {
@@ -874,7 +1041,7 @@ main {
   color: var(--color-text);
 }
 
-.steps__done::before {
+.steps__done > :first-child::before {
   content: "\2713\00a0";
 }
 
@@ -1927,6 +2094,42 @@ main {
   .product:has(.gallery) {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-7);
+  }
+
+  .orders--addresses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .orders--addresses .order-card__actions {
+    margin-block-start: auto;
+  }
+
+  .steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+    max-inline-size: none;
+  }
+
+  .steps li {
+    flex-direction: column;
+    padding-block: var(--space-2) 0;
+    padding-inline: 0;
+    border-block-start: 4px solid var(--color-surface);
+    border-inline-start: 0;
+  }
+
+  .steps__time {
+    margin-inline-start: 0;
+  }
+
+  .order-parts {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--space-6) var(--space-7);
+  }
+
+  .order-parts > :first-child {
+    grid-row: 1 / span 2;
   }
 }
 

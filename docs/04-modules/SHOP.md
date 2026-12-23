@@ -30,8 +30,8 @@
 | `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
 | `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment` | `noindex` |
 | `/account/login`, `/account/code` | mobile number, then the code | `noindex` |
-| `/account` | own orders, 10 per page, newest first; sign out | `noindex` |
-| `/account/addresses`, `/new`, `/{id}` | saved addresses, at most 10 | `noindex` |
+| `/account` | own orders, 10 per page, newest first; `?show=open`, `delivered` or `ended`; sign out | `noindex` |
+| `/account/addresses`, `/new`, `/{id}` | saved addresses, at most 10; which one the next purchase starts with | `noindex` |
 
 As built (F-SHP-03): lists take `?sort=price` or `?sort=price-desc` and `?page=n`; a page that does not exist is 404. A category is ordered by the products' `SortOrder`, `/shop` by newest. A colour has an address, `/shop/p/{slug}?color={variant id}`, that puts its picture first and says whether it is sold out. "Sold out" means that less than `MinQuantity` is left. A home page without products still says "coming soon".
 
@@ -58,7 +58,7 @@ As built (F-SHP-16), the way from a product to its paid order:
 - **Phone.** While the button of the product page is out of sight, a bar at the bottom shows the total and the same button. It needs the script.
 - **Questions.** With online ordering too the product page shows phone and messengers, also when it is sold out.
 - **Checkout.** The total is there from the start, "plus shipping" until a method is chosen. The province is chosen from a list of 31 (`Public.Checkout.Provinces`); the server still takes any text up to 100 characters, as it does for the city. After an error the page goes to the first wrong field.
-- **Order page.** A paid order says so, with its code and what comes next, and a button copies the address. The statuses are shown as steps; a cancelled or expired order has none. SMS is mentioned only when a real provider is set and the shop has a primary domain.
+- **Order page.** A paid order says so, with its code. The statuses are shown as steps; a cancelled or expired order and a sale over the counter have none. The rest is told below, with the account. SMS is mentioned only when a real provider is set and the shop has a primary domain.
 
 As built (F-SHP-17), the look of the shop (tokens and components in [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md) §2):
 - **Header.** All published categories: a bar on a wide screen, a menu in `<details>` on a phone. The cart is a drawing with the number of lines.
@@ -73,8 +73,14 @@ As built (F-SHP-17), the look of the shop (tokens and components in [DESIGN-SYST
 As built (F-SHP-19, F-SHP-20), the account of the buyer (security: [SECURITY.md](../02-architecture/SECURITY.md) §2a):
 - **One form for sign-in and sign-up.** The number, then the code. The first time makes the account; nobody is asked for a name or password. The page of the code has an address of its own, so it survives a look at the SMS; it names the number, offers to change it, and sends a complete code by itself (`js/login.js`). Another code is offered when the two minutes are over.
 - **Guests lose nothing.** The checkout tells them in one line that signing in saves typing, and the sign-in that starts there leads back, with "go on without signing in" beside it.
-- **Orders**: those made while signed in and those with the buyer's number as recipient, also from before the first sign-in. An unpaid one has a button that leads to its page. `/order/{accessToken}` stays the page of an order, for whoever has the link.
-- **Addresses.** The first sign-in takes over the address of the last paid order with that number. The checkout offers the saved ones as a choice, the one used last first and chosen, so a second order needs a shipping method and the consent only. "Another address" opens the fields, and a tick keeps what is typed. Equal addresses are kept once. An order has its own copy, so a changed or deleted address alters no order.
+- **Orders**: those made while signed in and those with the buyer's number as recipient, also from before the first sign-in. An unpaid one has a button that leads to its page, never straight to the gateway. `/order/{accessToken}` stays the page of an order, for whoever has the link.
+- **Addresses.** The first sign-in takes over the address of the last paid order with that number. The checkout offers the saved ones as a choice, the one used last first and chosen, so a second order needs a shipping method and the consent only. "Another address" opens the fields, and a tick keeps what is typed. Equal addresses are kept once, also from the form of the account (changing one until it equals another is left alone). An order has its own copy, so a changed or deleted address alters no order; the pages say so.
+- **What an order says** (F-SHP-38, F-SHP-39; design: [ACCOUNT-UX-PLAN.md](../07-project-management/ACCOUNT-UX-PLAN.md)). One sentence below the status (`OrderStateText`), the same in the list and on the page: until when to pay, that it is in the queue, when it was sent, delivered or cancelled. A payment time that is over while the gateway has not answered says "do not pay again". Money that goes back stands with its amount, for payments and returns together. The times come from the history of the order; an old order without them has the sentence without a date.
+- **What was bought.** Up to four pictures in the list and one for each line, those of today, also of products that are no longer for sale. A line leads to the product in its colour only while visitors can open it.
+- **Parts of the list.** With more than three orders: all, open, delivered, ended. "Open" has everything that still waits for goods, a payment or money that goes back, so an order that was cancelled and not refunded is in two parts.
+- **Tracking code.** With a button that copies it. A code of 24 digits gets a link to the page of the Post, where the buyer pastes it; the shipping method is free text and does not name the carrier.
+- **Help.** The page of an order names the ways to reach the shop, with a sentence for its status; a delivered one leads to the page `returns` too. A buyer cannot cancel or correct an order alone.
+- **The next address.** The first of the list is the one the checkout chooses; a new one takes that place, and a button gives it to another.
 - **Header.** "My account" beside the cart, with online ordering only. It is the same for everybody, because the page cache keeps the header.
 - **Leaving.** "Sign out" ends this browser; "sign out on all devices" under the orders ends every session of the buyer in this shop.
 - **Code on the page.** With the switch in the shop settings the code stands on the page of the code and no SMS is sent. The switch exists only on a test site: outside Production, with the fake gateway or the sandbox.
@@ -155,7 +161,7 @@ Products (one page with sections: basic, price and sale, colours and stock, imag
 Orders (F-SHP-09): the list opens with what waits for the shop: paid orders and refunds due, the refunds first. Tabs with counts show those that are being prepared, those that are shipped, and all; it also filters by status and by today, 7 or 30 days. The search takes a part of the code or a whole mobile number and always looks in all orders. An order moves one step at a time; two people cannot both move it. "Shipped" needs a tracking code, or the choice that this delivery has none (a courier). While the order is shipped, the code can be corrected or added, and the staff chooses whether the buyer gets a message with it. Cancelling is possible until it is shipped, returns the stock, and marks a paid payment `RequiresRefund`; a payment that arrives for a cancelled order is marked the same way. The owner makes the refund outside ORAK and then records its reference, which ends the "refund due" state for the staff and on the page of the buyer. `/shop/orders/{id}/slip` is the packing slip: addresses, the note of the buyer and goods without prices.
 
 **The file of an order** (F-SHP-22 to F-SHP-25) shows, besides the order itself:
-- *History*: every step, correction, refund and note, with the time and the name of whoever did it. Older orders got theirs from the audit log. The buyer never sees it. Cancelling asks for one of four reasons.
+- *History*: every step, correction, refund and note, with the time and the name of whoever did it. Older orders got theirs from the audit log. The buyer sees the times of the steps only, never a name, a note or the reason of a cancellation. Cancelling asks for one of four reasons.
 - *Payments*: also the attempts that failed or were given up (§4.4).
 - *Messages*: waiting, sent or failed. One that failed can be sent again, five times at most. The list has a tab for orders with a failed message of the last 14 days.
 - *Recipient*: name, number and address can be corrected until the parcel leaves; the amount and the shipping method stay. Another number gets the messages that were not sent yet, and whoever holds it sees the order in the account.

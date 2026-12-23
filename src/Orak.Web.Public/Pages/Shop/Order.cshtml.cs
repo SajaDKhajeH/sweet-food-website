@@ -12,9 +12,14 @@ namespace Orak.Web.Public.Pages.Shop;
 [EnableRateLimiting(PublicRateLimit.Checkout)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class OrderModel(
-    OrderReader orders, PaymentService payments, OrderMessages messages, CurrentBuyer currentBuyer, LoginCodeDelivery loginCodes) : PageModel
+    OrderReader orders,
+    PaymentService payments,
+    OrderMessages messages,
+    CurrentBuyer currentBuyer,
+    LoginCodeDelivery loginCodes,
+    StorePageReader pages) : PageModel
 {
-    public OrderDetails Order { get; private set; } = null!;
+    public BuyerOrder Order { get; private set; } = null!;
 
     public string AccessToken { get; private set; } = string.Empty;
 
@@ -29,6 +34,9 @@ public sealed class OrderModel(
 
     public bool IsSignedIn { get; private set; }
 
+    /// <summary>The page about giving goods back, as soon as the buyer has them.</summary>
+    public StorePageLink? Returns { get; private set; }
+
     public async Task<IActionResult> OnPostPayAsync(string accessToken, CancellationToken ct) =>
         Redirect(await payments.StartAsync(accessToken, Request.PaymentReturn(), ct) is { } paymentPage
             ? paymentPage.AbsoluteUri
@@ -36,7 +44,8 @@ public sealed class OrderModel(
 
     public async Task<IActionResult> OnGetAsync(string accessToken, PaymentNotice payment, CancellationToken ct)
     {
-        if (await orders.FindAsync(accessToken, ct) is not { } order)
+        var buyer = await currentBuyer.GetAsync(ct);
+        if (await orders.FindAsync(accessToken, buyer, ct) is not { } order)
         {
             return NotFound();
         }
@@ -46,9 +55,10 @@ public sealed class OrderModel(
         Response.Headers["Referrer-Policy"] = "strict-origin";
         Order = order;
         IsInAccount = await loginCodes.WorksAsync(ct);
-        IsSignedIn = await currentBuyer.GetAsync(ct) is not null;
+        IsSignedIn = buyer is not null;
         AccessToken = accessToken;
-        Notice = order.Status == OrderStatus.PendingPayment ? payment : PaymentNotice.None;
+        Returns = order.State.Status == OrderStatus.Delivered ? await pages.FindReturnsAsync(ct) : null;
+        Notice = order.State.Status == OrderStatus.PendingPayment ? payment : PaymentNotice.None;
         return Page();
     }
 }

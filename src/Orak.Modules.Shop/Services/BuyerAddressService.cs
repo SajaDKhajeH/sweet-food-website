@@ -19,6 +19,7 @@ public sealed class BuyerAddressService(OrakDbContext db, TimeProvider clock)
     public async Task<SavedAddress?> FindAsync(SignedInBuyer buyer, Guid id, CancellationToken ct) =>
         (await ListAsync(buyer, ct)).FirstOrDefault(a => a.Id == id);
 
+    /// <summary>A new one that is there already is not kept twice: it is used from then on.</summary>
     /// <param name="buyer">Who saves it.</param>
     /// <param name="id">Null for a new one.</param>
     /// <param name="input">As typed.</param>
@@ -33,6 +34,11 @@ public sealed class BuyerAddressService(OrakDbContext db, TimeProvider clock)
 
         if (id is null)
         {
+            if (await UseAsync(Same(buyer, recipient), ct) > 0)
+            {
+                return new AddressOutcome();
+            }
+
             if (await Of(buyer).CountAsync(ct) >= MaxCount)
             {
                 return new AddressOutcome(ShopErrors.TooManyAddresses);
@@ -54,28 +60,33 @@ public sealed class BuyerAddressService(OrakDbContext db, TimeProvider clock)
     }
 
     /// <summary>Orders that went there keep it.</summary>
-    public Task DeleteAsync(SignedInBuyer buyer, Guid id, CancellationToken ct) =>
-        Of(buyer).Where(a => a.Id == id).ExecuteDeleteAsync(ct);
+    /// <returns>Whether the buyer had it.</returns>
+    public async Task<bool> DeleteAsync(SignedInBuyer buyer, Guid id, CancellationToken ct) =>
+        await Of(buyer).Where(a => a.Id == id).ExecuteDeleteAsync(ct) > 0;
 
     /// <summary>The checkout offers it first from now on.</summary>
-    internal Task UseAsync(SignedInBuyer buyer, Guid id, CancellationToken ct) => UseAsync(Of(buyer).Where(a => a.Id == id), ct);
+    /// <returns>Whether the buyer has it.</returns>
+    public async Task<bool> UseAsync(SignedInBuyer buyer, Guid id, CancellationToken ct) =>
+        await UseAsync(Of(buyer).Where(a => a.Id == id), ct) > 0;
 
     /// <summary>
     /// Adds the address of an order to the caller's unit of work, unless it is there already or there is no room for it.
     /// </summary>
     internal async Task RememberAsync(SignedInBuyer buyer, OrderRecipient recipient, CancellationToken ct)
     {
-        var same = Of(buyer).Where(a => a.FullName == recipient.FullName
+        if (await UseAsync(Same(buyer, recipient), ct) == 0 && await Of(buyer).CountAsync(ct) < MaxCount)
+        {
+            db.Add(new BuyerAddress(buyer.Id, recipient, clock.GetUtcNow()));
+        }
+    }
+
+    private IQueryable<BuyerAddress> Same(SignedInBuyer buyer, OrderRecipient recipient) =>
+        Of(buyer).Where(a => a.FullName == recipient.FullName
             && a.Mobile == recipient.Mobile
             && a.Province == recipient.Province
             && a.City == recipient.City
             && a.Address == recipient.Address
             && a.PostalCode == recipient.PostalCode);
-        if (await UseAsync(same, ct) == 0 && await Of(buyer).CountAsync(ct) < MaxCount)
-        {
-            db.Add(new BuyerAddress(buyer.Id, recipient, clock.GetUtcNow()));
-        }
-    }
 
     private Task<int> UseAsync(IQueryable<BuyerAddress> addresses, CancellationToken ct) =>
         addresses.ExecuteUpdateAsync(s => s.SetProperty(a => a.LastUsedAt, clock.GetUtcNow()), ct);

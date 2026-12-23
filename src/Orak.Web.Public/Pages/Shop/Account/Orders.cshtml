@@ -8,7 +8,18 @@
 }
 
 <partial name="_AccountHead" model="head" />
-@if (page.Items.Count == 0)
+@if (page.TotalCount > OrdersModel.CountWithoutFilter || page.Filter != BuyerOrderFilter.All)
+{
+  <nav aria-label="@L["Public.Account.Filter"]">
+    <ul class="order-filter">
+      @foreach (var filter in Enum.GetValues<BuyerOrderFilter>())
+      {
+        <li><a href="@AccountAddress.OrdersPage(filter)" aria-current="@(filter == page.Filter ? "true" : null)">@BuyerOrderFilterNames.For(L, filter)</a></li>
+      }
+    </ul>
+  </nav>
+}
+@if (page.TotalCount == 0)
 {
   <div class="nothing">
     <h2>@L["Public.Account.NoOrders"]</h2>
@@ -16,16 +27,46 @@
     <p><a class="button" href="@ShopAddress.All">@L["Public.Account.ToShop"]</a></p>
   </div>
 }
+else if (page.Items.Count == 0)
+{
+  <div class="nothing">
+    <h2>@L["Public.Account.NoneHere"]</h2>
+    <p><a class="button button--quiet" href="@AccountAddress.Orders">@L["Public.Account.AllOrders"]</a></p>
+  </div>
+}
 else
 {
   <ul class="orders">
     @foreach (var order in page.Items)
     {
-      <li class="order-card">
+      <li class="order-card order-card--link @(order.State.CanBePaid ? "order-card--due" : null)">
         <div class="order-card__head">
           <h2><a href="@ShopAddress.Order(order.AccessToken)">@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></a></h2>
-          <span class="status status--@order.Status.ToString().ToLowerInvariant()">@OrderStatusNames.For(L, order.Status)</span>
+          <partial name="_OrderStatus" model="order.State.Status" />
         </div>
+        <p>@OrderStateText.For(L, Dates, order.State)</p>
+        @if (order.State.RefundDueToman > 0)
+        {
+          <p class="order-card__refund">@L["Public.Order.RefundDue", PersianNumber.Format(order.State.RefundDueToman)]</p>
+        }
+        @if (order.State.RefundedToman > 0)
+        {
+          <p>@L["Public.Order.Refunded", PersianNumber.Format(order.State.RefundedToman)]</p>
+        }
+        @* Nobody follows a parcel that has arrived; the page of the order still has the code. *@
+        @if (order.State.Status == OrderStatus.Shipped && order.TrackingCode is not null)
+        {
+          <partial name="_Tracking" model="order.TrackingCode" />
+        }
+        @if (order.Images.Count > 0)
+        {
+          <div class="order-card__images">
+            @foreach (var image in order.Images)
+            {
+              <partial name="_OrderThumb" model="image" />
+            }
+          </div>
+        }
         <p class="order-card__products">
           @FaDigits.ToPersian(string.Join(L["Public.Account.Comma"], order.Products))
           @if (order.MoreLines > 0)
@@ -37,13 +78,9 @@ else
           <span>@Dates.FormatDate(order.PlacedAt)</span>
           <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong>
         </p>
-        @if (order.TrackingCode is not null)
+        @if (order.State.CanBePaid)
         {
-          <p>@L["Public.Order.TrackingCode"]: <bdi dir="ltr">@order.TrackingCode</bdi></p>
-        }
-        @if (order.CanBePaid)
-        {
-          <p><a class="button button--quiet" href="@ShopAddress.Order(order.AccessToken)">@L["Public.Account.Pay"]</a></p>
+          <p><a class="button" href="@ShopAddress.Order(order.AccessToken)" aria-label="@L["Public.Account.PayNamed", order.ReferenceCode]">@L["Public.Account.Pay"]</a></p>
         }
       </li>
     }
@@ -53,15 +90,21 @@ else
     <nav class="pager" aria-label="@L["Public.Shop.Pages"]">
       @if (page.Number > 1)
       {
-        <a class="button" href="@AccountAddress.OrdersPage(page.Number - 1)">@L["Public.Account.Newer"]</a>
+        <a class="button" href="@AccountAddress.OrdersPage(page.Filter, page.Number - 1)">@L["Public.Account.Newer"]</a>
       }
       @if (page.Number < page.PageCount)
       {
-        <a class="button" href="@AccountAddress.OrdersPage(page.Number + 1)">@L["Public.Account.Older"]</a>
+        <a class="button" href="@AccountAddress.OrdersPage(page.Filter, page.Number + 1)">@L["Public.Account.Older"]</a>
       }
     </nav>
   }
+  <script src="~/js/copy.js" asp-append-version="true" defer></script>
 }
-<form class="account-end" method="post" action="@AccountAddress.LogoutAllHandler" asp-antiforgery="false">
-  <button class="button button--plain">@L["Public.Account.LogoutAll"]</button>
-</form>
+@* Asks once more without a script. *@
+<details class="confirm account-end">
+  <summary class="button button--plain">@L["Public.Account.LogoutAll"]</summary>
+  <form method="post" action="@AccountAddress.LogoutAllHandler" asp-antiforgery="false">
+    <span>@L["Public.Account.LogoutAllQuestion"]</span>
+    <button class="button">@L["Public.Account.LogoutAllConfirm"]</button>
+  </form>
+</details>

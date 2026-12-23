@@ -59,7 +59,7 @@ public sealed class ShopExportService(
                 o.TrackingCode,
                 o.Lines.OrderBy(l => l.LineNumber)
                     .Select(l => new OrderDetailsLine(
-                        l.ProductName, l.ColorName, l.SaleUnit, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial))
+                        l.VariantId, l.ProductName, l.ColorName, l.SaleUnit, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial))
                     .ToList()))
             .ToListAsync(ct);
         return Result.Success<IReadOnlyList<ExportedOrder>>(found);

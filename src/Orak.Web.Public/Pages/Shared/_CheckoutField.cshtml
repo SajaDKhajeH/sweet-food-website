@@ -1,10 +1,16 @@
 @model CheckoutField
 @{
   var invalid = Model.Error is null ? null : "true";
-  var describedBy = Model.Error is null ? null : $"{Model.Id}-error";
+  var hintId = Model.Hint is null ? null : $"{Model.Id}-hint";
+  var errorId = Model.Error is null ? null : $"{Model.Id}-error";
+  var describedBy = hintId is null && errorId is null ? null : string.Join(' ', new[] { hintId, errorId }.OfType<string>());
 }
 <div class="field field--wide">
   <label for="@Model.Id">@Model.Label</label>
+  @if (Model.Hint is not null)
+  {
+    <p class="field__hint" id="@hintId">@Model.Hint</p>
+  }
   @if (Model.Options is { } options)
   {
     var chosen = PersianText.Normalize(Model.Value);
@@ -26,6 +32,6 @@
   }
   @if (Model.Error is not null)
   {
-    <p class="field__error" id="@describedBy">@Model.Error</p>
+    <p class="field__error" id="@errorId">@Model.Error</p>
   }
 </div>

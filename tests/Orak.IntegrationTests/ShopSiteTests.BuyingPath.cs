@@ -215,7 +215,7 @@ public sealed partial class ShopSiteTests
         html.ShouldContain("پرداخت انجام شد و سفارش شما ثبت شد.");
         html.ShouldContain($"<bdi dir=\"ltr\">{order.ReferenceCode}</bdi></strong>");
         Step(html).ShouldBe("پرداخت شده");
-        html.ShouldContain("<li class=\"steps__done\">ثبت شده</li>");
+        Regex.IsMatch(html, "<li class=\"steps__done\">\\s*<span>ثبت شده</span>").ShouldBeTrue();
 
         // Nothing is really sent here, so nothing is promised.
         html.ShouldNotContain("پیامک");
@@ -284,7 +284,7 @@ public sealed partial class ShopSiteTests
             ? Regex.Match(element, " name=\"([^\"]+)\"").Groups[1].Value
             : string.Empty;
 
-    private static string Step(string html) => Regex.Match(html, "<li aria-current=\"step\">(.*?)</li>").Groups[1].Value;
+    private static string Step(string html) => Regex.Match(html, "<li aria-current=\"step\">\\s*<span>(.*?)</span>").Groups[1].Value;
 
     /// <summary>As read, the same above the form and in the summary.</summary>
     private static string Total(string html) =>

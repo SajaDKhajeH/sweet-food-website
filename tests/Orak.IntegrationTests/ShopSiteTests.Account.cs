@@ -404,9 +404,9 @@ public sealed partial class ShopSiteTests
         html.ShouldContain("کد پستی باید ۱۰ رقم باشد.");
         html.ShouldContain("value=\"Sara\"");
 
-        (await buyer.Post("/account/addresses/new", Address("Street 1"))).ShouldBeRedirectTo("/account/addresses");
+        (await buyer.Post("/account/addresses/new", Address("Street 1"))).ShouldBeRedirectTo("/account/addresses?done=Saved");
         var edit = Regex.Match(await buyer.Html("/account/addresses"), "href=\"(/account/addresses/[0-9a-f]{32})\"").Groups[1].Value;
-        (await buyer.Post(edit, Address("Street 2"))).ShouldBeRedirectTo("/account/addresses");
+        (await buyer.Post(edit, Address("Street 2"))).ShouldBeRedirectTo("/account/addresses?done=Saved");
         html = await buyer.Html("/account/addresses");
         html.ShouldContain("Street 2");
         html.ShouldNotContain("Street 1");
@@ -415,10 +415,10 @@ public sealed partial class ShopSiteTests
         (await stranger.Get(edit)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await (await stranger.Post(edit, Address("Stolen"))).Content.ReadAsStringAsync(Ct)).ShouldContain("دیگر در دسترس نیست");
         var delete = $"/account/addresses?handler=Delete&id={edit[^32..]}";
-        await stranger.Post(delete);
+        (await stranger.Post(delete)).ShouldBeRedirectTo("/account/addresses");
         (await buyer.Html("/account/addresses")).ShouldContain("Street 2");
 
-        (await buyer.Post(delete)).ShouldBeRedirectTo("/account/addresses");
+        (await buyer.Post(delete)).ShouldBeRedirectTo("/account/addresses?done=Deleted");
         (await buyer.Html("/account/addresses")).ShouldNotContain("Street 2");
 
         for (var i = 0; i < BuyerAddressService.MaxCount; i++)

@@ -1,0 +1,13 @@
+@model string
+<div class="tracking">
+  <span>@L["Public.Order.TrackingCode"]: <bdi dir="ltr">@Model</bdi></span>
+  @* Shown by the script, which it needs. *@
+  <span class="copy" data-copy="@Model" hidden>
+    <button class="button button--quiet" type="button" aria-label="@L["Public.Order.CopyTrackingNamed", Model]">@L["Public.Order.CopyTracking"]</button>
+    <span role="status" data-copied="@L["Public.Order.Copied"]"></span>
+  </span>
+  @if (ParcelTracking.IsOfPost(Model))
+  {
+    <a href="@ParcelTracking.PostSite" rel="noopener">@L["Public.Order.TrackAtPost"]</a>
+  }
+</div>

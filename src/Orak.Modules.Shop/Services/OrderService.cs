@@ -233,7 +233,7 @@ public sealed class OrderService(
             order.Id,
             order.Mobile,
             order.PaidAt,
-            await reader.DescribeAsync(order, ct),
+            reader.Describe(order),
             payments,
             order.NextStatus,
             order.CanBeCancelled,

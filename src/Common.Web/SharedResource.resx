@@ -433,26 +433,20 @@
   <data name="Public.Checkout.BackToCart" xml:space="preserve"><value>برگشت به سبد خرید</value></data>
   <data name="Public.Order.Title" xml:space="preserve"><value>سفارش {0}</value></data>
   <data name="Public.Order.Heading" xml:space="preserve"><value>سفارش</value></data>
-  <data name="Public.Order.Status" xml:space="preserve"><value>وضعیت</value></data>
   <data name="Public.Order.PlacedAt" xml:space="preserve"><value>زمان ثبت</value></data>
-  <data name="Public.Order.ReservedUntil" xml:space="preserve"><value>مهلت پرداخت</value></data>
   <data name="Public.Order.Address" xml:space="preserve"><value>{0}، {1}، {2}</value></data>
   <data name="Shop.Settings.OrderingUnavailable" xml:space="preserve"><value>روی این سرور هنوز درگاه پرداختی راه‌اندازی نشده است و فروش آنلاین روشن نمی‌شود.</value></data>
-  <data name="Public.Order.Pay" xml:space="preserve"><value>پرداخت</value></data>
   <data name="Public.Order.PaidTitle" xml:space="preserve"><value>پرداخت انجام شد و سفارش شما ثبت شد. کد سفارش:</value></data>
-  <data name="Public.Order.PaidNext" xml:space="preserve"><value>فروشگاه سفارش را آماده و ارسال می‌کند. در همین صفحه می‌بینید که به کدام مرحله رسیده است.</value></data>
-  <data name="Public.Order.KeepAddress" xml:space="preserve"><value>نشانی این صفحه را نگه دارید؛ راه دیگری برای باز کردن آن نیست.</value></data>
-  <data name="Public.Order.KeepAddressOrMessage" xml:space="preserve"><value>نشانی این صفحه را نگه دارید. آن را با پیامک هم برای شما می‌فرستیم.</value></data>
+  <data name="Public.Order.KeepAddress" xml:space="preserve"><value>لینک این صفحه را نگه دارید؛ راه دیگری برای باز کردن آن نیست.</value></data>
+  <data name="Public.Order.KeepAddressOrMessage" xml:space="preserve"><value>لینک این صفحه را نگه دارید. آن را با پیامک هم برای شما می‌فرستیم.</value></data>
   <data name="Public.Order.Steps" xml:space="preserve"><value>مرحله‌های سفارش</value></data>
   <data name="Public.Order.Placed" xml:space="preserve"><value>ثبت شده</value></data>
-  <data name="Public.Order.CopyAddress" xml:space="preserve"><value>کپی نشانی این صفحه</value></data>
   <data name="Public.Order.Copied" xml:space="preserve"><value>کپی شد.</value></data>
   <data name="Public.Order.Back" xml:space="preserve"><value>برگشت به سفارش</value></data>
   <data name="Public.Order.NotPaid" xml:space="preserve"><value>پرداخت انجام نشد. تا پایان مهلت پرداخت می‌توانید دوباره تلاش کنید.</value></data>
   <data name="Public.Order.Waiting" xml:space="preserve"><value>هنوز نتیجه پرداخت را از درگاه نگرفته‌ایم. لطفاً دوباره پرداخت نکنید و چند دقیقه دیگر این صفحه را باز کنید.</value></data>
   <data name="Public.Order.Unavailable" xml:space="preserve"><value>درگاه پرداخت الان جواب نمی‌دهد. سفارش شما ثبت شده است. چند دقیقه دیگر دوباره پرداخت را بزنید.</value></data>
-  <data name="Public.Order.RefundDue" xml:space="preserve"><value>مبلغی برای این سفارش دریافت شده که باید به شما برگردد. فروشگاه برای برگشت آن اقدام می‌کند.</value></data>
-  <data name="Public.Order.ExpiredHelp" xml:space="preserve"><value>مهلت پرداخت این سفارش تمام شده است. برای خرید، دوباره سفارش دهید.</value></data>
+  <data name="Public.Order.RefundDue" xml:space="preserve"><value>مبلغ {0} تومان از این سفارش باید به شما برگردد. فروشگاه برای برگشت آن اقدام می‌کند.</value></data>
   <data name="Public.FakeGateway.Title" xml:space="preserve"><value>درگاه پرداخت آزمایشی</value></data>
   <data name="Public.FakeGateway.Explanation" xml:space="preserve"><value>این صفحه فقط برای آزمایش است و پولی جابه‌جا نمی‌شود.</value></data>
   <data name="Public.FakeGateway.Pay" xml:space="preserve"><value>پرداخت موفق</value></data>
@@ -463,7 +457,7 @@
   <data name="Shop.Order.TrackingCodeInvalid" xml:space="preserve"><value>کد رهگیری مرسوله را وارد کنید (حداکثر ۵۰ حرف).</value></data>
   <data name="Shop.Order.RefundReferenceInvalid" xml:space="preserve"><value>شماره پیگیری واریز را وارد کنید (حداکثر ۵۰ حرف).</value></data>
   <data name="Public.Order.TrackingCode" xml:space="preserve"><value>کد رهگیری</value></data>
-  <data name="Public.Order.Refunded" xml:space="preserve"><value>مبلغ این سفارش به شما برگردانده شده است.</value></data>
+  <data name="Public.Order.Refunded" xml:space="preserve"><value>مبلغ {0} تومان از این سفارش به شما برگردانده شده است.</value></data>
   <data name="Cms.Nav.Orders" xml:space="preserve"><value>سفارش‌ها</value></data>
   <data name="Cms.Orders.Title" xml:space="preserve"><value>سفارش‌ها</value></data>
   <data name="Cms.Orders.Search" xml:space="preserve"><value>کد سفارش یا موبایل</value></data>
@@ -806,7 +800,7 @@
   <data name="Public.Account.Newer" xml:space="preserve"><value>سفارش‌های تازه‌تر</value></data>
   <data name="Public.Account.Older" xml:space="preserve"><value>سفارش‌های قدیمی‌تر</value></data>
   <data name="Public.Account.NoAddresses" xml:space="preserve"><value>هنوز نشانی ذخیره‌شده‌ای ندارید. نشانی را یک بار ذخیره کنید تا در خریدهای بعدی لازم نباشد دوباره بنویسید.</value></data>
-  <data name="Public.Account.AddressesHelp" xml:space="preserve"><value>هنگام ثبت سفارش، یکی از این نشانی‌ها را انتخاب می‌کنید.</value></data>
+  <data name="Public.Account.AddressesHelp" xml:space="preserve"><value>هنگام ثبت سفارش، یکی از این نشانی‌ها را انتخاب می‌کنید. با تغییر یا حذف نشانی، سفارش‌هایی که قبلاً ثبت شده‌اند عوض نمی‌شوند.</value></data>
   <data name="Public.Account.AddAddress" xml:space="preserve"><value>افزودن نشانی</value></data>
   <data name="Public.Account.NewAddress" xml:space="preserve"><value>نشانی تازه</value></data>
   <data name="Public.Account.EditAddress" xml:space="preserve"><value>ویرایش نشانی</value></data>
@@ -1096,8 +1090,6 @@
   <data name="Cms.Audit.AmountRial" xml:space="preserve"><value>مبلغ (ریال)</value></data>
   <data name="Cms.Audit.Source" xml:space="preserve"><value>نوع سفارش</value></data>
   <data name="Cms.Audit.MobileChanged" xml:space="preserve"><value>شماره موبایل هم عوض شد</value></data>
-  <data name="Public.Order.ReturnDue" xml:space="preserve"><value>مبلغ {0} تومان از این سفارش باید به شما برگردد. فروشگاه برای برگشت آن اقدام می‌کند.</value></data>
-  <data name="Public.Order.ReturnRefunded" xml:space="preserve"><value>مبلغ {0} تومان از این سفارش به شما برگردانده شده است.</value></data>
   <data name="Cms.Reports.Title" xml:space="preserve"><value>گزارش‌ها</value></data>
   <data name="Cms.Reports.Sales" xml:space="preserve"><value>خلاصه فروش</value></data>
   <data name="Cms.Reports.SalesHelp" xml:space="preserve"><value>چقدر فروختم و از دوره قبل بهتر بود؟</value></data>
@@ -1384,4 +1376,49 @@
   <data name="Cms.Audit.Rows" xml:space="preserve"><value>تعداد ردیف</value></data>
   <data name="Cms.BestSellers.Product" xml:space="preserve"><value>محصول</value></data>
   <data name="Cms.Places.By" xml:space="preserve"><value>فروش بر اساس {0}</value></data>
+  <data name="Public.Order.CopyLink" xml:space="preserve"><value>کپی لینک سفارش</value></data>
+  <data name="Public.Order.CopyTracking" xml:space="preserve"><value>کپی کد</value></data>
+  <data name="Public.Order.CopyTrackingNamed" xml:space="preserve"><value>کپی کد رهگیری {0}</value></data>
+  <data name="Public.Order.TrackAtPost" xml:space="preserve"><value>رهگیری در سایت پست</value></data>
+  <data name="Public.Order.PayAmount" xml:space="preserve"><value>پرداخت {0} تومان</value></data>
+  <data name="Public.Order.LineQuantity" xml:space="preserve"><value>{0} {1} × {2} تومان</value></data>
+  <data name="Public.Order.Help" xml:space="preserve"><value>درباره این سفارش سؤال دارید؟</value></data>
+  <data name="Public.Order.HelpBeforeShipping" xml:space="preserve"><value>برای لغو سفارش یا اصلاح نشانی، پیش از ارسال با فروشگاه تماس بگیرید.</value></data>
+  <data name="Public.Order.HelpShipped" xml:space="preserve"><value>اگر بسته نرسیده یا درباره ارسال سؤالی دارید، با فروشگاه تماس بگیرید.</value></data>
+  <data name="Public.Order.HelpCancelled" xml:space="preserve"><value>اگر دلیل لغو را نمی‌دانید، از فروشگاه بپرسید.</value></data>
+  <data name="Public.Order.HelpAny" xml:space="preserve"><value>با فروشگاه تماس بگیرید.</value></data>
+  <data name="Public.Order.HelpCode" xml:space="preserve"><value>کد سفارش را هم بگویید.</value></data>
+  <data name="Public.OrderState.PayUntil" xml:space="preserve"><value>تا {0} پرداخت کنید تا کالا برای شما بماند.</value></data>
+  <data name="Public.OrderState.PaymentOver" xml:space="preserve"><value>مهلت پرداخت تمام شده است. اگر پرداخت کرده‌اید، دوباره پرداخت نکنید؛ نتیجه آن همین‌جا نشان داده می‌شود. اگر پرداخت نکرده‌اید، دوباره سفارش دهید.</value></data>
+  <data name="Public.OrderState.Paid" xml:space="preserve"><value>سفارش به فروشگاه رسیده و در نوبت آماده‌سازی است.</value></data>
+  <data name="Public.OrderState.Preparing" xml:space="preserve"><value>فروشگاه سفارش را برای ارسال آماده می‌کند.</value></data>
+  <data name="Public.OrderState.Shipped" xml:space="preserve"><value>سفارش فرستاده شده است.</value></data>
+  <data name="Public.OrderState.ShippedAt" xml:space="preserve"><value>{0} فرستاده شد.</value></data>
+  <data name="Public.OrderState.Delivered" xml:space="preserve"><value>سفارش تحویل شده است.</value></data>
+  <data name="Public.OrderState.DeliveredAt" xml:space="preserve"><value>{0} تحویل شد.</value></data>
+  <data name="Public.OrderState.InStore" xml:space="preserve"><value>خرید حضوری از فروشگاه.</value></data>
+  <data name="Public.OrderState.Cancelled" xml:space="preserve"><value>این سفارش لغو شده است.</value></data>
+  <data name="Public.OrderState.CancelledAt" xml:space="preserve"><value>این سفارش {0} لغو شد.</value></data>
+  <data name="Public.OrderState.Expired" xml:space="preserve"><value>مهلت پرداخت این سفارش تمام شده است. برای خرید، دوباره سفارش دهید.</value></data>
+  <data name="Public.Account.Filter" xml:space="preserve"><value>جدا کردن سفارش‌ها</value></data>
+  <data name="Public.Account.Filter.All" xml:space="preserve"><value>همه</value></data>
+  <data name="Public.Account.Filter.Open" xml:space="preserve"><value>در جریان</value></data>
+  <data name="Public.Account.Filter.Delivered" xml:space="preserve"><value>تحویل‌شده</value></data>
+  <data name="Public.Account.Filter.Ended" xml:space="preserve"><value>لغو و منقضی</value></data>
+  <data name="Public.Account.NoneHere" xml:space="preserve"><value>در این بخش سفارشی نیست</value></data>
+  <data name="Public.Account.AllOrders" xml:space="preserve"><value>دیدن همه سفارش‌ها</value></data>
+  <data name="Public.Account.PayNamed" xml:space="preserve"><value>دیدن سفارش و پرداخت {0}</value></data>
+  <data name="Public.Account.LogoutAllQuestion" xml:space="preserve"><value>حساب شما روی این دستگاه و هر گوشی و رایانه دیگری که با آن وارد شده‌اید بسته می‌شود. برای ورود دوباره کد تازه می‌گیرید.</value></data>
+  <data name="Public.Account.LogoutAllConfirm" xml:space="preserve"><value>بله، از همه خارج شوم</value></data>
+  <data name="Public.Account.AddressSaved" xml:space="preserve"><value>نشانی ذخیره شد.</value></data>
+  <data name="Public.Account.AddressDeleted" xml:space="preserve"><value>نشانی حذف شد.</value></data>
+  <data name="Public.Account.AddressChosen" xml:space="preserve"><value>خرید بعدی شما با این نشانی شروع می‌شود. هنگام خرید می‌توانید آن را عوض کنید.</value></data>
+  <data name="Public.Account.NextAddress" xml:space="preserve"><value>نشانی خرید بعدی</value></data>
+  <data name="Public.Account.Use" xml:space="preserve"><value>انتخاب برای خرید بعدی</value></data>
+  <data name="Public.Account.UseNamed" xml:space="preserve"><value>انتخاب برای خرید بعدی: {0}</value></data>
+  <data name="Public.Account.AddressesFull" xml:space="preserve"><value>{0} نشانی ذخیره کرده‌اید و جای بیشتری نیست. برای افزودن نشانی تازه، یکی را حذف یا ویرایش کنید.</value></data>
+  <data name="Public.Account.EditHelp" xml:space="preserve"><value>سفارش‌هایی که قبلاً ثبت شده‌اند با این تغییر عوض نمی‌شوند. اگر نشانی سفارشی که هنوز ارسال نشده اشتباه است، با فروشگاه تماس بگیرید.</value></data>
+  <data name="Public.Checkout.MobileHint" xml:space="preserve"><value>پیک یا پست با همین شماره تماس می‌گیرد.</value></data>
+  <data name="Public.Checkout.AddressHint" xml:space="preserve"><value>خیابان، کوچه، پلاک و واحد. استان و شهر را دوباره ننویسید.</value></data>
+  <data name="Public.Checkout.PostalCodeHint" xml:space="preserve"><value>۱۰ رقم، بدون خط تیره</value></data>
 </root>

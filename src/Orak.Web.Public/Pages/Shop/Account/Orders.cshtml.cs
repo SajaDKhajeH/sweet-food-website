@@ -10,12 +10,16 @@ namespace Orak.Web.Public.Pages.Shop.Account;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class OrdersModel(CurrentBuyer currentBuyer, OrderReader orders, BuyerSessions sessions) : BuyerPageModel(currentBuyer)
 {
+    /// <summary>So few are seen at once.</summary>
+    public const int CountWithoutFilter = 3;
+
     public BuyerOrderPage Orders { get; private set; } = null!;
 
     // The value is named like the method of the framework.
-    public async Task<IActionResult> OnGetAsync([FromQuery(Name = "page")] int? number, CancellationToken ct)
+    public async Task<IActionResult> OnGetAsync(
+        [FromQuery(Name = "page")] int? number, [FromQuery(Name = AccountAddress.FilterName)] string? filter, CancellationToken ct)
     {
-        if (await orders.ListAsync(Buyer, number ?? 1, ct) is not { } page)
+        if (await orders.ListAsync(Buyer, AccountAddress.Filter(filter), number ?? 1, ct) is not { } page)
         {
             return NotFound();
         }
