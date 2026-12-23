@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --color-primary: #1f4e5f;
   --waiting-color: var(--color-primary);
   --color-on-primary: #ffffff;
@@ -41,6 +42,42 @@
   --tape-dark: #eebf3a;
   --tape-ink: #2b2415;
   --tape-red: #9c2418;
+}
+
+/* Dark (DESIGN-SYSTEM.md §2.1): theme.js sets the attribute. Not for paper, which stays white. The primary colour is the one
+   above made lighter until it can be read here; TenantStylesheet does the same with the colour of a tenant. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-primary: #3c97b7;
+    --color-on-primary: #16181a;
+    --color-bg: #16181a;
+    --color-surface: #212427;
+    --color-line: #3b3f43;
+    --color-text: #e9e7e2;
+    --color-muted: #a8adb0;
+    --color-good: #74cc97;
+    --color-error: #ff9c8f;
+    --color-sale: #ff8fab;
+    --color-on-sale: #16181a;
+    --color-sale-soft: #40202b;
+    --shadow: 0 8px 24px rgb(0 0 0 / 50%);
+
+    --waiting-cover: rgb(22 24 26 / 70%);
+    --waiting-card: var(--color-surface);
+    --waiting-text: var(--color-text);
+    --waiting-line: var(--color-line);
+  }
+
+  /* Drawn for white paper, often without a background of their own. */
+  [data-theme="dark"] :is(.site-name__logo, .site-footer__badge img, .rich-text img) {
+    background: #ffffff;
+    border-radius: var(--radius);
+  }
+
+  [data-theme="dark"] .site-name__logo {
+    padding: var(--space-1) var(--space-2);
+  }
 }
 
 :is(h1, h2) {
@@ -1303,6 +1340,8 @@ main {
 }
 
 .site-header__links {
+  grid-row: 1;
+  grid-column: 3;
   display: flex;
   gap: var(--space-1);
 }
@@ -1321,6 +1360,47 @@ main {
 
 .header-link__text {
   display: none;
+}
+
+.theme-switch {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--color-text);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme-switch > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+:root:not([data-theme]) .theme-switch,
+[data-theme="dark"] .theme-switch__to-dark,
+[data-theme="light"] .theme-switch__to-light {
+  display: none;
+}
+
+.menu .theme-switch {
+  inline-size: 100%;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.site-header__links .theme-switch > span {
+  justify-content: center;
+}
+
+/* Only its drawing is seen in the header. */
+.site-header__links .theme-switch__text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .header-link__count {
@@ -2470,7 +2550,7 @@ main {
   inline-size: 24px;
   block-size: 24px;
   border-radius: 50%;
-  background: #fff;
+  background: #ffffff;
   transition: inset-inline-start 0.18s;
 }
 
@@ -2479,6 +2559,7 @@ main {
 }
 
 .guide__pattern input:checked::after {
+  background: var(--color-on-primary);
   inset-inline-start: 23px;
 }
 
@@ -2878,6 +2959,7 @@ main {
 /* The contact button, over every page. */
 .contact {
   --contact-color: var(--color-primary);
+  --contact-ink: var(--color-on-primary);
   --contact-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: fixed;
   inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
@@ -2925,7 +3007,7 @@ main {
   inline-size: 3rem;
   block-size: 3rem;
   border-radius: 50%;
-  color: #ffffff;
+  color: var(--contact-ink);
   background: var(--contact-fill, var(--contact-color));
   box-shadow: 0 2px 6px rgb(34 38 42 / 14%), 0 6px 18px rgb(34 38 42 / 16%);
   transition: transform 0.3s var(--contact-ease);
@@ -3035,6 +3117,10 @@ button.contact__button > .icon:last-child,
   white-space: nowrap;
 }
 
+:is(.contact--whatsapp, .contact--telegram, .contact--eitaa, .contact--aparat, .contact--instagram) {
+  --contact-ink: #ffffff;
+}
+
 .contact--whatsapp { --contact-color: #25d366; }
 .contact--telegram { --contact-color: #26a5e4; }
 .contact--eitaa { --contact-color: #ee7f22; }
@@ -3119,6 +3205,11 @@ body:has(.contact) .site-footer {
 }
 
 @media (max-width: 47.99rem) {
+  /* It stands in the menu. */
+  .menu ~ .site-header__links .theme-switch {
+    display: none;
+  }
+
   .button--main {
     inline-size: 100%;
   }

@@ -19,7 +19,7 @@ Defined as CSS variables, emitted per tenant at `/theme.css?v={hash}` = theme de
 |---|:-:|---|
 | `--color-primary`, `--color-on-primary` | ✔ | Contrast validated ≥ 4.5:1 on save; if failing, `on-primary` auto-picked |
 | `--color-secondary`, `--color-accent` | ✔ | |
-| `--color-bg`, `--color-surface`, `--color-text`, `--color-muted` | theme-defined (light/soft variants) | Dark mode not in MVP |
+| `--color-bg`, `--color-surface`, `--color-text`, `--color-muted` | theme-defined | Light and dark (§2.1) |
 | `--font-body`, `--font-heading` | ✔ (choose from bundled list) | Bundled: Vazirmatn (default), + up to 2 more OFL Persian fonts (e.g. Shabnam, Sahel — verify licenses at F-CNT-12) |
 | `--radius` (`none|sm|md|lg|pill`) | ✔ | |
 | `--space-*`, `--font-size-*` (fluid scale), `--container-max` | ✖ | Theme-defined |
@@ -28,7 +28,7 @@ Defined as CSS variables, emitted per tenant at `/theme.css?v={hash}` = theme de
 
 Validation: colors `#RRGGBB`; tokens are whitelisted; values never concatenated unvalidated into CSS.
 
-As built by F-CNT-01: only `--color-primary` can be changed, on the `/settings` page of the CMS until `/appearance` exists. `orak-base` writes it on white (links, site name) and white on it, so a colour below 4.5:1 against white is refused and `--color-on-primary` stays white. `/theme.css` is linked only by a tenant that has its own colour; its version is the colour itself.
+As built by F-CNT-01: only `--color-primary` can be changed, on the `/settings` page of the CMS until `/appearance` exists. `orak-base` writes it on white (links, site name) and white on it, so a colour below 4.5:1 against white is refused and `--color-on-primary` stays white. `/theme.css` is linked only by a tenant that has its own colour; its version is made of the colour itself and what it becomes in the dark.
 
 As built by F-SHP-16: `orak-base` has `--color-good` for good news (added to the cart, paid) beside the red of errors; it is theme-defined. `button--main` is for the one thing a page is there for, `button--quiet` and `button--plain` for the rest.
 
@@ -45,6 +45,18 @@ As built by F-SHP-17: the tokens of `orak-base` stand at the top of its `theme.c
 | `--color-surface`, `--color-line`, `--color-error` | warm light grey for panels, its darker line, red of errors |
 
 The colour of the tenant is checked against white only, so links on `--color-surface` are written in `--color-text`. Drawings are SVG in the partial `_Icon` and always stand beside a text or an `aria-label`.
+
+### 2.1 Light and dark (F-CNT-24)
+
+Public sites only; the CMS stays light.
+
+- **Who decides:** the device of the visitor, until they press the switch (sun or moon in the header; on a phone the last line of the menu of a shop). The choice is kept in the browser (`localStorage`, key `theme`). Choosing what the device has anyway forgets the choice, so the site follows the device again.
+- **How:** `theme.js` stands in the head, not deferred, and sets `data-theme="light|dark"` on `html` before anything is drawn. The server does not know the choice, so the page cache keeps one page for everybody. Without JavaScript the site is light and has no switch.
+- **Colours:** `theme.css` gives every colour token a second value under `:root[data-theme="dark"]`, inside `@media screen`, because paper stays white. A rule therefore never writes a colour of its own for text, lines or backgrounds; `#ffffff` is only for what lies on a picture or in the colour of a network. What lies on `--color-primary` is `--color-on-primary`, which is dark in the dark.
+- **Colour of the tenant:** the owner chooses one, checked against white. For the dark, `ThemeColor.ForDark` keeps its hue and saturation and makes it lighter until it has 4.5:1 on `--color-surface`; `/theme.css` carries both.
+- **Pictures** are not changed. The logo, the trust badge and images inside texts get a white ground, because they are often drawn for white paper.
+- A script that paints with the tokens (`tape.js`) reads them again on the event `themechange`.
+- The pages without a tenant (unknown address, suspended, too many requests) and those of IIS are light.
 
 ## 3. Themes
 

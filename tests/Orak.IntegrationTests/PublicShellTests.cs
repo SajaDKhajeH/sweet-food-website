@@ -44,6 +44,20 @@ public sealed partial class PublicShellTests
         Regex.Count(html, "<h1").ShouldBe(1);
     }
 
+    // In time for the first drawing, and the same page for everybody, because it may be kept for the next visitor.
+    [Fact]
+    [Trait("Feature", "F-CNT-24")]
+    public async Task KnownHost_CanBeSwitchedToDark_WithoutTheServerKnowing()
+    {
+        await using var app = App();
+
+        var html = await app.CreateClient().GetStringAsync("/", Ct);
+
+        Regex.IsMatch(html[..html.IndexOf("</head>", StringComparison.Ordinal)], "<script src=\"/js/theme\\.js[^>]*\"></script>").ShouldBeTrue();
+        html.ShouldContain("<html lang=\"fa\" dir=\"rtl\">");
+        Regex.Count(html, "data-theme-switch").ShouldBe(1);
+    }
+
     [Fact]
     [Trait("Feature", "F-CNT-01")]
     public async Task KnownHost_WithALogo_ShowsItInPlaceOfTheName()

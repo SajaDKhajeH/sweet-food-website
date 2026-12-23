@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -267,21 +268,23 @@ public sealed class SiteSettingsTests(PlatformEntitiesTests.Database database, S
         html.ShouldContain("href=\"tel:02112345678\"");
         html.ShouldContain("href=\"mailto:shop@example.ir\"");
         html.ShouldContain("href=\"https://t.me/styled\"");
-        html.ShouldContain("href=\"/theme.css?v=8a1c2b\"");
+        var stylesheet = Regex.Match(html, "href=\"(/theme\\.css\\?v=8a1c2b-[0-9a-f]{6})\"").Groups[1].Value;
         html.ShouldNotContain("09129876543");
 
-        var css = await client.GetAsync($"{styled}/theme.css?v=8a1c2b", Ct);
+        var css = await client.GetAsync(styled + stylesheet, Ct);
         css.Content.Headers.ContentType.ShouldNotBeNull().MediaType.ShouldBe("text/css");
         css.Headers.CacheControl.ShouldNotBeNull().ToString().ShouldContain("immutable");
-        (await css.Content.ReadAsStringAsync(Ct)).ShouldBe(":root { --color-primary: #8a1c2b; }\n");
+        var rules = await css.Content.ReadAsStringAsync(Ct);
+        rules.ShouldContain(":root { --color-primary: #8a1c2b; }");
+        rules.ShouldContain($":root[data-theme=\"dark\"] {{ --color-primary: #{stylesheet[^6..]}; }}");
         (await client.GetAsync($"{styled}/theme.css?v=000000", Ct))
             .Headers.CacheControl.ShouldNotBeNull().NoCache.ShouldBeTrue();
 
         var other = await client.GetStringAsync($"{plain}/", Ct);
         other.ShouldContain("Tenant plain</title>");
-        other.ShouldNotContain("theme.css?v=8a1c2b");
+        other.ShouldNotContain("/theme.css?v=");
         other.ShouldNotContain("t.me");
-        (await client.GetAsync($"{plain}/theme.css?v=8a1c2b", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await client.GetAsync(plain + stylesheet, Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     private static async Task<string> AddSite(WebApplicationFactory<PublicHost> app, string slug, SiteSettingsInput? settings)

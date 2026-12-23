@@ -792,6 +792,8 @@
   <data name="Public.Install.ThenAdd" xml:space="preserve"><value>را بزنید (اگر نبود، اول منوی سه‌نقطه) و</value></data>
   <data name="Public.Install.Choose" xml:space="preserve"><value>را انتخاب کنید.</value></data>
   <data name="Public.Layout.Menu" xml:space="preserve"><value>منو</value></data>
+  <data name="Public.Theme.Dark" xml:space="preserve"><value>حالت تیره</value></data>
+  <data name="Public.Theme.Light" xml:space="preserve"><value>حالت روشن</value></data>
   <data name="Public.Shop.All" xml:space="preserve"><value>همه محصولات</value></data>
   <data name="Public.Card.Colors" xml:space="preserve"><value>{0} رنگ</value></data>
   <data name="Public.Card.MoreColors" xml:space="preserve"><value>+{0}</value></data>

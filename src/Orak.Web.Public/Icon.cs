@@ -18,6 +18,8 @@ internal enum Icon
     Phone,
     Email,
     Place,
+    Moon,
+    Sun,
 
     /// <summary>The one of an iPhone, which has no name on the screen.</summary>
     AppleShare,

@@ -26,9 +26,16 @@ internal static class TenantStylesheet
             // An address with the current version never changes its content; any other may.
             context.Response.Headers.CacheControl =
                 context.Request.Query["v"] == version ? "public, max-age=31536000, immutable" : "no-cache";
-            return Results.Text($":root {{ --color-primary: {site.PrimaryColor}; }}\n", "text/css");
+            return Results.Text(
+                $$"""
+                :root { --color-primary: {{site.PrimaryColor}}; }
+                @media screen { :root[data-theme="dark"] { --color-primary: {{site.PrimaryColorInDark}}; } }
+
+                """,
+                "text/css");
         });
 
-    // The one value is short enough to be its own hash.
-    private static string? Version(SiteProfile site) => site.PrimaryColor?.TrimStart('#');
+    // Both values: a browser keeps the file for a year, so another way to reckon the second one needs another address.
+    private static string? Version(SiteProfile site) =>
+        site.PrimaryColor is null ? null : $"{site.PrimaryColor}-{site.PrimaryColorInDark}".Replace("#", string.Empty, StringComparison.Ordinal);
 }

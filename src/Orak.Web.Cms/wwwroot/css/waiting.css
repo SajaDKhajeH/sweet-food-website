@@ -113,7 +113,7 @@ body:is([data-going], :has(.waiting--bar, .load-panel))::before {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgb(255 255 255 / 70%);
+  background: var(--waiting-cover, rgb(255 255 255 / 70%));
   cursor: progress;
   animation: waiting-in 0.2s 0.4s backwards;
 }
@@ -124,10 +124,10 @@ body:is([data-going], :has(.waiting--bar, .load-panel))::before {
   gap: 0.875rem;
   max-inline-size: 24rem;
   padding: 1rem 1.25rem;
-  border: 1px solid rgb(0 0 0 / 10%);
+  border: 1px solid var(--waiting-line, rgb(0 0 0 / 10%));
   border-radius: 14px;
-  color: #22262a;
-  background: #ffffff;
+  color: var(--waiting-text, #22262a);
+  background: var(--waiting-card, #ffffff);
   box-shadow: 0 8px 24px rgb(34 38 42 / 16%);
 }
 

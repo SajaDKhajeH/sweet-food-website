@@ -156,6 +156,15 @@ public sealed class SiteSettingsValidatorTests
         ShouldFail(i => i.PrimaryColor = "#ffcc00", "color_unreadable", "PrimaryColor");
     }
 
+    [Theory]
+    [Trait("Feature", "F-CNT-24")]
+    [InlineData("#000000", "#8a8a8a")]
+    [InlineData("#1f4e5f", "#3c97b7")]
+    [InlineData("#8a1c2b", "#e06475")]
+    [InlineData("#00008b", "#7c7cff")]
+    public void ColourInDark_KeepsItsHueAndIsReadable(string color, string expected) =>
+        ThemeColor.ForDark(color).ShouldBe(expected);
+
     [Fact]
     public void DefaultColour_IsTheOneOfTheTheme()
     {
@@ -165,7 +174,9 @@ public sealed class SiteSettingsValidatorTests
             root = root.Parent;
         }
 
-        File.ReadAllText(Path.Combine(root.FullName, "src/Orak.Web.Public/wwwroot/themes/orak-base/theme.css"))
-            .ShouldContain($"--color-primary: {SiteSettingsService.DefaultPrimaryColor};");
+        var css = File.ReadAllText(Path.Combine(root.FullName, "src/Orak.Web.Public/wwwroot/themes/orak-base/theme.css"));
+        css.ShouldContain($"--color-primary: {SiteSettingsService.DefaultPrimaryColor};");
+        css.ShouldContain($"--color-primary: {ThemeColor.ForDark(SiteSettingsService.DefaultPrimaryColor)};");
+        css.ShouldContain($"--color-surface: {ThemeColor.DarkSurface};");
     }
 }

@@ -1,3 +1,4 @@
+using Orak.Modules.Content.Domain;
 using Orak.Modules.Media.Services;
 
 namespace Orak.Modules.Content.Services;
@@ -16,4 +17,8 @@ public sealed record SiteProfile(
     MediaImage? Logo = null,
     string? DefaultSeoTitle = null,
     string? DefaultSeoDescription = null,
-    Announcement? Announcement = null);
+    Announcement? Announcement = null)
+{
+    /// <summary><see cref="PrimaryColor"/> as the dark colours of the site show it.</summary>
+    public string? PrimaryColorInDark => PrimaryColor is null ? null : ThemeColor.ForDark(PrimaryColor);
+}

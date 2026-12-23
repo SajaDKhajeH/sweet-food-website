@@ -31,6 +31,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <partial name="_SeoHead" model="seo" />
+  @* Not deferred: the page is first drawn in the right colours. *@
+  <script src="~/js/theme.js" asp-append-version="true"></script>
   <link rel="preload" href="/fonts/Vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
   @if (isShop)
@@ -87,35 +89,37 @@
           <summary><partial name="_Icon" model="Icon.Menu" />@L["Public.Layout.Menu"]</summary>
           <nav aria-label="@L["Public.Layout.MainMenu"]">
             <partial name="_CategoryMenu" model="categories" />
+            <partial name="_ThemeSwitch" />
           </nav>
         </details>
         <form class="search" role="search" action="@ShopAddress.All">
           <input type="search" name="@ProductListQuery.SearchName" value="@ProductListModel.SearchIn(ViewData)" maxlength="@SearchText.MaxLength" required aria-label="@L["Public.Search.Label"]" placeholder="@L["Public.Search.Hint"]">
           <button aria-label="@L["Public.Search.Submit"]"><partial name="_Icon" model="Icon.Search" /></button>
         </form>
+      }
+      <div class="site-header__links">
+        <partial name="_ThemeSwitch" />
+        @if (hasAccount)
+        {
+          @* The same for everybody, because the page may be kept for the next visitor. *@
+          <a class="header-link" href="@AccountAddress.Orders" aria-label="@L["Public.Account.Title"]">
+            <partial name="_Icon" model="Icon.Account" />
+            <span class="header-link__text">@L["Public.Account.Title"]</span>
+          </a>
+        }
         @if (hasCart)
         {
           var count = CartCookie.Read(Context.Request).Entries.Count;
-          <div class="site-header__links">
-            @if (hasAccount)
+          <a class="header-link" href="@ShopAddress.Cart" aria-label="@L["Public.Cart.Link", FaDigits.ToPersian(count)]">
+            <partial name="_Icon" model="Icon.Cart" />
+            <span class="header-link__text">@L["Public.Cart.Title"]</span>
+            @if (count > 0)
             {
-              @* The same for everybody, because the page may be kept for the next visitor. *@
-              <a class="header-link" href="@AccountAddress.Orders" aria-label="@L["Public.Account.Title"]">
-                <partial name="_Icon" model="Icon.Account" />
-                <span class="header-link__text">@L["Public.Account.Title"]</span>
-              </a>
+              <span class="header-link__count">@FaDigits.ToPersian(count)</span>
             }
-            <a class="header-link" href="@ShopAddress.Cart" aria-label="@L["Public.Cart.Link", FaDigits.ToPersian(count)]">
-              <partial name="_Icon" model="Icon.Cart" />
-              <span class="header-link__text">@L["Public.Cart.Title"]</span>
-              @if (count > 0)
-              {
-                <span class="header-link__count">@FaDigits.ToPersian(count)</span>
-              }
-            </a>
-          </div>
+          </a>
         }
-      }
+      </div>
     </div>
     @if (isShop)
     {

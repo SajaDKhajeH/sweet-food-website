@@ -7,7 +7,10 @@ globalThis.createTape = (canvas, { min, step, max, value, color, onValue, onGrab
   const TOP = 24, TAPE = 54, CLOTH = 62, HEIGHT = 172;
   const style = getComputedStyle(canvas);
   const token = (name) => style.getPropertyValue(name).trim();
-  const ink = token("--tape-ink"), red = token("--tape-red"), needle = token("--color-primary");
+  const ink = token("--tape-ink"), red = token("--tape-red");
+  let needle, hole;
+  const readTheme = () => { needle = token("--color-primary"); hole = token("--color-on-primary"); };
+  readTheme();
   const [light, plain, dark] = ["--tape-light", "--tape", "--tape-dark"].map(token);
   const digits = new Intl.NumberFormat("fa-IR", { useGrouping: false });
 
@@ -279,7 +282,7 @@ globalThis.createTape = (canvas, { min, step, max, value, color, onValue, onGrab
     ctx.beginPath();
     ctx.moveTo(cx - size * 0.86, TOP - 9); ctx.lineTo(cx + size * 0.86, TOP - 9); ctx.lineTo(cx, TOP + 2);
     ctx.fill();
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = hole;
     ctx.beginPath(); ctx.arc(cx, TOP - 12, 2.2, 0, 7); ctx.fill();
 
     const home = HEIGHT - 16;
@@ -364,6 +367,11 @@ globalThis.createTape = (canvas, { min, step, max, value, color, onValue, onGrab
     clearTimeout(wheelEnd);
     wheelEnd = setTimeout(() => { speed = 0; if (mode === "wheel") glide(snap(pos), 12); }, 130);
   }, { passive: false });
+
+  document.addEventListener("themechange", () => {
+    readTheme();
+    draw();
+  });
 
   const size = new ResizeObserver(() => {
     width = canvas.clientWidth;
