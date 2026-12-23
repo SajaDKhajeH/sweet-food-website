@@ -26,6 +26,7 @@ public sealed partial class ShopSiteTests
         (await Handle(s => s.PrepareAsync([paid.Id], Ct))).Value.ShouldBe(0);
 
         (await Handle(s => s.ListToShipAsync(Ct))).Value.ShouldHaveSingleItem().Id.ShouldBe(paid.Id);
+        site.Clock.Advance(TimeSpan.FromMinutes(1));
         (await Manual(s => s.RecordPaymentAsync(phone, ManualPaymentMethod.Cash, null, Ct))).IsSuccess.ShouldBeTrue();
         (await Handle(s => s.PrepareAsync([phone], Ct))).Value.ShouldBe(1);
         (await Handle(s => s.ListToShipAsync(Ct))).Value.Select(o => o.Id).ShouldBe([paid.Id, phone], "the oldest payment comes first");

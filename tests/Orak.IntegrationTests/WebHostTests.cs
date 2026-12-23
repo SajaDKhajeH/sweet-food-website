@@ -38,6 +38,7 @@ public sealed class WebHostTests(SqlServerFixture sql)
     [Trait("Feature", "F-OPS-05")]
     [InlineData("/health/live", HttpStatusCode.OK)]
     [InlineData("/css/site.css", HttpStatusCode.OK)]
+    [InlineData("/css/error-page.css", HttpStatusCode.OK)]
     [InlineData("/account/login", HttpStatusCode.InternalServerError)]
     public async Task Cms_EveryResponse_CarriesTheSecurityHeaders(string path, HttpStatusCode status)
     {
@@ -137,6 +138,7 @@ public sealed class WebHostTests(SqlServerFixture sql)
             html.ShouldNotContain("https://");
             var font = await client.GetAsync("/fonts/Vazirmatn-variable.woff2", Ct);
             font.StatusCode.ShouldBe(HttpStatusCode.OK);
+            (await client.GetAsync("/css/error-page.css", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
         }
     }
 
@@ -162,6 +164,8 @@ public sealed class WebHostTests(SqlServerFixture sql)
         }
 
         body.ShouldContain("خطایی رخ داد");
+        body.ShouldContain("href=\"/css/error-page.css\"");
+        body.ShouldContain("تلاش دوباره");
         body.ShouldContain(correlationId);
         body.ShouldNotContain("InvalidOperationException");
         body.ShouldNotContain("boom");

@@ -5,6 +5,10 @@
   new SeoModel(title, NoIndex: true).AddTo(ViewData);
 }
 
-<h1>@title</h1>
-<p>@(Model.IsNotFound ? L["Public.NotFound.Message"] : L["Error.Page.Message"])</p>
-<p><a class="button" href="/">@L["Public.NotFound.Home"]</a></p>
+<link rel="stylesheet" href="~/css/error-page.css" asp-append-version="true">
+<div class="error-page">
+  <div class="plate @(Model.IsNotFound ? PlainPageContent.Number : PlainPageContent.Loose)" aria-hidden="true">@L[Model.IsNotFound ? "Error.NotFound.Plate" : "Error.Page.Plate"]</div>
+  <h1>@title</h1>
+  <p>@(Model.IsNotFound ? L["Public.NotFound.Message"] : L["Error.Page.Message"])</p>
+  <div class="error-page__actions"><a class="button" href="/">@L["Public.NotFound.Home"]</a></div>
+</div>

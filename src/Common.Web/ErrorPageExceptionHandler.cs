@@ -21,11 +21,17 @@ internal sealed class ErrorPageExceptionHandler(
         await PlainPage.WriteAsync(
             httpContext.Response,
             encoder,
-            localizer["Error.Page.Title"],
-            [
-                encoder.Encode(localizer["Error.Page.Message"]),
-                $"{encoder.Encode(localizer["Error.Page.CorrelationId"])} <bdi>{encoder.Encode(httpContext.TraceIdentifier)}</bdi>",
-            ],
+            new PlainPageContent(
+                localizer["Error.Page.Title"],
+                localizer["Error.Page.Plate"],
+                PlainPageContent.Loose,
+                [
+                    encoder.Encode(localizer["Error.Page.Message"]),
+                    $"{encoder.Encode(localizer["Error.Page.CorrelationId"])} <bdi>{encoder.Encode(httpContext.TraceIdentifier)}</bdi>",
+                ])
+            {
+                Links = [(string.Empty, localizer["Error.Page.Retry"]), ($"{httpContext.Request.PathBase}/", localizer["Public.NotFound.Home"])],
+            },
             cancellationToken);
 
         return true;

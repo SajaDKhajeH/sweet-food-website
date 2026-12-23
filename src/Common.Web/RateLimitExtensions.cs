@@ -59,14 +59,18 @@ internal static class RateLimitExtensions
                 Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
         }
 
-        var links = (page?.Links(context.HttpContext.Request, localizer) ?? [])
-            .Select(l => $"<a class=\"button\" href=\"{encoder.Encode(l.Address)}\">{encoder.Encode(l.Text)}</a>");
         await PlainPage.WriteAsync(
             response,
             encoder,
-            localizer["Error.TooManyRequests.Title"],
-            [encoder.Encode(localizer["Error.TooManyRequests.Message"]), .. links],
-            ct,
-            page?.Stylesheets ?? []);
+            new PlainPageContent(
+                localizer["Error.TooManyRequests.Title"],
+                localizer["Error.TooManyRequests.Plate"],
+                PlateStyle: null,
+                [encoder.Encode(localizer["Error.TooManyRequests.Message"])])
+            {
+                Links = page?.Links(context.HttpContext.Request, localizer) ?? [],
+                Stylesheets = page?.Stylesheets ?? [],
+            },
+            ct);
     }
 }

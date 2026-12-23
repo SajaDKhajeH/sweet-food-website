@@ -32,8 +32,11 @@ internal sealed class TenantResolutionMiddleware(
             await RefuseAsync(
                 context,
                 StatusCodes.Status404NotFound,
-                localizer["Error.UnknownHost.Title"],
-                localizer["Error.UnknownHost.Message"]);
+                new PlainPageContent(
+                    localizer["Error.UnknownHost.Title"],
+                    localizer["Error.NotFound.Plate"],
+                    PlainPageContent.Number,
+                    [encoder.Encode(localizer["Error.UnknownHost.Message"])]));
             return;
         }
 
@@ -42,8 +45,11 @@ internal sealed class TenantResolutionMiddleware(
             await RefuseAsync(
                 context,
                 StatusCodes.Status503ServiceUnavailable,
-                localizer["Error.Suspended.Title"],
-                localizer["Error.Suspended.Message"]);
+                new PlainPageContent(
+                    localizer["Error.Suspended.Title"],
+                    localizer["Error.Suspended.Plate"],
+                    PlateStyle: null,
+                    [encoder.Encode(localizer["Error.Suspended.Message"])]));
             return;
         }
 
@@ -63,12 +69,11 @@ internal sealed class TenantResolutionMiddleware(
         await next(context);
     }
 
-    private Task RefuseAsync(HttpContext context, int status, string title, string message)
+    private Task RefuseAsync(HttpContext context, int status, PlainPageContent page)
     {
         context.Response.StatusCode = status;
         context.Response.Headers["X-Robots-Tag"] = "noindex";
-        return PlainPage.WriteAsync(
-            context.Response, encoder, title, [encoder.Encode(message)], context.RequestAborted);
+        return PlainPage.WriteAsync(context.Response, encoder, page, context.RequestAborted);
     }
 
     // Health probes must answer without a database. The files shipped with the app are the same for every tenant,

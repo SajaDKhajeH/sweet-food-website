@@ -17,6 +17,8 @@
   <ItemGroup>
     <Compile Include="../Common.Web/**/*.cs" LinkBase="Common" />
     <EmbeddedResource Include="../Common.Web/SharedResource.resx" Link="Common/SharedResource.resx" LogicalName="Orak.Web.Common.SharedResource.resources" />
+    <!-- For IIS itself (web.config), so outside wwwroot. -->
+    <Content Include="../Common.Web/Iis/*.htm" LinkBase="iis" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Orak.IntegrationTests" />

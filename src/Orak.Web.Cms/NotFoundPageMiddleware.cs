@@ -25,11 +25,14 @@ internal sealed class NotFoundPageMiddleware(RequestDelegate next, HtmlEncoder e
             return;
         }
 
-        string[] paragraphs =
-        [
-            encoder.Encode(localizer["Cms.NotFound.Text"]),
-            $"<a href=\"{encoder.Encode(request.PathBase)}/\">{encoder.Encode(localizer["Cms.NotFound.Home"])}</a>",
-        ];
-        await PlainPage.WriteAsync(response, encoder, localizer["Cms.NotFound.Title"], paragraphs, context.RequestAborted);
+        var page = new PlainPageContent(
+            localizer["Cms.NotFound.Title"],
+            localizer["Error.NotFound.Plate"],
+            PlainPageContent.Number,
+            [encoder.Encode(localizer["Cms.NotFound.Text"])])
+        {
+            Links = [($"{request.PathBase}/", localizer["Cms.NotFound.Home"])],
+        };
+        await PlainPage.WriteAsync(response, encoder, page, context.RequestAborted);
     }
 }

@@ -13,6 +13,10 @@
   <data name="Error.Page.Title" xml:space="preserve"><value>خطایی رخ داد</value></data>
   <data name="Error.Page.Message" xml:space="preserve"><value>متأسفانه در پردازش درخواست شما مشکلی پیش آمد. لطفاً کمی بعد دوباره تلاش کنید.</value></data>
   <data name="Error.Page.CorrelationId" xml:space="preserve"><value>کد پیگیری:</value></data>
+  <data name="Error.Page.Plate" xml:space="preserve"><value>ایراد از ماست</value></data>
+  <data name="Error.Page.Retry" xml:space="preserve"><value>تلاش دوباره</value></data>
+  <data name="Error.NotFound.Plate" xml:space="preserve"><value>۴۰۴</value></data>
+  <data name="Error.TooManyRequests.Plate" xml:space="preserve"><value>کمی صبر کنید</value></data>
   <data name="Error.TooManyRequests.Title" xml:space="preserve"><value>تعداد درخواست‌ها زیاد است</value></data>
   <data name="Error.TooManyRequests.Message" xml:space="preserve"><value>از اتصال شما درخواست‌های زیادی رسیده است. لطفاً یک دقیقه دیگر دوباره تلاش کنید.</value></data>
   <data name="Error.UnknownHost.Title" xml:space="preserve"><value>وب‌سایتی در این نشانی نیست</value></data>
@@ -314,6 +318,7 @@
   <data name="Cms.Page.DeleteQuestion" xml:space="preserve"><value>صفحه «{0}» حذف شود؟ این کار برگشت ندارد.</value></data>
   <data name="Public.Layout.FooterMenu" xml:space="preserve"><value>صفحه‌های سایت</value></data>
   <data name="Error.Suspended.Title" xml:space="preserve"><value>این وب‌سایت موقتاً در دسترس نیست</value></data>
+  <data name="Error.Suspended.Plate" xml:space="preserve"><value>فعلاً بسته‌ایم</value></data>
   <data name="Error.Suspended.Message" xml:space="preserve"><value>لطفاً بعداً دوباره سر بزنید.</value></data>
   <data name="Public.NotFound.Title" xml:space="preserve"><value>صفحه پیدا نشد</value></data>
   <data name="Public.NotFound.Message" xml:space="preserve"><value>شاید نشانی اشتباه نوشته شده یا این صفحه برداشته شده باشد.</value></data>

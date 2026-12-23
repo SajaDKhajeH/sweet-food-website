@@ -2,7 +2,7 @@
 # Uploads one published app to its folder on an IIS host: upload-ftp.sh <publish-dir> <remote-dir>
 # Environment: FTP_SERVER (host or host:port), FTP_USERNAME, FTP_PASSWORD,
 #              FTP_TLS = verify (default) | no-verify | off, OFFLINE_WAIT = seconds (default 15).
-# It never deletes anything on the host except the app_offline.htm it puts there, so the settings file, logs and
+# It never deletes anything on the host except the app_offline files it puts there, so the settings file, logs and
 # media survive, and a wrong folder name cannot wipe another site.
 set -euo pipefail
 
@@ -47,10 +47,13 @@ EOF
   } | LFTP_PASSWORD=$FTP_PASSWORD lftp
 }
 
-# IIS stops the app while app_offline.htm exists; until then its DLLs are locked.
+# IIS stops the app while app_offline.htm exists; until then its DLLs are locked. It reads the file the moment it
+# appears, so the file arrives under another name. The rename is refused if a failed run left one: that is overwritten.
 echo "Taking the app offline"
 if ! run_lftp <<EOF
-put $(q "$here/app_offline.htm")
+put $(q "$here/app_offline.htm") -o app_offline.new
+mv app_offline.new app_offline.htm || put $(q "$here/app_offline.htm")
+rm -f app_offline.new
 EOF
 then
   # Only the TLS offer and refusals: the rest of the dialogue has no place in a public log.

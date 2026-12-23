@@ -162,6 +162,16 @@ Hosting + TLS decided (Q-06/07) · backups verified · monitoring live · securi
 
 The upload takes the app offline (`app_offline.htm`), sends the changed files, compares the sizes and brings the app back. It never deletes other files on the host and never sends an `appsettings.{Environment}.json`, so settings, logs and media survive. `web.config` is replaced every time: keep host settings out of it. The published one sets `ASPNETCORE_ENVIRONMENT=Staging`, because Production refuses the fake bank. If an upload fails, the app stays offline until a run succeeds.
 
+**Pages while the app cannot answer.** They are plain files with their own styles and a cut-down Vazirmatn (Persian letters, digits and punctuation; no Latin letters), so the words can be changed freely but nothing may be linked:
+
+| Page | When | Shown by |
+|---|---|---|
+| `deploy/iis/app_offline.htm` | A release is being uploaded. Opens the site again by itself (tries every 20 seconds) | ASP.NET Core Module, 503 |
+| `src/Common.Web/Iis/error.htm` | The app cannot start (500.30 and its relatives) | IIS, `httpErrors` in the `web.config` of the app |
+| `src/Common.Web/Iis/not-found.htm` | IIS refuses an address before the app sees it | the same |
+
+On the server itself IIS shows its detailed page instead (`DetailedLocalOnly`); the reason of a failed start is in the Application event log. Answers of the running app pass unchanged; its own pages are `PlainPage` and `Pages/Error.cshtml`. While the application pool is stopped, Windows answers with its own bare 503, which a site cannot change. Never set `defaultPath` in `httpErrors`: IIS locks it, and the whole site answers 500.19.
+
 **GitHub settings** (repository, or an environment named `stage`):
 
 | Name | Kind | Value |
