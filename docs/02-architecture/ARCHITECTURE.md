@@ -133,7 +133,7 @@ Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed m
   - `CacheInvalidationPoller` reads the rows of the last 2 minutes again each time and skips those it knows, because a row gets its id before its transaction is committed: a lower id can appear after a higher one. After a start it begins at the youngest row older than 2 minutes.
   - Without a successful reading for 15 seconds, or with `Features:PageCache` = `false`, every page is made anew. A change in the public app itself (an order takes stock) forgets the pages of the tenant at once.
   - Kept pages are sent `Cache-Control: private, no-cache` with an `ETag`: browsers and proxies ask each time and get a 304 when nothing changed.
-  - **A service that changes something visible on the site calls `ICacheInvalidationPublisher.Publish` before its `SaveChanges`**, `CacheTags.Pages` for content and `CacheTags.Domains` for a domain or the status of a tenant.
+  - **A service that changes something visible on the site calls `ICacheInvalidationPublisher.Publish` before its `SaveChanges`**, `CacheTags.Pages` for content and `CacheTags.Domains` for a domain or the status of a tenant. What concerns all sites (`PlatformSettingsService`) publishes one row in the scope of each active tenant, in one transaction.
 - No client framework on public pages. JS is progressive enhancement (gallery lightbox, form submit via fetch with graceful fallback) in one small self-hosted bundle.
 
 ## 6. Cross-cutting concerns

@@ -40,8 +40,6 @@ public static partial class JalaliDate
         return FaDigits.ToPersian(string.Create(CultureInfo.InvariantCulture, $"{year:0000}{Separator}{month:00}{Separator}{day:00}"));
     }
 
-    public static int YearOf(DateOnly date) => Parts(date).Year;
-
     /// <returns>The first day of its month.</returns>
     public static DateOnly StartOfMonth(DateOnly date) => date.AddDays(1 - Parts(date).Day);
 

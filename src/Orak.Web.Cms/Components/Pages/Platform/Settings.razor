@@ -16,7 +16,7 @@ else
       <h2 class="section-title">@L["Cms.PlatformSettings.FooterCredit"]</h2>
       <p class="help">@L["Cms.PlatformSettings.FooterCreditHelp", L["Public.Layout.PoweredBy"]]</p>
       <FormText @bind-Value="_input.FooterCreditText" Field="@nameof(_input.FooterCreditText)" Label="@L["Cms.PlatformSettings.FooterCreditText"]"
-                Required="true" Placeholder="@L["Public.Layout.PoweredBy"]" MaxLength="PlatformSettingsInput.FooterCreditTextMaxLength"
+                Required="true" MaxLength="PlatformSettingsInput.FooterCreditTextMaxLength"
                 Counter="PlatformSettingsInput.FooterCreditTextMaxLength" Immediate="true" />
       <FormText @bind-Value="_input.FooterCreditLink" Field="@nameof(_input.FooterCreditLink)" Label="@L["Cms.PlatformSettings.FooterCreditLink"]"
                 Help="@L["Cms.PlatformSettings.FooterCreditLinkHelp"]" MaxLength="PlatformSettingsInput.FooterCreditLinkMaxLength"
@@ -35,6 +35,12 @@ else
   {
     var result = await SettingsService.GetAsync(CancellationToken.None);
     _input = result.IsSuccess ? result.Value : null;
+    if (_input is { Version: null })
+    {
+      // What the sites say now, so that an address alone can be added.
+      _input.FooterCreditText = L["Public.Layout.PoweredBy"];
+    }
+
     LoadError = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
   }
 

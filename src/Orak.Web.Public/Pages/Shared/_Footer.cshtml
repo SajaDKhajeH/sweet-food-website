@@ -1,10 +1,8 @@
 @using Orak.Modules.Platform.Services
-@using Orak.SharedKernel.Time
 @model FooterModel
 @inject StorePageReader StorePages
 @inject TrustBadgeReader Badges
 @inject IFooterCreditReader Credits
-@inject TimeProvider Clock
 @{
   var site = Model.Site;
   var pages = Model.IsShop ? await StorePages.ListFooterAsync(Context.RequestAborted) : [];
@@ -103,7 +101,7 @@
       }
     </div>
     <div class="site-footer__end">
-      <p>@L["Public.Footer.Rights", FaDigits.ToPersian(JalaliDate.YearOf(TehranTime.DayOf(Clock.GetUtcNow()))), site.BusinessName]</p>
+      <p>@L["Public.Footer.Rights", site.BusinessName]</p>
       @if (credit?.Link is { } creditLink)
       {
         @* The same line stands on many sites, which search engines take for advertising unless they are told. *@

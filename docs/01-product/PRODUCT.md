@@ -69,7 +69,7 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | A-15 | New-submission notification = **in-CMS inbox badge + SMS to the owner's notification mobile (default on) + optional email** ([ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md)). | Notification channel work |
 | A-16 | An **expired subscription** keeps the public site online and puts the CMS in read-only mode until renewed (pending Q-02). | Enforcement logic |
 | A-17 | Target availability **99.5 %** monthly; **RPO 24 h, RTO 4 h** for MVP. | Backup/infra cost |
-| A-18 | Platform name/brand is "ORAK"; tenants are **not white-labelled** beyond their own logo/colors (a small "Powered by ORAK" footer link is included; removal = plan-gated, TBD). | Branding rules |
+| A-18 | Platform name/brand is "ORAK"; tenants are **not white-labelled** beyond their own logo/colors (a small "Powered by ORAK" footer link is included, whose text and address the SuperAdmin sets for all sites, F-PLT-14; removal = plan-gated, TBD). | Branding rules |
 | A-19 | Shop: **stock is counted per colour**, the price is the same for all colours of a product. To confirm with the fabric customer. | Price moves from product to variant |
 | A-20 | Shop: fabric is sold **by the metre with a minimum and a step** set per product (technical default 1 m and 0.5 m). To confirm with the customer. | Config values only |
 | A-21 | Shop: buyers can order **as guests**; signing in by mobile number and SMS code is optional and gives them their orders and saved addresses. Changed by the product owner on 2026-12-23 (before: no accounts). | Sessions on the public app ([ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md)) |

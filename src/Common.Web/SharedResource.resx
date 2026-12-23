@@ -1430,17 +1430,17 @@
   <data name="Public.Footer.Orders" xml:space="preserve"><value>سفارش‌های من</value></data>
   <data name="Public.Footer.Contact" xml:space="preserve"><value>تماس با ما</value></data>
   <data name="Public.Footer.Social" xml:space="preserve"><value>شبکه‌های اجتماعی</value></data>
-  <data name="Public.Footer.Rights" xml:space="preserve"><value>© {0} {1}. همه حقوق محفوظ است.</value></data>
+  <data name="Public.Footer.Rights" xml:space="preserve"><value>© {0}. همه حقوق محفوظ است.</value></data>
   <data name="Cms.PlatformSettings.Title" xml:space="preserve"><value>تنظیمات پلتفرم</value></data>
   <data name="Cms.PlatformSettings.FooterCredit" xml:space="preserve"><value>نوشته پایین سایت‌ها</value></data>
   <data name="Cms.PlatformSettings.FooterCreditHelp" xml:space="preserve"><value>این نوشته در آخرین خط همه سایت‌ها دیده می‌شود. تا وقتی چیزی ذخیره نشده باشد، «{0}» بدون لینک نمایش داده می‌شود.</value></data>
   <data name="Cms.PlatformSettings.FooterCreditText" xml:space="preserve"><value>متن</value></data>
   <data name="Cms.PlatformSettings.FooterCreditLink" xml:space="preserve"><value>نشانی لینک (اختیاری)</value></data>
-  <data name="Cms.PlatformSettings.FooterCreditLinkHelp" xml:space="preserve"><value>نشانی کامل با https:// . با کلیک روی متن، این صفحه باز می‌شود. اگر خالی باشد، متن لینک ندارد.</value></data>
+  <data name="Cms.PlatformSettings.FooterCreditLinkHelp" xml:space="preserve"><value>نشانی کامل که با https شروع می‌شود. با کلیک روی متن، این صفحه باز می‌شود. اگر خالی باشد، متن لینک ندارد.</value></data>
   <data name="Cms.PlatformSettings.Saved" xml:space="preserve"><value>ذخیره شد. همه سایت‌ها تا چند ثانیه دیگر به‌روز می‌شوند.</value></data>
   <data name="Cms.Audit.PlatformSettings.FooterCreditChanged" xml:space="preserve"><value>نوشته پایین سایت‌ها تغییر کرد</value></data>
   <data name="Cms.Audit.Link" xml:space="preserve"><value>لینک</value></data>
   <data name="Platform.Settings.FooterCreditTextInvalid" xml:space="preserve"><value>متن را بنویسید؛ حداکثر ۸۰ نویسه.</value></data>
-  <data name="Platform.Settings.FooterCreditLinkInvalid" xml:space="preserve"><value>نشانی باید کامل باشد، با https:// شروع شود و فاصله نداشته باشد؛ مانند https://example.ir</value></data>
+  <data name="Platform.Settings.FooterCreditLinkInvalid" xml:space="preserve"><value>نشانی باید کامل باشد، با https شروع شود و فاصله نداشته باشد؛ مانند https://example.ir</value></data>
   <data name="Platform.Settings.Conflict" xml:space="preserve"><value>این تنظیمات هم‌زمان در جای دیگری ذخیره شده است. صفحه را دوباره باز کنید.</value></data>
 </root>

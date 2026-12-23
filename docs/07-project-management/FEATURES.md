@@ -55,6 +55,7 @@
 | F-PLT-11 | New password for an owner | PILOT | 04, 09 | CP-01. From the page of the tenant, after a question; shown once; ends the sessions; only for an owner of that tenant, never for a SuperAdmin or editor (test). |
 | F-PLT-12 | Primary domain | PILOT | 04, DOM-01 | CP-02. Sets or changes the primary domain, or goes back to the address of the platform; a taken or reserved host is refused; the page says what has to be ready on the server first; audited. |
 | F-PLT-13 | Health of the shops | PILOT | 04, SHP-23, SHP-24 | CP-03. Per shop: failed and late messages, unclear payments, last order; and when the background jobs ran last. Counts only, no name, number or amount of a buyer; SuperAdmin only (test). |
+| F-PLT-14 | Last line of every site | PILOT | 02, PUB-01, PUB-04 | The SuperAdmin sets one text (required, up to 80 characters) and one optional https address for the footer of all sites at `/platform/settings`; every active site shows it within seconds, as a link when it has an address; anyone else is refused (test); no script or other scheme (test); audited; without a row the site says the default text. |
 
 ## F-MED — Media
 
@@ -192,6 +193,7 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 | F-SHP-38 | My orders that answer | PILOT | 20, 22 | AC-01 to AC-09, AF-01, 02, 04, 05 of [ACCOUNT-PRODUCT-REVIEW](ACCOUNT-PRODUCT-REVIEW.md), design in [ACCOUNT-UX-PLAN](ACCOUNT-UX-PLAN.md). Asked for by the product owner on 2026-12-23. Each order says what comes next, until when to pay and which money goes back; pictures of what was bought; more than three orders can be separated (test: each part, unknown names, pages, nobody else's); the tracking code can be copied; signing out everywhere asks first. |
 | F-SHP-39 | Order page that helps | PILOT | 11, 22, 25 | AC-10 to AC-18, AF-01 to 04, 06, 07, 09. The same sentence as the list; the day of each step but no name, note or reason (test); a sale over the counter has no steps and no address (test); lines with picture, price of a unit and a link to the colour while it is for sale (test); how to reach the shop, and the return terms after delivery; the way back to "my orders" only for the buyer of the order (test). |
 | F-SHP-40 | Addresses under control | PILOT | 20 | AC-19 to AC-24, AF-08. Saving, deleting and choosing are confirmed; one address is marked for the next purchase and the checkout starts with it, chosen by its buyer only (test); equal ones are kept once (test); hints for number, address and postal code, in the checkout too; says that placed orders do not change, and why nothing can be added at ten. |
+| F-SHP-41 | Footer of the site | PILOT | 12, 14, 17 | Asked for by the product owner on 2026-12-23. Titled columns for shopping (at most 6 categories), pages with "my orders", and contact with the social networks; a column exists only when the shop has something for it (test); trust badge beside the name; copyright line; targets of 44 px, no overflow at 320 px, no finding of axe. |
 
 ## F-DOM — Domains
 
