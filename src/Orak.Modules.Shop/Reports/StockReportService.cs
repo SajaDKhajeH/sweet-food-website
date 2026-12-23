@@ -24,30 +24,35 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
         }
 
         var seesMoney = guard.IsAllowed(Permission.ViewSalesReports);
+        var limit = await db.Set<ShopSettings>().Select(s => s.LowStockQuantity).SingleOrDefaultAsync(ct);
         var rows =
             from v in db.Set<ShopProductVariant>().AsNoTracking()
             join p in db.Set<ShopProduct>() on v.ProductId equals p.Id
             join c in db.Set<ShopCategory>() on p.CategoryId equals c.Id
             where v.IsActive && p.Status == PublishStatus.Published && (filter.CategoryId == null || c.Id == filter.CategoryId)
-            select new { Variant = v, Product = p, CategoryName = c.Name };
+            select new
+            {
+                Variant = v,
+                Product = p,
+                CategoryName = c.Name,
+                State = v.StockQuantity == 0 ? StockState.SoldOut
+                    : v.StockQuantity <= (p.LowStockQuantity ?? limit) ? StockState.Low
+                    : StockState.Available,
+            };
 
         var totals = await rows.GroupBy(r => r.Product.SaleUnit)
             .Select(g => new
             {
                 Unit = g.Key,
                 Count = g.Count(),
-                SoldOut = g.Count(r => r.Variant.StockQuantity == 0),
+                SoldOut = g.Count(r => r.State == StockState.SoldOut),
+                Low = g.Count(r => r.State == StockState.Low),
                 Stock = g.Sum(r => r.Variant.StockQuantity),
                 ValueRial = g.Sum(r => r.Variant.StockQuantity * r.Product.UnitPriceRial),
             })
             .ToListAsync(ct);
 
-        var shown = filter.State switch
-        {
-            StockState.SoldOut => rows.Where(r => r.Variant.StockQuantity == 0),
-            StockState.Available => rows.Where(r => r.Variant.StockQuantity > 0),
-            _ => rows,
-        };
+        var shown = filter.State is { } state ? rows.Where(r => r.State == state) : rows;
         var skip = (Math.Max(page, 1) - 1) * PageSize;
         var items = await shown
             .OrderBy(r => r.Variant.StockQuantity).ThenBy(r => r.Product.Name).ThenBy(r => r.Variant.SortOrder).ThenBy(r => r.Variant.Id)
@@ -59,13 +64,14 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
                 r.CategoryName,
                 r.Product.SaleUnit,
                 r.Variant.StockQuantity,
-                r.Variant.StockQuantity == 0 ? StockState.SoldOut : StockState.Available,
+                r.State,
                 seesMoney ? r.Variant.StockQuantity * r.Product.UnitPriceRial / ShopProductValidator.RialPerToman : null))
             .ToListAsync(ct);
         return Result.Success(new StockReport(
             items,
             await shown.CountAsync(ct),
             totals.Sum(t => t.SoldOut),
+            totals.Sum(t => t.Low),
             totals.Where(t => t.Unit == SaleUnit.Metre).Sum(t => t.Stock),
             totals.Where(t => t.Unit == SaleUnit.Piece).Sum(t => t.Stock),
             seesMoney ? totals.Sum(t => t.ValueRial) / ShopProductValidator.RialPerToman : null));

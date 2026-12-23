@@ -7,8 +7,14 @@
   <AuthorizeView Policy="@Permissions.PolicyFor(Permission.ViewSalesReports)">
     @Row("/shop/reports/sales", Icons.Material.Outlined.BarChart, L["Cms.Reports.Sales"], L["Cms.Reports.SalesHelp"])
     @Row("/shop/reports/payments", Icons.Material.Outlined.Payments, L["Cms.Reports.Payments"], L["Cms.Reports.PaymentsHelp"])
+    @Row("/shop/reports/products", Icons.Material.Outlined.EmojiEvents, L["Cms.Reports.BestSellers"], L["Cms.Reports.BestSellersHelp"])
+    @Row("/shop/reports/buyers", Icons.Material.Outlined.Groups, L["Cms.Reports.Buyers"], L["Cms.Reports.BuyersHelp"])
+    @Row("/shop/reports/places", Icons.Material.Outlined.Map, L["Cms.Reports.Places"], L["Cms.Reports.PlacesHelp"])
+    @Row("/shop/reports/unfinished", Icons.Material.Outlined.RemoveShoppingCart, L["Cms.Reports.Unfinished"], L["Cms.Reports.UnfinishedHelp"])
   </AuthorizeView>
   @Row("/shop/reports/stock", Icons.Material.Outlined.Inventory2, L["Cms.Reports.Stock"], L["Cms.Reports.StockHelp"])
+  @Row("/shop/reports/turn", Icons.Material.Outlined.HourglassEmpty, L["Cms.Reports.StockTurn"], L["Cms.Reports.StockTurnHelp"])
+  @Row("/shop/reports/speed", Icons.Material.Outlined.LocalShipping, L["Cms.Reports.Speed"], L["Cms.Reports.SpeedHelp"])
 </ul>
 
 @code {

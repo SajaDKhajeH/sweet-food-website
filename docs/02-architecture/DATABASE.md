@@ -87,12 +87,12 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 
 | Table | Key columns / constraints |
 |---|---|
-| `ShopSettings` | UQ `(T)` |
+| `ShopSettings` | UQ `(T)`; CHECK `LowStockQuantity > 0` |
 | `ShopCategories` | UQ `(T, Slug)`; IX `(T, Status, SortOrder)` |
-| `ShopProducts` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; composite FK `(T, CategoryId)`; CHECK `UnitPriceRial > 0`, `MinQuantity > 0`, `QuantityStep > 0` |
+| `ShopProducts` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; composite FK `(T, CategoryId)`; CHECK `UnitPriceRial > 0`, `MinQuantity > 0`, `QuantityStep > 0`, `LowStockQuantity >= 0` |
 | `ShopProductVariants` | IX `(T, ProductId, SortOrder)`; CHECK `StockQuantity >= 0` |
 | `ShopProductImages` | IX `(T, ProductId, SortOrder)`; filtered UQ `(T, ProductId) WHERE IsCover=1`; `MediaAssetId` plain Guid |
-| `ShippingMethods` | IX `(T, IsActive, SortOrder)`; CHECK `PriceRial >= 0` |
+| `ShippingMethods` | IX `(T, IsActive, SortOrder)`; CHECK `PriceRial >= 0`; CHECK `FreeFromRial` is NULL, or > 0 and not `IsPaidToCarrier` |
 | `Orders` | UQ `(T, ReferenceCode)`; UQ `(T, AccessToken)`; UQ `(T, CheckoutId)`; IX `(T, Status, CreatedAt DESC)`; IX `(T, Mobile)`; IX `(T, BuyerId)`; filtered IX `(T, PaidAt) WHERE PaidAt IS NOT NULL` for the reports; composite FK `(T, BuyerId)` `NO ACTION`; CHECK `TotalRial = ItemsTotalRial + ShippingPriceRial` |
 | `OrderLines` | IX `(T, OrderId, LineNumber)`; composite FK `(T, OrderId)`; composite FKs to product and variant `NO ACTION`; CHECK `Quantity > 0` |
 | `OrderPayments` | UQ `(T, GatewayReference)`; filtered UQ `(T, OrderId) WHERE Status = Succeeded AND RequiresRefund = 0`; filtered IX `(T, NextCheckAt) WHERE NextCheckAt IS NOT NULL` for the worker, which goes through each shop by itself; composite FK `(T, OrderId)` `NO ACTION` |

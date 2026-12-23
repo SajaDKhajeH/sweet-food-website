@@ -15,4 +15,5 @@ public sealed record SiteProfile(
     string? PrimaryColor = null,
     MediaImage? Logo = null,
     string? DefaultSeoTitle = null,
-    string? DefaultSeoDescription = null);
+    string? DefaultSeoDescription = null,
+    Announcement? Announcement = null);

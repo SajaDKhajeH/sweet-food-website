@@ -90,23 +90,4 @@ public sealed partial class Audit
     });
 
     private string NameOf(Guid user) => FaDigits.ToPersian(_names.GetValueOrDefault(user) ?? L["Cms.Audit.Unknown"]);
-
-    /// <summary>Who did it and at which site, as far as there is somebody and one.</summary>
-    private string Whose(AuditItem entry)
-    {
-        string[] parts =
-        [
-            .. (entry.ActorUserId ?? entry.AccountId) is { } user ? [NameOf(user)] : Array.Empty<string>(),
-            .. entry.TenantId is null ? [] : new[] { FaDigits.ToPersian(entry.TenantName ?? L["Cms.Audit.Unknown"]) },
-        ];
-        return string.Join(" · ", parts);
-    }
-
-    private string PeriodName(AuditPeriod period) => period switch
-    {
-        AuditPeriod.Today => L["Cms.Orders.Today"],
-        AuditPeriod.Week => L["Cms.Orders.Week"],
-        AuditPeriod.Month => L["Cms.Orders.Month"],
-        _ => L["Cms.List.All"],
-    };
 }

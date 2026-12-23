@@ -62,6 +62,8 @@ else
           {
             <p class="help">@L["Cms.Product.QuantityHelp"]</p>
           }
+          <FormText @bind-Value="Input.LowStockQuantity" Field="@nameof(Input.LowStockQuantity)" Label="@L["Cms.Product.LowStock"]" Unit="@Unit"
+                    Help="@L["Cms.Product.LowStockHelp"]" InputMode="@(InputMode.@decimal)" MaxLength="NumberMaxLength" />
         </MudPaper>
 
         <MudPaper Class="form-section" id="section-colors" data-field="@nameof(Input.Variants)">

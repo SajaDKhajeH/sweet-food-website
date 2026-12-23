@@ -50,7 +50,7 @@
   - A right code gives 10 minutes to choose the password. It is refused if the account was deactivated, its tenant closed or its security stamp changed since the code was sent. The new password meets the rules above; setting it ends a lockout, a temporary password and all sessions, and is audited as `User.PasswordRecovered`. It signs nobody in.
   - The Kavenegar template is `orak-reset-code`, with the text `کد بازیابی گذرواژه پنل ORAK: %token` ⏎ `این کد را به کسی ندهید.`
   - Remaining limits: whoever controls the SIM card controls the account. Anyone can use up the 3 codes of a number they know, and so keep its owner from a reset for as long as they go on.
-- A `TenantOwner` resets the password of an editor under `/users` (F-IDN-07), the operator that of an owner with `reset-owner-password`: a temporary password, shown once.
+- A `TenantOwner` resets the password of an editor under `/users` (F-IDN-07), the operator that of an owner with `reset-owner-password` or on the page of the tenant (F-PLT-11): a temporary password, shown once. The page can reset only an owner of that tenant, never a SuperAdmin.
 - A `SuperAdmin` gets no code by SMS (decided by the product owner on 2026-12-23): a SIM card is easier to lose than the server, and this account reaches every tenant. The page answers as for an unknown number. The operator runs `reset-superadmin-password` on the server, which prints a temporary password once.
 - Users of a tenant (F-IDN-07): the owner adds, deactivates and reactivates `TenantEditor`s. An owner's account cannot be changed there, so the last one cannot be lost; a user of another tenant is "not found". Deactivating changes the security stamp. A mobile has one account on the whole platform, so an owner who adds a number learns whether it is taken.
 - Own account (`/account`, F-IDN-08): every signed-in user changes their display name and, with the current password, their password. The rules, the lockout count and the renewal of the session are those of the temporary password below.
@@ -98,11 +98,14 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Shop: settings, gateway credentials, online ordering, shipping methods | `EditShopSettings` | – | ✔ | – |
 | Shop orders: view, change status | `HandleOrders` | – | ✔ | ✔ |
 | Shop orders: cancel, record a refund | `CancelOrders` | – | ✔ | – |
-| Shop reports: sales, payments, buyers, the value of the stock, and their Excel files | `ViewSalesReports` | – | ✔ | – |
+| Shop reports with money: sales, payments, best sellers, places, unfinished orders, buyers, the value of the stock | `ViewSalesReports` | – | ✔ | – |
+| Shop buyers: list and purchases of one buyer | `ViewBuyers` | – | ✔ | – |
+| Shop: download Excel files | `ExportData` | – | ✔ | – |
+| Shop: change many prices at once | `ChangeManyPrices` | – | ✔ | – |
 | Submissions: view, change status, notes | `HandleSubmissions` | – | ✔ | ✔ |
 | Submissions: delete | `DeleteSubmissions` | – | ✔ | – |
 | Submissions: reopen terminal states | `ReopenSubmissions` | – | ✔ | – |
-| View own-tenant audit log (post-MVP) | `ViewTenantAuditLog` | – | ✔ | – |
+| View own-tenant audit log (F-PLT-10) | `ViewTenantAuditLog` | – | ✔ | – |
 
 Note 1: a media asset that is in use cannot be deleted. That is a rule about the data, not the role, and belongs to F-MED-06.
 

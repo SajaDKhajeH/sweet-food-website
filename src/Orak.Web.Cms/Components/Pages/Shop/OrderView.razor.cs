@@ -23,6 +23,10 @@ public sealed partial class OrderView
     private string Address => FaDigits.ToPersian(
         L["Public.Order.Address", _file!.Details.Province, _file.Details.City, _file.Details.Address]);
 
+    private string EarlierPurchases => _file!.EarlierPurchases == 0
+        ? L["Cms.Buyers.EarlierNone"]
+        : L["Cms.Buyers.Times", FaDigits.ToPersian(_file.EarlierPurchases)];
+
     protected override Task OnInitializedAsync() => LoadAsync();
 
     private async Task LoadAsync()

@@ -141,6 +141,8 @@ public sealed class SiteSettingsService(
         PrimaryColor = SiteSettingsJson.PrimaryColor(settings.ThemeTokensJson),
         NotificationEmail = settings.NotificationEmail,
         NotificationMobile = settings.NotificationMobile,
+        NotificationMobile2 = settings.NotificationMobile2,
+        NotificationMobile3 = settings.NotificationMobile3,
         Version = settings.RowVersion,
     };
 }

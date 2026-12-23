@@ -9,6 +9,7 @@ using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Text;
 
 namespace Orak.Modules.Shop.Services;
 
@@ -150,6 +151,7 @@ public sealed class ShopSettingsService(
         IsOnlineOrderingEnabled = settings?.IsOnlineOrderingEnabled ?? false,
         ShowsLoginCode = loginCodes.CanBeShown && settings?.ShowsLoginCode == true,
         CanShowLoginCode = loginCodes.CanBeShown,
+        LowStockQuantity = settings?.LowStockQuantity is { } low ? PersianNumber.Format(low) : null,
         Version = settings?.RowVersion,
     };
 }

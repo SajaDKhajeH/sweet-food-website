@@ -32,6 +32,12 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
     /// <summary>The lowest price of the shipping; null when there is none to tell.</summary>
     public decimal? ShippingToman { get; private set; }
 
+    /// <summary>The way to send this cart free that needs the least more; null when there is no such offer.</summary>
+    public CheckoutShipping? FreeShipping { get; private set; }
+
+    /// <summary>What is missing for <see cref="FreeShipping"/>; zero when the cart has enough.</summary>
+    public decimal FreeShippingMissingToman => Math.Max(0, FreeShipping?.FreeFromToman - SubtotalToman ?? 0);
+
     public async Task<IActionResult> OnGetAsync(Guid? added, CancellationToken ct)
     {
         var page = await ShowAsync(CartCookie.Read(Request), ct);
@@ -127,7 +133,12 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
             HasLostLines = true;
         }
 
-        ShippingToman = Lines.Count == 0 ? null : await reader.FindLowestShippingTomanAsync(ct);
+        if (Lines.Count > 0)
+        {
+            var shipping = await reader.ListPricedShippingAsync(ct);
+            ShippingToman = shipping.Min(m => (decimal?)m.PriceFor(SubtotalToman));
+            FreeShipping = shipping.Where(m => m.FreeFromToman is not null && m.PriceToman > 0).MinBy(m => m.FreeFromToman);
+        }
 
         return Page();
     }

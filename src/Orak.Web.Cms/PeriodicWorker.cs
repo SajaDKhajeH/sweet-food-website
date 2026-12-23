@@ -1,7 +1,7 @@
 namespace Orak.Web.Cms;
 
 /// <summary>Does its work again and again, one run at a time, whatever happens to a run.</summary>
-internal abstract class PeriodicWorker(TimeSpan interval, TimeProvider clock, ILogger logger) : BackgroundService
+internal abstract class PeriodicWorker(TimeSpan interval, TimeProvider clock, WorkerRuns runs, ILogger logger) : BackgroundService
 {
     protected abstract Task RunAsync(CancellationToken ct);
 
@@ -13,6 +13,7 @@ internal abstract class PeriodicWorker(TimeSpan interval, TimeProvider clock, IL
             try
             {
                 await RunAsync(stoppingToken);
+                runs.Finished(this);
             }
             catch (Exception e) when (!stoppingToken.IsCancellationRequested)
             {

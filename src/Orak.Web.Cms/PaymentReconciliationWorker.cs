@@ -4,8 +4,8 @@ namespace Orak.Web.Cms;
 
 /// <summary>Runs in this app only, so that every payment is asked about once a minute (SHOP.md §4).</summary>
 internal sealed class PaymentReconciliationWorker(
-    PaymentReconciliation reconciliation, PaymentWorkerHeartbeat heartbeat, TimeProvider clock, ILogger<PaymentReconciliationWorker> logger)
-    : PeriodicWorker(TimeSpan.FromMinutes(1), clock, logger)
+    PaymentReconciliation reconciliation, PaymentWorkerHeartbeat heartbeat, TimeProvider clock, WorkerRuns runs, ILogger<PaymentReconciliationWorker> logger)
+    : PeriodicWorker(TimeSpan.FromMinutes(1), clock, runs, logger)
 {
     protected override async Task RunAsync(CancellationToken ct)
     {

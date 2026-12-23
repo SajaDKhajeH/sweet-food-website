@@ -1,0 +1,87 @@
+@page "/shop/products/prices"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits FormPage
+@inject PriceChangeService PriceService
+@inject ShopCategoryService CategoryService
+
+<PageHeader Title="@L["Cms.Prices.Title"]" Back="@Lists.Of("/shop/products")" BackText="@L["Cms.Products.Title"]" />
+
+@if (_categories is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <EditForm Model="_input" OnSubmit="PreviewAsync" novalidate>
+    @* Not fixed: only so does a field whose own parameters are the same show an error that has come or gone. *@
+    <CascadingValue Value="Errors">
+      <MudPaper Class="form-section">
+        <h2 class="section-title">@L["Cms.Prices.What"]</h2>
+        @if (Errors.All.FirstOrDefault(e => e.Field is null) is { } error)
+        {
+          <MudAlert Severity="Severity.Error" role="alert">@error.Text</MudAlert>
+        }
+        <FormSelect T="Guid?" @bind-Value="_input.CategoryId" @bind-Value:after="Forget" Field="@nameof(_input.CategoryId)" Label="@L["Cms.Prices.Of"]"
+                    Options="@(_categories.Select(c => (Guid?)c.Id).Prepend(null))" NameOf="CategoryName" />
+        <MudRadioGroup T="bool" @bind-Value="_input.IsDecrease" @bind-Value:after="Forget" aria-label="@L["Cms.Prices.Direction"]">
+          <MudRadio T="bool" Value="false" Color="Color.Primary">@L["Cms.Prices.Increase"]</MudRadio>
+          <MudRadio T="bool" Value="true" Color="Color.Primary">@L["Cms.Prices.Decrease"]</MudRadio>
+        </MudRadioGroup>
+        <div class="field-row">
+          <FormText @bind-Value="_input.Value" @bind-Value:after="Forget" Field="@nameof(_input.Value)" Label="@L["Cms.Prices.Value"]" InputMode="@(InputMode.@decimal)"
+                    MaxLength="ProductEdit.NumberMaxLength" Required="true" />
+          <FormSelect T="bool" @bind-Value="_input.IsPercent" @bind-Value:after="Forget" Field="@nameof(_input.IsPercent)" Label="@L["Cms.Prices.Kind"]"
+                      Options="@([true, false])" NameOf="@(isPercent => isPercent ? L["Cms.Prices.Percent"] : L["Cms.Prices.Amount"])" />
+          <FormSelect T="int" @bind-Value="_input.RoundToToman" @bind-Value:after="Forget" Field="@nameof(_input.RoundToToman)" Label="@L["Cms.Prices.Rounding"]"
+                      Options="PriceChangeInput.RoundingChoices" NameOf="RoundingName" />
+        </div>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="IsBusy">@L["Cms.Prices.Preview"]</MudButton>
+        <p class="help">@L["Cms.Prices.PreviewHelp"]</p>
+      </MudPaper>
+    </CascadingValue>
+  </EditForm>
+
+  @if (_items is { Count: 0 })
+  {
+    <EmptyState Icon="@Icons.Material.Outlined.PriceChange" Text="@L["Cms.Prices.Nothing"]" />
+  }
+  else if (_items is not null)
+  {
+    <MudPaper Class="form-section">
+      <h2 class="section-title" tabindex="-1">@L["Cms.Prices.PreviewTitle"]</h2>
+      <div class="selection-bar">
+        <label class="row-check"><input type="checkbox" checked="@(_chosen.Count == _items.Count)" @onchange="ChooseAll" /> @L["Cms.Selection.All"]</label>
+        <span role="status">@L["Cms.Selection.Count", FaDigits.ToPersian(_chosen.Count)]</span>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(IsBusy || _chosen.Count == 0)" OnClick="ApplyAsync">@L["Cms.Prices.Apply"]</MudButton>
+      </div>
+      <div class="report-table-frame">
+        <table class="report-table report-table--cards">
+          <thead>
+            <tr>
+              <th scope="col">@L["Cms.BestSellers.Product"]</th>
+              <th scope="col">@L["Cms.Product.Category"]</th>
+              <th scope="col">@L["Cms.Prices.Old"]</th>
+              <th scope="col">@L["Cms.Prices.New"]</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var item in _items)
+            {
+              <tr @key="item.Id">
+                <th scope="row">
+                  <label class="row-check">
+                    <input type="checkbox" checked="@_chosen.Contains(item.Id)" @onchange="@(() => Choose(item.Id))" />
+                    @FaDigits.ToPersian(item.Name)
+                  </label>
+                </th>
+                <td data-label="@L["Cms.Product.Category"]">@FaDigits.ToPersian(item.CategoryName)</td>
+                <td data-label="@L["Cms.Prices.Old"]">@PersianNumber.Format(item.OldToman)</td>
+                <td data-label="@L["Cms.Prices.New"]"><strong>@PersianNumber.Format(item.NewToman)</strong></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </MudPaper>
+  }
+}

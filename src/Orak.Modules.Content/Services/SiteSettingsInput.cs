@@ -37,6 +37,10 @@ public sealed class SiteSettingsInput
 
     public string? NotificationMobile { get; set; }
 
+    public string? NotificationMobile2 { get; set; }
+
+    public string? NotificationMobile3 { get; set; }
+
     /// <summary>The state this form was filled from; null if nothing was stored yet.</summary>
     public byte[]? Version { get; init; }
 }

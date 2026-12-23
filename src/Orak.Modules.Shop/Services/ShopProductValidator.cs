@@ -46,6 +46,19 @@ internal static partial class ShopProductValidator
 
         var minQuantity = Quantity(input.MinQuantity, nameof(input.MinQuantity));
         var quantityStep = Quantity(input.QuantityStep, nameof(input.QuantityStep));
+        decimal? lowStock = null;
+        if (!string.IsNullOrWhiteSpace(input.LowStockQuantity))
+        {
+            if (SaleQuantity.TryParse(input.LowStockQuantity, out var limit))
+            {
+                lowStock = limit;
+            }
+            else
+            {
+                fields.Fail(ShopErrors.LowStockInvalid, nameof(input.LowStockQuantity));
+            }
+        }
+
         var variants = Variants(fields, input);
 
         if (input.ImageIds.Distinct().Count() > ShopProductInput.MaxImages)
@@ -64,6 +77,7 @@ internal static partial class ShopProductValidator
             price * RialPerToman,
             minQuantity,
             quantityStep,
+            lowStock,
             width,
             fields.Text(input.Composition, ShopProductInput.TextMaxLength, nameof(input.Composition)),
             fields.Text(input.UsageText, ShopProductInput.TextMaxLength, nameof(input.UsageText)),

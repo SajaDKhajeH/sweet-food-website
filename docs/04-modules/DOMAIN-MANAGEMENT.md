@@ -56,7 +56,7 @@ As built by F-DOM-02: before the cache and the database are asked, `DomainResolv
 
 ## 5. Super Admin tools
 
-**Until these tools exist:** `set-domain --slug <slug> --domain <host>` (F-PLT-09) makes a custom host `Active` and primary at once. It checks neither ownership nor DNS nor certificate: the operator vouches for them. The previous primary stays active; redirecting it is F-DOM-04. `www` and the bare domain are two hosts, so run it for both, the primary one last.
+**Until these tools exist:** `set-domain --slug <slug> --domain <host>` (F-PLT-09), or the page of the tenant in the Super Admin panel (F-PLT-12), which can also go back to the platform address, makes a custom host `Active` and primary at once. It checks neither ownership nor DNS nor certificate: the operator vouches for them. The previous primary stays active; redirecting it is F-DOM-04. `www` and the bare domain are two hosts, so run it for both, the primary one last.
 
 Domain list across tenants (status, last check, failure reason), force re-check, manual state set (with reason, audited) for the manual-certificate fallback, release hostname.
 

@@ -3,7 +3,6 @@
 @inherits ListPage
 @inject AuditLogReader AuditLog
 @inject PlatformUserQueries Users
-@inject IDateFormatter Dates
 
 <PageHeader Title="@L["Cms.Audit.Title"]" />
 
@@ -22,7 +21,7 @@ else
                     Options="AuditActionNames.All" NameOf="@(action => AuditActionNames.For(L, action))" />
       <FilterSelect T="AuditPeriod" Value="ChosenPeriod" Label="@L["Cms.Audit.Period"]"
                     ValueChanged="@(value => ShowFilter(ActionName, value == AuditPeriod.All ? null : (int)value, Tenant, UserId))"
-                    Options="@(Enum.GetValues<AuditPeriod>().Where(p => p != AuditPeriod.All))" NameOf="PeriodName" />
+                    Options="@(Enum.GetValues<AuditPeriod>().Where(p => p != AuditPeriod.All))" NameOf="@(period => AuditPeriodNames.For(L, period))" />
       <MudTextField T="string" @bind-Value="_mobile" @bind-Value:after="FindUserAsync" Label="@L["Cms.Audit.Mobile"]"
                     Clearable="true" InputMode="InputMode.tel" MaxLength="LoginService.MobileInputMaxLength" Variant="Variant.Outlined" Margin="Margin.Dense"
                     Error="@(_mobileError is not null)" ErrorText="@_mobileError" dir="ltr" />
@@ -39,39 +38,7 @@ else
   }
   else
   {
-    <ul class="audit-list">
-      @foreach (var entry in _entries.Items)
-      {
-        <li @key="entry.Id">
-          <details>
-            <summary>
-              <span class="audit-list__time">@Dates.FormatDateTime(entry.At)</span>
-              <strong>@AuditSentence.For(L, entry)</strong>
-              <span class="help">@Whose(entry)</span>
-            </summary>
-            <dl class="order-facts">
-              @if (entry.TenantId is { } tenant)
-              {
-                <dt>@L["Cms.Audit.Tenant"]</dt>
-                <dd><a class="text-link" href="/platform/tenants/@tenant">@FaDigits.ToPersian(entry.TenantName ?? L["Cms.Audit.Unknown"])</a></dd>
-              }
-              <dt>@L["Cms.Audit.Actor"]</dt>
-              <dd>@(entry.ActorUserId is { } actor ? NameOf(actor) : L["Cms.Audit.Nobody"])</dd>
-              @if (entry.AccountId is { } account && account != entry.ActorUserId)
-              {
-                <dt>@L["Cms.Audit.Account"]</dt>
-                <dd>@NameOf(account)</dd>
-              }
-              @foreach (var (label, value) in AuditSentence.Rest(L, entry))
-              {
-                <dt>@label</dt>
-                <dd><bdi>@value</bdi></dd>
-              }
-            </dl>
-          </details>
-        </li>
-      }
-    </ul>
+    <AuditList Entries="_entries.Items" NameOf="NameOf" ShowsTenant="true" />
     <Pager Page="PageNumber" TotalCount="_entries.TotalCount" PageSize="AuditLogReader.PageSize"
            PageChanged="@(page => Show(new Dictionary<string, object?> { ["page"] = page }))" />
   }

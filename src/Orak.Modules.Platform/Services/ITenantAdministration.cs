@@ -3,8 +3,8 @@ using Orak.SharedKernel.Results;
 namespace Orak.Modules.Platform.Services;
 
 /// <summary>
-/// What an operator does to an existing tenant, named by its slug. Performs no authorization: the operator CLI is its
-/// only caller; the CMS uses <see cref="TenantManagement"/>. The public app follows within the cache times of DOMAIN-MANAGEMENT.md §3.
+/// What an operator does to an existing tenant, named by its slug. Performs no authorization: only the operator CLI and
+/// <see cref="TenantManagement"/>, which authorizes for the CMS, call it. The public app follows within the cache times of DOMAIN-MANAGEMENT.md §3.
 /// </summary>
 public interface ITenantAdministration
 {

@@ -1,0 +1,63 @@
+@inject IDateFormatter Dates
+@inject IStringLocalizer<SharedResource> L
+
+@* Entries of the audit log in words, each with its details when it is opened. *@
+<ul class="audit-list">
+  @foreach (var entry in Entries)
+  {
+    <li @key="entry.Id">
+      <details>
+        <summary>
+          <span class="audit-list__time">@Dates.FormatDateTime(entry.At)</span>
+          <strong>@AuditSentence.For(L, entry)</strong>
+          <span class="help">@Whose(entry)</span>
+        </summary>
+        <dl class="order-facts">
+          @if (ShowsTenant && entry.TenantId is { } tenant)
+          {
+            <dt>@L["Cms.Audit.Tenant"]</dt>
+            <dd><a class="text-link" href="/platform/tenants/@tenant">@TenantOf(entry)</a></dd>
+          }
+          <dt>@L["Cms.Audit.Actor"]</dt>
+          <dd>@(entry.ActorUserId is { } actor ? NameOf(actor) : L["Cms.Audit.Nobody"])</dd>
+          @if (entry.AccountId is { } account && account != entry.ActorUserId)
+          {
+            <dt>@L["Cms.Audit.Account"]</dt>
+            <dd>@NameOf(account)</dd>
+          }
+          @foreach (var (label, value) in AuditSentence.Rest(L, entry))
+          {
+            <dt>@label</dt>
+            <dd><bdi>@value</bdi></dd>
+          }
+        </dl>
+      </details>
+    </li>
+  }
+</ul>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<AuditItem> Entries { get; set; } = [];
+
+  /// <summary>Of an account.</summary>
+  [Parameter, EditorRequired]
+  public Func<Guid, string> NameOf { get; set; } = null!;
+
+  /// <summary>For the platform, whose log has the entries of every site.</summary>
+  [Parameter]
+  public bool ShowsTenant { get; set; }
+
+  /// <summary>Who did it and at which site, as far as there is somebody and one.</summary>
+  private string Whose(AuditItem entry)
+  {
+    string[] parts =
+    [
+      .. (entry.ActorUserId ?? entry.AccountId) is { } user ? [NameOf(user)] : Array.Empty<string>(),
+      .. ShowsTenant && entry.TenantId is not null ? new[] { TenantOf(entry) } : [],
+    ];
+    return string.Join(" · ", parts);
+  }
+
+  private string TenantOf(AuditItem entry) => FaDigits.ToPersian(entry.TenantName ?? L["Cms.Audit.Unknown"]);
+}

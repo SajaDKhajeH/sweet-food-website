@@ -1,0 +1,123 @@
+@page "/shop/orders/tracking"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject OrderService OrderService
+@inject ListAddresses Lists
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Tracking.Title"]" Back="@Lists.Of("/shop/orders")" BackText="@L["Cms.Orders.Title"]" />
+<TestSiteAlert />
+@if (_rows is null)
+{
+  <LoadPanel Error="@_error" Retry="LoadAsync" />
+}
+else if (_rows.Count == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.LocalShipping" Text="@L["Cms.Tracking.Empty"]" />
+}
+else
+{
+  <p class="help">@L["Cms.Tracking.Help"]</p>
+  <ul class="item-list">
+    @foreach (var row in _rows)
+    {
+      <li @key="row.Order.Id" class="item-list__item tracking-row">
+        <div class="item-list__name">
+          <span><a class="text-link" href="/shop/orders/@row.Order.Id">@OrderTexts.Buyer(L, row.Order.FullName)</a></span>
+          <span class="help"><bdi dir="ltr">@row.Order.ReferenceCode</bdi> · @FaDigits.ToPersian(row.Order.City) · @FaDigits.ToPersian(row.Order.ShippingMethodName)</span>
+        </div>
+        @if (row.IsShipped)
+        {
+          <StatusChip Text="@L["Shop.Order.Shipped"]" Tone="StatusTone.Done" />
+          <bdi dir="ltr">@row.Code</bdi>
+        }
+        else
+        {
+          <form class="tracking-row__form" @onsubmit="@(() => SaveAsync(row))">
+            <MudTextField @ref="row.Field" T="string" @bind-Value="row.Code" Label="@L["Public.Order.TrackingCode"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                          Error="@(row.Error is not null)" ErrorText="@row.Error" ErrorId="@($"code-{row.Order.Id}")" MaxLength="OrderService.TrackingCodeMaxLength"
+                          dir="ltr" autocomplete="off" />
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary" Disabled="_isSaving">@L["Cms.Order.Ship"]</MudButton>
+          </form>
+        }
+      </li>
+    }
+  </ul>
+  <p class="visually-hidden" role="status">@_told</p>
+}
+
+@code {
+  private List<Row>? _rows;
+  private string? _error;
+  private string? _told;
+  private bool _isSaving;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    _error = null;
+    var orders = await OrderService.ListToShipAsync(CancellationToken.None);
+    if (orders.IsSuccess)
+    {
+      _rows = [.. orders.Value.Select(o => new Row(o))];
+    }
+    else
+    {
+      _error = L[orders.Error!.MessageKey];
+    }
+  }
+
+  private async Task SaveAsync(Row row)
+  {
+    if (_isSaving)
+    {
+      return;
+    }
+
+    _isSaving = true;
+    try
+    {
+      var code = PersianText.Normalize(row.Code);
+      if (_rows!.Exists(r => r.IsShipped && r.Code == code))
+      {
+        // Most likely the same label was scanned twice.
+        row.Error = L["Cms.Tracking.UsedTwice"];
+        return;
+      }
+
+      // Finished even if the page is closed meanwhile: the user has pressed the button.
+      var result = await OrderService.AdvanceAsync(row.Order.Id, OrderStatus.Shipped, code, CancellationToken.None);
+      row.Error = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
+      if (!result.IsSuccess)
+      {
+        return;
+      }
+
+      (row.Code, row.IsShipped) = (code, true);
+      _told = L["Cms.Tracking.Saved", row.Order.ReferenceCode];
+    }
+    finally
+    {
+      _isSaving = false;
+    }
+
+    var next = _rows.Skip(_rows.IndexOf(row) + 1).Concat(_rows).FirstOrDefault(r => !r.IsShipped);
+    if (next?.Field is { } field)
+    {
+      await field.FocusAsync();
+    }
+  }
+
+  private sealed class Row(OrderItem order)
+  {
+    public OrderItem Order { get; } = order;
+
+    public string? Code { get; set; }
+
+    public string? Error { get; set; }
+
+    public bool IsShipped { get; set; }
+
+    public MudTextField<string>? Field { get; set; }
+  }
+}

@@ -71,6 +71,17 @@ internal static class ShopErrors
 
     public static readonly Error StockInvalid = new Error("shop.product.stock_invalid", "Shop.Product.StockInvalid");
 
+    public static readonly Error PriceChangeInvalid =
+        new Error("shop.price_change.value_invalid", "Shop.PriceChange.ValueInvalid");
+
+    public static readonly Error PriceChangeOutOfRange =
+        new Error("shop.price_change.out_of_range", "Shop.PriceChange.OutOfRange");
+
+    public static readonly Error PriceChangeConflict = new Error("shop.price_change.conflict", "Shop.PriceChange.Conflict");
+
+    public static readonly Error LowStockInvalid =
+        new Error("shop.product.low_stock_invalid", "Shop.Product.LowStockInvalid");
+
     /// <summary>More was taken away than sales have left meanwhile.</summary>
     public static readonly Error StockTooLow = new Error("shop.product.stock_too_low", "Shop.Product.StockTooLow");
 
@@ -86,6 +97,9 @@ internal static class ShopErrors
 
     public static readonly Error ShippingPriceInvalid =
         new Error("shop.shipping.price_invalid", "Shop.Shipping.PriceInvalid");
+
+    public static readonly Error FreeShippingInvalid =
+        new Error("shop.shipping.free_from_invalid", "Shop.Shipping.FreeFromInvalid");
 
     /// <summary>The only active shipping method of a shop with online ordering.</summary>
     public static readonly Error ShippingNeeded =

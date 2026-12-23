@@ -39,7 +39,7 @@ public sealed class ShopSetupReader(
             settings?.HasMerchantCode ?? false,
             settings?.IsOnlineOrderingEnabled ?? false,
             (profile.Phone ?? profile.Mobile) is not null && profile.Address is not null,
-            contact?.NotificationMobile is not null,
+            contact?.NotificationMobiles.Count > 0,
             profile.Logo is not null,
             await db.Set<Order>().AnyAsync(ct)));
 

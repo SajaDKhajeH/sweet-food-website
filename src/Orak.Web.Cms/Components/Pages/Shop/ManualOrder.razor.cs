@@ -24,8 +24,10 @@ public sealed partial class ManualOrder : IDisposable
 
     private bool IsInStore => _input.Source == OrderSource.InStore;
 
-    private decimal Total => _lines.Sum(l => TotalOf(l.Product, l.Line))
-        + (IsInStore ? 0 : _shipping!.FirstOrDefault(m => m.Id == _input.ShippingMethodId)?.PriceToman ?? 0);
+    private decimal Goods => _lines.Sum(l => TotalOf(l.Product, l.Line));
+
+    private decimal Total => Goods
+        + (IsInStore ? 0 : _shipping!.FirstOrDefault(m => m.Id == _input.ShippingMethodId)?.PriceFor(Goods) ?? 0);
 
     public void Dispose() => _database.Dispose();
 
@@ -125,6 +127,6 @@ public sealed partial class ManualOrder : IDisposable
     }
 
     private string? ShippingName(Guid? id) => _shipping!.FirstOrDefault(m => m.Id == id) is { } method
-        ? $"{FaDigits.ToPersian(method.Name)} ({ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier)})"
+        ? $"{FaDigits.ToPersian(method.Name)} ({ShippingPriceNames.For(L, method.PriceFor(Goods), method.IsPaidToCarrier)})"
         : null;
 }

@@ -40,6 +40,9 @@ public sealed class ShopProductInput
 
     public string? QuantityStep { get; set; } = PersianNumber.Format(0.5m);
 
+    /// <summary>A colour with this much or less is low on stock; empty for the limit of the shop, zero for never.</summary>
+    public string? LowStockQuantity { get; set; }
+
     public string? WidthCm { get; set; }
 
     public string? Composition { get; set; }

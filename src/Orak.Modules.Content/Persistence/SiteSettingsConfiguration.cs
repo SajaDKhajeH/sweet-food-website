@@ -29,6 +29,10 @@ internal sealed class SiteSettingsConfiguration : IEntityTypeConfiguration<SiteS
         builder.Property(s => s.ThemeTokensJson).IsRequired();
         builder.Property(s => s.NotificationEmail).HasMaxLength(SiteSettingsInput.EmailMaxLength);
         builder.Property(s => s.NotificationMobile).HasMaxLength(11);
+        builder.Property(s => s.NotificationMobile2).HasMaxLength(11);
+        builder.Property(s => s.NotificationMobile3).HasMaxLength(11);
+        builder.Property(s => s.AnnouncementText).HasMaxLength(AnnouncementInput.TextMaxLength);
+        builder.Property(s => s.AnnouncementLink).HasMaxLength(AnnouncementInput.LinkMaxLength);
         builder.Property(s => s.RowVersion).IsRowVersion();
 
         builder.HasIndex(s => s.TenantId).IsUnique();

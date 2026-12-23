@@ -25,4 +25,7 @@ public enum Permission
     ReopenSubmissions,
     ViewTenantAuditLog,
     ViewSalesReports,
+    ViewBuyers,
+    ExportData,
+    ChangeManyPrices,
 }

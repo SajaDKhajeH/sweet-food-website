@@ -3,6 +3,7 @@ using Orak.Modules.Shop.Reports;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Text;
+using Orak.Web.Cms.Components.Shared;
 
 namespace Orak.Web.Cms.Components.Pages.Shop.Reports;
 
@@ -56,9 +57,10 @@ public sealed partial class StockReportView
     private string CategoryName(Guid? id) =>
         FaDigits.ToPersian(_categories!.FirstOrDefault(c => c.Id == id)?.Name ?? L["Cms.List.All"]);
 
-    private string StateName(StockState state) => state switch
+    private static StatusTone ToneOf(StockState state) => state switch
     {
-        StockState.SoldOut => L["Shop.Stock.SoldOut"],
-        _ => L["Cms.Report.InStock"],
+        StockState.SoldOut => StatusTone.Problem,
+        StockState.Low => StatusTone.Waiting,
+        _ => StatusTone.Done,
     };
 }

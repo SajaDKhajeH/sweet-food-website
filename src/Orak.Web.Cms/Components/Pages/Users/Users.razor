@@ -7,7 +7,10 @@
 @inject IStringLocalizer<SharedResource> L
 
 <PageHeader Title="@L["Cms.Users.Title"]" Narrow="true">
-  <Actions><AddButton Href="/users/new" Text="@L["Cms.Users.Add"]" /></Actions>
+  <Actions>
+    <MudButton Href="/users/activity" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.History">@L["Cms.Activity.Title"]</MudButton>
+    <AddButton Href="/users/new" Text="@L["Cms.Users.Add"]" />
+  </Actions>
 </PageHeader>
 
 @if (_users is null)

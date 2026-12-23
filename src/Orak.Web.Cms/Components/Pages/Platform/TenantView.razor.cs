@@ -4,6 +4,7 @@ using Orak.Modules.Identity.Services;
 using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
+using Orak.Web.Cms.Components.Pages.Users;
 using Orak.Web.Cms.Components.Shared;
 
 namespace Orak.Web.Cms.Components.Pages.Platform;
@@ -46,13 +47,7 @@ public sealed partial class TenantView
     private Task ActivateAsync() => RunAsync(async () =>
     {
         // Finished even if the page is closed meanwhile: the user has pressed the button.
-        var result = await Management.ActivateAsync(Id, CancellationToken.None);
-        if (!result.IsSuccess)
-        {
-            Snackbar.Add(L[result.Error!.MessageKey].Value, Severity.Error);
-        }
-
-        return result.IsSuccess;
+        return Tell(await Management.ActivateAsync(Id, CancellationToken.None));
     });
 
     private Task RenameAsync() => AskAsync(L["Cms.Tenant.Rename"], new()
@@ -64,6 +59,47 @@ public sealed partial class TenantView
         { d => d.MaxLength, TenantManagement.NameMaxLength },
         { d => d.Save, name => Management.RenameAsync(Id, name, CancellationToken.None) },
     });
+
+    private Task AddDomainAsync() => AskAsync(L["Cms.Tenant.AddDomain"], new()
+    {
+        { d => d.Question, L["Cms.Tenant.AddDomainHelp"] },
+        { d => d.ConfirmText, L["Cms.Tenant.MakePrimary"] },
+        { d => d.Label, L["Cms.Tenant.DomainName"] },
+        { d => d.Direction, "ltr" },
+        { d => d.MaxLength, TenantManagement.HostMaxLength },
+        { d => d.Save, host => Management.SetPrimaryDomainAsync(Id, host, CancellationToken.None) },
+    });
+
+    private Task MakePrimaryAsync(string hostname) => RunAsync(async () =>
+    {
+        var title = L["Cms.Tenant.MakePrimary"];
+        return await ConfirmDialog.AskAsync(Dialogs, title, L["Cms.Tenant.MakePrimaryQuestion", hostname], title)
+            && Tell(await Management.SetPrimaryDomainAsync(Id, hostname, CancellationToken.None));
+    });
+
+    private async Task ResetPasswordAsync(OwnerContact owner)
+    {
+        string? password = null;
+        await RunAsync(async () =>
+        {
+            var title = L["Cms.Users.Reset"];
+            if (!await ConfirmDialog.AskAsync(Dialogs, title, L["Cms.Tenant.ResetQuestion", owner.Name], title, isDangerous: true))
+            {
+                return false;
+            }
+
+            var result = await OwnerPasswords.ResetAsync(Id, owner.Id, CancellationToken.None);
+            password = result.IsSuccess ? result.Value : null;
+            return Tell(result);
+        });
+        if (password is not null)
+        {
+            await Dialogs.ShowAsync<OneTimePasswordDialog>(
+                L["Cms.Users.ResetDone", owner.Name],
+                new DialogParameters<OneTimePasswordDialog> { { d => d.Mobile, owner.Mobile }, { d => d.Password, password } },
+                OneTimePasswordDialog.Options);
+        }
+    }
 
     private Task SuspendAsync() => AskReasonAsync(
         L["Cms.Tenant.Suspend"],
@@ -100,6 +136,17 @@ public sealed partial class TenantView
         var dialog = await Dialogs.ShowAsync<TenantTextDialog>(title, parameters, ActionDialog.Options);
         return await dialog.Result is { Canceled: false };
     });
+
+    /// <returns>Whether it was done; if not, says why.</returns>
+    private bool Tell(Result result)
+    {
+        if (!result.IsSuccess)
+        {
+            Snackbar.Add(L[result.Error!.MessageKey].Value, Severity.Error);
+        }
+
+        return result.IsSuccess;
+    }
 
     /// <param name="action">Whether it was done.</param>
     private async Task RunAsync(Func<Task<bool>> action)

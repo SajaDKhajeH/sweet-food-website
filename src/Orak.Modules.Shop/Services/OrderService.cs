@@ -24,6 +24,9 @@ public sealed class OrderService(
     TimeProvider clock)
 {
     public const int PageSize = 25;
+
+    /// <summary>More parcels than somebody writes codes for in one go.</summary>
+    public const int MaxToShip = 100;
     public const int TextMaxLength = 500;
     public const int TrackingCodeMaxLength = 50;
 
@@ -35,7 +38,7 @@ public sealed class OrderService(
         .Concat(db.Set<OrderReturn>().Where(r => r.AmountRial > 0 && r.RefundedAt == null).Select(r => r.OrderId));
 
     private IQueryable<Guid> UnclearPayments => db.Set<OrderPayment>()
-        .Where(p => p.Status == OrderPaymentStatus.Failed && p.GivenUpAt != null && p.ReviewedAt == null).Select(p => p.OrderId);
+        .Where(OrderPayment.IsUnclear).Select(p => p.OrderId);
 
     /// <param name="filter">What to show.</param>
     /// <param name="page">Counted from 1.</param>
@@ -48,6 +51,78 @@ public sealed class OrderService(
             return Result.Failure<OrderPage>(denied.Error!);
         }
 
+        var orders = await FilterAsync(filter, ct);
+        var total = await orders.CountAsync(ct);
+        var skip = (Math.Max(page, 1) - 1L) * PageSize;
+        if (skip >= total)
+        {
+            return Result.Success(new OrderPage([], total));
+        }
+
+        var items = await ItemsOf(
+                orders.OrderByDescending(o => RefundsDue.Contains(o.Id)).ThenByDescending(o => o.CreatedAt).ThenBy(o => o.Id)
+                    .Skip((int)skip).Take(PageSize))
+            .ToListAsync(ct);
+        return Result.Success(new OrderPage(items, total));
+    }
+    /// <returns>
+    /// Orders that are being prepared and leave with a carrier, the oldest first, at most <see cref="MaxToShip"/>.
+    /// </returns>
+    public async Task<Result<IReadOnlyList<OrderItem>>> ListToShipAsync(CancellationToken ct)
+    {
+        if (guard.Require(Permission.HandleOrders) is { IsSuccess: false } denied)
+        {
+            return Result.Failure<IReadOnlyList<OrderItem>>(denied.Error!);
+        }
+
+        return Result.Success<IReadOnlyList<OrderItem>>(await ItemsOf(
+                db.Set<Order>().AsNoTracking()
+                    .Where(o => o.Status == OrderStatus.Preparing && o.Source != OrderSource.InStore)
+                    .OrderBy(o => o.PaidAt).ThenBy(o => o.Id)
+                    .Take(MaxToShip))
+            .ToListAsync(ct));
+    }
+
+    /// <summary>Begins to prepare several orders. One that is somewhere else by now stays as it is.</summary>
+    /// <param name="ids">Of the orders.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>How many it was done for.</returns>
+    public async Task<Result<int>> PrepareAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct)
+    {
+        var done = 0;
+        foreach (var id in ids)
+        {
+            var result = await AdvanceAsync(id, OrderStatus.Preparing, null, ct);
+            if (result.IsSuccess)
+            {
+                done++;
+            }
+            else if (result.Error != ShopErrors.OrderConflict && result.Error != ShopErrors.OrderNotFound)
+            {
+                return Result.Failure<int>(result.Error!);
+            }
+        }
+
+        return Result.Success(done);
+    }
+
+    private IQueryable<OrderItem> ItemsOf(IQueryable<Order> orders) => orders.Select(o => new OrderItem(
+        o.Id,
+        o.ReferenceCode,
+        o.Status,
+        RefundsDue.Contains(o.Id),
+        UnclearPayments.Contains(o.Id),
+        o.Source,
+        o.FullName,
+        o.City,
+        o.ShippingMethodName,
+        o.Lines.Count,
+        o.TotalRial / ShopProductValidator.RialPerToman,
+        o.CreatedAt));
+
+    /// <summary>The orders a filter lets through. Performs no authorization.</summary>
+    internal async Task<IQueryable<Order>> FilterAsync(OrderFilter filter, CancellationToken ct)
+    {
         var orders = db.Set<Order>().AsNoTracking();
         if (filter.Status is { } status)
         {
@@ -82,38 +157,7 @@ public sealed class OrderService(
             orders = orders.Where(o => o.ReferenceCode.Contains(code));
         }
 
-        var total = await orders.CountAsync(ct);
-        var skip = (Math.Max(page, 1) - 1L) * PageSize;
-        if (skip >= total)
-        {
-            return Result.Success(new OrderPage([], total));
-        }
-
-        var items = await orders
-            .Select(o => new
-            {
-                Order = o,
-                IsRefundDue = RefundsDue.Contains(o.Id),
-                IsPaymentUnclear = UnclearPayments.Contains(o.Id),
-                LineCount = o.Lines.Count,
-            })
-            .OrderByDescending(x => x.IsRefundDue).ThenByDescending(x => x.Order.CreatedAt).ThenBy(x => x.Order.Id)
-            .Skip((int)skip).Take(PageSize)
-            .Select(x => new OrderItem(
-                x.Order.Id,
-                x.Order.ReferenceCode,
-                x.Order.Status,
-                x.IsRefundDue,
-                x.IsPaymentUnclear,
-                x.Order.Source,
-                x.Order.FullName,
-                x.Order.City,
-                x.Order.ShippingMethodName,
-                x.LineCount,
-                x.Order.TotalRial / ShopProductValidator.RialPerToman,
-                x.Order.CreatedAt))
-            .ToListAsync(ct);
-        return Result.Success(new OrderPage(items, total));
+        return orders;
     }
 
     public async Task<Result<OrderCounts>> CountAsync(CancellationToken ct)
@@ -203,6 +247,15 @@ public sealed class OrderService(
             await ListReturnsAsync(id, ct),
             await messages.ListAsync(id, ct),
             await ListHistoryAsync(id, ct),
+            order.Mobile.Length == 0
+                ? 0
+                : await db.Set<Order>().CountAsync(
+                    o => o.Mobile == order.Mobile
+                        && o.Id != id
+                        && o.CreatedAt < order.CreatedAt
+                        && o.PaidAt != null
+                        && o.Status != OrderStatus.Cancelled,
+                    ct),
             order.AccessToken));
     }
 

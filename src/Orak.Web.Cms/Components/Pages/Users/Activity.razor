@@ -1,0 +1,83 @@
+@page "/users/activity"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits ListPage
+@inject TenantAuditReader AuditLog
+@inject TenantUserService UserService
+
+<PageHeader Title="@L["Cms.Activity.Title"]" Back="/users" BackText="@L["Cms.Users.Title"]" />
+
+@if (LoadError is not null || _entries is null || _users is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else
+{
+  <p class="help">@L["Cms.Activity.Help"]</p>
+  <div class="report-range">
+    <FilterSelect T="Guid?" Value="UserId" ValueChanged="@(value => ShowFilter(value, ChosenPeriod))" Label="@L["Cms.Activity.Who"]"
+                  Options="@_users.Select(u => (Guid?)u.Id)" NameOf="@(id => NameOf(id!.Value))" />
+    <FilterSelect T="AuditPeriod" Value="ChosenPeriod" ValueChanged="@(value => ShowFilter(UserId, value))" Label="@L["Cms.Audit.Period"]"
+                  Options="@(Enum.GetValues<AuditPeriod>().Where(p => p != AuditPeriod.All))" NameOf="@(period => AuditPeriodNames.For(L, period))" />
+  </div>
+  @if (_entries.TotalCount == 0)
+  {
+    <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Text="@L["Cms.List.NoMatch"]" />
+  }
+  else
+  {
+    <AuditList Entries="_entries.Items" NameOf="NameOf" />
+    <Pager Page="PageNumber" TotalCount="_entries.TotalCount" PageSize="TenantAuditReader.PageSize"
+           PageChanged="@(page => Show(new Dictionary<string, object?> { ["page"] = page }))" />
+  }
+}
+
+@code {
+  private AuditPage? _entries;
+  private IReadOnlyList<TenantUserItem>? _users;
+
+  [SupplyParameterFromQuery(Name = "user")]
+  public Guid? UserId { get; set; }
+
+  [SupplyParameterFromQuery(Name = "period")]
+  public int? Period { get; set; }
+
+  [SupplyParameterFromQuery(Name = "page")]
+  public int? PageNumber { get; set; }
+
+  protected override string Path => "/users/activity";
+
+  private AuditPeriod ChosenPeriod =>
+    Period is { } period && Enum.IsDefined((AuditPeriod)period) ? (AuditPeriod)period : AuditPeriod.All;
+
+  protected override async Task<Result> LoadAsync()
+  {
+    if (_users is null)
+    {
+      var users = await UserService.ListAsync(CancellationToken.None);
+      if (!users.IsSuccess)
+      {
+        return users;
+      }
+
+      _users = users.Value;
+    }
+
+    var entries = await AuditLog.ListAsync(UserId, ChosenPeriod, PageNumber ?? 1, CancellationToken.None);
+    if (entries.IsSuccess)
+    {
+      _entries = entries.Value;
+    }
+
+    return entries;
+  }
+
+  private void ShowFilter(Guid? user, AuditPeriod period) => Show(new Dictionary<string, object?>
+  {
+    ["user"] = user,
+    ["period"] = period == AuditPeriod.All ? null : (int)period,
+    ["page"] = null,
+  });
+
+  // Whoever is not on the staff list and did something here is from the platform.
+  private string NameOf(Guid user) => FaDigits.ToPersian(_users!.FirstOrDefault(u => u.Id == user)?.Name ?? L["Cms.Activity.Support"]);
+}

@@ -23,6 +23,8 @@ else
       {
         <FormText @bind-Value="Input.PriceToman" Field="@nameof(Input.PriceToman)" Label="@L["Cms.Shipping.Price"]" Unit="@L["Cms.Unit.Toman"]"
                   Help="@L["Cms.Shipping.PriceHelp"]" InputMode="InputMode.numeric" />
+        <FormText @bind-Value="Input.FreeFromToman" Field="@nameof(Input.FreeFromToman)" Label="@L["Cms.Shipping.FreeFrom"]" Unit="@L["Cms.Unit.Toman"]"
+                  Help="@L["Cms.Shipping.FreeFromHelp"]" InputMode="InputMode.numeric" />
       }
       <FormSwitch @bind-Value="Input.IsActive" Field="@nameof(Input.IsActive)" Label="@L["Cms.Shipping.ActiveLabel"]" />
     </MudPaper>

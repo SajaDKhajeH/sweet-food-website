@@ -1174,4 +1174,214 @@
   <data name="Cms.Home.SalesMonth" xml:space="preserve"><value>فروش این ماه</value></data>
   <data name="Cms.Report.Period" xml:space="preserve"><value>بازه زمانی</value></data>
   <data name="Cms.Report.Amount" xml:space="preserve"><value>مبلغ (تومان)</value></data>
+  <data name="Shop.Shipping.FreeFromInvalid" xml:space="preserve"><value>مبلغ ارسال رایگان باید یک عدد کامل و بیشتر از صفر به تومان باشد، یا خالی بماند.</value></data>
+  <data name="Cms.Shipping.FreeFrom" xml:space="preserve"><value>ارسال رایگان از این مبلغ به بالا</value></data>
+  <data name="Cms.Shipping.FreeFromHelp" xml:space="preserve"><value>اگر جمع کالاهای سفارش به این مبلغ برسد، این روش رایگان می‌شود و سبد خرید می‌گوید چقدر مانده است. خالی یعنی همیشه با هزینه.</value></data>
+  <data name="Cms.Shipping.PriceAndFreeFrom" xml:space="preserve"><value>{0}، رایگان از {1} تومان</value></data>
+  <data name="Public.Cart.FreeShippingMissing" xml:space="preserve"><value>با {0} تومان خرید بیشتر، ارسال با «{1}» رایگان می‌شود.</value></data>
+  <data name="Public.Cart.FreeShippingReached" xml:space="preserve"><value>ارسال این سبد با «{0}» رایگان است.</value></data>
+  <data name="Shop.Product.LowStockInvalid" xml:space="preserve"><value>حد موجودی کم باید یک عدد باشد؛ حداکثر با دو رقم اعشار.</value></data>
+  <data name="Cms.ShopSettings.Stock" xml:space="preserve"><value>هشدار موجودی کم</value></data>
+  <data name="Cms.ShopSettings.LowStock" xml:space="preserve"><value>حد موجودی کم</value></data>
+  <data name="Cms.ShopSettings.LowStockHelp" xml:space="preserve"><value>وقتی از یک رنگ این مقدار یا کمتر بماند، صفحه اول پنل و گزارش موجودی نشان می‌دهند. برای همه کالاهاست (متر یا عدد). خالی یعنی بدون هشدار.</value></data>
+  <data name="Cms.Product.LowStock" xml:space="preserve"><value>حد موجودی کم برای این کالا</value></data>
+  <data name="Cms.Product.LowStockHelp" xml:space="preserve"><value>خالی یعنی همان حدی که در تنظیمات فروشگاه آمده؛ صفر یعنی برای این کالا هشدار نده.</value></data>
+  <data name="Cms.Home.LowStock" xml:space="preserve"><value>رنگ با موجودی کم</value></data>
+  <data name="Cms.Report.StockLow" xml:space="preserve"><value>موجودی کم</value></data>
+  <data name="Cms.Settings.NotificationMobile2" xml:space="preserve"><value>موبایل دوم برای خبر سفارش</value></data>
+  <data name="Cms.Settings.NotificationMobile3" xml:space="preserve"><value>موبایل سوم برای خبر سفارش</value></data>
+  <data name="Cms.Settings.NotificationMobilesHelp" xml:space="preserve"><value>هر شماره برای هر سفارش یک پیامک جدا می‌گیرد و هزینه هر پیامک جدا حساب می‌شود.</value></data>
+  <data name="Content.Announcement.LinkInvalid" xml:space="preserve"><value>لینک باید با / شروع شود (صفحه‌ای از همین سایت) یا با https://.</value></data>
+  <data name="Content.Announcement.LinkAlone" xml:space="preserve"><value>برای لینک، متن اعلان را هم بنویسید.</value></data>
+  <data name="Content.Announcement.EndInvalid" xml:space="preserve"><value>آخرین روز را مانند ۱۴۰۵/۱۲/۲۹ بنویسید؛ امروز یا بعد از آن.</value></data>
+  <data name="Public.Layout.Announcement" xml:space="preserve"><value>اعلان</value></data>
+  <data name="Cms.Announcement.Title" xml:space="preserve"><value>نوار اعلان</value></data>
+  <data name="Cms.Announcement.Help" xml:space="preserve"><value>یک خط کوتاه بالای همه صفحه‌های سایت؛ مثل تعطیلات، تخفیف یا تغییر ساعت کار.</value></data>
+  <data name="Cms.Announcement.Text" xml:space="preserve"><value>متن اعلان</value></data>
+  <data name="Cms.Announcement.TextHelp" xml:space="preserve"><value>برای برداشتن اعلان، متن را پاک و ذخیره کنید.</value></data>
+  <data name="Cms.Announcement.Link" xml:space="preserve"><value>لینک (اختیاری)</value></data>
+  <data name="Cms.Announcement.LinkHelp" xml:space="preserve"><value>صفحه‌ای از همین سایت مانند /shop یا یک نشانی با https://</value></data>
+  <data name="Cms.Announcement.LastDay" xml:space="preserve"><value>آخرین روز نمایش (اختیاری)</value></data>
+  <data name="Cms.Announcement.LastDayHelp" xml:space="preserve"><value>مانند ۱۴۰۵/۱۲/۲۹. در پایان این روز خودش برداشته می‌شود؛ خالی یعنی تا وقتی خودتان بردارید.</value></data>
+  <data name="Cms.Audit.Announcement.Saved" xml:space="preserve"><value>نوار اعلان ذخیره شد</value></data>
+  <data name="Cms.Audit.Announcement.Removed" xml:space="preserve"><value>نوار اعلان برداشته شد</value></data>
+  <data name="Cms.Tenant.AddDomain" xml:space="preserve"><value>افزودن دامنه</value></data>
+  <data name="Cms.Tenant.AddDomainHelp" xml:space="preserve"><value>این نشانی، نشانی اصلی سایت می‌شود و بقیه نشانی‌ها به آن هدایت می‌شوند. پس پیش از ثبت باید سه کار انجام شده باشد: رکورد DNS دامنه به همین سرور برسد، دامنه در IIS به سایت عمومی وصل باشد و گواهی SSL آن کار کند. اگر آماده نباشد، سایت برای بازدیدکننده‌ها باز نمی‌شود.</value></data>
+  <data name="Cms.Tenant.DomainName" xml:space="preserve"><value>نام دامنه، مانند www.example.com</value></data>
+  <data name="Cms.Tenant.MakePrimary" xml:space="preserve"><value>نشانی اصلی شود</value></data>
+  <data name="Cms.Tenant.MakePrimaryQuestion" xml:space="preserve"><value>از این به بعد همه نشانی‌های این سایت به {0} هدایت می‌شوند. DNS و گواهی این نشانی باید کار کند.</value></data>
+  <data name="Cms.Tenant.ResetQuestion" xml:space="preserve"><value>رمز فعلی «{0}» از کار می‌افتد، نشست‌های بازش بسته می‌شود و یک رمز موقت می‌گیرد که فقط یک بار نمایش داده می‌شود. پیش از آن مطمئن شوید درخواست واقعاً از خود اوست.</value></data>
+  <data name="Cms.Activity.Title" xml:space="preserve"><value>گزارش کارها</value></data>
+  <data name="Cms.Activity.Help" xml:space="preserve"><value>چه کسی چه تغییری داده است: سفارش، قیمت، موجودی، تنظیمات و حساب کارمندان.</value></data>
+  <data name="Cms.Activity.Who" xml:space="preserve"><value>چه کسی</value></data>
+  <data name="Cms.Activity.Support" xml:space="preserve"><value>پشتیبانی سامانه</value></data>
+  <data name="Cms.Health.Title" xml:space="preserve"><value>سلامت فروشگاه‌ها</value></data>
+  <data name="Cms.Health.Jobs" xml:space="preserve"><value>کارهای پس‌زمینه</value></data>
+  <data name="Cms.Health.Messages" xml:space="preserve"><value>آخرین اجرای ارسال پیامک</value></data>
+  <data name="Cms.Health.Payments" xml:space="preserve"><value>آخرین اجرای پیگیری پرداخت‌ها</value></data>
+  <data name="Cms.Health.JobsHelp" xml:space="preserve"><value>ارسال پیامک باید هر چند ثانیه و پیگیری پرداخت هر دقیقه اجرا شود. اگر زمانشان قدیمی است، برنامه پنل روی سرور را بررسی کنید.</value></data>
+  <data name="Cms.Health.NeverRan" xml:space="preserve"><value>از زمان روشن شدن برنامه هنوز اجرا نشده</value></data>
+  <data name="Cms.Health.Shops" xml:space="preserve"><value>فروشگاه‌ها</value></data>
+  <data name="Cms.Health.Empty" xml:space="preserve"><value>هنوز فروشگاهی ساخته نشده است.</value></data>
+  <data name="Cms.Health.Waiting" xml:space="preserve"><value>پیامک مانده در صف</value></data>
+  <data name="Cms.Health.LastOrder" xml:space="preserve"><value>آخرین سفارش</value></data>
+  <data name="Cms.Health.NoOrder" xml:space="preserve"><value>بدون سفارش</value></data>
+  <data name="Cms.Health.NotActive" xml:space="preserve"><value>سایت باز نیست</value></data>
+  <data name="Cms.Health.Rules" xml:space="preserve"><value>پیامک نرسیده: ۱۴ روز اخیر. پیامک مانده در صف: بیش از ۱۰ دقیقه منتظر. فروشگاه‌هایی که مشکل دارند اول می‌آیند.</value></data>
+  <data name="Cms.Export.Button" xml:space="preserve"><value>خروجی اکسل</value></data>
+  <data name="Cms.Export.OrderCode" xml:space="preserve"><value>کد سفارش</value></data>
+  <data name="Cms.Export.PaidOn" xml:space="preserve"><value>تاریخ پرداخت</value></data>
+  <data name="Cms.Export.Shipping" xml:space="preserve"><value>روش ارسال</value></data>
+  <data name="Cms.Export.Goods" xml:space="preserve"><value>مبلغ کالا (تومان)</value></data>
+  <data name="Cms.Export.ShippingPrice" xml:space="preserve"><value>هزینه ارسال (تومان)</value></data>
+  <data name="Cms.Export.Total" xml:space="preserve"><value>جمع (تومان)</value></data>
+  <data name="Cms.Export.Lines" xml:space="preserve"><value>ردیف‌های کالا</value></data>
+  <data name="Cms.Export.Color" xml:space="preserve"><value>رنگ</value></data>
+  <data name="Cms.Export.Unit" xml:space="preserve"><value>واحد</value></data>
+  <data name="Cms.Export.UnitPrice" xml:space="preserve"><value>قیمت واحد (تومان)</value></data>
+  <data name="Cms.Export.Quantity" xml:space="preserve"><value>مقدار</value></data>
+  <data name="Cms.Export.IsOffered" xml:space="preserve"><value>رنگ فعال است</value></data>
+  <data name="Cms.Export.Kind" xml:space="preserve"><value>نوع</value></data>
+  <data name="Cms.Export.Hour" xml:space="preserve"><value>ساعت</value></data>
+  <data name="Cms.Export.Name" xml:space="preserve"><value>نام</value></data>
+  <data name="Cms.Export.SharePercent" xml:space="preserve"><value>سهم از فروش (درصد)</value></data>
+  <data name="Cms.Report.Both" xml:space="preserve"><value>{0} و {1}</value></data>
+  <data name="Cms.Report.Percent" xml:space="preserve"><value>{0} درصد</value></data>
+  <data name="Cms.Report.Hours" xml:space="preserve"><value>{0} ساعت</value></data>
+  <data name="Cms.Report.DaysLong" xml:space="preserve"><value>{0} روز</value></data>
+  <data name="Cms.Report.Quantity.Title" xml:space="preserve"><value>مقدار</value></data>
+  <data name="Cms.List.Sort" xml:space="preserve"><value>ترتیب</value></data>
+  <data name="Cms.Reports.BestSellers" xml:space="preserve"><value>پرفروش‌ها</value></data>
+  <data name="Cms.Reports.BestSellersHelp" xml:space="preserve"><value>کدام محصول، رنگ یا دسته بیشتر فروخته است</value></data>
+  <data name="Cms.BestSellers.Group" xml:space="preserve"><value>بر اساس</value></data>
+  <data name="Cms.BestSellers.Color" xml:space="preserve"><value>رنگ</value></data>
+  <data name="Cms.BestSellers.Share" xml:space="preserve"><value>سهم</value></data>
+  <data name="Cms.BestSellers.More" xml:space="preserve"><value>{0} ردیف اول از {1} ردیف نشان داده شده است.</value></data>
+  <data name="Cms.BestSellers.Rules" xml:space="preserve"><value>مرجوعی‌ها از فروش کم شده‌اند. دسته هر محصول، دسته امروز آن است.</value></data>
+  <data name="Cms.Reports.StockTurn" xml:space="preserve"><value>گردش موجودی</value></data>
+  <data name="Cms.Reports.StockTurnHelp" xml:space="preserve"><value>چه چیزی زود تمام می‌شود و چه چیزی فروش نرفته است</value></data>
+  <data name="Cms.StockTurn.Period" xml:space="preserve"><value>فروش این مدت</value></data>
+  <data name="Cms.StockTurn.LastDays" xml:space="preserve"><value>{0} روز گذشته</value></data>
+  <data name="Cms.StockTurn.Empty" xml:space="preserve"><value>محصولی در انبار نیست که فروش آن را بشود حساب کرد.</value></data>
+  <data name="Cms.StockTurn.UnsoldValue" xml:space="preserve"><value>ارزش کالای بی‌فروش</value></data>
+  <data name="Cms.StockTurn.Unsold" xml:space="preserve"><value>بی‌فروش مانده</value></data>
+  <data name="Cms.StockTurn.Selling" xml:space="preserve"><value>در حال فروش</value></data>
+  <data name="Cms.StockTurn.Soon" xml:space="preserve"><value>تا دو هفته دیگر تمام می‌شود</value></data>
+  <data name="Cms.StockTurn.SellingHelp" xml:space="preserve"><value>اگر فروش مثل {0} روز گذشته ادامه پیدا کند. آنچه زودتر تمام می‌شود، بالاتر است.</value></data>
+  <data name="Cms.StockTurn.UnsoldHelp" xml:space="preserve"><value>در {0} روز گذشته هیچ فروشی نداشته است.</value></data>
+  <data name="Cms.StockTurn.DaysLeft" xml:space="preserve"><value>چند روز می‌ماند</value></data>
+  <data name="Cms.StockTurn.Sold" xml:space="preserve"><value>فروش</value></data>
+  <data name="Cms.StockTurn.Rules" xml:space="preserve"><value>فقط رنگ‌های فعال محصول‌های منتشرشده که موجودی دارند. رنگی که تازه اضافه شده، بی‌فروش حساب نمی‌شود.</value></data>
+  <data name="Cms.Reports.Unfinished" xml:space="preserve"><value>سفارش‌های ناتمام و لغوشده</value></data>
+  <data name="Cms.Reports.UnfinishedHelp" xml:space="preserve"><value>چند سفارش پرداخت نشد یا لغو شد، و چرا</value></data>
+  <data name="Cms.Unfinished.Empty" xml:space="preserve"><value>{0} سفارشی ثبت نشده است.</value></data>
+  <data name="Cms.Unfinished.SoldShare" xml:space="preserve"><value>به فروش رسیده</value></data>
+  <data name="Cms.Unfinished.Of" xml:space="preserve"><value>از {0} سفارش ثبت‌شده</value></data>
+  <data name="Cms.Unfinished.Lost" xml:space="preserve"><value>فروش از دست رفته</value></data>
+  <data name="Cms.Unfinished.LostHelp" xml:space="preserve"><value>سفارش‌های پرداخت‌نشده و لغوشده، بدون هزینه ارسال</value></data>
+  <data name="Cms.Unfinished.Outcomes" xml:space="preserve"><value>سرنوشت سفارش‌ها</value></data>
+  <data name="Cms.Unfinished.Outcome" xml:space="preserve"><value>نتیجه</value></data>
+  <data name="Cms.Unfinished.Reasons" xml:space="preserve"><value>دلیل لغو</value></data>
+  <data name="Cms.Unfinished.Reason" xml:space="preserve"><value>دلیل</value></data>
+  <data name="Cms.Unfinished.NoReason" xml:space="preserve"><value>نوشته نشده</value></data>
+  <data name="Cms.Unfinished.Sold" xml:space="preserve"><value>پرداخت شد</value></data>
+  <data name="Cms.Unfinished.Waiting" xml:space="preserve"><value>در انتظار پرداخت</value></data>
+  <data name="Cms.Unfinished.Expired" xml:space="preserve"><value>پرداخت نشد</value></data>
+  <data name="Cms.Unfinished.CancelledUnpaid" xml:space="preserve"><value>لغو پیش از پرداخت</value></data>
+  <data name="Cms.Unfinished.CancelledPaid" xml:space="preserve"><value>لغو بعد از پرداخت</value></data>
+  <data name="Cms.Unfinished.Rules" xml:space="preserve"><value>سفارش‌ها با روز ثبت آن‌ها حساب شده‌اند، نه روز پرداخت.</value></data>
+  <data name="Cms.Reports.Places" xml:space="preserve"><value>شهرها و روش‌های ارسال</value></data>
+  <data name="Cms.Reports.PlacesHelp" xml:space="preserve"><value>کالا به کدام استان و شهر رفته و با چه روشی</value></data>
+  <data name="Cms.Places.Provinces" xml:space="preserve"><value>استان</value></data>
+  <data name="Cms.Places.Cities" xml:space="preserve"><value>شهر</value></data>
+  <data name="Cms.Places.Methods" xml:space="preserve"><value>روش ارسال</value></data>
+  <data name="Cms.Places.InStore" xml:space="preserve"><value>خرید حضوری</value></data>
+  <data name="Cms.Places.ShippingHelp" xml:space="preserve"><value>پولی که خریدارها برای ارسال داده‌اند</value></data>
+  <data name="Cms.Places.Rules" xml:space="preserve"><value>مرجوعی‌ها از مبلغ کالا کم شده‌اند. تعداد، سفارش‌های پرداخت‌شده در این روزهاست.</value></data>
+  <data name="Cms.Reports.Speed" xml:space="preserve"><value>سرعت ارسال</value></data>
+  <data name="Cms.Reports.SpeedHelp" xml:space="preserve"><value>از پرداخت تا ارسال چقدر طول کشیده و کدام سفارش دیر شده است</value></data>
+  <data name="Cms.Speed.Waiting" xml:space="preserve"><value>دیر شده و هنوز ارسال نشده</value></data>
+  <data name="Cms.Speed.WaitingHelp" xml:space="preserve"><value>بیشتر از {0} روز از پرداخت این سفارش‌ها گذشته است.</value></data>
+  <data name="Cms.Speed.Empty" xml:space="preserve"><value>{0} سفارشی ارسال نشده است.</value></data>
+  <data name="Cms.Speed.Average" xml:space="preserve"><value>میانگین زمان تا ارسال</value></data>
+  <data name="Cms.Speed.Before" xml:space="preserve"><value>در روزهای پیش از آن: {0}</value></data>
+  <data name="Cms.Speed.Shipped" xml:space="preserve"><value>سفارش‌های ارسال‌شده</value></data>
+  <data name="Cms.Speed.Time" xml:space="preserve"><value>زمان از پرداخت تا ارسال</value></data>
+  <data name="Cms.Speed.Day1" xml:space="preserve"><value>تا یک روز</value></data>
+  <data name="Cms.Speed.Day2" xml:space="preserve"><value>تا دو روز</value></data>
+  <data name="Cms.Speed.Day3" xml:space="preserve"><value>تا سه روز</value></data>
+  <data name="Cms.Speed.Later" xml:space="preserve"><value>بیشتر از سه روز</value></data>
+  <data name="Cms.Speed.Rules" xml:space="preserve"><value>زمان‌ها با ساعت پرداخت و ساعت زدن «ارسال شد» حساب شده‌اند. روزهای تعطیل هم در آن هست.</value></data>
+  <data name="Cms.Buyers.Title" xml:space="preserve"><value>خریدارها</value></data>
+  <data name="Cms.Buyers.Search" xml:space="preserve"><value>جستجو با نام یا شماره موبایل کامل</value></data>
+  <data name="Cms.Buyers.OnlyQuiet" xml:space="preserve"><value>فقط کسانی که {0} روز خرید نکرده‌اند</value></data>
+  <data name="Cms.Buyers.Empty" xml:space="preserve"><value>هنوز کسی خرید نکرده است.</value></data>
+  <data name="Cms.Buyers.SortLatest" xml:space="preserve"><value>آخرین خرید</value></data>
+  <data name="Cms.Buyers.SortAmount" xml:space="preserve"><value>بیشترین مبلغ</value></data>
+  <data name="Cms.Buyers.SortOrders" xml:space="preserve"><value>بیشترین تعداد خرید</value></data>
+  <data name="Cms.Buyers.Goods" xml:space="preserve"><value>مبلغ خرید</value></data>
+  <data name="Cms.Buyers.GoodsHelp" xml:space="preserve"><value>مبلغ کالا، بدون هزینه ارسال و مرجوعی</value></data>
+  <data name="Cms.Buyers.Purchases" xml:space="preserve"><value>تعداد خرید</value></data>
+  <data name="Cms.Buyers.Times" xml:space="preserve"><value>{0} خرید</value></data>
+  <data name="Cms.Buyers.FirstPurchase" xml:space="preserve"><value>اولین خرید</value></data>
+  <data name="Cms.Buyers.LastPurchase" xml:space="preserve"><value>آخرین خرید</value></data>
+  <data name="Cms.Buyers.Earlier" xml:space="preserve"><value>خریدهای قبلی</value></data>
+  <data name="Cms.Buyers.EarlierNone" xml:space="preserve"><value>ندارد</value></data>
+  <data name="Cms.Reports.Buyers" xml:space="preserve"><value>خریدارهای تازه و قدیمی</value></data>
+  <data name="Cms.Reports.BuyersHelp" xml:space="preserve"><value>چند نفر دوباره خرید کرده‌اند و چه کسانی بیشتر خریده‌اند</value></data>
+  <data name="Cms.Buyers.New" xml:space="preserve"><value>اولین خرید را کرده‌اند</value></data>
+  <data name="Cms.Buyers.Returning" xml:space="preserve"><value>دوباره خرید کرده‌اند</value></data>
+  <data name="Cms.Buyers.Top" xml:space="preserve"><value>بیشترین خرید</value></data>
+  <data name="Cms.Buyers.Unknown" xml:space="preserve"><value>خرید حضوری بدون شماره</value></data>
+  <data name="Cms.Buyers.People" xml:space="preserve"><value>{0} نفر</value></data>
+  <data name="Cms.Buyers.Kind" xml:space="preserve"><value>خریدار</value></data>
+  <data name="Cms.Buyers.Count" xml:space="preserve"><value>تعداد نفر</value></data>
+  <data name="Cms.Buyers.QuietLink" xml:space="preserve"><value>{0} نفر بیشتر از {1} روز است که خرید نکرده‌اند</value></data>
+  <data name="Cms.Buyers.Rules" xml:space="preserve"><value>هر شماره موبایل یک خریدار حساب شده است.</value></data>
+  <data name="Shop.PriceChange.ValueInvalid" xml:space="preserve"><value>یک عدد بیشتر از صفر بنویسید. مبلغ باید به تومان و بدون اعشار باشد.</value></data>
+  <data name="Shop.PriceChange.OutOfRange" xml:space="preserve"><value>با این تغییر، قیمت بعضی محصول‌ها صفر یا کمتر، یا بیشتر از حد مجاز می‌شود.</value></data>
+  <data name="Shop.PriceChange.Conflict" xml:space="preserve"><value>قیمت بعضی از این محصول‌ها همین حالا عوض شده است. هیچ قیمتی تغییر نکرد؛ دوباره پیش‌نمایش بگیرید.</value></data>
+  <data name="Cms.Prices.Title" xml:space="preserve"><value>تغییر گروهی قیمت</value></data>
+  <data name="Cms.Prices.What" xml:space="preserve"><value>چه تغییری؟</value></data>
+  <data name="Cms.Prices.Of" xml:space="preserve"><value>محصول‌های</value></data>
+  <data name="Cms.Prices.AllProducts" xml:space="preserve"><value>همه دسته‌ها</value></data>
+  <data name="Cms.Prices.Direction" xml:space="preserve"><value>گران یا ارزان</value></data>
+  <data name="Cms.Prices.Increase" xml:space="preserve"><value>افزایش قیمت</value></data>
+  <data name="Cms.Prices.Decrease" xml:space="preserve"><value>کاهش قیمت</value></data>
+  <data name="Cms.Prices.Value" xml:space="preserve"><value>مقدار تغییر</value></data>
+  <data name="Cms.Prices.Kind" xml:space="preserve"><value>واحد تغییر</value></data>
+  <data name="Cms.Prices.Percent" xml:space="preserve"><value>درصد</value></data>
+  <data name="Cms.Prices.Amount" xml:space="preserve"><value>تومان</value></data>
+  <data name="Cms.Prices.Rounding" xml:space="preserve"><value>گرد کردن قیمت تازه به</value></data>
+  <data name="Cms.Prices.NoRounding" xml:space="preserve"><value>بدون گرد کردن</value></data>
+  <data name="Cms.Prices.Preview" xml:space="preserve"><value>نشان دادن قیمت‌های تازه</value></data>
+  <data name="Cms.Prices.PreviewHelp" xml:space="preserve"><value>هنوز چیزی عوض نمی‌شود. اول قیمت‌های تازه را می‌بینید.</value></data>
+  <data name="Cms.Prices.Nothing" xml:space="preserve"><value>با این تغییر، قیمت هیچ محصولی عوض نمی‌شود.</value></data>
+  <data name="Cms.Prices.PreviewTitle" xml:space="preserve"><value>قیمت‌های تازه (تومان)</value></data>
+  <data name="Cms.Prices.Old" xml:space="preserve"><value>قیمت فعلی</value></data>
+  <data name="Cms.Prices.New" xml:space="preserve"><value>قیمت تازه</value></data>
+  <data name="Cms.Prices.Apply" xml:space="preserve"><value>ثبت قیمت‌های تازه</value></data>
+  <data name="Cms.Prices.Question" xml:space="preserve"><value>قیمت {0} محصول روی سایت عوض می‌شود. سفارش‌های ثبت‌شده تغییر نمی‌کنند.</value></data>
+  <data name="Cms.Prices.Done" xml:space="preserve"><value>قیمت {0} محصول عوض شد.</value></data>
+  <data name="Cms.Selection.All" xml:space="preserve"><value>انتخاب همه</value></data>
+  <data name="Cms.Selection.Count" xml:space="preserve"><value>{0} مورد انتخاب شده</value></data>
+  <data name="Cms.Selection.Order" xml:space="preserve"><value>انتخاب سفارش {0}</value></data>
+  <data name="Cms.Product.Copy" xml:space="preserve"><value>کپی محصول</value></data>
+  <data name="Cms.Product.CopyLabel" xml:space="preserve"><value>کپی {0}</value></data>
+  <data name="Cms.Product.CopyName" xml:space="preserve"><value>کپی {0}</value></data>
+  <data name="Cms.Orders.PrepareAll" xml:space="preserve"><value>شروع آماده‌سازی {0} سفارش</value></data>
+  <data name="Cms.Orders.SlipsAll" xml:space="preserve"><value>چاپ برگه‌های ارسال</value></data>
+  <data name="Cms.Orders.Prepared" xml:space="preserve"><value>آماده‌سازی {0} سفارش شروع شد.</value></data>
+  <data name="Cms.Orders.PreparedSome" xml:space="preserve"><value>آماده‌سازی {0} سفارش شروع شد. وضعیت {1} سفارش دیگر عوض شده بود و تغییری نکرد.</value></data>
+  <data name="Cms.Tracking.Title" xml:space="preserve"><value>ثبت کدهای رهگیری</value></data>
+  <data name="Cms.Tracking.Empty" xml:space="preserve"><value>سفارشی در حال آماده‌سازی نیست.</value></data>
+  <data name="Cms.Tracking.Help" xml:space="preserve"><value>کد هر بسته را بنویسید یا بارکد آن را بخوانید و Enter بزنید؛ سفارش «ارسال شد» می‌شود، پیامک کد برای خریدار می‌رود و نوبت بسته بعدی است. قدیمی‌ترین سفارش بالاست.</value></data>
+  <data name="Cms.Tracking.UsedTwice" xml:space="preserve"><value>این کد را همین حالا برای سفارش دیگری ثبت کردید.</value></data>
+  <data name="Cms.Tracking.Saved" xml:space="preserve"><value>سفارش {0} ارسال شد.</value></data>
+  <data name="Cms.Audit.Export.Downloaded" xml:space="preserve"><value>گرفتن خروجی اکسل</value></data>
+  <data name="Cms.Audit.FreeFromRial" xml:space="preserve"><value>رایگان از (ریال)</value></data>
+  <data name="Cms.Audit.File" xml:space="preserve"><value>فایل</value></data>
+  <data name="Cms.Audit.Rows" xml:space="preserve"><value>تعداد ردیف</value></data>
+  <data name="Cms.BestSellers.Product" xml:space="preserve"><value>محصول</value></data>
+  <data name="Cms.Places.By" xml:space="preserve"><value>فروش بر اساس {0}</value></data>
 </root>

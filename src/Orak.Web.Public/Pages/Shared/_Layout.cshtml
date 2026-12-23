@@ -21,6 +21,11 @@
   {
     TrustBadgeAddress.Allow(Context);
   }
+  var announcement = isReady ? site.Announcement : null;
+  if (announcement?.EndsAt is { } announcementEnd)
+  {
+    PageCachePolicy.KeepUntil(Context, announcementEnd);
+  }
   var tenantStylesheet = TenantStylesheet.AddressFor(site);
 }
 <!DOCTYPE html>
@@ -49,6 +54,19 @@
 </head>
 <body>
   <a class="skip-link" href="#content">@L["Public.Layout.SkipToContent"]</a>
+  @if (announcement is not null)
+  {
+    <aside class="announcement" aria-label="@L["Public.Layout.Announcement"]">
+      @if (announcement.Link is { } announcementLink)
+      {
+        <a href="@announcementLink" rel="@(announcementLink.StartsWith('/') ? null : "noopener")">@FaDigits.ToPersian(announcement.Text)</a>
+      }
+      else
+      {
+        <p>@FaDigits.ToPersian(announcement.Text)</p>
+      }
+    </aside>
+  }
   <header class="site-header">
     <div class="container">
       <a class="site-name" href="/">

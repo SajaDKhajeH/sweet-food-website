@@ -31,6 +31,15 @@ internal static class ContentErrors
     public static readonly Error LogoNotFound =
         new Error("content.site_settings.logo_not_found", "Content.SiteSettings.LogoNotFound");
 
+    public static readonly Error AnnouncementLinkInvalid =
+        new Error("content.announcement.link_invalid", "Content.Announcement.LinkInvalid");
+
+    public static readonly Error AnnouncementLinkAlone =
+        new Error("content.announcement.link_alone", "Content.Announcement.LinkAlone");
+
+    public static readonly Error AnnouncementEndInvalid =
+        new Error("content.announcement.end_invalid", "Content.Announcement.EndInvalid");
+
     public static readonly Error SiteSettingsConflict =
         new Error("content.site_settings.conflict", "Content.SiteSettings.Conflict");
 }

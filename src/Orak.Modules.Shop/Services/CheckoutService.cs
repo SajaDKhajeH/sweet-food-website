@@ -39,8 +39,15 @@ public sealed class CheckoutService(
             .Where(m => m.IsActive)
             .OrderBy(m => m.SortOrder).ThenBy(m => m.Id)
             .Select(m => new CheckoutShipping(
-                m.Id, m.Name, m.Description, m.PriceRial / ShopProductValidator.RialPerToman, m.IsPaidToCarrier))
+                m.Id,
+                m.Name,
+                m.Description,
+                m.PriceRial / ShopProductValidator.RialPerToman,
+                m.IsPaidToCarrier,
+                m.FreeFromRial / ShopProductValidator.RialPerToman))
             .ToListAsync(ct);
+        var goods = lines.Sum(l => l.TotalToman);
+        methods = [.. methods.Select(m => m with { PriceToman = m.PriceFor(goods) })];
         return new CheckoutQuote(lines, methods, Fingerprint(lines, methods));
     }
 

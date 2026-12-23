@@ -1,0 +1,33 @@
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@inject IStringLocalizer<SharedResource> L
+
+<div class="data-table data-table--buyers" role="table" aria-label="@Label">
+  <div class="data-table__head" role="row">
+    <span role="columnheader">@L["Cms.Orders.Buyer"]</span>
+    <span role="columnheader">@L["Cms.Buyers.Goods"]</span>
+    <span role="columnheader">@L["Cms.Buyers.Purchases"]</span>
+    <span role="columnheader">@L["Public.Checkout.City"]</span>
+    <span role="columnheader">@L["Cms.Buyers.LastPurchase"]</span>
+  </div>
+  @foreach (var buyer in Buyers)
+  {
+    <div @key="buyer.LastOrderId" class="data-table__row" role="row">
+      <span role="cell" class="data-table__main">
+        <a href="/shop/buyers/@buyer.LastOrderId">@OrderTexts.Buyer(L, buyer.Name)</a>
+        <bdi class="help" dir="ltr">@FaDigits.ToPersian(buyer.Mobile)</bdi>
+      </span>
+      <strong role="cell" class="data-table__amount">@ReportTexts.Money(L, buyer.GoodsToman)</strong>
+      <span role="cell">@L["Cms.Buyers.Times", FaDigits.ToPersian(buyer.Orders)]</span>
+      <span role="cell">@FaDigits.ToPersian(buyer.City)</span>
+      <span role="cell">@Dates.FormatDate(buyer.LastPaidAt)</span>
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<BuyerItem> Buyers { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+}

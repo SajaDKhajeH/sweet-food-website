@@ -14,4 +14,6 @@ internal sealed record SiteSettingsValues(
     string ThemeTokensJson,
     string? NotificationEmail,
     string? NotificationMobile,
-    Guid? LogoMediaId = null);
+    Guid? LogoMediaId = null,
+    string? NotificationMobile2 = null,
+    string? NotificationMobile3 = null);

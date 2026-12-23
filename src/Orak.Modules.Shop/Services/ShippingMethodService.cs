@@ -26,7 +26,12 @@ public sealed class ShippingMethodService(
 
         return Result.Success<IReadOnlyList<ShippingMethodItem>>(await Ordered(db.Set<ShippingMethod>().AsNoTracking())
             .Select(m => new ShippingMethodItem(
-                m.Id, m.Name, m.PriceRial / ShopProductValidator.RialPerToman, m.IsPaidToCarrier, m.IsActive))
+                m.Id,
+                m.Name,
+                m.PriceRial / ShopProductValidator.RialPerToman,
+                m.FreeFromRial / ShopProductValidator.RialPerToman,
+                m.IsPaidToCarrier,
+                m.IsActive))
             .ToListAsync(ct));
     }
 
@@ -47,6 +52,7 @@ public sealed class ShippingMethodService(
             Name = method.Name,
             Description = method.Description,
             PriceToman = (method.PriceRial / ShopProductValidator.RialPerToman).ToString("0", CultureInfo.InvariantCulture),
+            FreeFromToman = (method.FreeFromRial / ShopProductValidator.RialPerToman)?.ToString("0", CultureInfo.InvariantCulture),
             IsPaidToCarrier = method.IsPaidToCarrier,
             IsActive = method.IsActive,
         });
@@ -102,6 +108,7 @@ public sealed class ShippingMethodService(
                 {
                     ["name"] = method.Name,
                     ["priceRial"] = method.PriceRial.ToString("0", CultureInfo.InvariantCulture),
+                    ["freeFromRial"] = method.FreeFromRial?.ToString("0", CultureInfo.InvariantCulture) ?? "-",
                     ["active"] = method.IsActive.ToString(),
                 }));
         }

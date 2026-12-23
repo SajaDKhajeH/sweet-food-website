@@ -13,7 +13,7 @@
   <Row Context="method">
     <div class="item-list__name">
       <a href="/shop/shipping/@method.Id" draggable="false">@FaDigits.ToPersian(method.Name)</a>
-      <span class="help">@ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier)</span>
+      <span class="help">@PriceOf(method)</span>
     </div>
     <StatusChip Text="@(method.IsActive ? L["Cms.Shipping.Active"] : L["Cms.Shipping.Inactive"])"
                 Tone="@(method.IsActive ? StatusTone.Done : StatusTone.Off)" />
@@ -22,3 +22,11 @@
     <EmptyState Icon="@Icons.Material.Outlined.LocalShipping" Text="@L["Cms.Shipping.Empty"]" />
   </Empty>
 </OrderedList>
+
+@code {
+  private string PriceOf(ShippingMethodItem method)
+  {
+    var price = ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier);
+    return method.FreeFromToman is { } free ? L["Cms.Shipping.PriceAndFreeFrom", price, PersianNumber.Format(free)] : price;
+  }
+}

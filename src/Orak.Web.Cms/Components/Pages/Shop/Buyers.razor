@@ -1,0 +1,93 @@
+@page "/shop/buyers"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits ListPage
+@inject BuyerFileService BuyerService
+
+<PageHeader Title="@L["Cms.Buyers.Title"]">
+  <Actions>
+    <ExportButton File="@ExportFile.BuyerList" />
+  </Actions>
+</PageHeader>
+<TestSiteAlert />
+
+<ListFilter ActiveCount="@(IsQuiet ? 1 : 0)" OnClear="@(() => ShowFilter(Search, ChosenSort, false))">
+  <Search>
+    <SearchField Value="@Search" ValueChanged="@(value => ShowFilter(value, ChosenSort, IsQuiet))" Label="@L["Cms.Buyers.Search"]" />
+  </Search>
+  <ChildContent>
+    <MudSelect T="BuyerSort" Value="ChosenSort" ValueChanged="@(value => ShowFilter(Search, value, IsQuiet))" Label="@L["Cms.List.Sort"]"
+               ToStringFunc="SortName" Variant="Variant.Outlined" Margin="Margin.Dense">
+      @foreach (var sort in Enum.GetValues<BuyerSort>())
+      {
+        <MudSelectItem T="BuyerSort" Value="sort">@SortName(sort)</MudSelectItem>
+      }
+    </MudSelect>
+    <MudSwitch T="bool" Value="IsQuiet" ValueChanged="@(value => ShowFilter(Search, ChosenSort, value))" Color="Color.Primary">
+      @L["Cms.Buyers.OnlyQuiet", FaDigits.ToPersian(BuyerFileService.QuietAfterDays)]
+    </MudSwitch>
+  </ChildContent>
+</ListFilter>
+
+@if (LoadError is not null || _buyers is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else if (_buyers.TotalCount == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.Groups"
+              Text="@(string.IsNullOrWhiteSpace(Search) && !IsQuiet ? L["Cms.Buyers.Empty"] : L["Cms.List.NoMatch"])" />
+}
+else
+{
+  <BuyerTable Buyers="_buyers.Items" Label="@L["Cms.Buyers.Title"]" />
+  <Pager Page="PageNumber" TotalCount="_buyers.TotalCount" PageSize="BuyerFileService.PageSize"
+         PageChanged="@(page => Show(new Dictionary<string, object?> { ["page"] = page }))" />
+}
+
+@code {
+  private BuyerPage? _buyers;
+
+  [SupplyParameterFromQuery(Name = "q")]
+  public string? Search { get; set; }
+
+  [SupplyParameterFromQuery(Name = "sort")]
+  public int? Sort { get; set; }
+
+  [SupplyParameterFromQuery(Name = "quiet")]
+  public bool? Quiet { get; set; }
+
+  [SupplyParameterFromQuery(Name = "page")]
+  public int? PageNumber { get; set; }
+
+  protected override string Path => "/shop/buyers";
+
+  private bool IsQuiet => Quiet == true;
+
+  private BuyerSort ChosenSort => Sort is { } sort && Enum.IsDefined((BuyerSort)sort) ? (BuyerSort)sort : BuyerSort.Latest;
+
+  protected override async Task<Result> LoadAsync()
+  {
+    var buyers = await BuyerService.ListAsync(new BuyerFilter(Search, ChosenSort, IsQuiet), PageNumber ?? 1, CancellationToken.None);
+    if (buyers.IsSuccess)
+    {
+      _buyers = buyers.Value;
+    }
+
+    return buyers;
+  }
+
+  private void ShowFilter(string? search, BuyerSort sort, bool isQuiet) => Show(new Dictionary<string, object?>
+  {
+    ["q"] = NullIfEmpty(search),
+    ["sort"] = sort == BuyerSort.Latest ? null : (int)sort,
+    ["quiet"] = isQuiet ? true : null,
+    ["page"] = null,
+  });
+
+  private string SortName(BuyerSort sort) => sort switch
+  {
+    BuyerSort.Amount => L["Cms.Buyers.SortAmount"],
+    BuyerSort.Orders => L["Cms.Buyers.SortOrders"],
+    _ => L["Cms.Buyers.SortLatest"],
+  };
+}

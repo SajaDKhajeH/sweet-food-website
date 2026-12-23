@@ -6,8 +6,8 @@ namespace Orak.Web.Cms;
 
 /// <summary>Removes what the public app has long read (ADR-0014). Every hour, for the reason of <see cref="MediaCleanupWorker"/>.</summary>
 internal sealed class CacheInvalidationCleanupJob(
-    IServiceScopeFactory scopes, TimeProvider clock, ILogger<CacheInvalidationCleanupJob> logger)
-    : PeriodicWorker(TimeSpan.FromHours(1), clock, logger)
+    IServiceScopeFactory scopes, TimeProvider clock, WorkerRuns runs, ILogger<CacheInvalidationCleanupJob> logger)
+    : PeriodicWorker(TimeSpan.FromHours(1), clock, runs, logger)
 {
     private static readonly TimeSpan KeepFor = TimeSpan.FromHours(24);
 

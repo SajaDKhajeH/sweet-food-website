@@ -1,0 +1,23 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+@* An Excel file of what the page shows, with the filter of its address. For the owner. *@
+<AuthorizeView Policy="@Permissions.PolicyFor(Permission.ExportData)">
+  @* "download" keeps the router of the page away from it. *@
+  <MudButton Href="@Address" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Download" download="">@L["Cms.Export.Button"]</MudButton>
+</AuthorizeView>
+
+@code {
+  /// <summary>One of <see cref="ExportEndpoint"/>.</summary>
+  [Parameter, EditorRequired]
+  public string File { get; set; } = string.Empty;
+
+  private string Address => $"{ExportEndpoint.Path}/{File}{new Uri(Navigation.Uri).Query}";
+
+  public void Dispose() => Navigation.LocationChanged -= Refresh;
+
+  protected override void OnInitialized() => Navigation.LocationChanged += Refresh;
+
+  private void Refresh(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(StateHasChanged);
+}

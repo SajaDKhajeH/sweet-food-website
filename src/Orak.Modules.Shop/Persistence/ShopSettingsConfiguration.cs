@@ -10,7 +10,8 @@ internal sealed class ShopSettingsConfiguration : IEntityTypeConfiguration<ShopS
 {
     public void Configure(EntityTypeBuilder<ShopSettings> builder)
     {
-        builder.ToTable("ShopSettings", Schemas.Shop);
+        builder.ToTable("ShopSettings", Schemas.Shop, table =>
+            table.HasCheckConstraint("CK_ShopSettings_LowStockQuantity", "[LowStockQuantity] > 0"));
         builder.HasKey(s => s.Id);
 
         builder.Property(s => s.HeroTitle).HasMaxLength(ShopSettingsInput.NameMaxLength);
@@ -19,6 +20,7 @@ internal sealed class ShopSettingsConfiguration : IEntityTypeConfiguration<ShopS
         builder.Property(s => s.GatewayCredentialsProtected).HasMaxLength(1000);
         builder.Property(s => s.ENamadId).HasMaxLength(ShopSettingsInput.CodeMaxLength);
         builder.Property(s => s.ENamadCode).HasMaxLength(ShopSettingsInput.CodeMaxLength);
+        builder.Property(s => s.LowStockQuantity).HasPrecision(9, 2);
         builder.Property(s => s.RowVersion).IsRowVersion();
 
         builder.HasIndex(s => s.TenantId).IsUnique();

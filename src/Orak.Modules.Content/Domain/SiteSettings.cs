@@ -43,6 +43,21 @@ internal sealed class SiteSettings : Entity, ITenantOwned
 
     public string? NotificationMobile { get; private set; }
 
+    /// <summary>Another number that gets the same messages.</summary>
+    public string? NotificationMobile2 { get; private set; }
+
+    /// <summary>Another number that gets the same messages.</summary>
+    public string? NotificationMobile3 { get; private set; }
+
+    /// <summary>A line above every page of the site; null when there is none.</summary>
+    public string? AnnouncementText { get; private set; }
+
+    /// <summary>Where it leads: a path of the site or an https address.</summary>
+    public string? AnnouncementLink { get; private set; }
+
+    /// <summary>From then on it is not shown any more.</summary>
+    public DateTimeOffset? AnnouncementEndsAt { get; private set; }
+
     public byte[] RowVersion { get; private set; } = [];
 
     internal static SiteSettings Create(SiteSettingsValues values)
@@ -51,6 +66,9 @@ internal sealed class SiteSettings : Entity, ITenantOwned
         settings.Apply(values);
         return settings;
     }
+
+    /// <summary>For a site whose settings nobody has saved yet.</summary>
+    internal static SiteSettings Named(string businessName) => new() { BusinessName = businessName };
 
     internal void Apply(SiteSettingsValues values)
     {
@@ -67,5 +85,17 @@ internal sealed class SiteSettings : Entity, ITenantOwned
         ThemeTokensJson = values.ThemeTokensJson;
         NotificationEmail = values.NotificationEmail;
         NotificationMobile = values.NotificationMobile;
+        NotificationMobile2 = values.NotificationMobile2;
+        NotificationMobile3 = values.NotificationMobile3;
+    }
+
+    /// <param name="text">Null for no announcement.</param>
+    /// <param name="link">Null when it leads nowhere.</param>
+    /// <param name="endsAt">Null when it stays until somebody removes it.</param>
+    internal void Announce(string? text, string? link, DateTimeOffset? endsAt)
+    {
+        AnnouncementText = text;
+        AnnouncementLink = text is null ? null : link;
+        AnnouncementEndsAt = text is null ? null : endsAt;
     }
 }

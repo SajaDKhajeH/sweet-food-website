@@ -27,7 +27,7 @@ public sealed class PlatformUserQueries(OrakDbContext db, IPermissionGuard guard
             join role in db.Set<ApplicationRole>() on membership.RoleId equals role.Id
             where user.TenantId == tenantId && role.Name == Roles.TenantOwner
             orderby user.CreatedAt, user.Id
-            select new OwnerContact(user.DisplayName, user.UserName!, user.LastLoginAt))
+            select new OwnerContact(user.Id, user.DisplayName, user.UserName!, user.LastLoginAt))
             .ToListAsync(ct));
     }
 

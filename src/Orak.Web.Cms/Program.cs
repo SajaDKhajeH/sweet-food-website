@@ -13,6 +13,7 @@ using Orak.Web.Cms.Cli;
 using Orak.Web.Cms.Components;
 using Orak.Web.Cms.Components.Layout;
 using Orak.Web.Cms.Components.Shared;
+using Orak.Web.Cms.Export;
 using Orak.Web.Common;
 
 // Operator commands are not configuration, so they are kept away from the host builder.
@@ -46,6 +47,8 @@ builder.Services.AddMudServices(options =>
     options.SnackbarConfiguration.VisibleStateDuration = 5000;
     options.SnackbarConfiguration.PreventDuplicates = true;
 });
+builder.Services.AddScoped<ExportSheets>();
+builder.Services.AddSingleton<WorkerRuns>();
 builder.Services.AddSingleton<PaymentWorkerHeartbeat>();
 builder.Services.AddHealthChecks().AddCheck<PaymentWorkerHeartbeat>("payments", tags: [OrakHostExtensions.ReadyTag]);
 builder.Services.AddHostedService<PaymentReconciliationWorker>();
@@ -93,6 +96,7 @@ app.UseAntiforgery();
 app.MapStaticAssets().WithMetadata(new AllowBeforePasswordChangeAttribute());
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
+app.MapExport();
 app.MapMedia("private").RequireAuthorization(Policies.RequireTenantStaff);
 
 // POST only, and the token is checked here: an endpoint without form parameters gets no automatic check.

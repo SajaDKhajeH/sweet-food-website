@@ -987,6 +987,12 @@ ol.item-list,
   white-space: nowrap;
 }
 
+/* A link among the tools opens something else than the row does. */
+.item-list__item .item-list__tools a::after,
+.item-list__item .text-link::after {
+  content: none;
+}
+
 .item-list__arrow {
   flex: none;
   color: var(--mud-palette-text-secondary);
@@ -1030,6 +1036,79 @@ ol.item-list,
 .data-table__main bdi {
   white-space: nowrap;
   justify-self: start;
+}
+
+.data-table--buyers :is(.data-table__row, .data-table__head) {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) 6rem minmax(0, 1.2fr) minmax(0, 1.2fr);
+}
+
+/* What can be ticked: large enough for a finger, and above the link of the row. */
+.row-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2rem;
+  cursor: pointer;
+}
+
+.row-check input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--mud-palette-primary);
+}
+
+.row-check input:focus-visible {
+  outline: 2px solid #3f51b5;
+  outline-offset: 2px;
+}
+
+.data-table__main:has(> .data-table__check) {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+
+.data-table__check {
+  position: relative;
+  z-index: 1;
+  grid-row: 1 / span 2;
+  justify-content: center;
+  min-inline-size: 2rem;
+}
+
+.selection-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-block-size: 2.75rem;
+  margin-block-end: 0.5rem;
+  padding-inline: 0.5rem;
+}
+
+.tracking-row {
+  flex-wrap: wrap;
+  padding-block: 0.5rem;
+}
+
+/* Wide enough to push the form to a line of its own on a phone. */
+.tracking-row > .item-list__name {
+  flex-basis: 14rem;
+}
+
+.tracking-row__form {
+  display: flex;
+  flex: 1 1 20rem;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+/* Beside the field, which keeps room for its label above it. */
+.tracking-row__form > .mud-button-root {
+  flex: none;
+  min-block-size: 40px;
+  margin-block-start: 8px;
 }
 
 .data-table__row > .data-table__state {
@@ -1446,6 +1525,10 @@ ol.item-list,
   background: #fff;
 }
 
+.slip + .slip {
+  margin-block-start: 3rem;
+}
+
 .slip p {
   margin: 0;
 }
@@ -1625,6 +1708,7 @@ ol.item-list,
     padding-block: 0.75rem;
   }
 
+
   .data-table__row > .data-table__state {
     grid-row: 1;
     grid-column: 2;
@@ -1640,6 +1724,21 @@ ol.item-list,
   .data-table__row > .data-table__main {
     grid-row: 1;
     grid-column: 1;
+  }
+
+  .data-table--buyers .data-table__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* Here every second cell is at the end of the row. */
+  .data-table--buyers .data-table__row > :nth-child(n) {
+    justify-items: start;
+    text-align: start;
+  }
+
+  .data-table--buyers .data-table__row > :nth-child(even) {
+    justify-items: end;
+    text-align: end;
   }
 
   .audit-list summary {
@@ -1819,6 +1918,11 @@ ol.item-list,
 
   .slip {
     max-inline-size: none;
+  }
+
+  .slip + .slip {
+    margin-block-start: 0;
+    break-before: page;
   }
 
   .slip__label {

@@ -11,8 +11,8 @@ using Orak.SharedKernel.Text;
 namespace Orak.Modules.Identity.Services;
 
 /// <summary>
-/// Gives an owner or a SuperAdmin a new temporary password. For the operator CLI only (F-PLT-09): it performs no
-/// authorization.
+/// Gives an owner or a SuperAdmin a new temporary password. For the operator CLI (F-PLT-09) and
+/// <see cref="OwnerPasswordService"/>: it performs no authorization.
 /// </summary>
 public sealed class OperatorPasswordReset(
     OrakDbContext db,
@@ -43,7 +43,7 @@ public sealed class OperatorPasswordReset(
             return Result.Failure<string>(notFound);
         }
 
-        // Nobody is signed in, so the audit entry gets its tenant from here. A SuperAdmin has none.
+        // No tenant is in charge, so the audit entry gets its tenant from here. A SuperAdmin has none.
         using var tenant = user.TenantId is { } tenantId ? tenantContext.BeginScope(tenantId) : null;
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 

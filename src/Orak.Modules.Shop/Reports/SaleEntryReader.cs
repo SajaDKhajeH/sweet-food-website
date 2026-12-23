@@ -18,7 +18,7 @@ internal static class SaleEntryReader
             .ToListAsync(ct);
         var entries = paid
             .Select(o => new SaleEntry(
-                o.PaidAt!.Value, o.Id, o.Source, IsReturn: false, o.ItemsTotalRial, o.ShippingPriceRial, [.. o.Lines.Select(Whole)]))
+                o.PaidAt!.Value, o, IsReturn: false, o.ItemsTotalRial, o.ShippingPriceRial, [.. o.Lines.Select(Whole)]))
             .ToList();
 
         var returns = await db.Set<OrderReturn>().AsNoTracking().AsSplitQuery().Include(r => r.Lines)
@@ -31,8 +31,7 @@ internal static class SaleEntryReader
             var order = returnedFrom[back.OrderId];
             entries.Add(new SaleEntry(
                 back.CreatedAt,
-                order.Id,
-                order.Source,
+                order,
                 IsReturn: true,
                 back.AmountRial,
                 ShippingRial: 0,
@@ -66,8 +65,7 @@ internal static class SaleEntryReader
             var gone = earlier[order.Id].SelectMany(r => r.Lines).ToLookup(l => l.OrderLineId);
             return new SaleEntry(
                 cancelled.At,
-                order.Id,
-                order.Source,
+                order,
                 IsReturn: true,
                 left - shipping,
                 shipping,

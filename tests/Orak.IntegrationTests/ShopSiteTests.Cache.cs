@@ -337,7 +337,7 @@ public sealed partial class ShopSiteTests
         await Publish(young);
         site.Clock.Advance(TimeSpan.FromHours(2));
         using var job = new CacheInvalidationCleanupJob(
-            site.App.Services.GetRequiredService<IServiceScopeFactory>(), site.Clock, NullLogger<CacheInvalidationCleanupJob>.Instance);
+            site.App.Services.GetRequiredService<IServiceScopeFactory>(), site.Clock, new WorkerRuns(site.Clock), NullLogger<CacheInvalidationCleanupJob>.Instance);
 
         await job.CleanAsync(Ct);
 

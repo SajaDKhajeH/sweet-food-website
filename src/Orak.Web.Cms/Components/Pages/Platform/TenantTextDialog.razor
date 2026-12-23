@@ -3,7 +3,7 @@
 @* A change of a tenant that needs one text: its new name, or the reason, which goes into the audit log. *@
 <ActionDialog ConfirmText="@ConfirmText" IsDangerous="IsDangerous" Save="@(() => Save(_text))" FieldOf="FieldOf">
   <p class="dialog-text">@Question</p>
-  <FormText @bind-Value="_text" Field="@nameof(Text)" Label="@Label" Help="@Help" Lines="Lines" MaxLength="MaxLength" Required="true" />
+  <FormText @bind-Value="_text" Field="@nameof(Text)" Label="@Label" Help="@Help" Lines="Lines" Direction="@Direction" MaxLength="MaxLength" Required="true" />
 </ActionDialog>
 
 @code {
@@ -28,6 +28,10 @@
   [Parameter]
   public int Lines { get; set; } = 1;
 
+  /// <summary>"ltr" for an address.</summary>
+  [Parameter]
+  public string? Direction { get; set; }
+
   [Parameter, EditorRequired]
   public int MaxLength { get; set; }
 
@@ -44,6 +48,7 @@
   {
     "platform.tenant.name_required" or "platform.tenant.name_too_long" => nameof(Text),
     "platform.tenant.reason_required" or "platform.tenant.reason_too_long" => nameof(Text),
+    "platform.domain.invalid" or "platform.domain.taken" => nameof(Text),
     _ => null,
   };
 }

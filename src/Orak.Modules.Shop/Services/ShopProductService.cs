@@ -106,6 +106,29 @@ public sealed class ShopProductService(
             : Result.Success(ToInput(product));
     }
 
+    /// <returns>
+    /// The form of a new product that is like this one, a draft without stock. Nothing is stored before the form is.
+    /// </returns>
+    public async Task<Result<ShopProductInput>> GetCopyAsync(Guid id, CancellationToken ct)
+    {
+        var product = await GetAsync(id, ct);
+        if (!product.IsSuccess)
+        {
+            return product;
+        }
+
+        // The address and the words for search engines belong to one product alone.
+        var copy = product.Value;
+        (copy.Version, copy.Slug, copy.SeoTitle, copy.SeoDescription) = (null, null, null, null);
+        (copy.Status, copy.IsFeatured) = (PublishStatus.Draft, false);
+        foreach (var variant in copy.Variants)
+        {
+            (variant.Id, variant.Stock, variant.StockSeen) = (null, PersianNumber.Format(0), 0);
+        }
+
+        return product;
+    }
+
     /// <param name="id">Null for a new product.</param>
     /// <param name="input">The form.</param>
     /// <param name="ct">Cancels the operation.</param>
@@ -201,16 +224,7 @@ public sealed class ShopProductService(
 
         if (id is not null && priceBefore != product.UnitPriceRial)
         {
-            audit.Record(new AuditEntry(
-                "ShopProduct.PriceChanged",
-                nameof(ShopProduct),
-                product.Id,
-                new Dictionary<string, string>
-                {
-                    ["name"] = product.Name,
-                    ["fromRial"] = priceBefore.ToString("0", CultureInfo.InvariantCulture),
-                    ["toRial"] = product.UnitPriceRial.ToString("0", CultureInfo.InvariantCulture),
-                }));
+            audit.Record(PriceChanged(product, priceBefore));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -328,6 +342,17 @@ public sealed class ShopProductService(
     private async Task<bool> IsAnyOrderedAsync(List<Guid> variantIds, CancellationToken ct) =>
         variantIds.Count > 0 && await db.Set<OrderLine>().AnyAsync(l => variantIds.Contains(l.VariantId), ct);
 
+    internal static AuditEntry PriceChanged(ShopProduct product, decimal fromRial) => new AuditEntry(
+        "ShopProduct.PriceChanged",
+        nameof(ShopProduct),
+        product.Id,
+        new Dictionary<string, string>
+        {
+            ["name"] = product.Name,
+            ["fromRial"] = fromRial.ToString("0", CultureInfo.InvariantCulture),
+            ["toRial"] = product.UnitPriceRial.ToString("0", CultureInfo.InvariantCulture),
+        });
+
     private static ShopProductInput ToInput(ShopProduct product) => new()
     {
         Version = product.RowVersion,
@@ -340,6 +365,7 @@ public sealed class ShopProductService(
         PriceToman = PersianNumber.Format(product.UnitPriceRial / ShopProductValidator.RialPerToman),
         MinQuantity = PersianNumber.Format(product.MinQuantity),
         QuantityStep = PersianNumber.Format(product.QuantityStep),
+        LowStockQuantity = product.LowStockQuantity is { } low ? PersianNumber.Format(low) : null,
         WidthCm = product.WidthCm is { } width ? PersianNumber.Format(width) : null,
         Composition = product.Composition,
         UsageText = product.UsageText,

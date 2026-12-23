@@ -49,12 +49,18 @@ internal sealed class TenantAdministration(
             return Result.Failure<string>(PlatformErrors.TenantNotFound);
         }
 
-        if (HostName.Normalize(host) is not { } hostname || platformHosts.IsOnPlatformDomain(hostname))
+        if (HostName.Normalize(host) is not { } hostname)
         {
             return Result.Failure<string>(PlatformErrors.DomainInvalid);
         }
 
+        // The address a tenant has from the start can become the primary one again, but nobody adds another like it.
         var domain = await db.Set<TenantDomain>().SingleOrDefaultAsync(d => d.Hostname == hostname, ct);
+        if (platformHosts.IsOnPlatformDomain(hostname) && domain?.TenantId != tenant.Id)
+        {
+            return Result.Failure<string>(PlatformErrors.DomainInvalid);
+        }
+
         if (domain is not null && domain.TenantId != tenant.Id)
         {
             return Result.Failure<string>(PlatformErrors.DomainTaken);

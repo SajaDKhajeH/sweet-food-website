@@ -88,5 +88,5 @@ public sealed class PaymentReviewService(
     }
 
     private IQueryable<OrderPayment> Unclear(Guid id) => db.Set<OrderPayment>()
-        .Where(p => p.Id == id && p.Status == OrderPaymentStatus.Failed && p.GivenUpAt != null && p.ReviewedAt == null);
+        .Where(OrderPayment.IsUnclear).Where(p => p.Id == id);
 }

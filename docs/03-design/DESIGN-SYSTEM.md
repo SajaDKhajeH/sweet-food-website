@@ -82,6 +82,7 @@ Small, documented set: `container`, `section`, `grid`, `card`, `btn` (primary/se
   - Forms: `FormPage` or `PublishPage` (base classes), `CmsForm` (lock until connected, unsaved changes, summary of errors), `FormText`, `FormSelect`, `FormSwitch`, `ColorField`, `SeoFields`, `SaveBar` or `PublishBar`, `SectionNav`.
   - Questions and answers: `ConfirmDialog`, `ActionDialog` (a question with fields), `SavedNotice`, `UndoNotice`.
   - Media and text: `MediaPicker`, `ImageUpload`, `ImageGallery`, `RichTextEditor` (Tiptap wrapper).
+  - Reports (`Components/Pages/Shop/Reports`): `ReportPage` (base class), `ReportTable`, `ReportRangeFilter`, `ReportFigure`, `ExportButton` (hidden without the permission).
   - Not built yet: `EntityPicker`, `LinkPicker`, `JalaliDatePicker`.
 - State colours are in `CmsTheme`: orange = it is your turn, blue = on its way, green = done, grey = nothing to do, red = problem. An icon and a word always say the same. `CmsColorTests` checks a contrast of 4.5 for text.
 - Names, addresses and notes are shown with Persian digits (`FaDigits`); codes that are copied stay Latin.

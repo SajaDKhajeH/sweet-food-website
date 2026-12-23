@@ -3,7 +3,11 @@
 @inherits ReportPage
 @inject SalesReportService ReportService
 
-<PageHeader Title="@L["Cms.Reports.Sales"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]" />
+<PageHeader Title="@L["Cms.Reports.Sales"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]">
+  <Actions>
+    <ExportButton File="@ExportFile.Sales" />
+  </Actions>
+</PageHeader>
 <TestSiteAlert />
 <ReportRangeFilter Value="Range" ValueChanged="ShowRange" />
 

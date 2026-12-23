@@ -34,6 +34,16 @@ internal sealed class PageCachePolicy(Func<IQueryCollection, string?> keyOf) : I
         }
     }
 
+    /// <summary>For a page that says something else from a moment on.</summary>
+    public static void KeepUntil(HttpContext context, DateTimeOffset end)
+    {
+        var left = end - context.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow();
+        if (context.Features.Get<IOutputCacheFeature>() is { } feature && left < feature.Context.ResponseExpirationTimeSpan)
+        {
+            feature.Context.ResponseExpirationTimeSpan = left > TimeSpan.Zero ? left : TimeSpan.Zero;
+        }
+    }
+
     public static string? PlainKey(IQueryCollection query) => string.Empty;
 
     public static string? ListKey(IQueryCollection query)

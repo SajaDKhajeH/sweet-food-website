@@ -206,9 +206,9 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
         async Task<ShippingMethodItem[]> List() => [.. (await Shipping(s => s.ListAsync(Ct))).Value];
         (await List()).ShouldBe(
         [
-            new(post, "Post", 45_000, false, true),
-            new(free, "Free", 0, false, true),
-            new(carrier, "Bus", 0, true, false),
+            new(post, "Post", 45_000, null, false, true),
+            new(free, "Free", 0, null, false, true),
+            new(carrier, "Bus", 0, null, true, false),
         ]);
 
         await Shipping(s => s.PlaceAsync(carrier, 1, Ct));

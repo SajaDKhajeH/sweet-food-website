@@ -18,6 +18,7 @@ internal sealed class ShopProductConfiguration : IEntityTypeConfiguration<ShopPr
             table.HasCheckConstraint("CK_ShopProducts_UnitPriceRial", "[UnitPriceRial] > 0");
             table.HasCheckConstraint("CK_ShopProducts_MinQuantity", "[MinQuantity] > 0");
             table.HasCheckConstraint("CK_ShopProducts_QuantityStep", "[QuantityStep] > 0");
+            table.HasCheckConstraint("CK_ShopProducts_LowStockQuantity", "[LowStockQuantity] >= 0");
         });
         builder.HasKey(p => p.Id);
         builder.HasAlternateKey(p => new { p.TenantId, p.Id });
@@ -28,6 +29,7 @@ internal sealed class ShopProductConfiguration : IEntityTypeConfiguration<ShopPr
         builder.Property(p => p.UnitPriceRial).HasPrecision(18, 0);
         builder.Property(p => p.MinQuantity).HasPrecision(9, 2);
         builder.Property(p => p.QuantityStep).HasPrecision(9, 2);
+        builder.Property(p => p.LowStockQuantity).HasPrecision(9, 2);
         builder.Property(p => p.Composition).HasMaxLength(ShopProductInput.TextMaxLength);
         builder.Property(p => p.UsageText).HasMaxLength(ShopProductInput.TextMaxLength);
         builder.Property(p => p.CareText).HasMaxLength(ShopProductInput.TextMaxLength);

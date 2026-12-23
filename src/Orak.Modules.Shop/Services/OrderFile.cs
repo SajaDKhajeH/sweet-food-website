@@ -20,6 +20,7 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="Returns">What went back, the first one first.</param>
 /// <param name="Messages">The SMS about it that are still kept.</param>
 /// <param name="History">What happened, the newest first.</param>
+/// <param name="EarlierPurchases">How many orders the same number paid before this one, those cancelled left out.</param>
 /// <param name="AccessToken">Of the page of the buyer.</param>
 public sealed record OrderFile(
     Guid Id,
@@ -39,6 +40,7 @@ public sealed record OrderFile(
     IReadOnlyList<OrderFileReturn> Returns,
     IReadOnlyList<OrderFileMessage> Messages,
     IReadOnlyList<OrderFileEvent> History,
+    int EarlierPurchases,
     string AccessToken)
 {
     /// <returns>When a step was taken; null when it was not, or before the history began.</returns>

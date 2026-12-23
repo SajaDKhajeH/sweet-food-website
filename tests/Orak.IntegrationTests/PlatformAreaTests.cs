@@ -1,17 +1,24 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
+using Orak.Modules.Forms.Domain;
+using Orak.Modules.Forms.Services;
+using Orak.Modules.Identity.Domain;
 using Orak.Modules.Identity.Services;
 using Orak.Modules.Platform.Domain;
 using Orak.Modules.Platform.Services;
+using Orak.Modules.Shop.Services;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
+using Orak.SharedKernel.Messaging;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
+using Orak.Web.Cms.Export;
 using Orak.Web.Public;
 using static Orak.IntegrationTests.Infrastructure.LoginForm;
 
@@ -142,7 +149,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
             file.Name.ShouldBe("Parche Sara");
             file.Domains.ShouldBe([new TenantFileDomain("parche.orak.localhost", true, true)]);
             var owner = (await services.GetRequiredService<PlatformUserQueries>().ListOwnersAsync(id, Ct)).Value.ShouldHaveSingleItem();
-            owner.ShouldBe(new OwnerContact("Sara", OwnerMobile, null));
+            owner.ShouldBe(new OwnerContact(owner.Id, "Sara", OwnerMobile, null));
         });
 
         // Once: the second one changed nothing.
@@ -261,6 +268,207 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
     }
 
     [Fact]
+    [Trait("Feature", "F-PLT-10")]
+    public async Task ActivityOfASite_HasWhatPeopleDidThereAndNothingElse()
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        var (id, password) = await CreateShop(cms, probe);
+        var other = await cms.CreateTenant();
+        var editor = await cms.CreateUser(OtherMobile, Roles.TenantEditor, tenantId: id);
+        await cms.InScope(async services =>
+        {
+            using var platform = services.GetRequiredService<IPlatformOperationScope>().Begin();
+            var audit = services.GetRequiredService<IAuditService>();
+            foreach (var tenant in new[] { id, other })
+            {
+                using var scope = services.GetRequiredService<ITenantContext>().BeginScope(tenant);
+
+                // By the system itself.
+                audit.Record(new AuditEntry("Order.Expired", "Order", Guid.NewGuid()));
+                await services.GetRequiredService<OrakDbContext>().SaveChangesAsync(Ct);
+            }
+        });
+
+        await FirstSignIn(cms, OwnerMobile, password);
+        await As(cms, probe, OwnerMobile, async services =>
+        {
+            using (services.GetRequiredService<IPlatformOperationScope>().Begin())
+            {
+                services.GetRequiredService<IAuditService>().Record(new AuditEntry("StorePage.Deleted", "StorePage", Guid.NewGuid()));
+                await services.GetRequiredService<OrakDbContext>().SaveChangesAsync(Ct);
+            }
+
+            var reader = services.GetRequiredService<TenantAuditReader>();
+            var all = (await reader.ListAsync(null, AuditPeriod.All, 1, Ct)).Value.Items.Select(i => i.Action).ToList();
+            all.ShouldContain("StorePage.Deleted");
+            all.ShouldContain("User.Created");
+            all.ShouldNotContain("Order.Expired");
+            all.ShouldNotContain(a => a.StartsWith("Tenant.", StringComparison.Ordinal));
+            (await reader.ListAsync(editor, AuditPeriod.All, 1, Ct)).Value.Items.ShouldBeEmpty();
+        });
+        await As(cms, probe, OtherMobile, async services => (await services.GetRequiredService<TenantAuditReader>()
+            .ListAsync(null, AuditPeriod.All, 1, Ct)).Error.ShouldNotBeNull().Code.ShouldBe("identity.access.denied"));
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-11")]
+    public async Task OwnerPassword_IsResetForTheOwnerOfThatSiteOnly()
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        var (id, _) = await CreateShop(cms, probe);
+        var elsewhere = await cms.CreateTenant();
+        var editor = await cms.CreateUser(OtherMobile, Roles.TenantEditor, tenantId: id);
+        var temporary = string.Empty;
+        await As(cms, probe, Mobile, async services =>
+        {
+            var passwords = services.GetRequiredService<OwnerPasswordService>();
+            var owner = (await services.GetRequiredService<PlatformUserQueries>().ListOwnersAsync(id, Ct)).Value.ShouldHaveSingleItem().Id;
+            foreach (var (tenant, user) in new[] { (elsewhere, owner), (id, editor), (id, cms.SuperAdminId), (id, Guid.NewGuid()) })
+            {
+                (await passwords.ResetAsync(tenant, user, Ct)).Error.ShouldNotBeNull().Code.ShouldBe("identity.user.owner_not_found");
+            }
+
+            temporary = (await passwords.ResetAsync(id, owner, Ct)).Value;
+        });
+
+        Target(await SignIn(cms.Client(), OwnerMobile, temporary)).ShouldNotStartWith(LoginPath);
+        (await cms.AuditEntry("User.PasswordReset")).DetailsJson.ShouldNotContain(temporary);
+        await FirstSignIn(cms, OwnerMobile, temporary);
+        await As(cms, probe, OwnerMobile, async services => (await services.GetRequiredService<OwnerPasswordService>()
+            .ResetAsync(id, cms.SuperAdminId, Ct)).Error.ShouldNotBeNull().Code.ShouldBe("identity.access.denied"));
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-12")]
+    public async Task Domain_BecomesPrimaryAndTheFirstAddressCanComeBack()
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        var (id, _) = await CreateShop(cms, probe);
+        await As(cms, probe, Mobile, async services =>
+        {
+            var management = services.GetRequiredService<TenantManagement>();
+            var second = (await management.CreateAsync("Two", "two", Vertical.Shop, "Reza", OtherMobile, Ct)).Value.Id;
+
+            (await management.SetPrimaryDomainAsync(id, " HTTPS://Parche.example ", Ct)).IsSuccess.ShouldBe(false);
+            (await management.SetPrimaryDomainAsync(id, " Parche.example ", Ct)).Error.ShouldBeNull();
+            (await Domains(id)).ShouldBe([new("parche.example", true, true), new("parche.orak.localhost", false, true)], ignoreOrder: true);
+
+            foreach (var taken in new[] { "parche.example", "parche.orak.localhost", "new.orak.localhost", "x y" })
+            {
+                (await management.SetPrimaryDomainAsync(second, taken, Ct)).IsSuccess.ShouldBeFalse(taken);
+            }
+
+            (await Domains(second)).ShouldBe([new("two.orak.localhost", true, true)]);
+
+            (await management.SetPrimaryDomainAsync(id, "parche.orak.localhost", Ct)).Error.ShouldBeNull();
+            (await Domains(id)).Single(d => d.IsPrimary).Hostname.ShouldBe("parche.orak.localhost");
+
+            async Task<IReadOnlyList<TenantFileDomain>> Domains(Guid tenant) =>
+                (await services.GetRequiredService<PlatformTenantQueries>().GetAsync(tenant, Ct)).Value.Domains;
+        });
+
+        (await cms.Query(db => db.Set<AuditLog>().CountAsync(a => a.Action == "TenantDomain.MadePrimary" && a.ActorUserId == cms.SuperAdminId, Ct))).ShouldBe(2);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-13")]
+    public async Task Health_CountsWhatIsStuckInEachShop()
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        var (id, _) = await CreateShop(cms, probe);
+        var bakery = await cms.CreateTenant();
+        var well = await cms.CreateTenant(vertical: Vertical.Shop);
+        await cms.InScope(async services =>
+        {
+            using var scope = services.GetRequiredService<ITenantContext>().BeginScope(id);
+            var db = services.GetRequiredService<OrakDbContext>();
+            var outbox = services.GetRequiredService<Outbox>();
+            outbox.Add(new SmsMessage("09121112233", "x", "just now"));
+            outbox.Add(new SmsMessage("09121112233", "x", "late"));
+            outbox.Add(new SmsMessage("09121112233", "x", "failed"));
+            await db.SaveChangesAsync(Ct);
+            await db.Set<OutboxMessage>().Where(m => m.Body.Contains("late"))
+                .ExecuteUpdateAsync(s => s.SetProperty(m => m.CreatedAt, cms.Clock.GetUtcNow().AddHours(-1)), Ct);
+            await db.Set<OutboxMessage>().Where(m => m.Body.Contains("failed"))
+                .ExecuteUpdateAsync(s => s.SetProperty(m => m.Status, OutboxStatus.Failed), Ct);
+        });
+
+        await As(cms, probe, Mobile, async services =>
+        {
+            var shops = (await services.GetRequiredService<ShopHealthService>().ListAsync(Ct)).Value;
+            shops.Select(s => (s.TenantId, s.FailedMessages, s.LateMessages, s.UnclearPayments, s.LastOrderAt))
+                .ShouldBe([(id, 1, 1, 0, null), (well, 0, 0, 0, null)]);
+            shops.ShouldNotContain(s => s.TenantId == bakery);
+        });
+        await cms.CreateUser(OtherMobile, Roles.TenantOwner, tenantId: well);
+        await As(cms, probe, OtherMobile, async services =>
+            (await services.GetRequiredService<ShopHealthService>().ListAsync(Ct)).Error.ShouldNotBeNull().Code.ShouldBe("identity.access.denied"));
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-31")]
+    [Trait("Feature", "F-SHP-35")]
+    public async Task OwnerPagesAndFiles_AreClosedForAnEditorAndFilesAreNoted()
+    {
+        var (cms, _) = await Ready();
+        await using var disposal = cms;
+        var shop = await cms.CreateTenant(vertical: Vertical.Shop);
+        await cms.CreateUser(OwnerMobile, Roles.TenantOwner, tenantId: shop);
+        await cms.CreateUser(OtherMobile, Roles.TenantEditor, tenantId: shop);
+        var (owner, editor) = (cms.Client(), cms.Client());
+        await SignIn(owner, OwnerMobile);
+        await SignIn(editor, OtherMobile);
+        string[] files = [.. typeof(ExportFile).GetFields().Select(f => (string)f.GetRawConstantValue()!)];
+        string[] money =
+        [
+            "/shop/buyers", "/shop/products/prices", "/shop/reports/products", "/shop/reports/places", "/shop/reports/unfinished",
+            "/shop/reports/buyers", "/users/activity", .. files.Select(f => $"/shop/export/{f}"),
+        ];
+        foreach (var path in money)
+        {
+            (await owner.GetAsync(path, Ct)).StatusCode.ShouldBe(HttpStatusCode.OK, path);
+            (await editor.GetAsync(path, Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound, path);
+            Target(await cms.Client().GetAsync(path, Ct)).ShouldStartWith(LoginPath, customMessage: path);
+        }
+
+        foreach (var path in new[] { "/shop/reports/turn", "/shop/reports/speed", "/shop/orders/tracking", "/shop/orders/slips", "/announcement" })
+        {
+            (await editor.GetAsync(path, Ct)).StatusCode.ShouldBe(HttpStatusCode.OK, path);
+        }
+
+        (await cms.Query(db => db.Set<AuditLog>().CountAsync(a => a.Action == "Export.Downloaded" && a.TenantId == shop, Ct))).ShouldBe(files.Length);
+        (await owner.GetAsync("/shop/export/none", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        var file = await owner.GetAsync("/shop/export/orders?queue=0", Ct);
+        file.Content.Headers.ContentType!.MediaType.ShouldBe(XlsxWriter.ContentType);
+        file.Headers.CacheControl!.ToString().ShouldBe("no-store, private");
+    }
+
+    private static async Task<(Guid Id, string Password)> CreateShop(CmsApp cms, SessionProbe probe)
+    {
+        ProvisionedTenant created = null!;
+        await As(cms, probe, Mobile, async services => created = (await services.GetRequiredService<TenantManagement>()
+            .CreateAsync("Parche", "parche", Vertical.Shop, "Sara", OwnerMobile, Ct)).Value);
+        return (created.Id, created.TemporaryPassword);
+    }
+
+    // A temporary password opens nothing else, so the test sets the usual one.
+    private static async Task FirstSignIn(CmsApp cms, string mobile, string temporary)
+    {
+        var id = await cms.Query(db => db.Set<ApplicationUser>().Where(u => u.UserName == mobile).Select(u => u.Id).SingleAsync(Ct));
+        await cms.InScope(async services =>
+        {
+            var users = services.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = (await users.FindByIdAsync(id.ToString())).ShouldNotBeNull();
+            (await users.ChangePasswordAsync(user, temporary, Password)).Succeeded.ShouldBeTrue();
+        });
+        await cms.UpdateUser(id, u => u.MustChangePassword, false);
+    }
+
+    [Fact]
     [Trait("Feature", "F-PLT-02")]
     public async Task Pages_OpenToTheSuperAdminOnly()
     {
@@ -268,7 +476,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
         await using var disposal = cms;
         await cms.CreateUser(OwnerMobile, Roles.TenantOwner);
         var tenant = await cms.CreateTenant();
-        string[] paths = ["/platform", "/platform/tenants/new", $"/platform/tenants/{tenant}", "/platform/audit"];
+        string[] paths = ["/platform", "/platform/tenants/new", $"/platform/tenants/{tenant}", "/platform/audit", "/platform/health"];
         var admin = cms.Client();
         (await SignIn(admin)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
         var owner = cms.Client();

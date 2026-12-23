@@ -37,6 +37,10 @@ else
       <p class="help">@L["Cms.Settings.NotificationsHelp"]</p>
       <FormText @bind-Value="_input.NotificationMobile" Field="@nameof(_input.NotificationMobile)" Label="@L["Cms.Settings.NotificationMobile"]"
                 InputType="InputType.Telephone" Direction="ltr" />
+      <FormText @bind-Value="_input.NotificationMobile2" Field="@nameof(_input.NotificationMobile2)" Label="@L["Cms.Settings.NotificationMobile2"]"
+                InputType="InputType.Telephone" Direction="ltr" />
+      <FormText @bind-Value="_input.NotificationMobile3" Field="@nameof(_input.NotificationMobile3)" Label="@L["Cms.Settings.NotificationMobile3"]"
+                InputType="InputType.Telephone" Direction="ltr" Help="@L["Cms.Settings.NotificationMobilesHelp"]" />
       <FormText @bind-Value="_input.NotificationEmail" Field="@nameof(_input.NotificationEmail)" Label="@L["Cms.Settings.NotificationEmail"]"
                 InputType="InputType.Email" Direction="ltr" MaxLength="SiteSettingsInput.EmailMaxLength" />
     </MudPaper>

@@ -2,6 +2,7 @@
 @attribute [Authorize(Policy = Policies.RequireSuperAdmin)]
 @inject PlatformTenantQueries TenantQueries
 @inject PlatformUserQueries Users
+@inject OwnerPasswordService OwnerPasswords
 @inject TenantManagement Management
 @inject IDateFormatter Dates
 @inject IDialogService Dialogs
@@ -39,8 +40,15 @@ else
               {
                 <span class="help">@L["Cms.Tenant.InactiveDomain"]</span>
               }
+              @if (!domain.IsPrimary)
+              {
+                <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Disabled="_busy"
+                           OnClick="@(() => MakePrimaryAsync(domain.Hostname))">@L["Cms.Tenant.MakePrimary"]</MudButton>
+              }
             </div>
           }
+          <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" Disabled="_busy"
+                     OnClick="AddDomainAsync">@L["Cms.Tenant.AddDomain"]</MudButton>
         </dd>
         <dt>@L["Cms.Tenants.Vertical"]</dt>
         <dd>@VerticalNames.For(L, _tenant.Vertical)</dd>
@@ -67,6 +75,7 @@ else
           <dt>@L["Cms.Tenant.LastLogin"]</dt>
           <dd>@(owner.LastLoginAt is { } at ? Dates.FormatDateTime(at) : L["Cms.Tenant.NeverSignedIn"])</dd>
         </dl>
+        <MudButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ResetPasswordAsync(owner))">@L["Cms.Users.Reset"]</MudButton>
       }
     </MudPaper>
 

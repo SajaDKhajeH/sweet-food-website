@@ -39,6 +39,15 @@ public static class ShopModuleRegistration
         services.AddScoped<SalesReportService>();
         services.AddScoped<PaymentsReportService>();
         services.AddScoped<StockReportService>();
+        services.AddScoped<StockTurnReportService>();
+        services.AddScoped<BestSellersReportService>();
+        services.AddScoped<UnfinishedReportService>();
+        services.AddScoped<PlacesReportService>();
+        services.AddScoped<ShippingSpeedReportService>();
+        services.AddScoped<BuyersReportService>();
+        services.AddScoped<BuyerFileService>();
+        services.AddScoped<ShopExportService>();
+        services.AddScoped<PriceChangeService>();
         services.AddScoped<PaymentService>();
         services.AddSingleton<PaymentReconciliation>();
         services.AddSingleton<IPaymentGateway>(sp =>
@@ -57,6 +66,7 @@ public static class ShopModuleRegistration
         services.AddScoped<ShippingMethodService>();
         services.AddScoped<ShopSettingsService>();
         services.AddScoped<ShopSetupReader>();
+        services.AddScoped<ShopHealthService>();
         services.AddScoped<StorePageService>();
         services.AddScoped<ShopSitemapReader>();
         services.AddScoped<StorePageReader>();

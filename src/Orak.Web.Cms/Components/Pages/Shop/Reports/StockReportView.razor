@@ -4,7 +4,11 @@
 @inject StockReportService ReportService
 @inject ShopCategoryService CategoryService
 
-<PageHeader Title="@L["Cms.Reports.Stock"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]" />
+<PageHeader Title="@L["Cms.Reports.Stock"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]">
+  <Actions>
+    <ExportButton File="@ExportFile.Stock" />
+  </Actions>
+</PageHeader>
 
 @if (LoadError is not null || _report is null || _categories is null)
 {
@@ -16,7 +20,7 @@ else
     <FilterSelect T="Guid?" Value="Category" ValueChanged="@(value => ShowFilter(value, ChosenState))" Label="@L["Cms.Product.Category"]"
                   Options="@_categories.Select(c => (Guid?)c.Id)" NameOf="CategoryName" />
     <FilterSelect T="StockState?" Value="ChosenState" ValueChanged="@(value => ShowFilter(Category, value))" Label="@L["Cms.Report.StockState"]"
-                  Options="@(Enum.GetValues<StockState>().Cast<StockState?>())" NameOf="@(state => StateName(state!.Value))" />
+                  Options="@(Enum.GetValues<StockState>().Cast<StockState?>())" NameOf="@(state => ReportTexts.For(L, state!.Value))" />
   </div>
   <ul class="figures">
     @if (_report.ValueToman is { } value)
@@ -24,6 +28,10 @@ else
       <ReportFigure Main="true" Label="@L["Cms.Report.StockValue"]" Value="@ReportTexts.Money(L, value)" Help="@L["Cms.Report.StockValueHelp"]" />
     }
     <ReportFigure Label="@L["Cms.Report.StockSoldOut"]" Value="@L["Cms.Report.Colours", FaDigits.ToPersian(_report.SoldOut)]" />
+    @if (_report.Low > 0)
+    {
+      <ReportFigure Label="@L["Cms.Report.StockLow"]" Value="@L["Cms.Report.Colours", FaDigits.ToPersian(_report.Low)]" />
+    }
     @if (_report.Metres > 0)
     {
       <ReportFigure Label="@L["Cms.Report.StockMetres"]" Value="@ReportTexts.Quantity(L, _report.Metres, SaleUnit.Metre)" />
@@ -63,7 +71,7 @@ else
                   <br /><span class="help">@FaDigits.ToPersian(item.CategoryName)</span>
                 </th>
                 <td data-label="@L["Cms.Report.Stock"]">@ReportTexts.Quantity(L, item.Stock, item.Unit)</td>
-                <td data-label="@L["Cms.Report.StockState"]"><StatusChip Text="@StateName(item.State)" Tone="@(item.State == StockState.SoldOut ? StatusTone.Problem : StatusTone.Done)" /></td>
+                <td data-label="@L["Cms.Report.StockState"]"><StatusChip Text="@ReportTexts.For(L, item.State)" Tone="@ToneOf(item.State)" /></td>
                 @if (item.ValueToman is { } worth)
                 {
                   <td data-label="@L["Cms.Report.Value"]">@PersianNumber.Format(worth)</td>

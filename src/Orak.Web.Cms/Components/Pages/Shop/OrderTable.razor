@@ -14,6 +14,12 @@
   {
     <div @key="order.Id" class="data-table__row" role="row">
       <span role="cell" class="data-table__main">
+        @if (Chosen is not null && CanBeChosen(order))
+        {
+          <label class="row-check data-table__check">
+            <input type="checkbox" checked="@Chosen.Contains(order.Id)" aria-label="@L["Cms.Selection.Order", order.ReferenceCode]" @onchange="@(() => ChooseAsync(order.Id))" />
+          </label>
+        }
         <a href="/shop/orders/@order.Id">@OrderTexts.Buyer(L, order.FullName)</a>
         <bdi class="help" dir="ltr">@order.ReferenceCode</bdi>
       </span>
@@ -43,4 +49,25 @@
 @code {
   [Parameter, EditorRequired]
   public IReadOnlyList<OrderItem> Orders { get; set; } = [];
+
+  /// <summary>The orders that are ticked; null where nothing can be done with several of them.</summary>
+  [Parameter]
+  public HashSet<Guid>? Chosen { get; set; }
+
+  [Parameter]
+  public EventCallback ChosenChanged { get; set; }
+
+  /// <summary>Whether it still has to be packed and sent.</summary>
+  public static bool CanBeChosen(OrderItem order) =>
+    order is { Status: OrderStatus.Paid or OrderStatus.Preparing, Source: not OrderSource.InStore };
+
+  private Task ChooseAsync(Guid id)
+  {
+    if (!Chosen!.Remove(id))
+    {
+      Chosen.Add(id);
+    }
+
+    return ChosenChanged.InvokeAsync();
+  }
 }

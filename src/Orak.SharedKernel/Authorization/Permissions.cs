@@ -43,6 +43,9 @@ public static class Permissions
         Permission.ReopenSubmissions => Policies.RequireTenantOwner,
         Permission.ViewTenantAuditLog => Policies.RequireTenantOwner,
         Permission.ViewSalesReports => Policies.RequireTenantOwner,
+        Permission.ViewBuyers => Policies.RequireTenantOwner,
+        Permission.ExportData => Policies.RequireTenantOwner,
+        Permission.ChangeManyPrices => Policies.RequireTenantOwner,
 
         // Never allow what nobody decided on.
         _ => throw new ArgumentOutOfRangeException(nameof(permission), permission, "Not in the authorization matrix."),

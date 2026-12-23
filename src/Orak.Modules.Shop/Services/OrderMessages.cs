@@ -30,7 +30,7 @@ public sealed class OrderMessages(
     public const string ShippedTemplate = "orak-order-shipped";
 
     /// <summary>Later nobody waits for the message any more.</summary>
-    private static readonly TimeSpan FailedShownFor = TimeSpan.FromDays(14);
+    internal static readonly TimeSpan FailedShownFor = TimeSpan.FromDays(14);
 
     /// <summary>Whether a buyer who paid gets the address of the order by SMS, so that the page may say so.</summary>
     public bool ReachesBuyer =>
@@ -42,12 +42,15 @@ public sealed class OrderMessages(
     internal async Task AddPaidAsync(Guid orderId, bool notifiesOwner, CancellationToken ct)
     {
         var order = await db.Set<Order>().AsNoTracking().SingleAsync(o => o.Id == orderId, ct);
-        var (business, ownerMobile, host) = await DescribeShopAsync(ct);
-        if (notifiesOwner && ownerMobile is not null)
+        var (business, ownerMobiles, host) = await DescribeShopAsync(ct);
+        if (notifiesOwner)
         {
             // Without anything about the buyer.
             var amount = (order.TotalRial / ShopProductValidator.RialPerToman).ToString("#,0", CultureInfo.InvariantCulture);
-            outbox.Add(new SmsMessage(ownerMobile, NewTemplate, order.ReferenceCode, amount, business), orderId);
+            foreach (var mobile in ownerMobiles)
+            {
+                outbox.Add(new SmsMessage(mobile, NewTemplate, order.ReferenceCode, amount, business), orderId);
+            }
         }
 
         if (host is not null)
@@ -100,10 +103,10 @@ public sealed class OrderMessages(
         }
     }
 
-    private async Task<(string Business, string? OwnerMobile, string? Host)> DescribeShopAsync(CancellationToken ct)
+    private async Task<(string Business, IReadOnlyList<string> OwnerMobiles, string? Host)> DescribeShopAsync(CancellationToken ct)
     {
         var tenant = await tenants.FindAsync(tenantContext.TenantId!.Value, ct);
         var contact = await contacts.FindAsync(ct);
-        return (contact?.BusinessName ?? tenant!.Name, contact?.NotificationMobile, tenant?.PrimaryHost);
+        return (contact?.BusinessName ?? tenant!.Name, contact?.NotificationMobiles ?? [], tenant?.PrimaryHost);
     }
 }

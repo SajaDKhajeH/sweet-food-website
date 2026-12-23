@@ -13,6 +13,7 @@ public static class ContentModuleRegistration
     public static IServiceCollection AddContentModule(this IServiceCollection services)
     {
         services.AddScoped<SiteSettingsService>();
+        services.AddScoped<AnnouncementService>();
         services.AddScoped<ITenantDefaults, SiteSettingsDefaults>();
         services.AddScoped<ISiteProfileReader, SiteProfileReader>();
         services.AddScoped<Redirects>();

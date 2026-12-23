@@ -6,7 +6,8 @@ using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Content.Services;
 
-internal sealed class SiteProfileReader(OrakDbContext db, ITenantContext tenantContext, IMediaReader media) : ISiteProfileReader
+internal sealed class SiteProfileReader(
+    OrakDbContext db, ITenantContext tenantContext, IMediaReader media, TimeProvider clock) : ISiteProfileReader
 {
     public async Task<SiteProfile> GetAsync(CancellationToken ct)
     {
@@ -29,6 +30,9 @@ internal sealed class SiteProfileReader(OrakDbContext db, ITenantContext tenantC
             SiteSettingsJson.PrimaryColor(settings.ThemeTokensJson),
             logo,
             settings.DefaultSeoTitle,
-            settings.DefaultSeoDescription);
+            settings.DefaultSeoDescription,
+            settings.AnnouncementText is { } text && !(settings.AnnouncementEndsAt <= clock.GetUtcNow())
+                ? new Announcement(text, settings.AnnouncementLink, settings.AnnouncementEndsAt)
+                : null);
     }
 }

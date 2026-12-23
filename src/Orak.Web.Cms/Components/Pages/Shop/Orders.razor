@@ -3,9 +3,12 @@
 @inherits ListPage
 @inject OrderService OrderService
 @inject OpenWork Work
+@inject ISnackbar Snackbar
 
 <PageHeader Title="@L["Cms.Orders.Title"]">
   <Actions>
+    <MudButton Href="/shop/orders/tracking" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.QrCode">@L["Cms.Tracking.Title"]</MudButton>
+    <ExportButton File="@ExportFile.Orders" />
     <AddButton Href="/shop/orders/new" Text="@L["Cms.ManualOrder.Title"]" />
   </Actions>
 </PageHeader>
@@ -63,7 +66,22 @@ else
   }
   else
   {
-    <OrderTable Orders="_orders.Items" />
+    @if (Choosable.Count > 0)
+    {
+      <div class="selection-bar">
+        <label class="row-check"><input type="checkbox" checked="@(_chosen.Count == Choosable.Count)" @onchange="ChooseAll" /> @L["Cms.Selection.All"]</label>
+        @if (_chosen.Count > 0)
+        {
+          <span role="status">@L["Cms.Selection.Count", FaDigits.ToPersian(_chosen.Count)]</span>
+          @if (ToPrepare.Count > 0)
+          {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_isPreparing" OnClick="PrepareAsync">@L["Cms.Orders.PrepareAll", FaDigits.ToPersian(ToPrepare.Count)]</MudButton>
+          }
+          <MudButton Href="@($"/shop/orders/slips?ids={string.Join(',', _chosen)}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print">@L["Cms.Orders.SlipsAll"]</MudButton>
+        }
+      </div>
+    }
+    <OrderTable Orders="_orders.Items" Chosen="_chosen" ChosenChanged="StateHasChanged" />
     <Pager Page="PageNumber" TotalCount="_orders.TotalCount" PageSize="OrderService.PageSize"
            PageChanged="@(page => Show(new Dictionary<string, object?> { ["page"] = page }))" />
   }

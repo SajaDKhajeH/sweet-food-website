@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Orak.SharedKernel.Entities;
 using Orak.SharedKernel.Tenancy;
 
@@ -6,6 +7,10 @@ namespace Orak.Modules.Shop.Domain;
 /// <summary>One visit of the buyer to the gateway. An order can have several, of which one pays it.</summary>
 internal sealed class OrderPayment : Entity, ITenantOwned
 {
+    /// <summary>The gateway never said what became of it, and nobody has looked it up yet.</summary>
+    public static readonly Expression<Func<OrderPayment, bool>> IsUnclear =
+        p => p.Status == OrderPaymentStatus.Failed && p.GivenUpAt != null && p.ReviewedAt == null;
+
     private OrderPayment()
     {
     }

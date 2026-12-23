@@ -30,6 +30,9 @@ internal sealed class ShopProduct : Entity, ITenantOwned
     /// <summary>A buyer takes <see cref="MinQuantity"/> plus any number of these.</summary>
     public decimal QuantityStep { get; private set; }
 
+    /// <summary>Instead of the one of the shop: a colour with this much or less is low on stock. Zero for never.</summary>
+    public decimal? LowStockQuantity { get; private set; }
+
     public int? WidthCm { get; private set; }
 
     public string? Composition { get; private set; }
@@ -57,6 +60,8 @@ internal sealed class ShopProduct : Entity, ITenantOwned
 
     public ICollection<ShopProductImage> Images { get; } = [];
 
+    internal void ChangePrice(decimal unitPriceRial) => UnitPriceRial = unitPriceRial;
+
     /// <summary>Everything except the variants and images, which the service compares with the stored ones.</summary>
     internal void Apply(ShopProductValues values)
     {
@@ -69,6 +74,7 @@ internal sealed class ShopProduct : Entity, ITenantOwned
         UnitPriceRial = values.UnitPriceRial;
         MinQuantity = values.MinQuantity;
         QuantityStep = values.QuantityStep;
+        LowStockQuantity = values.LowStockQuantity;
         WidthCm = values.WidthCm;
         Composition = values.Composition;
         UsageText = values.UsageText;

@@ -204,6 +204,17 @@ namespace Orak.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<DateTime?>("AnnouncementEndsAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("AnnouncementLink")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("AnnouncementText")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("BusinessName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -239,6 +250,14 @@ namespace Orak.Persistence.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("NotificationMobile")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("NotificationMobile2")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("NotificationMobile3")
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");
 
@@ -1613,6 +1632,10 @@ namespace Orak.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<decimal?>("FreeFromRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -1647,6 +1670,8 @@ namespace Orak.Persistence.Migrations
 
                     b.ToTable("ShippingMethods", "shop", t =>
                         {
+                            t.HasCheckConstraint("CK_ShippingMethods_FreeFromRial", "[FreeFromRial] IS NULL OR ([FreeFromRial] > 0 AND [IsPaidToCarrier] = 0)");
+
                             t.HasCheckConstraint("CK_ShippingMethods_IsPaidToCarrier", "[IsPaidToCarrier] = 0 OR [PriceRial] = 0");
 
                             t.HasCheckConstraint("CK_ShippingMethods_PriceRial", "[PriceRial] >= 0");
@@ -1747,6 +1772,10 @@ namespace Orak.Persistence.Migrations
                     b.Property<bool>("IsFeatured")
                         .HasColumnType("bit");
 
+                    b.Property<decimal?>("LowStockQuantity")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
                     b.Property<decimal>("MinQuantity")
                         .HasPrecision(9, 2)
                         .HasColumnType("decimal(9,2)");
@@ -1822,6 +1851,8 @@ namespace Orak.Persistence.Migrations
 
                     b.ToTable("ShopProducts", "shop", t =>
                         {
+                            t.HasCheckConstraint("CK_ShopProducts_LowStockQuantity", "[LowStockQuantity] >= 0");
+
                             t.HasCheckConstraint("CK_ShopProducts_MinQuantity", "[MinQuantity] > 0");
 
                             t.HasCheckConstraint("CK_ShopProducts_QuantityStep", "[QuantityStep] > 0");
@@ -1973,6 +2004,10 @@ namespace Orak.Persistence.Migrations
                     b.Property<bool>("IsOnlineOrderingEnabled")
                         .HasColumnType("bit");
 
+                    b.Property<decimal?>("LowStockQuantity")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -1997,7 +2032,10 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId")
                         .IsUnique();
 
-                    b.ToTable("ShopSettings", "shop");
+                    b.ToTable("ShopSettings", "shop", t =>
+                        {
+                            t.HasCheckConstraint("CK_ShopSettings_LowStockQuantity", "[LowStockQuantity] > 0");
+                        });
                 });
 
             modelBuilder.Entity("Orak.Modules.Shop.Domain.StorePage", b =>

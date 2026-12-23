@@ -31,6 +31,12 @@ else
       }
     </MudPaper>
 
+    <MudPaper Class="form-section" id="section-stock">
+      <h2 class="section-title">@L["Cms.ShopSettings.Stock"]</h2>
+      <FormText @bind-Value="_input.LowStockQuantity" Field="@nameof(_input.LowStockQuantity)" Label="@L["Cms.ShopSettings.LowStock"]"
+                Help="@L["Cms.ShopSettings.LowStockHelp"]" InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
+    </MudPaper>
+
     @if (_input.CanShowLoginCode)
     {
       <MudPaper Class="form-section">

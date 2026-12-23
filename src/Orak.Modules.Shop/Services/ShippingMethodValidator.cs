@@ -20,12 +20,23 @@ internal static class ShippingMethodValidator
             fields.Fail(ShopErrors.ShippingPriceInvalid, nameof(input.PriceToman));
         }
 
+        var freeFrom = 0m;
+        if (!input.IsPaidToCarrier
+            && !string.IsNullOrWhiteSpace(input.FreeFromToman)
+            && (!PersianNumber.TryParse(input.FreeFromToman, out freeFrom)
+                || freeFrom is 0 or > ShopProductValidator.MaxPriceToman
+                || !decimal.IsInteger(freeFrom)))
+        {
+            fields.Fail(ShopErrors.FreeShippingInvalid, nameof(input.FreeFromToman));
+        }
+
         var values = new ShippingMethodValues(
             name,
             fields.Text(input.Description, ShippingMethodInput.TextMaxLength, nameof(input.Description)),
             price * ShopProductValidator.RialPerToman,
             input.IsPaidToCarrier,
-            input.IsActive);
+            input.IsActive,
+            freeFrom == 0 ? null : freeFrom * ShopProductValidator.RialPerToman);
         return fields.Error is { } error ? Result.Failure<ShippingMethodValues>(error) : Result.Success(values);
     }
 }

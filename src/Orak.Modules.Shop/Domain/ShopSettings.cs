@@ -32,6 +32,9 @@ internal sealed class ShopSettings : Entity, ITenantOwned
     /// </summary>
     public bool ShowsLoginCode { get; private set; }
 
+    /// <summary>A colour with this much or less is low on stock; null when nobody is to be told.</summary>
+    public decimal? LowStockQuantity { get; private set; }
+
     public byte[] RowVersion { get; private set; } = [];
 
     /// <summary>Everything except the credentials.</summary>
@@ -44,6 +47,7 @@ internal sealed class ShopSettings : Entity, ITenantOwned
         ENamadCode = values.ENamadCode;
         IsOnlineOrderingEnabled = values.IsOnlineOrderingEnabled;
         ShowsLoginCode = values.ShowsLoginCode;
+        LowStockQuantity = values.LowStockQuantity;
     }
 
     internal void SetGatewayCredentials(string? encrypted) => GatewayCredentialsProtected = encrypted;

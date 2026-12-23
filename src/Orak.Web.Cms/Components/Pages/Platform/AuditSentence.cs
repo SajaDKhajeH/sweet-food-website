@@ -6,6 +6,7 @@ using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
 using Orak.SharedKernel.Text;
 using Orak.Web.Cms.Components.Pages.Shop;
+using Orak.Web.Cms.Export;
 using Orak.Web.Common;
 
 namespace Orak.Web.Cms.Components.Pages.Platform;
@@ -58,6 +59,9 @@ internal static class AuditSentence
         "vertical" => localizer["Cms.Tenants.Vertical"],
         "wasPaid" => localizer["Cms.Audit.WasPaid"],
         "priceRial" => localizer["Cms.Audit.PriceRial"],
+        "freeFromRial" => localizer["Cms.Audit.FreeFromRial"],
+        "file" => localizer["Cms.Audit.File"],
+        "rows" => localizer["Cms.Audit.Rows"],
         "fromRial" => localizer["Cms.Audit.FromRial"],
         "toRial" => localizer["Cms.Audit.ToRial"],
         "amountRial" => localizer["Cms.Audit.AmountRial"],
@@ -88,7 +92,27 @@ internal static class AuditSentence
             && Enum.IsDefined(publish) => PublishStatusNames.For(localizer, publish),
         _ when action == "Tenant.Created" && Enum.TryParse<Vertical>(value, out var vertical) && Enum.IsDefined(vertical) =>
             VerticalNames.For(localizer, vertical),
+        _ when action == "Export.Downloaded" => FileName(localizer, value),
         _ when action == "ShopProductVariant.StockChanged" && PersianNumber.TryParse(value, out var number) => PersianNumber.Format(number),
         _ => value,
+    };
+
+    private static string FileName(IStringLocalizer<SharedResource> localizer, string file) => file switch
+    {
+        ExportFile.Orders => localizer["Cms.Orders.Title"],
+        ExportFile.Products => localizer["Cms.Products.Title"],
+        ExportFile.Sales => localizer["Cms.Reports.Sales"],
+        ExportFile.Payments => localizer["Cms.Reports.Payments"],
+        ExportFile.Stock => localizer["Cms.Reports.Stock"],
+        ExportFile.BestSellers => localizer["Cms.Reports.BestSellers"],
+        ExportFile.StockTurn => localizer["Cms.Reports.StockTurn"],
+        ExportFile.Unfinished => localizer["Cms.Reports.Unfinished"],
+        ExportFile.Places => localizer["Cms.Reports.Places"],
+        ExportFile.Speed => localizer["Cms.Reports.Speed"],
+        ExportFile.Buyers => localizer["Cms.Reports.Buyers"],
+        ExportFile.BuyerList => localizer["Cms.Buyers.Title"],
+
+        // The number of rows.
+        _ => FaDigits.ToPersian(file),
     };
 }

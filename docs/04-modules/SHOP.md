@@ -11,7 +11,7 @@
 | Cart and guest checkout | cart cookie, `Order`, `OrderLine` |
 | Buyer sign-in, own orders, saved addresses | `Buyer`, `BuyerSession`, `BuyerAddress`; optional, guests buy as before |
 | Online payment | `IPaymentGateway`, `OrderPayment`, reconciliation worker |
-| Shipping | `ShippingMethod` with a flat price, or "paid on delivery to the carrier" (Q-24) |
+| Shipping | `ShippingMethod` with a flat price, free from an amount if wanted, or "paid on delivery to the carrier" (Q-24) |
 | Order handling | CMS order list, statuses, tracking code, refund record, history, returns, orders made by the staff |
 | Reports | sales, payments, stock (§11) |
 | Text pages | `StorePage` (about, contact, terms, returns, privacy, buying guides) |
@@ -166,6 +166,19 @@ Orders (F-SHP-09): the list opens with what waits for the shop: paid orders and 
 
 **Quick change** (F-SHP-28): price and stock of a product from the list, by the same rules as the form. A changed price is in the audit log.
 
+**Many at once.**
+- *Orders* (F-SHP-32): ticked orders start to be prepared together; those that cannot are named and the rest goes on. `/shop/orders/slips` prints up to 50 slips, one on each page. `/shop/orders/tracking` lists up to 100 orders that are being prepared, the oldest first; a code and Enter goes to the next one.
+- *Prices* (F-SHP-33), owner only, `/shop/products/prices`: percent or amount, up or down, for a category or ticked products, rounded (to 1,000 Toman unless changed). The list of old and new prices comes first. If one of them changed since, nothing is changed and the list is made again.
+- *Copy of a product* (F-SHP-33): the form opens with everything but the address and the stock, as a draft. Nothing is stored before it is saved.
+
+**Low stock** (F-SHP-34): one limit in the shop settings, off until it is set, for metres and pieces alike. A product can have its own; 0 means never. A colour at or below the limit is "low", in the report of the stock and on the dashboard.
+
+**Buyers** (F-SHP-35), owner only: a buyer is a mobile number, with or without an account. The address of the page names the last order, never the number, so that it does not end in the log. Only paid orders that were not cancelled count as purchases. The page of an order says to all staff how often the number bought before.
+
+**Free shipping** (F-SHP-36): a method can be free from an amount of goods, not when the carrier is paid by the buyer. It holds for orders of the staff too. The cart names the method that needs the least more. A checkout page that was opened before the offer changed shows the new price and asks again.
+
+**Excel** (F-SHP-31), owner only: `GET /shop/export/{file}` with the query of the page, at most the 10,000 newest orders. We write the file ourselves (`XlsxWriter`): text cells hold plain text and there are no formulas, so what a buyer typed is never run. Dates are Jalali text with Latin digits, amounts Toman. Each download is `Export.Downloaded` in the audit log.
+
 The stock field of a colour stores the difference to the amount the user saw, so a sale made while the form is open is kept; if more is taken away than is left, saving is refused. Numbers may be typed with Persian digits, `٫` and `٬`. Two people cannot save over each other (`RowVersion`). Technical limits: 50 colours and 12 images per product, a price up to 1,000,000,000 Toman, quantities with two decimals.
 
 Shop settings (`/shop/settings`) store one merchant code for the gateway, encrypted with a key that depends on the tenant; the page only says whether one is stored. The price of a shipping method is for the whole order, and 0 means free. Orders keep the name and price of the method, so a method can be deleted.
@@ -201,9 +214,9 @@ Registered as templates in the Kavenegar panel under these names; the text there
 
 `%token` is the order code or the code of the sign-in. `%token2` is the amount, the link of the order page or the tracking code, always without spaces. `%token10` is the business name, which may contain spaces. The rules for tokens and links could not be read from the provider's documentation on 2026-12-22 (not reachable from the build environment): check them when the panel approves the templates.
 
-The code of the sign-in is sent at once by the public app and tried once; a failure is told to the buyer. The other messages go through the outbox: one that fails is tried again for about a day (8 attempts), then it is marked `Failed` and an error is logged. The order does not wait for it. An order that is shipped without a tracking code sends none, because the template needs one. Without a notification mobile in the site settings the owner gets none. The link needs an active primary domain.
+The code of the sign-in is sent at once by the public app and tried once; a failure is told to the buyer. The other messages go through the outbox: one that fails is tried again for about a day (8 attempts), then it is marked `Failed` and an error is logged. The order does not wait for it. An order that is shipped without a tracking code sends none, because the template needs one. Up to three numbers in the site settings get the message about a new order, each a separate SMS (F-SHP-37); without one the owner gets none. The link needs an active primary domain.
 
-## 11. Reports (F-SHP-29)
+## 11. Reports (F-SHP-29, F-SHP-30)
 
 `/shop/reports`. Sales and payments are for the owner, the stock for all staff without its value. The rules of the numbers are in one place, `SaleEntryReader`, so that two reports never show two numbers for the same thing:
 
@@ -216,3 +229,14 @@ The code of the sign-in is sent at once by the public app and tried once; a fail
 7. Metres and pieces are never added up. Amounts are Toman, without tax (Q-25).
 
 The payments report has the money by the day it arrived or by the day the owner noted that it went back, and all that is owed now. It does not know the fee of the gateway or the day it pays out. The stock report has published products and active colours only, the least first; its value is at the price of today.
+
+More reports (F-SHP-30):
+
+| Report | Counts | For |
+|---|---|---|
+| Best sellers | Net sales by product, colour or category, by amount or quantity. The category is the one of today | owner |
+| How long it lasts | Net sales of 30, 60 or 90 days divided by the days on sale (at least 7). Colours that sold nothing are named only when they are older than the period | staff, value for the owner |
+| Unfinished orders | Orders by the day they were **placed**, and what became of them until now, with the reason of a cancellation. A cart without an order is not known | owner |
+| Places | Orders, net goods and net shipping by province, city and shipping method. Orders in the shop have no place | owner |
+| Speed | Orders shipped in the period, from payment to shipping; and all that wait for more than 2 days now | staff |
+| Buyers | People who bought in the period: new, or with a purchase before it. Sales in the shop without a number are only counted | owner |

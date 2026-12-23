@@ -13,6 +13,7 @@ internal sealed record ShopProductValues(
     decimal UnitPriceRial,
     decimal MinQuantity,
     decimal QuantityStep,
+    decimal? LowStockQuantity,
     int? WidthCm,
     string? Composition,
     string? UsageText,

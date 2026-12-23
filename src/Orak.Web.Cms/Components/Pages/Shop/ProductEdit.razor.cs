@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
@@ -22,6 +23,10 @@ public sealed partial class ProductEdit
 
     // Null while visitors do not see it.
     private string? _visiblePath;
+
+    /// <summary>A product that the new one is like.</summary>
+    [SupplyParameterFromQuery(Name = "from")]
+    public Guid? From { get; set; }
 
     protected override string List => "/shop/products";
 
@@ -55,6 +60,22 @@ public sealed partial class ProductEdit
         var categories = await CategoryService.ListAsync(CancellationToken.None);
         _categories = categories.IsSuccess ? categories.Value : [];
         return categories;
+    }
+
+    protected override async Task<Result<ShopProductInput>> StartAsync()
+    {
+        if (From is not { } from)
+        {
+            return await base.StartAsync();
+        }
+
+        var copy = await ProductService.GetCopyAsync(from, CancellationToken.None);
+        if (copy.IsSuccess)
+        {
+            copy.Value.Name = L["Cms.Product.CopyName", copy.Value.Name!];
+        }
+
+        return copy;
     }
 
     protected override async Task<Result<ShopProductInput>> ReadAsync(Guid id)
@@ -92,7 +113,7 @@ public sealed partial class ProductEdit
         nameof(ShopProductInput.Name) or nameof(ShopProductInput.CategoryId) or nameof(ShopProductInput.ShortDescription)
             or nameof(ShopProductInput.Status) => "main",
         nameof(ShopProductInput.SaleUnit) or nameof(ShopProductInput.PriceToman) or nameof(ShopProductInput.MinQuantity)
-            or nameof(ShopProductInput.QuantityStep) => "sale",
+            or nameof(ShopProductInput.QuantityStep) or nameof(ShopProductInput.LowStockQuantity) => "sale",
         nameof(ShopProductInput.Variants) => "colors",
         nameof(ShopProductInput.ImageIds) => "images",
         nameof(ShopProductInput.Slug) or nameof(ShopProductInput.SeoTitle) or nameof(ShopProductInput.SeoDescription) => "seo",

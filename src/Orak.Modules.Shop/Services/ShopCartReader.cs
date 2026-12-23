@@ -15,11 +15,19 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
     public async Task<bool> IsOrderingEnabledAsync(CancellationToken ct) =>
         _isOrderingEnabled ??= await OnlineOrdering.IsEnabledAsync(db, ct);
 
-    /// <returns>The lowest price a shipping method has; null when none has a price that is known before.</returns>
-    public Task<decimal?> FindLowestShippingTomanAsync(CancellationToken ct) =>
-        db.Set<ShippingMethod>()
+    /// <returns>The ways to send an order whose price is known before, in the order of the checkout.</returns>
+    public async Task<IReadOnlyList<CheckoutShipping>> ListPricedShippingAsync(CancellationToken ct) =>
+        await db.Set<ShippingMethod>()
             .Where(m => m.IsActive && !m.IsPaidToCarrier)
-            .MinAsync(m => (decimal?)m.PriceRial / ShopProductValidator.RialPerToman, ct);
+            .OrderBy(m => m.SortOrder).ThenBy(m => m.Id)
+            .Select(m => new CheckoutShipping(
+                m.Id,
+                m.Name,
+                m.Description,
+                m.PriceRial / ShopProductValidator.RialPerToman,
+                m.IsPaidToCarrier,
+                m.FreeFromRial / ShopProductValidator.RialPerToman))
+            .ToListAsync(ct);
 
     /// <returns>The names of the ways to send an order, in the order of the checkout; none while the shop takes no orders.</returns>
     public async Task<IReadOnlyList<string>> ListShippingNamesAsync(CancellationToken ct) =>

@@ -77,7 +77,12 @@ public sealed class ManualOrderService(
             .Where(m => m.IsActive)
             .OrderBy(m => m.SortOrder).ThenBy(m => m.Id)
             .Select(m => new CheckoutShipping(
-                m.Id, m.Name, m.Description, m.PriceRial / ShopProductValidator.RialPerToman, m.IsPaidToCarrier))
+                m.Id,
+                m.Name,
+                m.Description,
+                m.PriceRial / ShopProductValidator.RialPerToman,
+                m.IsPaidToCarrier,
+                m.FreeFromRial / ShopProductValidator.RialPerToman))
             .ToListAsync(ct));
     }
 
@@ -107,7 +112,7 @@ public sealed class ManualOrderService(
         var lines = await ReadLinesAsync(input, errors, ct);
         var isInStore = input.Source == OrderSource.InStore;
         var recipient = ReadRecipient(input, isInStore, errors);
-        var shipping = isInStore ? new ShippingMethodValues(string.Empty, null, 0, false, true) : await FindShippingAsync(input, ct);
+        var shipping = isInStore ? new ShippingMethodValues(string.Empty, null, 0, false, true) : await FindShippingAsync(input, lines, ct);
         if (shipping is null)
         {
             errors[nameof(input.ShippingMethodId)] = ShopErrors.CheckoutShippingRequired;
@@ -330,10 +335,18 @@ public sealed class ManualOrderService(
         return lines;
     }
 
-    private async Task<ShippingMethodValues?> FindShippingAsync(ManualOrderInput input, CancellationToken ct) =>
+    private async Task<ShippingMethodValues?> FindShippingAsync(
+        ManualOrderInput input, IEnumerable<Line> lines, CancellationToken ct) =>
         await db.Set<ShippingMethod>().AsNoTracking().SingleOrDefaultAsync(m => m.Id == input.ShippingMethodId && m.IsActive, ct)
             is { } method
-            ? new ShippingMethodValues(method.Name, method.Description, method.PriceRial, method.IsPaidToCarrier, true)
+            ? new ShippingMethodValues(
+                method.Name,
+                method.Description,
+                lines.Sum(l => SaleQuantity.TotalToman(l.PriceToman, l.Quantity)) * ShopProductValidator.RialPerToman >= method.FreeFromRial
+                    ? 0
+                    : method.PriceRial,
+                method.IsPaidToCarrier,
+                true)
             : null;
 
     private IQueryable<SellableVariant> Sellable() =>

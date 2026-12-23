@@ -16,9 +16,12 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Branches & hours | `/bakery/branches` | staff | Bakery |
 | Instructor profile | `/cooking/instructor` | staff | CookingTeacher |
 | Courses & categories | `/cooking/courses`, `/cooking/categories` | staff | CookingTeacher |
-| Orders | `/shop/orders`, `/shop/orders/{id}`, `/shop/orders/{id}/slip`, `/shop/orders/new` | staff | Shop |
+| Orders | `/shop/orders`, `/shop/orders/{id}`, `/shop/orders/{id}/slip`, `/shop/orders/new`, `/shop/orders/slips`, `/shop/orders/tracking` | staff | Shop |
 | Returns of an order | `/shop/orders/{id}/return` | owner | Shop |
-| Reports | `/shop/reports`, `/shop/reports/stock` (staff); `/shop/reports/sales`, `/shop/reports/payments` (owner) | staff / owner | Shop |
+| Reports | `/shop/reports`, `/shop/reports/stock`, `/turn`, `/speed` (staff); `/sales`, `/payments`, `/products`, `/unfinished`, `/places`, `/buyers` (owner) | staff / owner | Shop |
+| Buyers | `/shop/buyers`, `/shop/buyers/{orderId}` | owner | Shop |
+| Changing many prices | `/shop/products/prices` | owner | Shop |
+| Announcement | `/announcement` | staff | all |
 | Shop products & categories | `/shop/products`, `/shop/categories` | staff | Shop |
 | Shop pages | `/shop/pages` | staff | Shop |
 | Shipping, shop settings | `/shop/shipping`, `/shop/settings` | owner | Shop |
@@ -30,11 +33,11 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Domains | `/domains` | owner | all |
 | Users ("کارمندان") | `/users`, `/users/new` | owner | all |
 | Subscription | `/subscription` | owner | all |
-| Activity log (post-MVP) | `/activity` | owner | all |
+| Activity log | `/users/activity` | owner | all |
 | Account (profile, password) | `/account` | every signed-in user | all, and the platform area; an icon in the top bar |
 | Change temporary password | `/account/change-password` | any user with a temporary password | not in the menu; the only page such a user can open |
 
-**Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend), Plans, Subscriptions & payments, Domain certificate activation (F-DOM-06), Audit log, System status. Post-MVP: support access, cross-tenant domains overview. Visually distinct (colored top bar "مدیریت پلتفرم"). Built so far: tenants (`/platform`, `/platform/tenants/new`, `/platform/tenants/{id}`) and the audit log (`/platform/audit`); the menu shows only what exists.
+**Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend), Plans, Subscriptions & payments, Domain certificate activation (F-DOM-06), Audit log, System status. Post-MVP: support access, cross-tenant domains overview. Visually distinct (colored top bar "مدیریت پلتفرم"). Built so far: tenants (`/platform`, `/platform/tenants/new`, `/platform/tenants/{id}`) the health of the shops (`/platform/health`) and the audit log (`/platform/audit`); the menu shows only what exists.
 
 The menu has groups: "فروش" (orders, with the number that wait for the shop), "محصول" (products, categories, images), "سایت" (pages, site settings) and "مدیریت" (shipping, shop settings, users). The top bar shows the name of the shop, a link to its site, and the menu of the user (name, role, account, logout). A page that does not exist, one of another tenant and one the user may not see give the same page "این صفحه پیدا نشد", with status 404 and a way back.
 

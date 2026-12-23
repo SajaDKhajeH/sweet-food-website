@@ -1,0 +1,60 @@
+@page "/announcement"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits FormPage
+@inject AnnouncementService Announcements
+
+<PageHeader Title="@L["Cms.Announcement.Title"]" Narrow="true">
+  <Actions><SiteLink Path="/" /></Actions>
+</PageHeader>
+
+@if (_input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <p class="help">@L["Cms.Announcement.Help"]</p>
+      <FormText @bind-Value="_input.Text" Field="@nameof(_input.Text)" Label="@L["Cms.Announcement.Text"]" Lines="2" Help="@L["Cms.Announcement.TextHelp"]"
+                MaxLength="AnnouncementInput.TextMaxLength" Counter="AnnouncementInput.TextMaxLength" Immediate="true" />
+      <FormText @bind-Value="_input.Link" Field="@nameof(_input.Link)" Label="@L["Cms.Announcement.Link"]" Help="@L["Cms.Announcement.LinkHelp"]"
+                MaxLength="AnnouncementInput.LinkMaxLength" Direction="ltr" />
+      <FormText @bind-Value="_input.LastDay" Field="@nameof(_input.LastDay)" Label="@L["Cms.Announcement.LastDay"]" Help="@L["Cms.Announcement.LastDayHelp"]"
+                MaxLength="20" />
+    </MudPaper>
+    <SaveBar IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
+}
+
+@code {
+  private AnnouncementInput? _input;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var result = await Announcements.GetAsync(CancellationToken.None);
+    _input = result.IsSuccess ? result.Value : null;
+    LoadError = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
+  }
+
+  private async Task SaveAsync()
+  {
+    var saved = await RunAsync(async () =>
+    {
+      // Finished even if the page is closed meanwhile: the user has pressed the button.
+      var result = await Announcements.SaveAsync(_input!, CancellationToken.None);
+      if (result.IsSuccess)
+      {
+        _input = result.Value;
+      }
+
+      return result;
+    });
+    if (saved)
+    {
+      SavedNotice.Show(Snackbar, L["Cms.Form.Saved"], "/");
+    }
+  }
+}

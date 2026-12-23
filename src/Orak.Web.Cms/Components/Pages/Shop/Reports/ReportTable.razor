@@ -1,0 +1,42 @@
+@typeparam T
+
+@* A table of a report that turns into cards on a phone. The first column names the row. *@
+<div class="report-table-frame">
+  <table class="report-table report-table--cards">
+    <thead>
+      <tr>
+        @foreach (var column in Columns)
+        {
+          <th scope="col">@column</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var item in Items)
+      {
+        <tr>
+          <th scope="row">@Name(item)</th>
+          @foreach (var (index, cell) in Cells(item).Index())
+          {
+            <td data-label="@Columns[index + 1]">@cell</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public IEnumerable<T> Items { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<string> Columns { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public RenderFragment<T> Name { get; set; } = null!;
+
+  /// <summary>One text for every other column.</summary>
+  [Parameter, EditorRequired]
+  public Func<T, IReadOnlyList<string>> Cells { get; set; } = null!;
+}

@@ -30,9 +30,26 @@ public sealed class SalesReportService(OrakDbContext db, IPermissionGuard guard,
             Sum(earlier),
             Divide(range, entries),
             [
-                .. entries.Where(e => !e.IsReturn).GroupBy(e => e.Source).OrderBy(g => g.Key)
+                .. entries.Where(e => !e.IsReturn).GroupBy(e => e.Order.Source).OrderBy(g => g.Key)
                     .Select(g => new SalesReportSource(g.Key, g.Count(), Toman(g.Sum(e => e.GoodsRial)))),
             ]));
+    }
+
+    /// <returns>Every line behind the numbers of the report, in the order of time.</returns>
+    public async Task<Result<IReadOnlyList<SaleLine>>> ListLinesAsync(ReportRange range, CancellationToken ct)
+    {
+        if (guard.Require(Permission.ViewSalesReports) is { IsSuccess: false } denied)
+        {
+            return Result.Failure<IReadOnlyList<SaleLine>>(denied.Error!);
+        }
+
+        var entries = await SaleEntryReader.ReadAsync(db, range.Start, range.End, ct);
+        return Result.Success<IReadOnlyList<SaleLine>>(
+        [
+            .. entries.OrderBy(e => e.At).ThenBy(e => e.Order.ReferenceCode).SelectMany(e => e.NetLines.Where(l => l.Quantity != 0)
+                .Select(l => new SaleLine(
+                    e.At, e.Order.ReferenceCode, e.Order.Source, e.IsReturn, l.ProductName, l.ColorName, l.Unit, l.Quantity, Toman(l.AmountRial)))),
+        ]);
     }
 
     /// <returns>The net sale of today and of this month until now.</returns>
@@ -57,12 +74,12 @@ public sealed class SalesReportService(OrakDbContext db, IPermissionGuard guard,
             sales.Count,
             Toman(sales.Sum(e => e.GoodsRial)),
             Toman(entries.Where(e => e.IsReturn).Sum(e => e.GoodsRial)),
-            Toman(entries.Sum(e => e.IsReturn ? -e.ShippingRial : e.ShippingRial)),
+            Toman(entries.Sum(e => e.NetShippingRial)),
             Quantity(SaleUnit.Metre),
             Quantity(SaleUnit.Piece));
 
         decimal Quantity(SaleUnit unit) =>
-            entries.Sum(e => e.Lines.Where(l => l.Unit == unit).Sum(l => e.IsReturn ? -l.Quantity : l.Quantity));
+            entries.SelectMany(e => e.NetLines).Where(l => l.Unit == unit).Sum(l => l.Quantity);
     }
 
     private static List<SalesBucket> Divide(ReportRange range, IReadOnlyList<SaleEntry> entries)

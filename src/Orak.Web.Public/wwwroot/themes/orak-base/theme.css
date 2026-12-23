@@ -992,6 +992,11 @@ main {
   color: var(--color-text);
 }
 
+.cart__summary .cart__free {
+  color: var(--color-good);
+  font-weight: 600;
+}
+
 .cart__subtotal {
   font-size: var(--font-size-xl);
 }
@@ -1000,6 +1005,24 @@ main {
   flex: none;
   inline-size: 1.5rem;
   block-size: 1.5rem;
+}
+
+.announcement {
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--font-size-s);
+  text-align: center;
+}
+
+.announcement p {
+  margin: 0;
+}
+
+.announcement a {
+  display: inline-block;
+  padding-block: var(--space-1);
+  color: inherit;
 }
 
 .site-header {

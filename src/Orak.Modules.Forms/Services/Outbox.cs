@@ -49,6 +49,14 @@ public sealed class Outbox(OrakDbContext db, TimeProvider clock)
             .Distinct()
             .ToListAsync(ct);
 
+    /// <param name="failedSince">Those given up earlier do not count.</param>
+    /// <param name="lateBefore">What waited since then should have been sent.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>How many messages were given up, and how many wait for too long.</returns>
+    public async Task<(int Failed, int Late)> CountStuckAsync(DateTimeOffset failedSince, DateTimeOffset lateBefore, CancellationToken ct) =>
+        (await Messages.CountAsync(m => m.Status == OutboxStatus.Failed && m.CreatedAt >= failedSince, ct),
+            await Messages.CountAsync(m => m.Status == OutboxStatus.Pending && m.CreatedAt < lateBefore, ct));
+
     /// <summary>Gives a message that failed one more try, at once.</summary>
     /// <returns>False when it did not fail or was tried too often.</returns>
     public async Task<bool> TryRetryAsync(Guid id, Guid relatedEntityId, CancellationToken ct) =>

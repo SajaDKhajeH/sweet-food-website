@@ -15,6 +15,9 @@ internal sealed class ShippingMethod : Entity, ITenantOwned
     /// <summary>For the whole order; zero when it is free or paid to the carrier.</summary>
     public decimal PriceRial { get; private set; }
 
+    /// <summary>Goods for this much are sent without a price; null when there is no such offer.</summary>
+    public decimal? FreeFromRial { get; private set; }
+
     /// <summary>The buyer pays the carrier on delivery.</summary>
     public bool IsPaidToCarrier { get; private set; }
 
@@ -28,6 +31,7 @@ internal sealed class ShippingMethod : Entity, ITenantOwned
         Name = values.Name;
         Description = values.Description;
         PriceRial = values.PriceRial;
+        FreeFromRial = values.FreeFromRial;
         IsPaidToCarrier = values.IsPaidToCarrier;
         IsActive = values.IsActive;
     }

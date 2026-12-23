@@ -33,6 +33,9 @@ public sealed class ShopSettingsInput
     /// <summary>Whether this server allows that. Ignored when saving.</summary>
     public bool CanShowLoginCode { get; set; }
 
+    /// <summary>A colour with this much or less is low on stock; empty for no warning.</summary>
+    public string? LowStockQuantity { get; set; }
+
     /// <summary>Of the row that was read.</summary>
     public byte[]? Version { get; set; }
 }

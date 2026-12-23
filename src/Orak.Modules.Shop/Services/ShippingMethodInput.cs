@@ -14,6 +14,9 @@ public sealed class ShippingMethodInput
     /// <summary>For the whole order; zero is free. Not read when the buyer pays the carrier.</summary>
     public string? PriceToman { get; set; }
 
+    /// <summary>Goods for this much are sent free; empty for no such offer. Not read when the buyer pays the carrier.</summary>
+    public string? FreeFromToman { get; set; }
+
     public bool IsPaidToCarrier { get; set; }
 
     public bool IsActive { get; set; } = true;

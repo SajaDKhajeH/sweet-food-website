@@ -10,6 +10,10 @@
   <Actions>
     @if (_categories is { Count: > 0 })
     {
+      <AuthorizeView Policy="@Permissions.PolicyFor(Permission.ChangeManyPrices)">
+        <MudButton Href="/shop/products/prices" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.PriceChange">@L["Cms.Prices.Title"]</MudButton>
+      </AuthorizeView>
+      <ExportButton File="@ExportFile.Products" />
       <AddButton Href="/shop/products/new" Text="@L["Cms.Products.Add"]" />
     }
   </Actions>
@@ -86,6 +90,8 @@ else
           <span class="item-list__tools">
             <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Disabled="_isEditing"
                        aria-label="@L["Cms.QuickEdit.Label", FaDigits.ToPersian(product.Name)]" OnClick="@(() => EditAsync(product))">@L["Cms.QuickEdit.Title"]</MudButton>
+            <MudIconButton Href="@($"/shop/products/new?from={product.Id}")" Icon="@Icons.Material.Filled.ContentCopy" Size="Size.Small"
+                           title="@L["Cms.Product.Copy"]" aria-label="@L["Cms.Product.CopyLabel", FaDigits.ToPersian(product.Name)]" />
           </span>
           <MudIcon Icon="@Icons.Material.Filled.ChevronLeft" Class="item-list__arrow" aria-hidden="true" />
         </li>

@@ -31,8 +31,30 @@ internal static partial class ShopSettingsValidator
             fields.Fail(ShopErrors.TrustBadgeInvalid, nameof(input.ENamadCode));
         }
 
+        decimal? lowStock = null;
+        if (!string.IsNullOrWhiteSpace(input.LowStockQuantity))
+        {
+            if (SaleQuantity.TryParse(input.LowStockQuantity, out var quantity))
+            {
+                // None left is sold out, not low.
+                lowStock = quantity == 0 ? null : quantity;
+            }
+            else
+            {
+                fields.Fail(ShopErrors.LowStockInvalid, nameof(input.LowStockQuantity));
+            }
+        }
+
         var values = new ShopSettingsValues(
-            heroTitle, heroText, input.HeroMediaId, badgeId, badgeCode, input.IsOnlineOrderingEnabled, input.ShowsLoginCode, merchantCode);
+            heroTitle,
+            heroText,
+            input.HeroMediaId,
+            badgeId,
+            badgeCode,
+            input.IsOnlineOrderingEnabled,
+            input.ShowsLoginCode,
+            lowStock,
+            merchantCode);
         return fields.Error is { } error ? Result.Failure<ShopSettingsValues>(error) : Result.Success(values);
     }
 

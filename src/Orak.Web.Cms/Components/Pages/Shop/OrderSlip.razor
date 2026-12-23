@@ -1,27 +1,34 @@
 @page "/shop/orders/{Id:guid}/slip"
+@page "/shop/orders/slips"
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inject OrderService OrderService
 @inject ISiteProfileReader Profile
+@inject ListAddresses Lists
 @inject IJSRuntime Script
 @inject IStringLocalizer<SharedResource> L
 
 <div class="no-print">
-  <PageHeader Title="@L["Cms.Order.Slip"]" Code="@_file?.Details.ReferenceCode" Back="@($"/shop/orders/{Id}")" BackText="@L["Public.Order.Heading"]">
+  <PageHeader Title="@(Id is null ? L["Cms.Orders.SlipsAll"] : L["Cms.Order.Slip"])" Code="@(Id is null ? null : _files?.FirstOrDefault()?.Details.ReferenceCode)"
+              Back="@(Id is null ? Lists.Of("/shop/orders") : $"/shop/orders/{Id}")" BackText="@(Id is null ? L["Cms.Orders.Title"] : L["Public.Order.Heading"])">
     <Actions>
-      <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" Disabled="@(_file is null)" OnClick="PrintAsync">
+      <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" Disabled="@(_files is not { Count: > 0 })" OnClick="PrintAsync">
         @L["Cms.Order.SlipPrint"]
       </MudButton>
     </Actions>
   </PageHeader>
 </div>
 
-@if (_file is null)
+@if (_files is null)
 {
   <LoadPanel Error="@_error" Retry="LoadAsync" />
 }
-else
+else if (_files.Count == 0)
 {
-  var order = _file.Details;
+  <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Text="@L["Cms.List.NoMatch"]" />
+}
+@foreach (var file in _files ?? [])
+{
+  var order = file.Details;
   <div class="slip">
     @* The upper part goes on the parcel. *@
     <section class="slip__label">
@@ -30,7 +37,7 @@ else
         <p class="slip__name">@FaDigits.ToPersian(order.FullName)</p>
         <p>@FaDigits.ToPersian(L["Public.Order.Address", order.Province, order.City, order.Address])</p>
         <p>@L["Public.Checkout.PostalCode"]: <strong>@FaDigits.ToPersian(order.PostalCode)</strong></p>
-        <p>@L["Cms.Order.Mobile"]: <strong><bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></strong></p>
+        <p>@L["Cms.Order.Mobile"]: <strong><bdi dir="ltr">@FaDigits.ToPersian(file.Mobile)</bdi></strong></p>
       </div>
       <div class="slip__from">
         <h2>@L["Cms.Order.SlipSender"]</h2>
@@ -51,28 +58,46 @@ else
 }
 
 @code {
-  private OrderFile? _file;
+  private const int MaxSlips = 50;
+
+  private List<OrderFile>? _files;
   private SiteProfile? _sender;
   private string? _error;
 
+  /// <summary>Null on the page for several.</summary>
   [Parameter]
-  public Guid Id { get; set; }
+  public Guid? Id { get; set; }
+
+  /// <summary>Those of several, with a comma between.</summary>
+  [SupplyParameterFromQuery(Name = "ids")]
+  public string? Ids { get; set; }
 
   protected override Task OnInitializedAsync() => LoadAsync();
 
   private async Task LoadAsync()
   {
     _error = null;
-    var result = await OrderService.GetAsync(Id, CancellationToken.None);
-    if (!result.IsSuccess)
+    List<OrderFile> files = [];
+    foreach (var id in Wanted())
     {
-      _error = L[result.Error!.MessageKey];
-      return;
+      var result = await OrderService.GetAsync(id, CancellationToken.None);
+      if (!result.IsSuccess)
+      {
+        _error = L[result.Error!.MessageKey];
+        return;
+      }
+
+      files.Add(result.Value);
     }
 
     _sender = await Profile.GetAsync(CancellationToken.None);
-    _file = result.Value;
+    _files = files;
   }
+
+  private IEnumerable<Guid> Wanted() => Id is { } id
+    ? [id]
+    : (Ids ?? string.Empty).Split(',').Select(text => Guid.TryParse(text, out var one) ? one : Guid.Empty).Where(one => one != Guid.Empty)
+      .Distinct().Take(MaxSlips);
 
   private async Task PrintAsync()
   {

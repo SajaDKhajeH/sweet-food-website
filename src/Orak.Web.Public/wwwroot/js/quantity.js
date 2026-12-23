@@ -117,10 +117,15 @@
   });
 
   const subtotal = document.querySelector("[data-subtotal]");
+  const free = document.querySelector("[data-free-from]");
   function showSubtotal() {
     if (subtotal) {
       const sum = fields.reduce((amount, field) => amount + field.amount(), 0);
       subtotal.querySelector("strong").textContent = fill(subtotal.dataset.subtotal, numbers.format(sum));
+      if (free) {
+        const missing = Number(free.dataset.freeFrom) - sum;
+        free.textContent = missing > 0 ? fill(free.dataset.missing, numbers.format(missing)) : free.dataset.reached;
+      }
     }
   }
 

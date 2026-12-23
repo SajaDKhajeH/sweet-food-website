@@ -1,0 +1,70 @@
+@page "/shop/reports/unfinished"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits ReportPage
+@inject UnfinishedReportService ReportService
+
+<PageHeader Title="@L["Cms.Reports.Unfinished"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]">
+  <Actions>
+    <ExportButton File="@ExportFile.Unfinished" />
+  </Actions>
+</PageHeader>
+<TestSiteAlert />
+<ReportRangeFilter Value="Range" ValueChanged="ShowRange" />
+
+@if (LoadError is not null || _report is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else if (_report.Placed == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.RemoveShoppingCart" Text="@L["Cms.Unfinished.Empty", NameOf(_report.Range)]" />
+}
+else
+{
+  <p class="help">@NameOf(_report.Range)</p>
+  <ul class="figures">
+    <ReportFigure Main="true" Label="@L["Cms.Unfinished.SoldShare"]" Value="@ReportTexts.Percent(L, SoldShare)"
+                  Help="@L["Cms.Unfinished.Of", FaDigits.ToPersian(_report.Placed)]" />
+    <ReportFigure Label="@L["Cms.Unfinished.Lost"]" Value="@ReportTexts.Money(L, LostToman)" Help="@L["Cms.Unfinished.LostHelp"]" />
+  </ul>
+  <MudPaper Class="form-section">
+    <h2 class="section-title">@L["Cms.Unfinished.Outcomes"]</h2>
+    <ReportTable Items="_report.Outcomes" Columns="@([L["Cms.Unfinished.Outcome"], L["Cms.Report.Orders"], L["Cms.Report.Amount"]])"
+                 Cells="@(item => [FaDigits.ToPersian(item.Orders), PersianNumber.Format(item.AmountToman)])">
+      <Name>@ReportTexts.For(L, context.Outcome)</Name>
+    </ReportTable>
+  </MudPaper>
+  @if (_report.Reasons.Count > 0)
+  {
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Unfinished.Reasons"]</h2>
+      <ReportTable Items="_report.Reasons" Columns="@([L["Cms.Unfinished.Reason"], L["Cms.Report.Orders"], L["Cms.Report.Amount"]])"
+                   Cells="@(item => [FaDigits.ToPersian(item.Orders), PersianNumber.Format(item.AmountToman)])">
+        <Name>@ReportTexts.For(L, context.Reason)</Name>
+      </ReportTable>
+    </MudPaper>
+  }
+  <p class="help report-rules">@L["Cms.Unfinished.Rules"]</p>
+}
+
+@code {
+  private UnfinishedReport? _report;
+
+  private decimal SoldShare => 100m * _report!.Outcomes.Where(o => o.Outcome == OrderOutcome.Sold).Sum(o => o.Orders) / _report.Placed;
+
+  private decimal LostToman =>
+    _report!.Outcomes.Where(o => o.Outcome is OrderOutcome.Expired or OrderOutcome.CancelledUnpaid or OrderOutcome.CancelledPaid).Sum(o => o.AmountToman);
+
+  protected override string Path => "/shop/reports/unfinished";
+
+  protected override async Task<Result> LoadAsync()
+  {
+    var report = await ReportService.GetAsync(Range, CancellationToken.None);
+    if (report.IsSuccess)
+    {
+      _report = report.Value;
+    }
+
+    return report;
+  }
+}

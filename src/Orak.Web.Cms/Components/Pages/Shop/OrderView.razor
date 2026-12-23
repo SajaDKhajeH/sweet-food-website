@@ -160,6 +160,13 @@ else
             <a class="text-link" href="tel:@_file.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></a>
             <CopyButton Text="@_file.Mobile" Label="@L["Cms.Order.Mobile"]" />
           </dd>
+          <dt>@L["Cms.Buyers.Earlier"]</dt>
+          <dd>
+            <AuthorizeView Policy="@Permissions.PolicyFor(Permission.ViewBuyers)">
+              <Authorized><a class="text-link" href="/shop/buyers/@Id">@EarlierPurchases</a></Authorized>
+              <NotAuthorized>@EarlierPurchases</NotAuthorized>
+            </AuthorizeView>
+          </dd>
         }
         @if (_file.Source != OrderSource.InStore)
         {

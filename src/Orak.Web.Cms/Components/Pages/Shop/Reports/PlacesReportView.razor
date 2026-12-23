@@ -1,0 +1,70 @@
+@page "/shop/reports/places"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits ReportPage
+@inject PlacesReportService ReportService
+
+<PageHeader Title="@L["Cms.Reports.Places"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]">
+  <Actions>
+    <ExportButton File="@ExportFile.Places" />
+  </Actions>
+</PageHeader>
+<TestSiteAlert />
+<ReportRangeFilter Value="Range" ValueChanged="ShowRange" />
+
+@if (LoadError is not null || _report is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else if (_report.Methods.Count == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.Map" Text="@L["Cms.Report.SalesEmpty", NameOf(_report.Range)]" />
+}
+else
+{
+  <p class="help">@NameOf(_report.Range)</p>
+  <ul class="figures">
+    <ReportFigure Label="@L["Cms.Report.Shipping"]" Value="@ReportTexts.Money(L, _report.ShippingToman)" Help="@L["Cms.Places.ShippingHelp"]" />
+  </ul>
+  @Section(L["Cms.Places.Provinces"], _report.Provinces)
+  @Section(L["Cms.Places.Cities"], _report.Cities)
+  @Section(L["Cms.Places.Methods"], _report.Methods)
+  <ReportRules Text="@L["Cms.Places.Rules"]" />
+}
+
+@code {
+  private PlacesReport? _report;
+  // More is in the file.
+  private const int Shown = 30;
+
+  protected override string Path => "/shop/reports/places";
+
+  protected override async Task<Result> LoadAsync()
+  {
+    var report = await ReportService.GetAsync(Range, CancellationToken.None);
+    if (report.IsSuccess)
+    {
+      _report = report.Value;
+    }
+
+    return report;
+  }
+
+  private RenderFragment Section(string title, IReadOnlyList<PlacesReportItem> items) =>
+    @<MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Places.By", title]</h2>
+      <ReportTable Items="@items.Take(Shown)" Columns="@([title, L["Cms.Report.Orders"], L["Cms.Report.Amount"], L["Cms.Report.Shipping"]])"
+                   Cells="@(item => [FaDigits.ToPersian(item.Orders), ReportTexts.Number(item.GoodsToman), PersianNumber.Format(item.ShippingToman)])">
+        <Name>
+          @ReportTexts.Place(L, context.Name)
+          @if (context.Region is not null)
+          {
+            <br /><span class="help">@FaDigits.ToPersian(context.Region)</span>
+          }
+        </Name>
+      </ReportTable>
+      @if (items.Count > Shown)
+      {
+        <p class="help">@L["Cms.BestSellers.More", FaDigits.ToPersian(Shown), FaDigits.ToPersian(items.Count)]</p>
+      }
+    </MudPaper>;
+}

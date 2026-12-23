@@ -37,6 +37,9 @@ public sealed class PermissionGuardTests
         (Permission.ReopenSubmissions, false, true, false),
         (Permission.ViewTenantAuditLog, false, true, false),
         (Permission.ViewSalesReports, false, true, false),
+        (Permission.ViewBuyers, false, true, false),
+        (Permission.ExportData, false, true, false),
+        (Permission.ChangeManyPrices, false, true, false),
     ];
 
     public static TheoryData<Permission, string, bool> Matrix

@@ -1,0 +1,97 @@
+@page "/platform/health"
+@attribute [Authorize(Policy = Policies.RequireSuperAdmin)]
+@inject ShopHealthService HealthService
+@inject WorkerRuns Runs
+@inject IDateFormatter Dates
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Health.Title"]" />
+
+@if (_shops is null)
+{
+  <LoadPanel Error="@_error" Retry="LoadAsync" />
+}
+else
+{
+  <MudPaper Class="form-section">
+    <h2 class="section-title">@L["Cms.Health.Jobs"]</h2>
+    <dl class="order-facts">
+      <dt>@L["Cms.Health.Messages"]</dt>
+      <dd>@TimeOf(Runs.LastOf<OutboxWorker>())</dd>
+      <dt>@L["Cms.Health.Payments"]</dt>
+      <dd>@TimeOf(Runs.LastOf<PaymentReconciliationWorker>())</dd>
+    </dl>
+    <p class="help">@L["Cms.Health.JobsHelp"]</p>
+  </MudPaper>
+
+  @if (_shops.Count == 0)
+  {
+    <EmptyState Icon="@Icons.Material.Outlined.Store" Text="@L["Cms.Health.Empty"]" />
+  }
+  else
+  {
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Health.Shops"]</h2>
+      <div class="report-table-frame">
+        <table class="report-table report-table--cards">
+          <thead>
+            <tr>
+              <th scope="col">@L["Cms.Audit.Tenant"]</th>
+              <th scope="col">@L["Cms.Orders.MessageFailed"]</th>
+              <th scope="col">@L["Cms.Health.Waiting"]</th>
+              <th scope="col">@L["Cms.Orders.PaymentUnclear"]</th>
+              <th scope="col">@L["Cms.Health.LastOrder"]</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var shop in _shops)
+            {
+              <tr @key="shop.TenantId">
+                <th scope="row">
+                  <a class="text-link" href="/platform/tenants/@shop.TenantId">@FaDigits.ToPersian(shop.Name)</a>
+                  @if (!shop.IsActive)
+                  {
+                    <br /><span class="help">@L["Cms.Health.NotActive"]</span>
+                  }
+                </th>
+                @Count(L["Cms.Orders.MessageFailed"], shop.FailedMessages)
+                @Count(L["Cms.Health.Waiting"], shop.LateMessages)
+                @Count(L["Cms.Orders.PaymentUnclear"], shop.UnclearPayments)
+                <td data-label="@L["Cms.Health.LastOrder"]">@(shop.LastOrderAt is { } at ? Dates.FormatDateTime(at) : L["Cms.Health.NoOrder"])</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="help report-rules">@L["Cms.Health.Rules"]</p>
+    </MudPaper>
+  }
+}
+
+@code {
+  private IReadOnlyList<ShopHealth>? _shops;
+  private string? _error;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var shops = await HealthService.ListAsync(CancellationToken.None);
+    _shops = shops.IsSuccess ? shops.Value : null;
+    _error = shops.IsSuccess ? null : L[shops.Error!.MessageKey].Value;
+  }
+
+  private string TimeOf(DateTimeOffset? at) => at is { } time ? Dates.FormatDateTime(time) : L["Cms.Health.NeverRan"];
+
+  private static RenderFragment Count(string label, int count) =>
+    @<td data-label="@label">
+      @if (count > 0)
+      {
+        <StatusChip Text="@FaDigits.ToPersian(count)" Tone="StatusTone.Problem" />
+      }
+      else
+      {
+        @FaDigits.ToPersian(0)
+      }
+    </td>;
+}

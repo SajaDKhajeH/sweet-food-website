@@ -26,6 +26,9 @@ public abstract class EditPage<TInput> : FormPage
 
     protected abstract string? NameOf(TInput input);
 
+    /// <returns>The form of a new one.</returns>
+    protected virtual Task<Result<TInput>> StartAsync() => Task.FromResult(Result.Success(new TInput()));
+
     protected abstract Task<Result<TInput>> ReadAsync(Guid id);
 
     protected abstract Task<Result> StoreAsync(TInput input);
@@ -54,7 +57,8 @@ public abstract class EditPage<TInput> : FormPage
 
         if (Id is not { } id)
         {
-            Input = new TInput();
+            var started = await StartAsync();
+            (Input, LoadError) = started.IsSuccess ? (started.Value, (string?)null) : (null, L[started.Error!.MessageKey].Value);
             return;
         }
 

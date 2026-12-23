@@ -37,7 +37,9 @@ internal static partial class SiteSettingsValidator
             SiteSettingsJson.Write(Tokens()),
             Email(input.NotificationEmail, nameof(input.NotificationEmail)),
             Mobile(input.NotificationMobile, nameof(input.NotificationMobile)),
-            input.LogoMediaId);
+            input.LogoMediaId,
+            Mobile(input.NotificationMobile2, nameof(input.NotificationMobile2)),
+            Mobile(input.NotificationMobile3, nameof(input.NotificationMobile3)));
 
         return problems is [var (_, first), .. var others]
             ? Result.Failure<SiteSettingsValues>(first with { Others = [.. others.Select(o => o.Problem)] })

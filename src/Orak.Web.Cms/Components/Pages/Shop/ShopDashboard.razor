@@ -3,6 +3,7 @@
 @inject OrderService OrderService
 @inject ShopProductService ProductService
 @inject SalesReportService ReportService
+@inject StockReportService StockService
 @inject OpenWork Work
 @inject IStringLocalizer<SharedResource> L
 
@@ -32,6 +33,10 @@ else
       @Tile("/shop/orders?queue=4", L["Cms.Orders.MessageFailed"], _counts.MessageFailed, isUrgent: true)
     }
     @Tile("/shop/products?status=2&soldout=true", L["Cms.Home.SoldOut"], _soldOut)
+    @if (_lowStock > 0)
+    {
+      @Tile("/shop/reports/stock?state=2", L["Cms.Home.LowStock"], _lowStock)
+    }
   </ul>
   @if (_sales is var (today, month))
   {
@@ -60,6 +65,7 @@ else
   private OrderCounts? _counts;
   private IReadOnlyList<OrderItem> _orders = [];
   private int _soldOut;
+  private int _lowStock;
   private (decimal Today, decimal Month)? _sales;
   private string? _error;
 
@@ -100,6 +106,8 @@ else
     var soldOut = await ProductService.ListAsync(
       new ShopProductFilter(Status: PublishStatus.Published, OnlySoldOut: true), 1, CancellationToken.None);
     _soldOut = soldOut.IsSuccess ? soldOut.Value.TotalCount : 0;
+    var stock = await StockService.GetAsync(new StockReportFilter(State: StockState.Low), 1, CancellationToken.None);
+    _lowStock = stock.IsSuccess ? stock.Value.TotalCount : 0;
     _counts = counts.Value;
     Work.Report(_counts.NeedsAction);
   }

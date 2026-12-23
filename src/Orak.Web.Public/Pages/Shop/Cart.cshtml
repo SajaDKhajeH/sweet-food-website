@@ -1,4 +1,5 @@
 @page "/cart"
+@using System.Globalization
 @model CartModel
 @{
   new SeoModel(L["Public.Cart.Title"], NoIndex: true).AddTo(ViewData);
@@ -74,6 +75,14 @@
   <div class="cart__summary">
     <p class="cart__subtotal" aria-live="polite" data-subtotal="@L["Shop.Price.Amount", "{0}"]">@L["Public.Cart.Subtotal"] <strong>@L["Shop.Price.Amount", PersianNumber.Format(Model.SubtotalToman)]</strong></p>
     <p>@(Model.ShippingToman > 0 ? L["Public.Cart.ShippingFrom", PersianNumber.Format(Model.ShippingToman.Value)] : L["Public.Cart.ShippingLater"])</p>
+    @if (Model.FreeShipping is { } free)
+    {
+      var freeName = FaDigits.ToPersian(free.Name);
+      <p class="cart__free" data-free-from="@free.FreeFromToman!.Value.ToString("0", CultureInfo.InvariantCulture)"
+         data-missing="@L["Public.Cart.FreeShippingMissing", "{0}", freeName]" data-reached="@L["Public.Cart.FreeShippingReached", freeName]">@(Model.FreeShippingMissingToman > 0
+        ? L["Public.Cart.FreeShippingMissing", PersianNumber.Format(Model.FreeShippingMissingToman), freeName]
+        : L["Public.Cart.FreeShippingReached", freeName])</p>
+    }
     @* Saves what is typed as well. *@
     <button class="button button--main" name="checkout" value="true">@L["Public.Cart.Checkout"]</button>
     <a href="@ShopAddress.All">@L["Public.Cart.Continue"]</a>

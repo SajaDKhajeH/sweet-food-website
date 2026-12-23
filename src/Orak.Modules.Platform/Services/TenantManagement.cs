@@ -17,6 +17,7 @@ namespace Orak.Modules.Platform.Services;
 public sealed class TenantManagement(
     OrakDbContext db,
     ITenantProvisioningService provisioning,
+    ITenantAdministration administration,
     ITenantContext tenantContext,
     IPermissionGuard guard,
     IAuditService audit,
@@ -25,6 +26,7 @@ public sealed class TenantManagement(
     ILogger<TenantManagement> logger)
 {
     public const int NameMaxLength = Tenant.NameMaxLength;
+    public const int HostMaxLength = 253;
     public const int SlugMaxLength = TenantSlug.MaxLength;
     public const int ReasonMaxLength = Tenant.ReasonMaxLength;
 
@@ -71,6 +73,24 @@ public sealed class TenantManagement(
     /// <summary>Undoes a suspension or an archiving.</summary>
     public Task<Result> ReactivateAsync(Guid id, string? reason, CancellationToken ct) =>
         ChangeWithReasonAsync(id, "Tenant.Reactivated", reason, (tenant, _) => tenant.Reactivate(), ct);
+
+    /// <summary>
+    /// Makes a host the primary address: a new one, or one the tenant has already. All others lead there from now on, so
+    /// its DNS and certificate must be ready (DOMAIN-MANAGEMENT.md §5).
+    /// </summary>
+    public async Task<Result> SetPrimaryDomainAsync(Guid id, string? host, CancellationToken ct)
+    {
+        if (guard.Require(Permission.ManagePlatform) is { IsSuccess: false } denied)
+        {
+            return denied;
+        }
+
+        // The context may be as old as the circuit.
+        db.ChangeTracker.Clear();
+        return await db.Set<Tenant>().Where(t => t.Id == id).Select(t => t.Slug).SingleOrDefaultAsync(ct) is { } slug
+            ? await administration.SetPrimaryDomainAsync(slug, host ?? string.Empty, ct)
+            : Result.Failure(PlatformErrors.TenantNotFound);
+    }
 
     private async Task<Result> ChangeWithReasonAsync(
         Guid id, string action, string? reason, Func<Tenant, string, Result> change, CancellationToken ct)
