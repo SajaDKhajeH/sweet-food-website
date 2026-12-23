@@ -14,7 +14,7 @@ internal sealed class VerticalCatalog : IVerticalCatalog
     [
         new(VerticalModule.Bakery, ["products", "branches", "cake-request", "order-request"], ["bakery"]),
         new(VerticalModule.CookingTeacher, ["instructor", "courses", "course-registration"], ["cooking"]),
-        new(VerticalModule.Shop, ["shop", "p", "cart", "checkout", "order"], ["shop"]),
+        new(VerticalModule.Shop, ["shop", "p", "cart", "checkout", "order", "account"], ["shop"]),
     ];
 
     private static readonly Dictionary<Vertical, VerticalDefinition> Definitions = new[]

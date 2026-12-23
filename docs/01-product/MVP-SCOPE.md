@@ -32,11 +32,11 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 
 - E-commerce in Bakery and Cooking Teacher: cart, checkout, online payment for products/courses, inventory, shipping, discounts, invoices to visitors. (The Shop vertical has its own scope: [SHOP.md](../04-modules/SHOP.md) §1 and §9.)
 - Online course delivery (video hosting, LMS, quizzes, student accounts, certificates).
-- Visitor accounts/login on public sites.
+- Visitor accounts/login on public sites. (Except the buyers of a shop, [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md).)
 - Generic form builder; custom fields per tenant.
 - Custom CSS/JS/HTML injection; third-party scripts (analytics snippets) by tenants.
 - Multi-language content, LTR languages (A-01); Gregorian calendar option (Q-13).
-- Web push notifications (Q-11); OTP (password-less) login, 2FA, SMS to visitors, marketing SMS.
+- Web push notifications (Q-11); OTP (password-less) login to the CMS, 2FA, SMS to visitors, marketing SMS.
 - Public self-signup (Q-03, A-08); automated payment gateway billing (Q-09).
 - Multiple verticals per tenant (A-03); multiple instructors (A-04); multiple users with custom permissions (Q-14).
 - Blog/news module, comments, reviews/ratings, newsletter, search on public site.

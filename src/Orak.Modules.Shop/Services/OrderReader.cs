@@ -5,9 +5,50 @@ using Orak.SharedKernel.Text;
 
 namespace Orak.Modules.Shop.Services;
 
-/// <summary>Finds an order by the secret in the buyer's link.</summary>
+/// <summary>Finds an order by the secret in the buyer's link, and the orders of a buyer who is signed in.</summary>
 public sealed class OrderReader(OrakDbContext db, TimeProvider clock)
 {
+    public const int PageSize = 10;
+
+    private const int ShownLines = 3;
+
+    /// <summary>
+    /// The orders the buyer made while signed in, and those made for the buyer's number: they get the messages about them.
+    /// </summary>
+    /// <param name="buyer">Whose they are.</param>
+    /// <param name="page">Counted from 1.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>The newest first; null when there is no such page.</returns>
+    public async Task<BuyerOrderPage?> ListAsync(SignedInBuyer buyer, int page, CancellationToken ct)
+    {
+        var orders = db.Set<Order>().AsNoTracking().Where(o => o.BuyerId == buyer.Id || o.Mobile == buyer.Mobile);
+        var pageCount = Math.Max(1, (int)Math.Ceiling(await orders.CountAsync(ct) / (double)PageSize));
+        if (page < 1 || page > pageCount)
+        {
+            return null;
+        }
+
+        var found = await orders.Include(o => o.Lines)
+            .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
+            .Skip((page - 1) * PageSize).Take(PageSize)
+            .ToListAsync(ct);
+        return new BuyerOrderPage(
+            [
+                .. found.Select(o => new BuyerOrderItem(
+                    o.AccessToken,
+                    o.ReferenceCode,
+                    o.Status,
+                    o.CreatedAt,
+                    o.TotalRial / ShopProductValidator.RialPerToman,
+                    CanBePaid(o),
+                    o.TrackingCode,
+                    [.. o.Lines.OrderBy(l => l.LineNumber).Take(ShownLines).Select(l => $"{l.ProductName} {l.ColorName}".TrimEnd())],
+                    Math.Max(0, o.Lines.Count - ShownLines))),
+            ],
+            page,
+            pageCount);
+    }
+
     public async Task<OrderDetails?> FindAsync(string accessToken, CancellationToken ct)
     {
         if (accessToken.Length != CheckoutService.AccessTokenLength)
@@ -35,7 +76,7 @@ public sealed class OrderReader(OrakDbContext db, TimeProvider clock)
             order.Status,
             order.CreatedAt,
             order.ReservedUntil,
-            order.Status == OrderStatus.PendingPayment && order.ReservedUntil > clock.GetUtcNow(),
+            CanBePaid(order),
             refunds.Contains(null),
             refunds.Count > 0 && !refunds.Contains(null),
             order.TrackingCode,
@@ -56,4 +97,7 @@ public sealed class OrderReader(OrakDbContext db, TimeProvider clock)
                     l.ProductName, l.ColorName, l.SaleUnit, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial)),
             ]);
     }
+
+    private bool CanBePaid(Order order) =>
+        order.Status == OrderStatus.PendingPayment && order.ReservedUntil > clock.GetUtcNow();
 }

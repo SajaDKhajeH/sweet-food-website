@@ -1,23 +1,13 @@
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>The form of the checkout, as typed.</summary>
-public sealed class CheckoutInput
+public sealed class CheckoutInput : RecipientInput
 {
-    public const int NameMaxLength = 100;
-    public const int TextMaxLength = 500;
-    public const int PostalCodeLength = 10;
+    /// <summary>One of the saved addresses of a buyer who is signed in; the typed one does not count then.</summary>
+    public Guid? AddressId { get; set; }
 
-    public string? FullName { get; set; }
-
-    public string? Mobile { get; set; }
-
-    public string? Province { get; set; }
-
-    public string? City { get; set; }
-
-    public string? Address { get; set; }
-
-    public string? PostalCode { get; set; }
+    /// <summary>Keeps the typed address for the next order of a buyer who is signed in.</summary>
+    public bool SaveAddress { get; set; }
 
     public Guid? ShippingMethodId { get; set; }
 

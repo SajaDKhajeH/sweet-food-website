@@ -5,6 +5,7 @@
 @inject ShopCartReader Carts
 @inject TrustBadgeReader Badges
 @inject ShopCatalogReader Catalog
+@inject LoginCodeDelivery LoginCodes
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
   var siteName = site.BusinessName;
@@ -14,6 +15,7 @@
   var pages = isShop ? await StorePages.ListFooterAsync(Context.RequestAborted) : [];
   var categories = isShop ? await Catalog.ListCategoryLinksAsync(Context.RequestAborted) : [];
   var hasCart = isShop && await Carts.IsOrderingEnabledAsync(Context.RequestAborted);
+  var hasAccount = hasCart && await LoginCodes.WorksAsync(Context.RequestAborted);
   var badge = isShop ? await Badges.FindAsync(Context.RequestAborted) : null;
   if (badge is not null)
   {
@@ -75,14 +77,24 @@
         @if (hasCart)
         {
           var count = CartCookie.Read(Context.Request).Entries.Count;
-          <a class="cart-link" href="@ShopAddress.Cart" aria-label="@L["Public.Cart.Link", FaDigits.ToPersian(count)]">
-            <partial name="_Icon" model="Icon.Cart" />
-            <span class="cart-link__text">@L["Public.Cart.Title"]</span>
-            @if (count > 0)
+          <div class="site-header__links">
+            @if (hasAccount)
             {
-              <span class="cart-link__count">@FaDigits.ToPersian(count)</span>
+              @* The same for everybody, because the page may be kept for the next visitor. *@
+              <a class="header-link" href="@AccountAddress.Orders" aria-label="@L["Public.Account.Title"]">
+                <partial name="_Icon" model="Icon.Account" />
+                <span class="header-link__text">@L["Public.Account.Title"]</span>
+              </a>
             }
-          </a>
+            <a class="header-link" href="@ShopAddress.Cart" aria-label="@L["Public.Cart.Link", FaDigits.ToPersian(count)]">
+              <partial name="_Icon" model="Icon.Cart" />
+              <span class="header-link__text">@L["Public.Cart.Title"]</span>
+              @if (count > 0)
+              {
+                <span class="header-link__count">@FaDigits.ToPersian(count)</span>
+              }
+            </a>
+          </div>
         }
       }
     </div>

@@ -12,6 +12,9 @@ internal static class PublicRateLimit
 {
     public const string Checkout = "checkout";
 
+    /// <summary>Sign-in and account of the buyer.</summary>
+    public const string Account = "account";
+
     private const string Media = "/media";
     private const string Health = "/health";
 
@@ -24,6 +27,9 @@ internal static class PublicRateLimit
             options.AddPolicy(Checkout, context => HttpMethods.IsPost(context.Request.Method)
                 ? RateLimitExtensions.PerMinute(context, Checkout, limits => limits.CheckoutPerMinutePerIp)
                 : RateLimitPartition.GetNoLimiter(string.Empty));
+            options.AddPolicy(Account, context => HttpMethods.IsPost(context.Request.Method)
+                ? RateLimitExtensions.PerMinute(context, Account, limits => limits.AccountPerMinutePerIp)
+                : RateLimitPartition.GetNoLimiter(string.Empty));
         },
         new RejectionPage(["/themes/orak-base/theme.css", TenantStylesheet.Path], Links));
 
@@ -31,6 +37,7 @@ internal static class PublicRateLimit
     private static IEnumerable<(string Address, string Text)> Links(HttpRequest request, IStringLocalizer<SharedResource> localizer) =>
         request.Path.StartsWithSegments(ShopAddress.Checkout) ? [(ShopAddress.Cart, localizer["Public.Checkout.BackToCart"])]
         : request.Path.StartsWithSegments("/order") ? [(request.Path.ToUriComponent(), localizer["Public.Order.Back"])]
+        : request.Path.StartsWithSegments(AccountAddress.Orders) ? [(request.Path.ToUriComponent(), localizer["Public.Account.Back"])]
         : [("/", localizer["Public.NotFound.Home"])];
 
     private static RateLimitPartition<string> Partition(HttpContext context)

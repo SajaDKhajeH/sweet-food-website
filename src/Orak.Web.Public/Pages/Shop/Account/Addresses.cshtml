@@ -1,0 +1,35 @@
+@page "/account/addresses"
+@model AddressesModel
+@{
+  new SeoModel(L["Public.Account.Addresses"], NoIndex: true).AddTo(ViewData);
+  var head = new AccountHead(L["Public.Account.Addresses"], Model.Buyer.Mobile, IsOrders: false);
+}
+
+<partial name="_AccountHead" model="head" />
+<p>@(Model.Addresses.Count == 0 ? L["Public.Account.NoAddresses"] : L["Public.Account.AddressesHelp"])</p>
+@if (Model.Addresses.Count > 0)
+{
+  <ul class="orders">
+    @foreach (var address in Model.Addresses)
+    {
+      <li class="order-card">
+        <partial name="_SavedAddress" model="address" />
+        <div class="order-card__actions">
+          <a class="button button--quiet" href="@AccountAddress.Edit(address.Id)" aria-label="@L["Public.Account.EditNamed", address.Address]">@L["Public.Account.Edit"]</a>
+          @* Asks once more without a script. *@
+          <details class="confirm">
+            <summary class="button button--plain" aria-label="@L["Public.Account.DeleteNamed", address.Address]">@L["Public.Account.Delete"]</summary>
+            <form method="post" action="@AccountAddress.Delete(address.Id)" asp-antiforgery="false">
+              <span>@L["Public.Account.DeleteQuestion"]</span>
+              <button class="button">@L["Public.Account.DeleteConfirm"]</button>
+            </form>
+          </details>
+        </div>
+      </li>
+    }
+  </ul>
+}
+@if (Model.Addresses.Count < BuyerAddressService.MaxCount)
+{
+  <p><a class="button" href="@AccountAddress.NewAddress">@L["Public.Account.AddAddress"]</a></p>
+}

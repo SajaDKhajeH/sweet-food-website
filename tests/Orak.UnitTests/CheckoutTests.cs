@@ -30,7 +30,8 @@ public sealed class CheckoutTests
                     SaleQuantity.TotalToman(parts[0], parts[1]) * 10);
             }),
             DateTimeOffset.UnixEpoch,
-            ipHash: null);
+            ipHash: null,
+            buyerId: null);
 
         (order.ItemsTotalRial, order.TotalRial).ShouldBe((itemsRial, totalRial));
         order.Status.ShouldBe(OrderStatus.PendingPayment);

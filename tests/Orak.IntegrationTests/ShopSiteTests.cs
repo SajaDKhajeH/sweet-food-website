@@ -569,7 +569,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         Cookie(response).ShouldBe($"{velvet:N}-2_{linen:N}-2");
 
         // The typed text stays when it is not a number; the other line is saved.
-        var wrong = await Post("Update", cookie, ($"quantities[{velvet:N}]", "one"), ($"quantities[{linen:N}]", "3"));
+        var wrong = await Post("Update", Cookie(response), ($"quantities[{velvet:N}]", "one"), ($"quantities[{linen:N}]", "3"));
         wrong.StatusCode.ShouldBe(HttpStatusCode.OK);
         Cookie(wrong).ShouldStartWith($"{velvet:N}-2_{linen:N}-3");
         (await wrong.Content.ReadAsStringAsync(Ct)).ShouldContain("value=\"one\"");
@@ -808,13 +808,15 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
                         new TestUser { UserId = Guid.CreateVersion7(), Role = Roles.TenantOwner });
                     services.ConfigureDbContext<OrakDbContext>(options => options.AddInterceptors(Commands));
                 }));
-            Client = App.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            // A test says itself what its visitor sends.
+            Client = App.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
             await using var scope = App.Services.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<OrakDbContext>().Database.MigrateAsync();
             CachedApp = App.WithWebHostBuilder(builder => builder
                 .UseSetting("Features:PageCache", "true")
                 .ConfigureTestServices(services => services.AddSingleton(TimeProvider.System)));
-            CachedClient = CachedApp.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            CachedClient = CachedApp.CreateClient(
+                new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
         }
 
         public async ValueTask DisposeAsync()

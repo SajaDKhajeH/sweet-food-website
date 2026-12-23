@@ -7,6 +7,7 @@ using Orak.Modules.Platform.Domain;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
 using Orak.Persistence;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
@@ -69,6 +70,31 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
         }
 
         (await Save(s => s.RemoveMerchantCode = true)).Value.HasMerchantCode.ShouldBeFalse();
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-19")]
+    public async Task ShownLoginCode_IsRefusedWithARealGateway()
+    {
+        var options = await Run<Microsoft.Extensions.Options.IOptions<PaymentOptions>, PaymentOptions>(o => Task.FromResult(o.Value));
+        var saved = (await Save(s => s.ShowsLoginCode = true)).Value;
+        (saved.CanShowLoginCode, saved.ShowsLoginCode).ShouldBe((true, true));
+        options.Provider = PaymentOptions.ZarinpalProvider;
+        try
+        {
+            var settings = await Settings();
+            (settings.CanShowLoginCode, settings.ShowsLoginCode).ShouldBe((false, false));
+            (await Save(s => s.ShowsLoginCode = true)).Error!.Code.ShouldBe("shop.settings.login_code_stays_hidden");
+
+            // Everything else can be saved, which also turns it off.
+            (await Save(s => s.HeroTitle = "x")).IsSuccess.ShouldBeTrue();
+        }
+        finally
+        {
+            options.Provider = PaymentOptions.FakeProvider;
+        }
+
+        (await Settings()).ShowsLoginCode.ShouldBeFalse();
     }
 
     [Fact]

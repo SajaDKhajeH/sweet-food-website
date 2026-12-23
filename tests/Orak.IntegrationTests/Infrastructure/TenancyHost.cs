@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Time.Testing;
 using Orak.Modules.Bakery;
 using Orak.Modules.Content;
@@ -33,6 +35,7 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
         services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Orak"] = connectionString })
             .Build());
+        services.AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = Environments.Development });
         services.AddSingleton<TimeProvider>(Clock);
         services.AddSingleton<ICurrentUser>(User);
         services.AddOrakPersistence(includeSamples ? ModelAssemblies : [.. ModelAssemblies.SkipLast(1)]);

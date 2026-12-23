@@ -28,6 +28,8 @@ internal static class WebHosts
             builder.UseSetting("RateLimits:DefaultPerMinutePerIp", "1000000");
             builder.UseSetting("RateLimits:MediaPerMinutePerIp", "1000000");
             builder.UseSetting("RateLimits:CheckoutPerMinutePerIp", "1000000");
+            builder.UseSetting("RateLimits:AccountPerMinutePerIp", "1000000");
+            builder.UseSetting("RateLimits:BuyerCodesPerHourPerIp", "1000000");
 
             // Tests change something and look at the page at once.
             builder.UseSetting("Features:PageCache", "false");

@@ -4,6 +4,7 @@ namespace Orak.Web.Public;
 internal enum Icon
 {
     Cart,
+    Account,
     Menu,
     Search,
     Shipping,

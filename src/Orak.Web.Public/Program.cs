@@ -5,10 +5,12 @@ using Orak.Web.Public.Pages;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddOrakDefaults(writesStorage: false);
-builder.Services.AddRazorPages();
+// A new address and one to change are the same form.
+builder.Services.AddRazorPages(options => options.Conventions.AddPageRoute("/Shop/Account/Address", "/account/addresses/{id:guid}"));
 builder.Services.AddPublicRateLimit();
 builder.Services.AddScoped<FormTokens>();
 builder.Services.AddScoped<CurrentSite>();
+builder.Services.AddScoped<CurrentBuyer>();
 builder.Services.AddPageCache();
 
 // Compressing over HTTPS is safe here: no page shows a secret beside something a visitor typed.

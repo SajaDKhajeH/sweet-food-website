@@ -10,13 +10,24 @@
   var step = Array.IndexOf(steps, order.Status);
 }
 
+@if (Model.IsSignedIn)
+{
+  <nav class="breadcrumb"><ol><li><a href="@AccountAddress.Orders">@L["Public.Account.Orders"]</a></li></ol></nav>
+}
 <h1>@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></h1>
 @if (order.Status == OrderStatus.Paid)
 {
   <div class="notice notice--good" role="status">
     <p><strong>@L["Public.Order.PaidTitle"] <bdi dir="ltr">@order.ReferenceCode</bdi></strong></p>
     <p>@L["Public.Order.PaidNext"]</p>
-    <p>@(Model.HasMessage ? L["Public.Order.KeepAddressOrMessage"] : L["Public.Order.KeepAddress"])</p>
+    @if (Model.HasMessage || !Model.IsInAccount)
+    {
+      <p>@(Model.HasMessage ? L["Public.Order.KeepAddressOrMessage"] : L["Public.Order.KeepAddress"])</p>
+    }
+    @if (Model.IsInAccount && !Model.IsSignedIn)
+    {
+      <p>@L["Public.Order.InAccount"] <a href="@AccountAddress.Orders">@L["Public.Account.Orders"]</a></p>
+    }
   </div>
 }
 @if (order.IsRefundDue)

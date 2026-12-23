@@ -10,7 +10,7 @@
   const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 });
 
   const show = () => {
-    const chosen = form.querySelector("input[type=radio]:checked");
+    const chosen = form.querySelector("input[data-price]:checked");
     const amount = numbers.format(Number(form.dataset.subtotal) + Number(chosen?.dataset.price ?? 0));
     form.querySelectorAll("[data-total]").forEach((total) => {
       total.querySelector("strong").textContent = total.dataset.total.replace("{0}", amount);

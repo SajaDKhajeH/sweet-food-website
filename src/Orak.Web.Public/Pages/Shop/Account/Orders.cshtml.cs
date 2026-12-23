@@ -1,0 +1,34 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Orak.Modules.Shop.Services;
+
+namespace Orak.Web.Public.Pages.Shop.Account;
+
+[IgnoreAntiforgeryToken]
+[SameOrigin]
+[EnableRateLimiting(PublicRateLimit.Account)]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class OrdersModel(CurrentBuyer currentBuyer, OrderReader orders, BuyerSessions sessions) : BuyerPageModel(currentBuyer)
+{
+    public BuyerOrderPage Orders { get; private set; } = null!;
+
+    // The value is named like the method of the framework.
+    public async Task<IActionResult> OnGetAsync([FromQuery(Name = "page")] int? number, CancellationToken ct)
+    {
+        if (await orders.ListAsync(Buyer, number ?? 1, ct) is not { } page)
+        {
+            return NotFound();
+        }
+
+        Orders = page;
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostLogoutAsync(CancellationToken ct)
+    {
+        await sessions.EndAsync(BuyerCookies.Read(Request, BuyerCookies.Session), ct);
+        BuyerCookies.Delete(Response, BuyerCookies.Session);
+        BuyerCookies.Delete(Response, BuyerCookies.Login);
+        return Redirect("/");
+    }
+}

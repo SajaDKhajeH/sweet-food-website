@@ -1,0 +1,14 @@
+@model AccountHead
+<div class="account-head">
+  <h1>@Model.Title</h1>
+  <form class="account-head__who" method="post" action="@AccountAddress.LogoutHandler" asp-antiforgery="false">
+    <bdi dir="ltr">@FaDigits.ToPersian(Model.Mobile)</bdi>
+    <button class="button button--plain">@L["Public.Account.Logout"]</button>
+  </form>
+</div>
+<nav class="account-nav" aria-label="@L["Public.Account.Title"]">
+  <ul class="choices">
+    <li><a href="@AccountAddress.Orders" aria-current="@(Model.IsOrders ? "page" : null)">@L["Public.Account.Orders"]</a></li>
+    <li><a href="@AccountAddress.Addresses" aria-current="@(Model.IsOrders ? null : "page")">@L["Public.Account.Addresses"]</a></li>
+  </ul>
+</nav>

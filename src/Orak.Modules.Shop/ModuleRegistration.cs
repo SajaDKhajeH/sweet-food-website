@@ -25,6 +25,11 @@ public static class ShopModuleRegistration
         services.AddScoped<ShopCartReader>();
         services.AddScoped<CheckoutService>();
         services.AddScoped<OrderReader>();
+        services.AddScoped<LoginCodeDelivery>();
+        services.AddSingleton<BuyerLoginFlows>();
+        services.AddScoped<BuyerLoginService>();
+        services.AddScoped<BuyerSessions>();
+        services.AddScoped<BuyerAddressService>();
         services.AddScoped<OrderService>();
         services.AddScoped<OrderMessages>();
         services.AddScoped<PaymentService>();

@@ -351,7 +351,7 @@ public sealed class MediaLibraryTests(PlatformEntitiesTests.Database database, S
         old.User.UserId = Guid.CreateVersion7();
         await using var session = old.Open(_tenant);
         var db = session.Db;
-        await db.GetService<IMigrator>().MigrateAsync("20261222142708_Redirects", Ct);
+        await db.Database.MigrateAsync(Ct);
 
         var images = new List<Guid>();
         for (var i = 0; i < 6; i++)
@@ -378,6 +378,8 @@ public sealed class MediaLibraryTests(PlatformEntitiesTests.Database database, S
         Make<ShopCategory>("ImageMediaId", Guid.CreateVersion7());
         await db.SaveChangesAsync(Ct);
 
+        // Back to the schema before the table and forward again, because only the schema of today can be written to.
+        await db.GetService<IMigrator>().MigrateAsync("20261222142708_Redirects", Ct);
         await db.Database.MigrateAsync(Ct);
 
         var usages = await db.Set<MediaUsage>().AsNoTracking().ToListAsync(Ct);

@@ -61,6 +61,19 @@
 - OTP login and 2FA: post-MVP.
 - Super Admin accounts: created only by seeding CLI (`create-superadmin`; the password is prompted for or read from standard input, never a command-line argument); an optional address list per environment, `Security:SuperAdminAddresses` (F-PLT-02): from any other address a SuperAdmin gets 404 for everything but login, logout, the forgotten password and the change of a temporary one, circuits included. A circuit that is open already is checked when it connects, not after that. The list follows the account, not the path.
 
+## 2a. Sign-in of buyers (Shop, public host)
+
+[ADR-0019](adr/ADR-0019-buyer-sign-in.md), F-SHP-19. Separate from everything in §2: own tables, own cookies, no role.
+
+- Mobile number, then a 6-digit random code: 2 minutes, 5 attempts, a new one ends the old one. In memory as a keyed hash; never in the database, the outbox or the log. The answer is the same for every number, because the first right code makes the account.
+- An open sign-in belongs to the browser (`orak.login`, session cookie, 256-bit id) and to the tenant; it ends 15 minutes after the last code.
+- Session: `orak.buyer`, 256-bit token, 90 days from the sign-in, stored as SHA-256. Signing out deletes it on the server. Both cookies: `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`; over HTTPS `Secure` and named `__Host-…`. Over plain HTTP (development) browsers refuse that prefix.
+- Orders and addresses are always queried together with the buyer; those of somebody else are "not found".
+- After the sign-in the buyer goes to the account or, with `?checkout=true`, to the checkout. No address is taken from the request, so there is no open redirect.
+- **Showing the code on the page** (`ShopSettings.ShowsLoginCode`) lets anybody in as anybody. It works only outside Production **and** with the fake gateway or the sandbox (`LoginCodeDelivery.CanBeShown`), checked at every use and not only when it is saved. Codes that are shown are not counted (§6).
+- Where no code could arrive (fake SMS provider without a file, code not shown) there is no link and the pages are 404.
+- Known limits: whoever holds the SIM card holds the account, also after the carrier has given the number to someone else; a session cannot be ended from another device; anyone can use up the codes of a number they know, and buying as a guest still works then.
+
 ## 3. Authorization
 
 Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `RequireSuperAdmin` (`SuperAdmin` only), `RequireTenantOwner` (`TenantOwner` only), `RequireTenantStaff` (`TenantOwner` or `TenantEditor`). A `SuperAdmin` does not pass the two tenant policies.
@@ -101,7 +114,7 @@ The matrix is encoded once, in `src/Orak.SharedKernel/Authorization/Permissions.
 - All input: server-side validation (DataAnnotations + service rules), length limits, normalization (Persian digits → ASCII, `ي/ك` → `ی/ک`, trimmed, NFC).
 - Output: Razor encodes by default; never use `Html.Raw` except for sanitized rich text via a single `SafeHtml` helper. JSON-LD generated with `System.Text.Json` and `</script>`-safe encoding.
 - **Rich text** (`DescriptionHtml`, `BiographyHtml`, RichText block): sanitized on write by an allow-list (p, br, strong, em, u, ul, ol, li, h2–h4, a[href,rel,target], blockquote, img[media only], table basic). `a[href]` limited to `http(s)`, `tel`, `mailto`. External links get `rel="nofollow noopener noreferrer"`. No inline styles, scripts, iframes, forms.
-- **CSRF:** CMS (Blazor + account endpoints) uses ASP.NET antiforgery. Public forms are anonymous and the public site has no auth cookies, so classic CSRF has no victim session; they are protected by (a) `Origin`/`Referer` must match the request host, (b) a signed, short-lived **form token** (tenant id + form type + issued-at, Data Protection–signed) fetched by the page's small JS from `GET /forms/token` (`Cache-Control: no-store`) — this also provides the minimum-fill-time check (≥ 3 s) — and (c) honeypot + rate limits. Pages stay fully cacheable. Without JS the form shows a "please enable JavaScript" note (accepted trade-off, revisit at F-FRM-03). The cart (Shop) changes nothing but a `SameSite=Lax` cookie of the buyer, so it has (a) only: `SameOriginAttribute`, 403 when neither `Origin` nor `Referer` names the request host. The checkout has (a) and (b), with the token in the page itself because the page is `no-store` (F-SHP-06).
+- **CSRF:** CMS (Blazor + account endpoints) uses ASP.NET antiforgery. The forms of visitors are anonymous, so classic CSRF has no victim session; they are protected by (a) `Origin`/`Referer` must match the request host, (b) a signed, short-lived **form token** (tenant id + form type + issued-at, Data Protection–signed) fetched by the page's small JS from `GET /forms/token` (`Cache-Control: no-store`) — this also provides the minimum-fill-time check (≥ 3 s) — and (c) honeypot + rate limits. Pages stay fully cacheable. Without JS the form shows a "please enable JavaScript" note (accepted trade-off, revisit at F-FRM-03). The cart (Shop) changes nothing but a `SameSite=Lax` cookie of the buyer, so it has (a) only: `SameOriginAttribute`, 403 when neither `Origin` nor `Referer` names the request host. The checkout has (a) and (b), with the token in the page itself because the page is `no-store` (F-SHP-06). The forms of a buyer's account do have a session behind them: (a) on each of them, sign-in and sign-out included, and the `SameSite=Lax` cookie is not sent with a foreign POST.
 - **SQL injection:** EF Core parameterization only; raw SQL allowed only via `FromSqlInterpolated`/parameters and reviewed.
 - **Open redirect:** `returnUrl` must be local.
 - **Uploads:** see [ADR-0009](adr/ADR-0009-media-storage-behind-abstraction.md); allowed MIME JPEG/PNG/WebP; size ≤ 10 MB (A-13); the type is decided by content and proven by a full decode; every stored file is encoded anew, so metadata and anything appended to the image are dropped ([ADR-0016](adr/ADR-0016-image-processing.md)); cap of 64 million pixels (8000×8000 or as many in another shape) and 16,383 on a side, read from the header to prevent decompression bombs; per-user upload rate limit.
@@ -123,11 +136,12 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 | `/account/login` | 10/min per IP (CMS) |
 | `/account/forgot-password` | 10/min per IP (its own budget, with the setting of the login page); sending a code: 3 per mobile per 15 min, 10/hour per IP |
 | `/checkout` (POST, Shop) and payment retry | 5/min per IP |
+| `/account/*` (POST, Shop, public host) | 20/min per IP; sending a code: 3 per mobile per 15 min and 10 per day, 60/hour per IP (many buyers share one at their carrier), 300/hour per tenant |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
 | Upload (CMS) | 30/min per user; counted in the media service, because an upload arrives through the circuit |
 | Everything else public | 300/min per IP |
 
-Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09, the codes counted in the service, in memory), the CMS upload (F-MED-02, in memory, per CMS process), `/media/*` and "everything else public" (F-PUB-06, in memory, before the tenant is looked up), the POST of `/checkout` (F-SHP-06); the others arrive with their features. On the public host `/health` and the files shipped with the app (CSS, scripts, fonts) are not limited. Mobile carriers put many visitors behind one address: if real visitors get 429, raise `RateLimits:DefaultPerMinutePerIp`. For the login page it is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
+Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09, the codes counted in the service, in memory), the CMS upload (F-MED-02, in memory, per CMS process), `/media/*` and "everything else public" (F-PUB-06, in memory, before the tenant is looked up), the POST of `/checkout` (F-SHP-06) and of a buyer's `/account` (F-SHP-19, the codes counted in the service, in memory); the others arrive with their features. On the public host `/health` and the files shipped with the app (CSS, scripts, fonts) are not limited. Mobile carriers put many visitors behind one address: if real visitors get 429, raise `RateLimits:DefaultPerMinutePerIp`. For the login page it is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
 
 ## 7. Third-party resources policy
 
@@ -145,7 +159,7 @@ Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09,
 
 ## 9. Privacy and PII
 
-PII held: tenant users (mobile, name), visitor submissions (name, mobile, optional email, message), hashed IPs. Collected only for service delivery. Mobile numbers masked in logs (`0912***4567`). Retention/deletion: Q-15, Q-19. Privacy policy/terms: Q-08. Tenants are the "owners" of their visitors' data; the platform is the processor — wording is a legal task.
+PII held: tenant users (mobile, name), visitor submissions (name, mobile, optional email, message), orders and buyers of shops (name, mobile, postal address), hashed IPs. Collected only for service delivery. Mobile numbers masked in logs (`0912***4567`). Retention/deletion: Q-15, Q-19. Privacy policy/terms: Q-08. Tenants are the "owners" of their visitors' data; the platform is the processor — wording is a legal task.
 
 ## 10. Audit and monitoring
 

@@ -28,6 +28,11 @@ public sealed class ShopSettingsInput
 
     public bool IsOnlineOrderingEnabled { get; set; }
 
+    public bool ShowsLoginCode { get; set; }
+
+    /// <summary>Whether this server allows that. Ignored when saving.</summary>
+    public bool CanShowLoginCode { get; set; }
+
     /// <summary>Of the row that was read.</summary>
     public byte[]? Version { get; set; }
 }

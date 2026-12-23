@@ -26,6 +26,12 @@ internal sealed class ShopSettings : Entity, ITenantOwned
 
     public string? ENamadCode { get; private set; }
 
+    /// <summary>
+    /// The code of a sign-in stands on the page instead of being sent. Counts only where
+    /// <see cref="Services.LoginCodeDelivery.CanBeShown"/> says so.
+    /// </summary>
+    public bool ShowsLoginCode { get; private set; }
+
     public byte[] RowVersion { get; private set; } = [];
 
     /// <summary>Everything except the credentials.</summary>
@@ -37,6 +43,7 @@ internal sealed class ShopSettings : Entity, ITenantOwned
         ENamadId = values.ENamadId;
         ENamadCode = values.ENamadCode;
         IsOnlineOrderingEnabled = values.IsOnlineOrderingEnabled;
+        ShowsLoginCode = values.ShowsLoginCode;
     }
 
     internal void SetGatewayCredentials(string? encrypted) => GatewayCredentialsProtected = encrypted;

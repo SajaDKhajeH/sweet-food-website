@@ -1,0 +1,40 @@
+@page "/account/code"
+@model CodeModel
+@{
+  new SeoModel(L["Public.LoginCode.Title"], NoIndex: true).AddTo(ViewData);
+  var login = Model.Login;
+  var secondsLeft = (int)Math.Ceiling(login.CodeTimeLeft.TotalSeconds);
+}
+
+<div class="login">
+  <h1>@L["Public.LoginCode.Title"]</h1>
+  @if (login.ShownCode is not null)
+  {
+    <div class="notice notice--plain" role="status">
+      <p>@L["Public.LoginCode.Shown"]</p>
+      <p class="login__shown"><bdi dir="ltr">@FaDigits.ToPersian(login.ShownCode)</bdi></p>
+    </div>
+  }
+  else
+  {
+    <p role="status">@(Model.IsSentAgain ? L["Public.LoginCode.SentAgain"] : L["Public.LoginCode.Sent"]) <bdi dir="ltr">@FaDigits.ToPersian(login.Mobile)</bdi></p>
+  }
+  <form method="post" action="@AccountAddress.CodeFor(Model.ToCheckout)" asp-antiforgery="false" novalidate data-code-form>
+    <div class="field">
+      <label for="login-code">@L["Public.LoginCode.Code"]</label>
+      <input class="login__code" id="login-code" name="code" inputmode="numeric" dir="ltr" autocomplete="one-time-code" maxlength="@Orak.SharedKernel.Security.OneTimeCode.InputMaxLength" required autofocus aria-invalid="@(Model.Problem is null ? null : "true")" aria-describedby="@(Model.Problem is null ? null : "login-error")" data-code-length="@Orak.SharedKernel.Security.OneTimeCode.Length">
+      @if (Model.Problem is not null)
+      {
+        <p class="field__error" id="login-error" role="alert">@L[Model.Problem.MessageKey]</p>
+      }
+    </div>
+    <button class="button button--main">@L["Public.LoginCode.Submit"]</button>
+  </form>
+  @* Without the script the button is always there; the server counts the codes in any case. *@
+  <form method="post" action="@AccountAddress.ResendFor(Model.ToCheckout)" asp-antiforgery="false">
+    <p class="login__time" hidden data-countdown="@secondsLeft">@L["Public.LoginCode.TimeLeft"] <bdi data-countdown-time></bdi></p>
+    <button class="button button--quiet" data-countdown-end>@L["Public.LoginCode.Resend"]</button>
+  </form>
+  <p class="login__more"><a href="@AccountAddress.LoginFor(Model.ToCheckout)">@L["Public.LoginCode.OtherNumber"]</a></p>
+</div>
+<script src="~/js/login.js" asp-append-version="true" defer></script>

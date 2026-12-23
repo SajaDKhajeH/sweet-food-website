@@ -10,7 +10,15 @@ namespace Orak.Web.Public.Pages.Shop;
 [SameOrigin]
 [EnableRateLimiting(PublicRateLimit.Checkout)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class CheckoutModel(CheckoutService checkout, ShopCartReader carts, PaymentService payments, PageCache pageCache, IServiceProvider services) : PageModel
+public sealed class CheckoutModel(
+    CheckoutService checkout,
+    ShopCartReader carts,
+    PaymentService payments,
+    PageCache pageCache,
+    CurrentBuyer currentBuyer,
+    BuyerAddressService addresses,
+    LoginCodeDelivery loginCodes,
+    IServiceProvider services) : PageModel
 {
     // Internal, so it cannot be a parameter of this public constructor.
     private readonly FormTokens _tokens = services.GetRequiredService<FormTokens>();
@@ -30,6 +38,15 @@ public sealed class CheckoutModel(CheckoutService checkout, ShopCartReader carts
 
     public IReadOnlyDictionary<string, Error> Errors { get; private set; } = new Dictionary<string, Error>();
 
+    /// <summary>Of the buyer who is signed in.</summary>
+    public IReadOnlyList<SavedAddress> Addresses { get; private set; } = [];
+
+    /// <summary>The typed address can be kept for the next order.</summary>
+    public bool CanSaveAddress { get; private set; }
+
+    /// <summary>A guest is told that signing in saves typing; buying without it stays possible.</summary>
+    public bool OffersLogin { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (!await carts.IsOrderingEnabledAsync(ct))
@@ -38,6 +55,13 @@ public sealed class CheckoutModel(CheckoutService checkout, ShopCartReader carts
         }
 
         Token = _tokens.Create(FormTokens.Checkout);
+        if (await currentBuyer.GetAsync(ct) is { } buyer)
+        {
+            Input.AddressId = (await addresses.ListAsync(buyer, ct)).FirstOrDefault()?.Id;
+            Input.Mobile = buyer.Mobile;
+            Input.SaveAddress = true;
+        }
+
         return await ShowAsync(CartCookie.Read(Request), ct);
     }
 
@@ -56,7 +80,7 @@ public sealed class CheckoutModel(CheckoutService checkout, ShopCartReader carts
             return await ShowAsync(cart, ct);
         }
 
-        var outcome = await checkout.PlaceAsync(checkoutId, cart, seen, Input, ct);
+        var outcome = await checkout.PlaceAsync(checkoutId, cart, seen, Input, await currentBuyer.GetAsync(ct), ct);
         if (outcome.AccessToken is { } accessToken)
         {
             CartCookie.Write(Response, ShopCart.Parse(null));
@@ -90,6 +114,22 @@ public sealed class CheckoutModel(CheckoutService checkout, ShopCartReader carts
         if (quote.ShippingMethods is [var only])
         {
             Input.ShippingMethodId ??= only.Id;
+        }
+
+        if (await currentBuyer.GetAsync(ct) is { } buyer)
+        {
+            Addresses = await addresses.ListAsync(buyer, ct);
+            CanSaveAddress = Addresses.Count < BuyerAddressService.MaxCount;
+        }
+        else
+        {
+            OffersLogin = await loginCodes.WorksAsync(ct);
+        }
+
+        // One that is gone cannot be chosen, so the fields to type show again.
+        if (Addresses.All(a => a.Id != Input.AddressId))
+        {
+            Input.AddressId = null;
         }
 
         return Page();

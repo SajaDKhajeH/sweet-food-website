@@ -149,6 +149,30 @@ internal static class ShopErrors
     public static readonly Error RefundReferenceInvalid =
         new Error("shop.order.refund_reference_invalid", "Shop.Order.RefundReferenceInvalid");
 
+    /// <summary>The number, the address or the shop has had enough codes for now.</summary>
+    public static readonly Error LoginTooOften =
+        new Error("shop.login.too_often", "Shop.Login.TooOften");
+
+    public static readonly Error LoginNotSent =
+        new Error("shop.login.not_sent", "Shop.Login.NotSent");
+
+    public static readonly Error LoginCodeInvalid =
+        new Error("shop.login.code_invalid", "Shop.Login.CodeInvalid");
+
+    /// <summary>The sign-in has to be started again.</summary>
+    public static readonly Error LoginOver =
+        new Error("shop.login.over", "Shop.Login.Over");
+
+    public static readonly Error AddressNotFound =
+        new Error("shop.address.not_found", "Shop.Address.NotFound");
+
+    public static readonly Error TooManyAddresses =
+        new Error("shop.address.too_many", "Shop.Address.TooMany");
+
+    /// <summary>This server takes real money (<see cref="Services.LoginCodeDelivery"/>).</summary>
+    public static readonly Error LoginCodeStaysHidden =
+        new Error("shop.settings.login_code_stays_hidden", "Shop.Settings.LoginCodeStaysHidden");
+
     internal static Error For(this Error error, string field) =>
         error with { Details = new Dictionary<string, string> { [Field] = field } };
 }

@@ -6,20 +6,12 @@
   string? Problem(string field) => Model.Errors.TryGetValue(field, out var error) ? L[error.MessageKey].Value : null;
   var shippingProblem = Problem(nameof(input.ShippingMethodId));
   var termsProblem = Problem(nameof(input.AcceptsTerms));
-  var texts = new CheckoutField[]
-  {
-    new(nameof(input.FullName), L["Public.Checkout.FullName"], input.FullName, Problem(nameof(input.FullName)), CheckoutInput.NameMaxLength, "name"),
-    new(nameof(input.Mobile), L["Public.Checkout.Mobile"], input.Mobile, Problem(nameof(input.Mobile)), 20, "tel", "tel"),
-    new(nameof(input.Province), L["Public.Checkout.Province"], input.Province, Problem(nameof(input.Province)), CheckoutInput.NameMaxLength, "address-level1", Options: L["Public.Checkout.Provinces"].Value.Split('|')),
-    new(nameof(input.City), L["Public.Checkout.City"], input.City, Problem(nameof(input.City)), CheckoutInput.NameMaxLength, "address-level2"),
-    new(nameof(input.Address), L["Public.Checkout.Address"], input.Address, Problem(nameof(input.Address)), CheckoutInput.TextMaxLength, "street-address", Rows: 3),
-    new(nameof(input.PostalCode), L["Public.Checkout.PostalCode"], input.PostalCode, Problem(nameof(input.PostalCode)), 20, "postal-code", "numeric"),
-    new(nameof(input.Note), L["Public.Checkout.Note"], input.Note, Problem(nameof(input.Note)), CheckoutInput.TextMaxLength, "off", Rows: 2, IsRequired: false),
-  };
+  var note = new CheckoutField(nameof(input.Note), L["Public.Checkout.Note"], input.Note, Problem(nameof(input.Note)), CheckoutInput.TextMaxLength, "off", Rows: 2, IsRequired: false);
+  var recipient = RecipientFields.For(L, input, Model.Errors);
+  var addressProblem = Problem(nameof(input.AddressId));
 
   // The page goes to the first thing that is wrong.
-  var firstWrong = texts.FirstOrDefault(f => f.Error is not null);
-  var fields = texts.Select(f => f with { HasFocus = f == firstWrong });
+  var firstWrong = recipient.Append(note).FirstOrDefault(f => f.Error is not null);
   var isShippingFirst = firstWrong is null && shippingProblem is not null;
   var isTermsFirst = firstWrong is null && shippingProblem is null && termsProblem is not null;
   var chosenShipping = Model.Quote.ShippingMethods.FirstOrDefault(m => m.Id == input.ShippingMethodId);
@@ -42,6 +34,11 @@
   <p class="notice" role="alert">@L["Public.Checkout.HasErrors"]</p>
 }
 
+@if (Model.OffersLogin)
+{
+  <p class="checkout-login">@L["Public.Checkout.LoginHint"] <a href="@AccountAddress.LoginFor(checkout: true)">@L["Public.Checkout.Login"]</a></p>
+}
+
 @* The server says what is wrong, in Persian and with everything at once; the browser would do it one by one. *@
 <form class="checkout" method="post" action="@ShopAddress.Checkout" asp-antiforgery="false" novalidate data-checkout data-subtotal="@Model.Quote.SubtotalToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
   <input type="hidden" name="token" value="@Model.Token">
@@ -52,10 +49,42 @@
   </div>
   <section class="checkout__recipient" aria-labelledby="recipient">
     <h2 id="recipient">@L["Public.Checkout.Recipient"]</h2>
-    @foreach (var field in fields)
+    @if (addressProblem is not null)
     {
-      <partial name="_CheckoutField" model="field" />
+      <p class="field__error">@addressProblem</p>
     }
+    @if (Model.Addresses.Count > 0)
+    {
+      <fieldset class="checkout__addresses">
+        <legend class="visually-hidden">@L["Public.Checkout.SavedAddresses"]</legend>
+        @foreach (var address in Model.Addresses)
+        {
+          <label class="option">
+            <input type="radio" name="Input.AddressId" value="@address.Id" checked="@(address.Id == input.AddressId)">
+            <partial name="_SavedAddress" model="address" />
+          </label>
+        }
+        <label class="option">
+          <input type="radio" name="Input.AddressId" value="" checked="@(input.AddressId is null)" data-other-address>
+          <span><strong>@L["Public.Checkout.OtherAddress"]</strong></span>
+        </label>
+      </fieldset>
+    }
+    @* The stylesheet hides it while a saved address is chosen. *@
+    <div class="checkout__typed">
+      @foreach (var field in recipient)
+      {
+        <partial name="_CheckoutField" model="field with { HasFocus = field == firstWrong }" />
+      }
+      @if (Model.CanSaveAddress)
+      {
+        <label class="option">
+          <input type="checkbox" name="Input.SaveAddress" value="true" checked="@input.SaveAddress">
+          <span>@L["Public.Checkout.SaveAddress"]</span>
+        </label>
+      }
+    </div>
+    <partial name="_CheckoutField" model="note with { HasFocus = note == firstWrong }" />
   </section>
 
   <fieldset class="checkout__shipping" aria-describedby="@(shippingProblem is null ? null : "shipping-error")">

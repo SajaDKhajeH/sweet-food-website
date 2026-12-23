@@ -1,0 +1,64 @@
+@page "/account"
+@model OrdersModel
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@{
+  new SeoModel(L["Public.Account.Orders"], NoIndex: true).AddTo(ViewData);
+  var head = new AccountHead(L["Public.Account.Orders"], Model.Buyer.Mobile, IsOrders: true);
+  var page = Model.Orders;
+}
+
+<partial name="_AccountHead" model="head" />
+@if (page.Items.Count == 0)
+{
+  <div class="nothing">
+    <h2>@L["Public.Account.NoOrders"]</h2>
+    <p>@L["Public.Account.NoOrdersHelp"]</p>
+    <p><a class="button" href="@ShopAddress.All">@L["Public.Account.ToShop"]</a></p>
+  </div>
+}
+else
+{
+  <ul class="orders">
+    @foreach (var order in page.Items)
+    {
+      <li class="order-card">
+        <div class="order-card__head">
+          <h2><a href="@ShopAddress.Order(order.AccessToken)">@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></a></h2>
+          <span class="status status--@order.Status.ToString().ToLowerInvariant()">@OrderStatusNames.For(L, order.Status)</span>
+        </div>
+        <p class="order-card__products">
+          @FaDigits.ToPersian(string.Join(L["Public.Account.Comma"], order.Products))
+          @if (order.MoreLines > 0)
+          {
+            @L["Public.Account.MoreLines", FaDigits.ToPersian(order.MoreLines)]
+          }
+        </p>
+        <p class="order-card__facts">
+          <span>@Dates.FormatDate(order.PlacedAt)</span>
+          <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong>
+        </p>
+        @if (order.TrackingCode is not null)
+        {
+          <p>@L["Public.Order.TrackingCode"]: <bdi dir="ltr">@order.TrackingCode</bdi></p>
+        }
+        @if (order.CanBePaid)
+        {
+          <p><a class="button button--quiet" href="@ShopAddress.Order(order.AccessToken)">@L["Public.Account.Pay"]</a></p>
+        }
+      </li>
+    }
+  </ul>
+  @if (page.PageCount > 1)
+  {
+    <nav class="pager" aria-label="@L["Public.Shop.Pages"]">
+      @if (page.Number > 1)
+      {
+        <a class="button" href="@AccountAddress.OrdersPage(page.Number - 1)">@L["Public.Account.Newer"]</a>
+      }
+      @if (page.Number < page.PageCount)
+      {
+        <a class="button" href="@AccountAddress.OrdersPage(page.Number + 1)">@L["Public.Account.Older"]</a>
+      }
+    </nav>
+  }
+}

@@ -1,6 +1,6 @@
 # Module: Shop
 
-> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical = Shop`. Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
+> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical = Shop`. Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
 
 ## 1. Scope
 
@@ -9,6 +9,7 @@
 | Catalogue | `ShopCategory`, `ShopProduct`, `ShopProductVariant` (colour), `ShopProductImage` |
 | Sale by the metre | `SaleUnit`, `MinQuantity`, `QuantityStep`, decimal stock |
 | Cart and guest checkout | cart cookie, `Order`, `OrderLine` |
+| Buyer sign-in, own orders, saved addresses | `Buyer`, `BuyerSession`, `BuyerAddress`; optional, guests buy as before |
 | Online payment | `IPaymentGateway`, `OrderPayment`, reconciliation worker |
 | Shipping | `ShippingMethod` with a flat price, or "paid on delivery to the carrier" (Q-24) |
 | Order handling | CMS order list, statuses, tracking code, refund record |
@@ -27,6 +28,9 @@
 | `/checkout` | name, mobile, province, city, address, postal code, shipping method, note, acceptance of terms | `noindex` |
 | `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
 | `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment` | `noindex` |
+| `/account/login`, `/account/code` | mobile number, then the code | `noindex` |
+| `/account` | own orders, 10 per page, newest first; sign out | `noindex` |
+| `/account/addresses`, `/new`, `/{id}` | saved addresses, at most 10 | `noindex` |
 
 As built (F-SHP-03): lists take `?sort=price` or `?sort=price-desc` and `?page=n`; a page that does not exist is 404. A category is ordered by the products' `SortOrder`, `/shop` by newest. A colour has an address, `/shop/p/{slug}?color={variant id}`, that puts its picture first and says whether it is sold out. "Sold out" means that less than `MinQuantity` is left. A home page without products still says "coming soon".
 
@@ -65,13 +69,21 @@ As built (F-SHP-17), the look of the shop (tokens and components in [DESIGN-SYST
 - **Images.** A phone gets the `md` size of a wide picture and `thumb` for a card (`ImagePlace`), because a browser goes by the pixels of the screen and would take one size more.
 - **Tab.** `/icon.svg` draws the first letter of the name in the colour of the site; a logo that is about square takes its place. The icons of the installed site follow the same rule ([SEO-PWA.md](SEO-PWA.md) §2.1).
 
-All pages work without JavaScript; the scripts (`js/quantity.js`, `js/gallery.js`, `js/checkout.js`, `js/copy.js`, `js/install.js`) only add to them. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
+As built (F-SHP-19, F-SHP-20), the account of the buyer (security: [SECURITY.md](../02-architecture/SECURITY.md) §2a):
+- **One form for sign-in and sign-up.** The number, then the code. The first time makes the account; nobody is asked for a name or password. The page of the code has an address of its own, so it survives a look at the SMS; it names the number, offers to change it, and sends a complete code by itself (`js/login.js`). Another code is offered when the two minutes are over.
+- **Guests lose nothing.** The checkout tells them in one line that signing in saves typing, and the sign-in that starts there leads back, with "go on without signing in" beside it.
+- **Orders**: those made while signed in and those with the buyer's number as recipient, also from before the first sign-in. An unpaid one has a button that leads to its page. `/order/{accessToken}` stays the page of an order, for whoever has the link.
+- **Addresses.** The first sign-in takes over the address of the last paid order with that number. The checkout offers the saved ones as a choice, the one used last first and chosen, so a second order needs a shipping method and the consent only. "Another address" opens the fields, and a tick keeps what is typed. Equal addresses are kept once. An order has its own copy, so a changed or deleted address alters no order.
+- **Header.** "My account" beside the cart, with online ordering only. It is the same for everybody, because the page cache keeps the header.
+- **Code on the page.** With the switch in the shop settings the code stands on the page of the code and no SMS is sent. The switch exists only on a test site: outside Production, with the fake gateway or the sandbox.
+
+All pages work without JavaScript; the scripts (`js/quantity.js`, `js/gallery.js`, `js/checkout.js`, `js/copy.js`, `js/install.js`, `js/login.js`) only add to them. `/cart`, `/checkout`, `/order` and `/account` are sent `Cache-Control: no-store`.
 
 As built (F-PUB-04): the home page, `/shop`, categories, products, `/p/{slug}` and the sitemap come from the page cache ([ARCHITECTURE.md](../02-architecture/ARCHITECTURE.md) §5).
 - A change in the panel shows within about 2 seconds, 5 at most. An order or a payment on the site itself shows at once.
 - Searches and filtered lists are made for each request; there is no end to them. The same goes for a product page with a typed quantity.
 - The header shows the number of lines in the cart. That number is part of the key, so visitors with the same number share a page; a page shows nothing else of its visitor.
-- Cart, checkout, order, payment and every `POST` never touch the cache. The price and the stock that count are read there, from the database. A page that is some seconds old can so never sell at an old price or sell what is gone.
+- Cart, checkout, order, account, payment and every `POST` never touch the cache. The price and the stock that count are read there, from the database. A page that is some seconds old can so never sell at an old price or sell what is gone.
 
 ## 3. Business rules
 
@@ -129,7 +141,7 @@ An adapter implements `IPaymentGateway`: amounts are in Rial, no answer is `null
 
 ## 5. CMS screens
 
-Products (one page with sections: basic, price and sale, colours and stock, images, details, SEO), Categories, Orders (filter by status and date, search by code or mobile, detail with status actions and refund record, printable packing slip), Shipping methods, Pages, Shop settings (hero, gateway credentials, online ordering switch, trust badge). Orders waiting for a refund are listed first with a badge.
+Products (one page with sections: basic, price and sale, colours and stock, images, details, SEO), Categories, Orders (filter by status and date, search by code or mobile, detail with status actions and refund record, printable packing slip), Shipping methods, Pages, Shop settings (hero, gateway credentials, online ordering switch, code of the buyer sign-in on the page, trust badge). Orders waiting for a refund are listed first with a badge.
 
 Orders (F-SHP-09): the list starts with orders that wait for a refund, and filters by status and by today, 7 or 30 days. The search takes a part of the code or a whole mobile number. An order moves one step at a time; two people cannot both move it. Cancelling is possible until it is shipped, returns the stock, and marks a paid payment `RequiresRefund`; a payment that arrives for a cancelled order is marked the same way. The owner makes the refund outside ORAK and then records its reference, which ends the "refund due" state for the staff and on the page of the buyer. `/shop/orders/{id}/slip` is the packing slip: addresses and goods without prices.
 
@@ -153,9 +165,9 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 
 ## 9. Out of scope in this release
 
-Buyer accounts, discount codes, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, official tax invoices, several gateways per tenant.
+Ordering the same again from an old order (F-SHP-21), discount codes, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, official tax invoices, several gateways per tenant.
 
-## 10. SMS texts (F-SHP-10)
+## 10. SMS texts (F-SHP-10, F-SHP-19)
 
 Registered as templates in the Kavenegar panel under these names; the text there must be the same as here. The first goes to the owner and holds no buyer data, the others go to the buyer.
 
@@ -164,7 +176,8 @@ Registered as templates in the Kavenegar panel under these names; the text there
 | `orak-order-new` | order `Paid`, to the owner | `سفارش جدید در %token10` ⏎ `کد سفارش: %token` ⏎ `مبلغ: %token2 تومان` |
 | `orak-order-paid` | order `Paid`, to the buyer | `%token10` ⏎ `سفارش شما ثبت و پرداخت شد.` ⏎ `کد سفارش: %token` ⏎ `پیگیری: %token2` |
 | `orak-order-shipped` | order `Shipped`, to the buyer | `%token10` ⏎ `سفارش %token ارسال شد.` ⏎ `کد رهگیری: %token2` |
+| `orak-login-code` | a buyer signs in | `%token10` ⏎ `کد ورود شما: %token` ⏎ `این کد را به کسی ندهید.` |
 
-`%token` is the order code. `%token2` is the amount, the link of the order page or the tracking code, always without spaces. `%token10` is the business name, which may contain spaces. The rules for tokens and links could not be read from the provider's documentation on 2026-12-22 (not reachable from the build environment): check them when the panel approves the templates.
+`%token` is the order code or the code of the sign-in. `%token2` is the amount, the link of the order page or the tracking code, always without spaces. `%token10` is the business name, which may contain spaces. The rules for tokens and links could not be read from the provider's documentation on 2026-12-22 (not reachable from the build environment): check them when the panel approves the templates.
 
-The messages go through the outbox: one that fails is tried again for about a day (8 attempts), then it is marked `Failed` and an error is logged. The order does not wait for it. An order that is shipped without a tracking code sends none, because the template needs one. Without a notification mobile in the site settings the owner gets none. The link needs an active primary domain.
+The code of the sign-in is sent at once by the public app and tried once; a failure is told to the buyer. The other messages go through the outbox: one that fails is tried again for about a day (8 attempts), then it is marked `Failed` and an error is logged. The order does not wait for it. An order that is shipped without a tracking code sends none, because the template needs one. Without a notification mobile in the site settings the owner gets none. The link needs an active primary domain.

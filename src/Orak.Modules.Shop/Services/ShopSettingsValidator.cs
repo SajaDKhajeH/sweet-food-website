@@ -32,7 +32,7 @@ internal static partial class ShopSettingsValidator
         }
 
         var values = new ShopSettingsValues(
-            heroTitle, heroText, input.HeroMediaId, badgeId, badgeCode, input.IsOnlineOrderingEnabled, merchantCode);
+            heroTitle, heroText, input.HeroMediaId, badgeId, badgeCode, input.IsOnlineOrderingEnabled, input.ShowsLoginCode, merchantCode);
         return fields.Error is { } error ? Result.Failure<ShopSettingsValues>(error) : Result.Success(values);
     }
 

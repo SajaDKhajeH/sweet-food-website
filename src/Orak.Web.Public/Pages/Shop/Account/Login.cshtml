@@ -1,0 +1,36 @@
+@page "/account/login"
+@model LoginModel
+@{
+  new SeoModel(L["Public.Login.Title"], NoIndex: true).AddTo(ViewData);
+  var describedBy = Model.Problem is null ? "login-help" : "login-help login-error";
+}
+
+<div class="login">
+  <h1>@L["Public.Login.Title"]</h1>
+  @if (Model.IsOver)
+  {
+    <p class="notice notice--plain" role="status">@L["Public.Login.Over"]</p>
+  }
+  <p id="login-help">@(Model.IsCodeShown ? L["Public.Login.HelpShown"] : L["Public.Login.Help"])</p>
+  <form method="post" action="@AccountAddress.LoginFor(Model.ToCheckout)" asp-antiforgery="false" novalidate>
+    <div class="field">
+      <label for="login-mobile">@L["Public.Checkout.Mobile"]</label>
+      <input id="login-mobile" name="@nameof(Model.Mobile)" value="@Model.Mobile" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="@BuyerLoginService.MobileInputMaxLength" placeholder="@L["Public.Login.MobileExample"]" required autofocus aria-invalid="@(Model.Problem is null ? null : "true")" aria-describedby="@describedBy">
+      @if (Model.Problem is not null)
+      {
+        <p class="field__error" id="login-error" role="alert">@L[Model.Problem.MessageKey]</p>
+      }
+    </div>
+    <button class="button button--main">@L["Public.Login.Send"]</button>
+  </form>
+  <p class="login__more">
+    @if (Model.ToCheckout)
+    {
+      <a href="@ShopAddress.Checkout">@L["Public.Login.AsGuest"]</a>
+    }
+    else
+    {
+      @L["Public.Login.NewBuyer"]
+    }
+  </p>
+</div>

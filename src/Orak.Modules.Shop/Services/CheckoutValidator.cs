@@ -6,49 +6,58 @@ namespace Orak.Modules.Shop.Services;
 
 internal static class CheckoutValidator
 {
+    /// <param name="input">The form.</param>
+    /// <param name="recipient">Where to send it: the form itself or a saved address.</param>
     /// <returns>Every problem, by the property that caused it; the recipient is complete only without any.</returns>
-    public static (OrderRecipient Recipient, Dictionary<string, Error> Errors) Validate(CheckoutInput input)
+    public static (OrderRecipient Recipient, Dictionary<string, Error> Errors) Validate(CheckoutInput input, RecipientInput recipient)
     {
-        var errors = new Dictionary<string, Error>();
-
-        string Text(string? value, int maxLength, string field, bool isRequired = true)
-        {
-            var text = PersianText.Normalize(value);
-            if (text.Length > maxLength)
-            {
-                errors[field] = ShopErrors.TextTooLong;
-            }
-            else if (isRequired && !CatalogFields.IsVisible(text))
-            {
-                errors[field] = ShopErrors.CheckoutFieldRequired;
-            }
-
-            return text;
-        }
-
-        var name = Text(input.FullName, CheckoutInput.NameMaxLength, nameof(input.FullName));
-        if (!MobileNumber.TryNormalize(input.Mobile, out var mobile))
-        {
-            errors[nameof(input.Mobile)] = ShopErrors.CheckoutMobileInvalid;
-        }
-
-        var province = Text(input.Province, CheckoutInput.NameMaxLength, nameof(input.Province));
-        var city = Text(input.City, CheckoutInput.NameMaxLength, nameof(input.City));
-        var address = Text(input.Address, CheckoutInput.TextMaxLength, nameof(input.Address));
-
-        // Often written in two groups of five.
-        var postalCode = string.Concat(PersianText.Normalize(input.PostalCode).Where(c => c is not (' ' or '-')));
-        if (postalCode.Length != CheckoutInput.PostalCodeLength || !postalCode.All(char.IsAsciiDigit))
-        {
-            errors[nameof(input.PostalCode)] = ShopErrors.CheckoutPostalCodeInvalid;
-        }
-
-        var note = Text(input.Note, CheckoutInput.TextMaxLength, nameof(input.Note), isRequired: false);
+        var (values, errors) = Validate(recipient);
+        var note = Text(input.Note, RecipientInput.TextMaxLength, nameof(input.Note), errors, isRequired: false);
         if (!input.AcceptsTerms)
         {
             errors[nameof(input.AcceptsTerms)] = ShopErrors.CheckoutTermsRequired;
         }
 
-        return (new OrderRecipient(name, mobile, province, city, address, postalCode, note.Length == 0 ? null : note), errors);
+        return (values with { Note = note.Length == 0 ? null : note }, errors);
+    }
+
+    /// <returns>As the other one; without a note.</returns>
+    public static (OrderRecipient Recipient, Dictionary<string, Error> Errors) Validate(RecipientInput input)
+    {
+        var errors = new Dictionary<string, Error>();
+        var name = Text(input.FullName, RecipientInput.NameMaxLength, nameof(input.FullName), errors);
+        if (!MobileNumber.TryNormalize(input.Mobile, out var mobile))
+        {
+            errors[nameof(input.Mobile)] = ShopErrors.CheckoutMobileInvalid;
+        }
+
+        var province = Text(input.Province, RecipientInput.NameMaxLength, nameof(input.Province), errors);
+        var city = Text(input.City, RecipientInput.NameMaxLength, nameof(input.City), errors);
+        var address = Text(input.Address, RecipientInput.TextMaxLength, nameof(input.Address), errors);
+
+        // Often written in two groups of five.
+        var postalCode = string.Concat(PersianText.Normalize(input.PostalCode).Where(c => c is not (' ' or '-')));
+        if (postalCode.Length != RecipientInput.PostalCodeLength || !postalCode.All(char.IsAsciiDigit))
+        {
+            errors[nameof(input.PostalCode)] = ShopErrors.CheckoutPostalCodeInvalid;
+        }
+
+        return (new OrderRecipient(name, mobile, province, city, address, postalCode, Note: null), errors);
+    }
+
+    private static string Text(
+        string? value, int maxLength, string field, Dictionary<string, Error> errors, bool isRequired = true)
+    {
+        var text = PersianText.Normalize(value);
+        if (text.Length > maxLength)
+        {
+            errors[field] = ShopErrors.TextTooLong;
+        }
+        else if (isRequired && !CatalogFields.IsVisible(text))
+        {
+            errors[field] = ShopErrors.CheckoutFieldRequired;
+        }
+
+        return text;
     }
 }

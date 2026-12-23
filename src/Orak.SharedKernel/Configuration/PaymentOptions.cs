@@ -19,4 +19,7 @@ public sealed class PaymentOptions
 
     /// <summary>The test side of the real gateway, where no money moves; never in Production.</summary>
     public bool Sandbox { get; set; }
+
+    /// <summary>No real money is paid here. Without a provider nothing is known, so that does not count.</summary>
+    public bool IsTest => Provider == FakeProvider || (Provider == ZarinpalProvider && Sandbox);
 }

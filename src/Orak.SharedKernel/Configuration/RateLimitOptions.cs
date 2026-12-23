@@ -25,6 +25,22 @@ public sealed class RateLimitOptions
     [Range(1, int.MaxValue)]
     public int OtpPerHourPerIp { get; set; } = 10;
 
+    /// <summary>Codes for the sign-in of a buyer; the limit of a quarter of an hour is that of every code.</summary>
+    [Range(1, int.MaxValue)]
+    public int BuyerCodesPerDayPerMobile { get; set; } = 10;
+
+    /// <summary>Many buyers share the address of their mobile carrier.</summary>
+    [Range(1, int.MaxValue)]
+    public int BuyerCodesPerHourPerIp { get; set; } = 60;
+
+    /// <summary>Each code costs the shop a message.</summary>
+    [Range(1, int.MaxValue)]
+    public int BuyerCodesPerHourPerTenant { get; set; } = 300;
+
+    /// <summary>Forms of the sign-in and the account of a buyer.</summary>
+    [Range(1, int.MaxValue)]
+    public int AccountPerMinutePerIp { get; set; } = 20;
+
     [Range(1, int.MaxValue)]
     public int MediaPerMinutePerIp { get; set; } = 600;
 

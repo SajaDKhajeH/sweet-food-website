@@ -12,9 +12,14 @@ using Orak.SharedKernel.Time;
 
 namespace Orak.Modules.Shop.Services;
 
-/// <summary>Turns a cart into an order and reserves its stock (SHOP.md §4). For guests: nobody is signed in.</summary>
+/// <summary>Turns a cart into an order and reserves its stock (SHOP.md §4), for guests and for buyers who are signed in.</summary>
 public sealed class CheckoutService(
-    OrakDbContext db, ShopCartReader carts, IClientIpHashProvider clientIp, ICacheInvalidationPublisher cache, TimeProvider clock)
+    OrakDbContext db,
+    ShopCartReader carts,
+    BuyerAddressService addresses,
+    IClientIpHashProvider clientIp,
+    ICacheInvalidationPublisher cache,
+    TimeProvider clock)
 {
     public const int AccessTokenLength = 32;
 
@@ -46,9 +51,15 @@ public sealed class CheckoutService(
     /// <param name="cart">What to buy.</param>
     /// <param name="seenFingerprint">Of the <see cref="CheckoutQuote"/> the buyer saw.</param>
     /// <param name="input">The form.</param>
+    /// <param name="buyer">Who is signed in; null for a guest.</param>
     /// <param name="ct">Cancels the operation.</param>
     public async Task<CheckoutOutcome> PlaceAsync(
-        Guid checkoutId, ShopCart cart, string? seenFingerprint, CheckoutInput input, CancellationToken ct)
+        Guid checkoutId,
+        ShopCart cart,
+        string? seenFingerprint,
+        CheckoutInput input,
+        SignedInBuyer? buyer,
+        CancellationToken ct)
     {
         if (await FindPlacedAsync(checkoutId, ct) is { } placed)
         {
@@ -61,7 +72,14 @@ public sealed class CheckoutService(
             return await FindPlacedAsync(checkoutId, ct) ?? new CheckoutOutcome(IsCartChanged: true);
         }
 
-        var (recipient, errors) = CheckoutValidator.Validate(input);
+        var saved = input.AddressId is { } id && buyer is not null ? await addresses.FindAsync(buyer, id, ct) : null;
+        var (recipient, errors) = CheckoutValidator.Validate(input, saved?.ToInput() ?? input);
+        if (input.AddressId is not null && saved is null)
+        {
+            // Deleted meanwhile, or the session is over: the buyer chooses or types another one.
+            errors[nameof(input.AddressId)] = ShopErrors.AddressNotFound;
+        }
+
         var shipping = quote.ShippingMethods.FirstOrDefault(m => m.Id == input.ShippingMethodId);
         if (shipping is null)
         {
@@ -76,7 +94,7 @@ public sealed class CheckoutService(
 
         for (var attempt = 1; ; attempt++)
         {
-            var order = Create(checkoutId, quote, recipient, shipping);
+            var order = Create(checkoutId, quote, recipient, shipping, buyer);
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             try
             {
@@ -87,6 +105,15 @@ public sealed class CheckoutService(
                 }
 
                 db.Add(order);
+                if (saved is not null)
+                {
+                    await addresses.UseAsync(buyer!, saved.Id, ct);
+                }
+                else if (buyer is not null && input.SaveAddress)
+                {
+                    await addresses.RememberAsync(buyer, recipient, ct);
+                }
+
                 await db.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return new CheckoutOutcome(order.AccessToken);
@@ -110,7 +137,8 @@ public sealed class CheckoutService(
         }
     }
 
-    private Order Create(Guid checkoutId, CheckoutQuote quote, OrderRecipient recipient, CheckoutShipping shipping)
+    private Order Create(
+        Guid checkoutId, CheckoutQuote quote, OrderRecipient recipient, CheckoutShipping shipping, SignedInBuyer? buyer)
     {
         const int rial = ShopProductValidator.RialPerToman;
         var now = clock.GetUtcNow();
@@ -132,7 +160,8 @@ public sealed class CheckoutService(
                 l.Quantity,
                 l.TotalToman * rial)),
             now + ReservationTime,
-            clientIp.GetIpHash());
+            clientIp.GetIpHash(),
+            buyer?.Id);
     }
 
     private async Task<CheckoutOutcome?> FindPlacedAsync(Guid checkoutId, CancellationToken ct) =>

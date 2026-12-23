@@ -776,4 +776,64 @@
   <data name="Public.Color.Green" xml:space="preserve"><value>سبز</value></data>
   <data name="Public.Color.Blue" xml:space="preserve"><value>آبی</value></data>
   <data name="Public.Color.Purple" xml:space="preserve"><value>بنفش</value></data>
+  <data name="Shop.Login.TooOften" xml:space="preserve"><value>برای این شماره چند بار پشت سر هم کد خواسته شده است. چند دقیقه دیگر دوباره تلاش کنید.</value></data>
+  <data name="Shop.Login.NotSent" xml:space="preserve"><value>الان نتوانستیم کد را بفرستیم. چند دقیقه دیگر دوباره تلاش کنید.</value></data>
+  <data name="Shop.Login.CodeInvalid" xml:space="preserve"><value>این کد درست نیست یا مهلت آن تمام شده است. دوباره وارد کنید یا کد تازه بگیرید.</value></data>
+  <data name="Shop.Login.Over" xml:space="preserve"><value>زمان ورود تمام شده است. دوباره شماره موبایل را وارد کنید.</value></data>
+  <data name="Shop.Address.NotFound" xml:space="preserve"><value>نشانی انتخاب‌شده دیگر در دسترس نیست. نشانی را انتخاب کنید یا بنویسید.</value></data>
+  <data name="Shop.Address.TooMany" xml:space="preserve"><value>بیشتر از ۱۰ نشانی ذخیره نمی‌شود. اول یکی از نشانی‌های قبلی را حذف کنید.</value></data>
+  <data name="Shop.Settings.LoginCodeStaysHidden" xml:space="preserve"><value>روی این سرور کد ورود روی سایت نشان داده نمی‌شود، چون پرداخت آن واقعی است.</value></data>
+  <data name="Cms.ShopSettings.Login" xml:space="preserve"><value>ورود مشتری</value></data>
+  <data name="Cms.ShopSettings.LoginHelp" xml:space="preserve"><value>مشتری با شماره موبایل و یک کد وارد می‌شود. برای نمایش سایت به دیگران می‌توانید بخواهید کد به‌جای پیامک، روی خود صفحه نشان داده شود. این تنظیم فقط روی سایت آزمایشی کار می‌کند.</value></data>
+  <data name="Cms.ShopSettings.LoginSwitch" xml:space="preserve"><value>کد ورود روی صفحه نشان داده شود و پیامک نرود</value></data>
+  <data name="Cms.ShopSettings.LoginWarning" xml:space="preserve"><value>تا وقتی این روشن است، هر کسی می‌تواند با هر شماره‌ای وارد شود و سفارش‌ها و نشانی‌های آن شماره را ببیند. با مشتری واقعی آن را روشن نگذارید.</value></data>
+  <data name="Public.Login.Title" xml:space="preserve"><value>ورود یا ثبت‌نام</value></data>
+  <data name="Public.Login.Help" xml:space="preserve"><value>شماره موبایل خود را وارد کنید تا یک کد برای شما پیامک شود. رمز عبور لازم نیست.</value></data>
+  <data name="Public.Login.HelpShown" xml:space="preserve"><value>شماره موبایل خود را وارد کنید. این سایت آزمایشی است و کد ورود به‌جای پیامک، در صفحه بعد نشان داده می‌شود.</value></data>
+  <data name="Public.Login.MobileExample" xml:space="preserve"><value>۰۹۱۲۳۴۵۶۷۸۹</value></data>
+  <data name="Public.Login.Send" xml:space="preserve"><value>دریافت کد ورود</value></data>
+  <data name="Public.Login.NewBuyer" xml:space="preserve"><value>اگر بار اول است که وارد می‌شوید، حساب شما همین‌جا ساخته می‌شود. اگر قبلاً بدون ورود خرید کرده‌اید، با همان شماره وارد شوید تا سفارش‌هایتان را ببینید.</value></data>
+  <data name="Public.Login.AsGuest" xml:space="preserve"><value>ادامه خرید بدون ورود</value></data>
+  <data name="Public.Login.Over" xml:space="preserve"><value>زمان ورود تمام شده بود. دوباره شماره موبایل را وارد کنید.</value></data>
+  <data name="Public.LoginCode.Title" xml:space="preserve"><value>کد ورود</value></data>
+  <data name="Public.LoginCode.Sent" xml:space="preserve"><value>کد ۶ رقمی را فرستادیم به شماره</value></data>
+  <data name="Public.LoginCode.SentAgain" xml:space="preserve"><value>کد تازه را فرستادیم به شماره</value></data>
+  <data name="Public.LoginCode.Shown" xml:space="preserve"><value>این سایت آزمایشی است و پیامک نمی‌فرستد. کد ورود شما:</value></data>
+  <data name="Public.LoginCode.Code" xml:space="preserve"><value>کد ۶ رقمی</value></data>
+  <data name="Public.LoginCode.Submit" xml:space="preserve"><value>ورود</value></data>
+  <data name="Public.LoginCode.Resend" xml:space="preserve"><value>ارسال دوباره کد</value></data>
+  <data name="Public.LoginCode.TimeLeft" xml:space="preserve"><value>زمان تا ارسال دوباره کد:</value></data>
+  <data name="Public.LoginCode.OtherNumber" xml:space="preserve"><value>تغییر شماره موبایل</value></data>
+  <data name="Public.Account.Title" xml:space="preserve"><value>حساب من</value></data>
+  <data name="Public.Account.Orders" xml:space="preserve"><value>سفارش‌های من</value></data>
+  <data name="Public.Account.Addresses" xml:space="preserve"><value>نشانی‌های من</value></data>
+  <data name="Public.Account.Logout" xml:space="preserve"><value>خروج</value></data>
+  <data name="Public.Account.Back" xml:space="preserve"><value>برگشت</value></data>
+  <data name="Public.Account.NoOrders" xml:space="preserve"><value>هنوز سفارشی با این شماره ثبت نشده است</value></data>
+  <data name="Public.Account.NoOrdersHelp" xml:space="preserve"><value>اگر با شماره دیگری خرید کرده‌اید، خارج شوید و با همان شماره وارد شوید.</value></data>
+  <data name="Public.Account.ToShop" xml:space="preserve"><value>دیدن محصولات</value></data>
+  <data name="Public.Account.Comma" xml:space="preserve"><value>، </value></data>
+  <data name="Public.Account.MoreLines" xml:space="preserve"><value>و {0} مورد دیگر</value></data>
+  <data name="Public.Account.Pay" xml:space="preserve"><value>دیدن سفارش و پرداخت</value></data>
+  <data name="Public.Account.Newer" xml:space="preserve"><value>سفارش‌های تازه‌تر</value></data>
+  <data name="Public.Account.Older" xml:space="preserve"><value>سفارش‌های قدیمی‌تر</value></data>
+  <data name="Public.Account.NoAddresses" xml:space="preserve"><value>هنوز نشانی ذخیره‌شده‌ای ندارید. نشانی را یک بار ذخیره کنید تا در خریدهای بعدی لازم نباشد دوباره بنویسید.</value></data>
+  <data name="Public.Account.AddressesHelp" xml:space="preserve"><value>هنگام ثبت سفارش، یکی از این نشانی‌ها را انتخاب می‌کنید.</value></data>
+  <data name="Public.Account.AddAddress" xml:space="preserve"><value>افزودن نشانی</value></data>
+  <data name="Public.Account.NewAddress" xml:space="preserve"><value>نشانی تازه</value></data>
+  <data name="Public.Account.EditAddress" xml:space="preserve"><value>ویرایش نشانی</value></data>
+  <data name="Public.Account.SaveAddress" xml:space="preserve"><value>ذخیره نشانی</value></data>
+  <data name="Public.Account.Cancel" xml:space="preserve"><value>انصراف</value></data>
+  <data name="Public.Account.Edit" xml:space="preserve"><value>ویرایش</value></data>
+  <data name="Public.Account.EditNamed" xml:space="preserve"><value>ویرایش نشانی {0}</value></data>
+  <data name="Public.Account.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Public.Account.DeleteNamed" xml:space="preserve"><value>حذف نشانی {0}</value></data>
+  <data name="Public.Account.DeleteQuestion" xml:space="preserve"><value>این نشانی حذف شود؟</value></data>
+  <data name="Public.Account.DeleteConfirm" xml:space="preserve"><value>بله، حذف شود</value></data>
+  <data name="Public.Checkout.LoginHint" xml:space="preserve"><value>قبلاً خرید کرده‌اید؟ وارد شوید تا نشانی شما خودکار پر شود.</value></data>
+  <data name="Public.Checkout.Login" xml:space="preserve"><value>ورود</value></data>
+  <data name="Public.Checkout.SavedAddresses" xml:space="preserve"><value>نشانی‌های ذخیره‌شده</value></data>
+  <data name="Public.Checkout.OtherAddress" xml:space="preserve"><value>نشانی دیگر</value></data>
+  <data name="Public.Checkout.SaveAddress" xml:space="preserve"><value>این نشانی برای خریدهای بعدی ذخیره شود</value></data>
+  <data name="Public.Order.InAccount" xml:space="preserve"><value>این سفارش را هر وقت خواستید در حساب خود هم می‌بینید؛ با شماره موبایل همین سفارش وارد شوید:</value></data>
 </root>

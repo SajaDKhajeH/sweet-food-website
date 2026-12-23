@@ -26,8 +26,7 @@ public sealed class PasswordResetService(
     TimeProvider timeProvider,
     ILogger<PasswordResetService> logger)
 {
-    /// <summary>Room for spaces around and between the digits.</summary>
-    public const int CodeInputMaxLength = 16;
+    public const int CodeInputMaxLength = OneTimeCode.InputMaxLength;
 
     /// <summary>The error code of a reset that has to be started again.</summary>
     public static string OverCode => IdentityErrors.ResetOver.Code;
@@ -84,10 +83,7 @@ public sealed class PasswordResetService(
             return Result.Failure(IdentityErrors.ResetOver);
         }
 
-        var digits = code is null || code.Length > CodeInputMaxLength
-            ? string.Empty
-            : string.Concat(PersianText.ToAsciiDigits(code).Where(c => !char.IsWhiteSpace(c)));
-        if (flow.TryPass(digits, timeProvider.GetUtcNow()))
+        if (flow.TryPass(code, timeProvider.GetUtcNow()))
         {
             return Result.Success();
         }

@@ -22,6 +22,7 @@ public sealed class ShopSettingsService(
     IMediaUsageWriter mediaUsage,
     IDataProtectionProvider protection,
     IPaymentGateway gateway,
+    LoginCodeDelivery loginCodes,
     ICacheInvalidationPublisher cache)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
@@ -55,6 +56,11 @@ public sealed class ShopSettingsService(
         if (values.HeroMediaId is { } hero && (await media.FindAsync([hero], ct)).Count == 0)
         {
             return Result.Failure<ShopSettingsInput>(ShopErrors.ImageNotFound.For(nameof(input.HeroMediaId)));
+        }
+
+        if (values.ShowsLoginCode && !loginCodes.CanBeShown)
+        {
+            return Result.Failure<ShopSettingsInput>(ShopErrors.LoginCodeStaysHidden.For(nameof(input.ShowsLoginCode)));
         }
 
         // The context may be as old as the circuit.
@@ -133,7 +139,7 @@ public sealed class ShopSettingsService(
         return Result.Success(ToInput(settings));
     }
 
-    private static ShopSettingsInput ToInput(ShopSettings? settings) => new()
+    private ShopSettingsInput ToInput(ShopSettings? settings) => new()
     {
         HeroTitle = settings?.HeroTitle,
         HeroText = settings?.HeroText,
@@ -142,6 +148,8 @@ public sealed class ShopSettingsService(
         ENamadId = settings?.ENamadId,
         ENamadCode = settings?.ENamadCode,
         IsOnlineOrderingEnabled = settings?.IsOnlineOrderingEnabled ?? false,
+        ShowsLoginCode = loginCodes.CanBeShown && settings?.ShowsLoginCode == true,
+        CanShowLoginCode = loginCodes.CanBeShown,
         Version = settings?.RowVersion,
     };
 }

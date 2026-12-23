@@ -3,7 +3,7 @@ using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Shop.Domain;
 
-/// <summary>What a guest bought, with the names and prices of that moment.</summary>
+/// <summary>What somebody bought, with the names and prices of that moment.</summary>
 internal sealed class Order : Entity, ITenantOwned
 {
     public Guid TenantId { get; private set; }
@@ -13,6 +13,9 @@ internal sealed class Order : Entity, ITenantOwned
 
     /// <summary>The secret in the buyer's link. In lower case, like every address of the site.</summary>
     public string AccessToken { get; private set; } = string.Empty;
+
+    /// <summary>Who was signed in; null for a guest. Whoever proves to hold <see cref="Mobile"/> sees it either way.</summary>
+    public Guid? BuyerId { get; private set; }
 
     /// <summary>The form it came from: sending that twice makes one order.</summary>
     public Guid CheckoutId { get; private set; }
@@ -77,7 +80,8 @@ internal sealed class Order : Entity, ITenantOwned
         ShippingMethodValues shipping,
         IEnumerable<OrderLine> lines,
         DateTimeOffset reservedUntil,
-        string? ipHash)
+        string? ipHash,
+        Guid? buyerId)
     {
         var order = new Order
         {
@@ -97,6 +101,7 @@ internal sealed class Order : Entity, ITenantOwned
             IsShippingPaidToCarrier = shipping.IsPaidToCarrier,
             ReservedUntil = reservedUntil,
             IpHash = ipHash,
+            BuyerId = buyerId,
         };
         foreach (var line in lines)
         {

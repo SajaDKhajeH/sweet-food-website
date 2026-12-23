@@ -40,6 +40,24 @@ else if (_input is not null)
         }
       </MudPaper>
 
+      @if (_input.CanShowLoginCode)
+      {
+        <MudPaper Class="pa-4">
+          <MudText Typo="Typo.h6">@L["Cms.ShopSettings.Login"]</MudText>
+          <MudText Typo="Typo.body2">@L["Cms.ShopSettings.LoginHelp"]</MudText>
+          <MudSwitch @bind-Value="_input.ShowsLoginCode" Label="@L["Cms.ShopSettings.LoginSwitch"]" Color="Color.Primary"
+                     data-field="@nameof(_input.ShowsLoginCode)" />
+          @if (IsWrong(nameof(_input.ShowsLoginCode)))
+          {
+            <MudAlert Severity="Severity.Error">@_fieldError</MudAlert>
+          }
+          @if (_input.ShowsLoginCode)
+          {
+            <MudAlert Severity="Severity.Warning">@L["Cms.ShopSettings.LoginWarning"]</MudAlert>
+          }
+        </MudPaper>
+      }
+
       <MudPaper Class="pa-4">
         <MudText Typo="Typo.h6">@L["Cms.ShopSettings.Gateway"]</MudText>
         <MudText Typo="Typo.body2">@(_input.HasMerchantCode ? L["Cms.ShopSettings.GatewayStored"] : L["Cms.ShopSettings.GatewayMissing"])</MudText>

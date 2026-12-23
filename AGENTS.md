@@ -23,7 +23,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Tables, indexes, migrations | [DATABASE.md](docs/02-architecture/DATABASE.md) |
 | Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
 | Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
-| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0018) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0019) |
 | Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
 | CMS screens & flows | [CMS-UX.md](docs/03-design/CMS-UX.md) |
 | Blocks, publishing, preview | [BLOCK-SYSTEM.md](docs/03-design/BLOCK-SYSTEM.md) |
@@ -53,7 +53,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 6. **Persian/RTL first**: strings in `.resx`, logical CSS properties, Jalali dates, digit normalization (ADR-0007).
 7. **Keep it simple**: plain services + EF Core directly; no MediatR/AutoMapper/generic repositories/FluentValidation/Hangfire without a new ADR (ADR-0012). No speculative abstractions.
 8. **Module boundaries** per ARCHITECTURE §3.1 — enforced by architecture tests.
-9. **CMS and public sites are separate apps/hosts** (ADR-0004); the public app never handles auth cookies.
+9. **CMS and public sites are separate apps/hosts** (ADR-0004); the public app never handles CMS or Identity cookies. Its only sign-in is the one of a shop's buyers (ADR-0019).
 10. **Security by default**: validate/normalize input, sanitize rich text, encode output, authorize in services, rate-limit public endpoints, never log PII/secrets.
 11. **Secrets are never committed.**
 12. **Architectural changes need an ADR** (new file `ADR-00NN-*.md`; never edit accepted ADRs — supersede). Update the owning doc in the same PR.

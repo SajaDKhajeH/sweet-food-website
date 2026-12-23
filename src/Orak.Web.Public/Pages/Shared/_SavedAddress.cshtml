@@ -1,0 +1,6 @@
+@model SavedAddress
+<span class="saved-address">
+  <strong>@FaDigits.ToPersian(Model.FullName)</strong> <bdi dir="ltr">@FaDigits.ToPersian(Model.Mobile)</bdi>
+  <span>@L["Public.Order.Address", FaDigits.ToPersian(Model.Province), FaDigits.ToPersian(Model.City), FaDigits.ToPersian(Model.Address)]</span>
+  <span>@L["Public.Checkout.PostalCode"]: @FaDigits.ToPersian(Model.PostalCode)</span>
+</span>

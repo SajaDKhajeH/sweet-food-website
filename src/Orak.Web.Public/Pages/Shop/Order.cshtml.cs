@@ -6,12 +6,13 @@ using Orak.Modules.Shop.Services;
 
 namespace Orak.Web.Public.Pages.Shop;
 
-/// <summary>For whoever has the link: buyers have no account.</summary>
+/// <summary>For whoever has the link, signed in or not (SHOP.md §5).</summary>
 [IgnoreAntiforgeryToken]
 [SameOrigin]
 [EnableRateLimiting(PublicRateLimit.Checkout)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class OrderModel(OrderReader orders, PaymentService payments, OrderMessages messages) : PageModel
+public sealed class OrderModel(
+    OrderReader orders, PaymentService payments, OrderMessages messages, CurrentBuyer currentBuyer, LoginCodeDelivery loginCodes) : PageModel
 {
     public OrderDetails Order { get; private set; } = null!;
 
@@ -22,6 +23,11 @@ public sealed class OrderModel(OrderReader orders, PaymentService payments, Orde
 
     /// <summary>The address of this page comes by SMS as well.</summary>
     public bool HasMessage => messages.ReachesBuyer;
+
+    /// <summary>The buyer can find this order by signing in with its number.</summary>
+    public bool IsInAccount { get; private set; }
+
+    public bool IsSignedIn { get; private set; }
 
     public async Task<IActionResult> OnPostPayAsync(string accessToken, CancellationToken ct) =>
         Redirect(await payments.StartAsync(accessToken, Request.PaymentReturn(), ct) is { } paymentPage
@@ -39,6 +45,8 @@ public sealed class OrderModel(OrderReader orders, PaymentService payments, Orde
         // the forms of the page with "Origin: null".
         Response.Headers["Referrer-Policy"] = "strict-origin";
         Order = order;
+        IsInAccount = await loginCodes.WorksAsync(ct);
+        IsSignedIn = await currentBuyer.GetAsync(ct) is not null;
         AccessToken = accessToken;
         Notice = order.Status == OrderStatus.PendingPayment ? payment : PaymentNotice.None;
         return Page();

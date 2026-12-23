@@ -1,0 +1,28 @@
+@page "/account/addresses/new"
+@model AddressModel
+@{
+  var title = Model.Id is null ? L["Public.Account.NewAddress"].Value : L["Public.Account.EditAddress"].Value;
+  new SeoModel(title, NoIndex: true).AddTo(ViewData);
+  var fields = RecipientFields.For(L, Model.Input, Model.Errors);
+  var firstWrong = fields.FirstOrDefault(f => f.Error is not null);
+}
+
+<partial name="_AccountHead" model="new AccountHead(title, Model.Buyer.Mobile, IsOrders: false)" />
+@if (Model.Refusal is not null)
+{
+  <p class="notice" role="alert">@L[Model.Refusal.MessageKey]</p>
+}
+@if (Model.Errors.Count > 0)
+{
+  <p class="notice" role="alert">@L["Public.Checkout.HasErrors"]</p>
+}
+<form class="address-form" method="post" action="@(Model.Id is { } id ? AccountAddress.Edit(id) : AccountAddress.NewAddress)" asp-antiforgery="false" novalidate>
+  @foreach (var field in fields)
+  {
+    <partial name="_CheckoutField" model="field with { HasFocus = field == firstWrong }" />
+  }
+  <div class="address-form__end">
+    <button class="button button--main">@L["Public.Account.SaveAddress"]</button>
+    <a href="@AccountAddress.Addresses">@L["Public.Account.Cancel"]</a>
+  </div>
+</form>
