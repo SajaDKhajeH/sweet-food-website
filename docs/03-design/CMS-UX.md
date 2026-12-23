@@ -1,6 +1,6 @@
 # CMS UX
 
-> **Owner of:** CMS information architecture, key flows, and editor behaviour. Visual rules: [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Block specifics: [BLOCK-SYSTEM.md](BLOCK-SYSTEM.md). Permissions: [SECURITY.md](../02-architecture/SECURITY.md) §3.
+> **Owner of:** CMS information architecture, key flows, and editor behaviour. Visual rules: [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Block specifics: [BLOCK-SYSTEM.md](BLOCK-SYSTEM.md). Permissions: [SECURITY.md](../02-architecture/SECURITY.md) §3. Known design problems: [CMS-UX-REVIEW.md](../07-project-management/CMS-UX-REVIEW.md).
 
 ## 1. Principles
 
