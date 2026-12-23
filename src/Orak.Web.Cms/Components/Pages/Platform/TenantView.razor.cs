@@ -156,6 +156,7 @@ public sealed partial class TenantView
             return;
         }
 
+        using var progress = Progress.Start(covers: true);
         _busy = true;
         try
         {

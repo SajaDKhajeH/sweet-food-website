@@ -3,13 +3,10 @@
 @* The buttons at the end of a form, always in sight. What takes something away is in the menu, away from "save". *@
 <div class="save-bar">
   @ChildContent
-  <MudButton ButtonType="ButtonType.Submit" Variant="@(ChildContent is null ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Disabled="IsBusy">
-    @if (IsSaving)
-    {
-      <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="me-2" aria-label="@L["Cms.Form.Saving"]" />
-    }
+  <ActionButton ButtonType="ButtonType.Submit" Variant="@(ChildContent is null ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Disabled="IsBusy"
+                IsBusy="@(IsSaving && _isPressed)" OnClick="@(() => _isPressed = true)">
     @(SaveText ?? L["Cms.Form.Save"])
-  </MudButton>
+  </ActionButton>
   @if (Back is not null)
   {
     <MudButton Href="@Back" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
@@ -25,6 +22,10 @@
 </div>
 
 @code {
+  // Enter in a field presses the button as well. What else is saved has a button of its own, or comes from the menu.
+  private bool _isPressed;
+  private bool _wasSaving;
+
   /// <summary>Another button, which then is the main one.</summary>
   [Parameter]
   public RenderFragment? ChildContent { get; set; }
@@ -46,4 +47,14 @@
 
   [Parameter]
   public bool IsSaving { get; set; }
+
+  protected override void OnParametersSet()
+  {
+    if (_wasSaving && !IsSaving)
+    {
+      _isPressed = false;
+    }
+
+    _wasSaving = IsSaving;
+  }
 }

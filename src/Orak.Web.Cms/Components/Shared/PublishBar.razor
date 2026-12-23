@@ -30,8 +30,8 @@
   public bool IsSaving { get; set; }
 
   private RenderFragment PublishButton =>
-    @<MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="IsBusy" data-publish
-                OnClick="@(() => OnSaveAs.InvokeAsync(PublishStatus.Published))">@L["Cms.Publish.Publish"]</MudButton>;
+    @<ActionButton Variant="Variant.Filled" Color="Color.Primary" Disabled="IsBusy" data-publish
+                   OnClick="@(() => OnSaveAs.InvokeAsync(PublishStatus.Published))">@L["Cms.Publish.Publish"]</ActionButton>;
 
   private RenderFragment MenuItems =>
     @<text>

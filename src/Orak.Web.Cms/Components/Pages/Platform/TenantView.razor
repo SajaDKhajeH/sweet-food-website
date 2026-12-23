@@ -8,6 +8,7 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject ListAddresses Lists
+@inject PageProgress Progress
 @inject IStringLocalizer<SharedResource> L
 
 @if (_tenant is null)
@@ -19,7 +20,7 @@ else
   <PageHeader Title="@FaDigits.ToPersian(_tenant.Name)" Back="@Lists.Of("/platform")" BackText="@L["Cms.Tenants.Title"]" Narrow="true">
     <Status><StatusChip Text="@TenantStatusNames.For(L, _tenant.Status)" Tone="@TenantStatusNames.ToneOf(_tenant.Status)" /></Status>
     <Actions>
-      <MudButton Variant="Variant.Outlined" Disabled="_busy" OnClick="RenameAsync">@L["Cms.Tenant.Rename"]</MudButton>
+      <ActionButton Variant="Variant.Outlined" Disabled="_busy" OnClick="RenameAsync">@L["Cms.Tenant.Rename"]</ActionButton>
     </Actions>
   </PageHeader>
 
@@ -42,13 +43,13 @@ else
               }
               @if (!domain.IsPrimary)
               {
-                <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Disabled="_busy"
-                           OnClick="@(() => MakePrimaryAsync(domain.Hostname))">@L["Cms.Tenant.MakePrimary"]</MudButton>
+                <ActionButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Disabled="_busy"
+                              OnClick="@(() => MakePrimaryAsync(domain.Hostname))">@L["Cms.Tenant.MakePrimary"]</ActionButton>
               }
             </div>
           }
-          <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" Disabled="_busy"
-                     OnClick="AddDomainAsync">@L["Cms.Tenant.AddDomain"]</MudButton>
+          <ActionButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" Disabled="_busy"
+                        OnClick="AddDomainAsync">@L["Cms.Tenant.AddDomain"]</ActionButton>
         </dd>
         <dt>@L["Cms.Tenants.Vertical"]</dt>
         <dd>@VerticalNames.For(L, _tenant.Vertical)</dd>
@@ -75,7 +76,7 @@ else
           <dt>@L["Cms.Tenant.LastLogin"]</dt>
           <dd>@(owner.LastLoginAt is { } at ? Dates.FormatDateTime(at) : L["Cms.Tenant.NeverSignedIn"])</dd>
         </dl>
-        <MudButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ResetPasswordAsync(owner))">@L["Cms.Users.Reset"]</MudButton>
+        <ActionButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ResetPasswordAsync(owner))">@L["Cms.Users.Reset"]</ActionButton>
       }
     </MudPaper>
 
@@ -89,15 +90,15 @@ else
       <div class="button-row">
         @if (_tenant.Status == TenantStatus.PendingSetup)
         {
-          <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="ActivateAsync">@L["Cms.Tenant.Activate"]</MudButton>
+          <ActionButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="ActivateAsync">@L["Cms.Tenant.Activate"]</ActionButton>
         }
         @if (_tenant.Status is TenantStatus.Suspended or TenantStatus.Archived)
         {
-          <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="ReactivateAsync">@L["Cms.Tenant.Reactivate"]</MudButton>
+          <ActionButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="ReactivateAsync">@L["Cms.Tenant.Reactivate"]</ActionButton>
         }
         else
         {
-          <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="SuspendAsync">@L["Cms.Tenant.Suspend"]</MudButton>
+          <ActionButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="SuspendAsync">@L["Cms.Tenant.Suspend"]</ActionButton>
         }
       </div>
     </MudPaper>
@@ -107,7 +108,7 @@ else
       <section class="danger-zone">
         <h2 class="section-title">@L["Cms.Tenant.Archive"]</h2>
         <p class="help">@L["Cms.Tenant.ArchiveHelp"]</p>
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="ArchiveAsync">@L["Cms.Tenant.Archive"]</MudButton>
+        <ActionButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="ArchiveAsync">@L["Cms.Tenant.Archive"]</ActionButton>
       </section>
     }
   </div>

@@ -39,6 +39,7 @@ builder.Services.AddScoped<CmsRoutes>();
 builder.Services.AddScoped<ListAddresses>();
 builder.Services.AddScoped<SiteAddress>();
 builder.Services.AddScoped<OpenWork>();
+builder.Services.AddScoped<PageProgress>();
 builder.Services.AddMudServices(options =>
 {
     // Above the buttons of a form, where the menu and the title of the page stay readable.

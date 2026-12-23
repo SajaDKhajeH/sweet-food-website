@@ -4,6 +4,7 @@
 @inject IDateFormatter Dates
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@inject PageProgress Progress
 @inject IStringLocalizer<SharedResource> L
 
 <PageHeader Title="@L["Cms.Users.Title"]" Narrow="true">
@@ -39,13 +40,13 @@ else
           <div class="button-row">
             @if (user.IsActive)
             {
-              <MudButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ResetAsync(user))">@L["Cms.Users.Reset"]</MudButton>
+              <ActionButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ResetAsync(user))">@L["Cms.Users.Reset"]</ActionButton>
               <MudSpacer />
-              <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="@(() => DeactivateAsync(user))">@L["Cms.Users.Deactivate"]</MudButton>
+              <ActionButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="@(() => DeactivateAsync(user))">@L["Cms.Users.Deactivate"]</ActionButton>
             }
             else
             {
-              <MudButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ActivateAsync(user))">@L["Cms.Users.Activate"]</MudButton>
+              <ActionButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ActivateAsync(user))">@L["Cms.Users.Activate"]</ActionButton>
             }
           </div>
         }

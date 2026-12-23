@@ -75,7 +75,7 @@ else
           <span role="status">@L["Cms.Selection.Count", FaDigits.ToPersian(_chosen.Count)]</span>
           @if (ToPrepare.Count > 0)
           {
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_isPreparing" OnClick="PrepareAsync">@L["Cms.Orders.PrepareAll", FaDigits.ToPersian(ToPrepare.Count)]</MudButton>
+            <ActionButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_isPreparing" OnClick="PrepareAsync">@L["Cms.Orders.PrepareAll", FaDigits.ToPersian(ToPrepare.Count)]</ActionButton>
           }
           <MudButton Href="@($"/shop/orders/slips?ids={string.Join(',', _chosen)}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print">@L["Cms.Orders.SlipsAll"]</MudButton>
         }

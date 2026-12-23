@@ -93,8 +93,8 @@ public sealed partial class ShopSiteTests
         var html = await Html("/shop/p/velvet");
 
         html.ShouldContain("۱۸۵٬۰۰۰ تومان / متر");
-        // Two of data and two of files; none more came from the name.
-        Regex.Count(html, "</script>").ShouldBe(4);
+        // Two of data and three of files; none more came from the name.
+        Regex.Count(html, "</script>").ShouldBe(5);
         var data = Data(html);
         var product = data[0];
         Text(product, "@type").ShouldBe("Product");

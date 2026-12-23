@@ -42,18 +42,14 @@
     <MudFileUpload T="IReadOnlyList<IBrowserFile>" Accept="image/jpeg,image/png,image/webp" FilesChanged="UploadAsync"
                    MaximumFileCount="int.MaxValue" Disabled="@(IsBusy || IsFull)">
       <CustomContent Context="picker">
-        <MudButton Variant="Variant.Outlined" Disabled="@(IsBusy || IsFull)" OnClick="@picker.OpenFilePickerAsync">
+        <ActionButton Variant="Variant.Outlined" Disabled="@(IsBusy || IsFull)" IsBusy="_uploading" OnClick="@picker.OpenFilePickerAsync">
           @L["Cms.Images.Choose"]
-        </MudButton>
+        </ActionButton>
       </CustomContent>
       @* The list shows what was chosen; the component would add the file names as chips. *@
       <SelectedTemplate Context="chosen"></SelectedTemplate>
     </MudFileUpload>
     <MudButton Variant="Variant.Text" Disabled="@(IsBusy || IsFull)" OnClick="PickAsync">@L["Cms.Image.Library"]</MudButton>
-    @if (_uploading)
-    {
-      <MudProgressCircular Indeterminate="true" Size="Size.Small" />
-    }
   </div>
   <p class="help">@Help</p>
   @foreach (var error in Errors?.Of(Field) is { } complaint ? [complaint, .. _uploadErrors] : _uploadErrors)

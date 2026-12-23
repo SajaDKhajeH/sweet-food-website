@@ -176,6 +176,7 @@ public sealed partial class OrderView
             return;
         }
 
+        using var progress = Progress.Start(covers: true);
         _busy = true;
         try
         {

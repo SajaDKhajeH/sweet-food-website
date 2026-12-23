@@ -916,7 +916,6 @@
   <data name="Cms.Time.Hours" xml:space="preserve"><value>{0} ساعت پیش</value></data>
   <data name="Cms.Time.Yesterday" xml:space="preserve"><value>دیروز</value></data>
   <data name="Cms.Time.Days" xml:space="preserve"><value>{0} روز پیش</value></data>
-  <data name="Cms.Form.Saving" xml:space="preserve"><value>در حال ذخیره</value></data>
   <data name="Cms.Order.Ship" xml:space="preserve"><value>ثبت ارسال</value></data>
   <data name="Cms.Order.Prepare" xml:space="preserve"><value>شروع آماده‌سازی</value></data>
   <data name="Cms.Order.Deliver" xml:space="preserve"><value>تحویل شد</value></data>
@@ -1696,4 +1695,9 @@
   <data name="Cms.Audit.Discount.Saved" xml:space="preserve"><value>تخفیف ذخیره شد</value></data>
   <data name="Cms.Audit.Discount.Ended" xml:space="preserve"><value>تخفیف پایان یافت</value></data>
   <data name="Cms.Audit.Discount.Deleted" xml:space="preserve"><value>تخفیف حذف شد</value></data>
+  <data name="App.Wait.Text" xml:space="preserve"><value>در حال انجام است. لطفاً چند لحظه صبر کنید.</value></data>
+  <data name="Public.Wait.Checkout" xml:space="preserve"><value>در حال ثبت سفارش و رفتن به درگاه پرداخت. لطفاً این صفحه را نبندید.</value></data>
+  <data name="Public.Wait.Pay" xml:space="preserve"><value>در حال رفتن به درگاه پرداخت. لطفاً این صفحه را نبندید.</value></data>
+  <data name="Public.Wait.Gateway" xml:space="preserve"><value>در حال بررسی نتیجه پرداخت. لطفاً این صفحه را نبندید.</value></data>
+  <data name="Cms.Wait.Starting" xml:space="preserve"><value>پنل در حال آماده شدن است.</value></data>
 </root>

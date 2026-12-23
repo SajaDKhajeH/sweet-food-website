@@ -9,6 +9,7 @@
 @inject Orak.SharedKernel.Time.IDateFormatter Dates
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@inject PageProgress Progress
 @inject IStringLocalizer<SharedResource> L
 
 @if (_file is null)
@@ -60,7 +61,7 @@ else
     }
     @if (_file.CanBePaidByHand)
     {
-      <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="_busy" OnClick="RecordPaymentAsync">@L["Cms.Order.RecordPayment"]</MudButton>
+      <ActionButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="_busy" OnClick="RecordPaymentAsync">@L["Cms.Order.RecordPayment"]</ActionButton>
     }
     @if (order.Status is OrderStatus.Shipped or OrderStatus.Delivered && _file.Source != OrderSource.InStore)
     {
@@ -76,22 +77,22 @@ else
         }
         @if (order.Status == OrderStatus.Shipped)
         {
-          <MudButton Variant="Variant.Text" Color="Color.Primary" Disabled="_busy" StartIcon="@Icons.Material.Filled.Edit" OnClick="CorrectCodeAsync">
+          <ActionButton Variant="Variant.Text" Color="Color.Primary" Disabled="_busy" StartIcon="@Icons.Material.Filled.Edit" OnClick="CorrectCodeAsync">
             @(order.TrackingCode is null ? L["Cms.Order.AddCode"] : L["Cms.Order.CorrectCode"])
-          </MudButton>
+          </ActionButton>
         }
       </div>
     }
     @if (_file.NextStatus is { } next)
     {
-      <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="_busy" OnClick="@(() => AdvanceAsync(next))" data-next="@next">
+      <ActionButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="_busy" OnClick="@(() => AdvanceAsync(next))" data-next="@next">
         @(next switch
         {
           OrderStatus.Preparing => L["Cms.Order.Prepare"],
           OrderStatus.Shipped => L["Cms.Order.Ship"],
           _ => L["Cms.Order.Deliver"],
         })
-      </MudButton>
+      </ActionButton>
     }
     @foreach (var payment in _file.Payments.Where(p => p.IsRefundDue))
     {
@@ -99,7 +100,7 @@ else
         <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(payment.RefundToman)]</p>
         <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
           <Authorized>
-            <MudButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundAsync(payment))">@L["Cms.Order.RefundSave"]</MudButton>
+            <ActionButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundAsync(payment))">@L["Cms.Order.RefundSave"]</ActionButton>
           </Authorized>
           <NotAuthorized>
             <p>@L["Cms.Order.RefundOwnerOnly"]</p>
@@ -113,7 +114,7 @@ else
         <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(back.AmountToman)]</p>
         <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
           <Authorized>
-            <MudButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundReturnAsync(back))">@L["Cms.Order.RefundSave"]</MudButton>
+            <ActionButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundReturnAsync(back))">@L["Cms.Order.RefundSave"]</ActionButton>
           </Authorized>
           <NotAuthorized>
             <p>@L["Cms.Order.RefundOwnerOnly"]</p>
@@ -129,8 +130,8 @@ else
         <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
           <Authorized>
             <div class="copyable">
-              <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="@(() => AskGatewayAsync(attempt))">@L["Cms.Order.UnclearAsk"]</MudButton>
-              <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="_busy" OnClick="@(() => ReviewAsync(attempt))">@L["Cms.Order.UnclearReviewed"]</MudButton>
+              <ActionButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="@(() => AskGatewayAsync(attempt))">@L["Cms.Order.UnclearAsk"]</ActionButton>
+              <ActionButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="_busy" OnClick="@(() => ReviewAsync(attempt))">@L["Cms.Order.UnclearReviewed"]</ActionButton>
             </div>
           </Authorized>
           <NotAuthorized>
@@ -187,7 +188,7 @@ else
           <CopyButton Text="@L["Cms.Order.FullAddress", order.FullName, Address, order.PostalCode, _file.Mobile]" ButtonText="@L["Cms.Order.CopyAddress"]" />
           @if (_file.CanChangeRecipient)
           {
-            <MudButton Variant="Variant.Outlined" Disabled="_busy" StartIcon="@Icons.Material.Filled.Edit" OnClick="ChangeRecipientAsync">@L["Cms.Order.ChangeRecipient"]</MudButton>
+            <ActionButton Variant="Variant.Outlined" Disabled="_busy" StartIcon="@Icons.Material.Filled.Edit" OnClick="ChangeRecipientAsync">@L["Cms.Order.ChangeRecipient"]</ActionButton>
           }
         </div>
       }
@@ -288,7 +289,7 @@ else
               @if (message.CanBeRetried)
               {
                 <span>
-                  <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_busy" OnClick="@(() => RetryMessageAsync(message))">@L["Cms.Order.Message.Retry"]</MudButton>
+                  <ActionButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_busy" OnClick="@(() => RetryMessageAsync(message))">@L["Cms.Order.Message.Retry"]</ActionButton>
                 </span>
               }
             </li>
@@ -299,7 +300,7 @@ else
 
     <MudPaper Class="form-section">
       <h2 class="section-title">@L["Cms.Order.History"]</h2>
-      <MudButton Variant="Variant.Outlined" Disabled="_busy" StartIcon="@Icons.Material.Filled.EditNote" OnClick="AddNoteAsync">@L["Cms.Order.NoteAdd"]</MudButton>
+      <ActionButton Variant="Variant.Outlined" Disabled="_busy" StartIcon="@Icons.Material.Filled.EditNote" OnClick="AddNoteAsync">@L["Cms.Order.NoteAdd"]</ActionButton>
       <OrderHistory File="_file" />
     </MudPaper>
   </div>
@@ -314,7 +315,7 @@ else
         }
         @if (_file.CanBeCancelled)
         {
-          <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="CancelAsync">@L["Cms.Order.Cancel"]</MudButton>
+          <ActionButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="CancelAsync">@L["Cms.Order.Cancel"]</ActionButton>
         }
       </div>
     </AuthorizeView>

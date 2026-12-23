@@ -396,6 +396,7 @@
     if (quantity !== form.dataset.buy) {
       address.searchParams.set("quantity", quantity);
     }
+    window.waiting?.go(button);
     location.assign(address);
   });
 })();

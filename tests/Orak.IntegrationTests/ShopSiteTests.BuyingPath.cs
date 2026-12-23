@@ -29,6 +29,19 @@ public sealed partial class ShopSiteTests
         (await OpenCheckout(Cookie(saved))).Html.ShouldContain("۹۲۵٬۰۰۰ تومان");
     }
 
+    // What waiting.js does with it was tried in a browser.
+    [Fact]
+    [Trait("Feature", "F-CNT-19")]
+    public async Task Checkout_SaysWhyThePageIsCoveredWhileTheOrderIsSent()
+    {
+        var velvet = await AddOrderable();
+
+        var html = (await OpenCheckout($"{velvet:N}-2")).Html;
+
+        Regex.Match(html, "<form class=\"checkout\"[^>]*>").Value.ShouldContain("data-wait=\"در حال ثبت سفارش");
+        html.ShouldMatch("<script src=\"/js/waiting.js[^>]*data-text=\"[^\"]+\"");
+    }
+
     [Fact]
     [Trait("Feature", "F-SHP-16")]
     public async Task Cart_GoingToTheCheckoutWithAWrongQuantity_StaysAndNamesTheLine()

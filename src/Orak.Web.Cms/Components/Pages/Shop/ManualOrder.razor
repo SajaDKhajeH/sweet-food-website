@@ -2,6 +2,7 @@
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inherits FormPage
 @inject ManualOrderService ManualOrders
+@inject PageProgress Progress
 
 <PageHeader Title="@L["Cms.ManualOrder.Title"]" Back="@Lists.Of("/shop/orders")" BackText="@L["Cms.Orders.Title"]" Narrow="true" />
 

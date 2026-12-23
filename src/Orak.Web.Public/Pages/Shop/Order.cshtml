@@ -64,7 +64,7 @@
   }
   @if (order.CanBePaid && Model.Notice != PaymentNotice.Waiting)
   {
-    <form method="post" action="@ShopAddress.Pay(Model.AccessToken)" asp-antiforgery="false">
+    <form method="post" action="@ShopAddress.Pay(Model.AccessToken)" asp-antiforgery="false" data-wait="@L["Public.Wait.Pay"]">
       <button class="button button--main">@L["Public.Order.PayAmount", PersianNumber.Format(order.TotalToman)]</button>
     </form>
   }

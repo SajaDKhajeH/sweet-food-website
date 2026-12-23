@@ -1,0 +1,158 @@
+/* What shows that a press was heard and is being worked on: a ring on the button, a bar over the page, and a cover while
+   nothing else may be pressed. The same file in both apps. waiting.js sets the attributes; in the panel its components do. */
+@keyframes waiting-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes waiting-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes waiting-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes waiting-away {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes waiting-run {
+  from {
+    transform: translateX(250%);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* The words stay where they are, unseen: the button keeps its size and its name. */
+[data-busy] {
+  position: relative;
+  cursor: progress;
+  pointer-events: none;
+  text-decoration-color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-busy] > * {
+  opacity: 0;
+}
+
+:is([data-busy], [data-pressed])::after,
+.waiting__ring {
+  content: "";
+  box-sizing: border-box;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 2px solid transparent;
+  border-block-start-color: currentColor;
+  border-radius: 50%;
+  animation: waiting-turn 0.8s linear infinite;
+}
+
+/* On its own, for a browser that does not know color-mix. */
+:is([data-busy], [data-pressed])::after,
+.waiting__ring {
+  border-color: currentColor color-mix(in srgb, currentColor 28%, transparent) color-mix(in srgb, currentColor 28%, transparent);
+}
+
+:is([data-busy], [data-pressed])::after {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+/* Only pressed: the answer is still on its way and mostly comes before this is seen. */
+[data-pressed]:not([data-busy])::after {
+  animation: waiting-turn 0.8s linear infinite, waiting-in 0.1s 0.15s backwards;
+}
+
+[data-pressed]:not([data-busy]) > * {
+  animation: waiting-away 0.1s 0.15s forwards;
+}
+
+/* The next page, or the next content of this one. A quick answer comes before the bar does. */
+body:is([data-going], :has(.waiting--bar, .load-panel))::before {
+  content: "";
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 1450;
+  inline-size: 40%;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--waiting-bar, var(--waiting-color, currentColor));
+  pointer-events: none;
+  animation: waiting-run 1.2s ease-in-out infinite, waiting-in 0.2s 0.2s backwards;
+}
+
+/* For a screen reader, as long as it does not cover the page. */
+.waiting:not(.waiting--cover) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* It takes the presses at once, but is only seen when it takes longer. */
+.waiting--cover {
+  position: fixed;
+  inset: 0;
+  z-index: 1350;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(255 255 255 / 70%);
+  cursor: progress;
+  animation: waiting-in 0.2s 0.4s backwards;
+}
+
+.waiting__card {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  max-inline-size: 24rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgb(0 0 0 / 10%);
+  border-radius: 14px;
+  color: #22262a;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(34 38 42 / 16%);
+}
+
+.waiting__card p {
+  margin: 0;
+}
+
+.waiting__ring {
+  display: inline-block;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-width: 3px;
+  color: var(--waiting-color, currentColor);
+}
+
+/* It still has to be seen that something is going on, only without the movement. */
+@media (prefers-reduced-motion: reduce) {
+  :is([data-busy], [data-pressed])::after,
+  .waiting__ring {
+    animation: waiting-pulse 1.6s ease-in-out infinite;
+  }
+
+  body:is([data-going], :has(.waiting--bar, .load-panel))::before {
+    inline-size: 100%;
+    animation: waiting-pulse 1.6s ease-in-out infinite;
+  }
+}

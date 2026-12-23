@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using MudBlazor;
 using Orak.SharedKernel.Results;
+using Orak.Web.Cms.Components.Layout;
 using Orak.Web.Common;
 
 namespace Orak.Web.Cms.Components.Shared;
@@ -23,6 +24,9 @@ public abstract class FormPage : ComponentBase
 
     [Inject]
     protected ListAddresses Lists { get; set; } = null!;
+
+    [Inject]
+    private PageProgress Progress { get; set; } = null!;
 
     /// <summary>For the form to be told that it was saved.</summary>
     protected CmsForm? Form { get; set; }
@@ -49,6 +53,7 @@ public abstract class FormPage : ComponentBase
             return false;
         }
 
+        using var progress = Progress.Start(covers: true);
         IsSaving = true;
         Errors.Clear();
         try

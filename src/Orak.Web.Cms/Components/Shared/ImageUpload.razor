@@ -15,9 +15,9 @@
   <div class="image-upload__actions">
     <MudFileUpload T="IBrowserFile" Accept="image/jpeg,image/png,image/webp" FilesChanged="UploadAsync" Disabled="IsBusy">
       <CustomContent Context="picker">
-        <MudButton Variant="Variant.Outlined" Disabled="IsBusy" OnClick="@picker.OpenFilePickerAsync">
+        <ActionButton Variant="Variant.Outlined" Disabled="IsBusy" IsBusy="_uploading" OnClick="@picker.OpenFilePickerAsync">
           @L["Cms.Image.Choose"]
-        </MudButton>
+        </ActionButton>
       </CustomContent>
       @* The preview shows what was chosen; the component would add the file name as a chip. *@
       <SelectedTemplate Context="chosen"></SelectedTemplate>
@@ -26,10 +26,6 @@
     @if (Value is not null)
     {
       <MudButton Variant="Variant.Text" Disabled="IsBusy" OnClick="RemoveAsync">@(RemoveText ?? L["Cms.Image.Remove"])</MudButton>
-    }
-    @if (_uploading)
-    {
-      <MudProgressCircular Indeterminate="true" Size="Size.Small" />
     }
   </div>
   @if (Help is not null)

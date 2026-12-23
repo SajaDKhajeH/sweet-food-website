@@ -5,6 +5,7 @@ using MudBlazor;
 using MudBlazor.Services;
 using Orak.Modules.Media.Services;
 using Orak.SharedKernel.Time;
+using Orak.Web.Cms.Components.Layout;
 
 namespace Orak.ComponentTests;
 
@@ -20,6 +21,7 @@ internal sealed class MediaTestContext : BunitContext
         Services.AddSingleton<IMediaService>(Media);
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton<IDateFormatter, JalaliDateFormatter>();
+        Services.AddScoped<PageProgress>();
         AddAuthorization().SetAuthorized("editor");
         Dialogs = Render<MudDialogProvider>();
     }

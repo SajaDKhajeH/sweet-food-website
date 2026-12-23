@@ -57,6 +57,13 @@ public sealed partial class IisPageTests
     public void ErrorPageStylesheet_OfBothApps_IsTheSame() =>
         Read("src/Orak.Web.Cms/wwwroot/css/error-page.css").ShouldBe(Read("src/Orak.Web.Public/wwwroot/css/error-page.css"));
 
+    [Theory]
+    [Trait("Feature", "F-CNT-19")]
+    [InlineData("css/waiting.css")]
+    [InlineData("js/waiting.js")]
+    public void SignsOfWaiting_OfBothApps_AreTheSame(string file) =>
+        Read($"src/Orak.Web.Cms/wwwroot/{file}").ShouldBe(Read($"src/Orak.Web.Public/wwwroot/{file}"));
+
     [GeneratedRegex("""(?:(?:src|href|srcset|action)="|url\(["']?)(?<to>[^"')]*)""")]
     private static partial Regex References();
 }

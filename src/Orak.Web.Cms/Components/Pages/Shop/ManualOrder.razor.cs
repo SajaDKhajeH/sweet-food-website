@@ -50,6 +50,7 @@ public sealed partial class ManualOrder : IDisposable
     private async Task SearchAsync(string? text)
     {
         _search = text;
+        using var progress = Progress.Start();
         await _database.WaitAsync();
         try
         {

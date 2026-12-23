@@ -35,7 +35,7 @@ else
           <FormSelect T="int" @bind-Value="_input.RoundToToman" @bind-Value:after="Forget" Field="@nameof(_input.RoundToToman)" Label="@L["Cms.Prices.Rounding"]"
                       Options="PriceChangeInput.RoundingChoices" NameOf="RoundingName" />
         </div>
-        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="IsBusy">@L["Cms.Prices.Preview"]</MudButton>
+        <ActionButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="IsBusy" IsBusy="@(IsSaving && _items is null)">@L["Cms.Prices.Preview"]</ActionButton>
         <p class="help">@L["Cms.Prices.PreviewHelp"]</p>
       </MudPaper>
     </CascadingValue>
@@ -52,7 +52,7 @@ else
       <div class="selection-bar">
         <label class="row-check"><input type="checkbox" checked="@(_chosen.Count == _items.Count)" @onchange="ChooseAll" /> @L["Cms.Selection.All"]</label>
         <span role="status">@L["Cms.Selection.Count", FaDigits.ToPersian(_chosen.Count)]</span>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(IsBusy || _chosen.Count == 0)" OnClick="ApplyAsync">@L["Cms.Prices.Apply"]</MudButton>
+        <ActionButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(IsBusy || _chosen.Count == 0)" OnClick="ApplyAsync">@L["Cms.Prices.Apply"]</ActionButton>
       </div>
       <div class="report-table-frame">
         <table class="report-table report-table--cards">

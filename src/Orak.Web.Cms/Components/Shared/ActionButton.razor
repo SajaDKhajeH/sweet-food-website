@@ -1,0 +1,76 @@
+@* A button whose work takes a moment: until it is done the button shows a ring and cannot be pressed again. For what
+   happens at once, such as opening a part of the page, a plain button does. *@
+@if (Icon is null)
+{
+  <MudButton ButtonType="ButtonType" Variant="Variant" Color="Color" Size="Size" StartIcon="@StartIcon" Class="@Class" Disabled="@(Disabled || IsWorking)"
+             OnClick="RunAsync" data-busy="@(IsWorking ? "true" : null)" aria-busy="@(IsWorking ? "true" : null)" @attributes="Rest">@ChildContent</MudButton>
+}
+else
+{
+  <MudIconButton Icon="@Icon" Color="Color" Size="Size" Class="@Class" Disabled="@(Disabled || IsWorking)"
+                 OnClick="RunAsync" data-busy="@(IsWorking ? "true" : null)" aria-busy="@(IsWorking ? "true" : null)" @attributes="Rest" />
+}
+
+@code {
+  private bool _isRunning;
+
+  /// <summary>The work. The button waits until it is finished.</summary>
+  [Parameter]
+  public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+  /// <summary>Its work is going on although it was not started by <see cref="OnClick"/>, as with the button of a form.</summary>
+  [Parameter]
+  public bool IsBusy { get; set; }
+
+  [Parameter]
+  public bool Disabled { get; set; }
+
+  [Parameter]
+  public ButtonType ButtonType { get; set; } = ButtonType.Button;
+
+  [Parameter]
+  public Variant Variant { get; set; } = Variant.Text;
+
+  [Parameter]
+  public Color Color { get; set; } = Color.Default;
+
+  [Parameter]
+  public Size Size { get; set; } = Size.Medium;
+
+  [Parameter]
+  public string? StartIcon { get; set; }
+
+  /// <summary>Instead of words; then it needs an "aria-label".</summary>
+  [Parameter]
+  public string? Icon { get; set; }
+
+  [Parameter]
+  public string? Class { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  [Parameter(CaptureUnmatchedValues = true)]
+  public IReadOnlyDictionary<string, object>? Rest { get; set; }
+
+  private bool IsWorking => IsBusy || _isRunning;
+
+  private async Task RunAsync(MouseEventArgs args)
+  {
+    // A second press may have been sent before the browser heard of the first one.
+    if (_isRunning)
+    {
+      return;
+    }
+
+    _isRunning = true;
+    try
+    {
+      await OnClick.InvokeAsync(args);
+    }
+    finally
+    {
+      _isRunning = false;
+    }
+  }
+}

@@ -1,0 +1,44 @@
+@implements IDisposable
+@inject PageProgress Progress
+@inject IStringLocalizer<SharedResource> L
+
+@* What the whole page is waiting for. Apart from the layout, so that the pages are not rendered again with it. Always
+   there, because a screen reader only tells what changes in a part it knows. The look is in waiting.css. *@
+<div class="@Class" role="status">
+  @if (Text is { } text)
+  {
+    <div class="waiting__card">
+      <span class="waiting__ring"></span>
+      <p>@text</p>
+    </div>
+  }
+</div>
+
+@code {
+  private string Class =>
+    !RendererInfo.IsInteractive ? "waiting waiting--bar waiting--starting"
+    : Progress.IsCovered ? "waiting waiting--cover"
+    : Progress.IsRunning ? "waiting waiting--bar"
+    : "waiting";
+
+  private string? Text =>
+    !RendererInfo.IsInteractive ? L["Cms.Wait.Starting"].Value
+    : Progress.IsCovered ? L["App.Wait.Text"].Value
+    : Progress.IsRunning ? L["Cms.Load.Loading"].Value
+    : null;
+
+  /// <summary>
+  /// The browser asks this after a press. The answers come in the order of the questions, so by then it has been told
+  /// what the press has changed (cms.js).
+  /// </summary>
+  [JSInvokable]
+  public static void Heard()
+  {
+  }
+
+  public void Dispose() => Progress.Changed -= Refresh;
+
+  protected override void OnInitialized() => Progress.Changed += Refresh;
+
+  private void Refresh() => _ = InvokeAsync(StateHasChanged);
+}

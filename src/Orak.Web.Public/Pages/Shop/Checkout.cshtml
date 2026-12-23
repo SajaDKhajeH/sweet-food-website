@@ -49,7 +49,7 @@
 }
 
 @* The server says what is wrong, in Persian and with everything at once; the browser would do it one by one. *@
-<form class="checkout" method="post" action="@ShopAddress.Checkout" asp-antiforgery="false" novalidate data-checkout data-subtotal="@Model.Quote.Price.GoodsToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+<form class="checkout" method="post" action="@ShopAddress.Checkout" asp-antiforgery="false" novalidate data-wait="@L["Public.Wait.Checkout"]" data-checkout data-subtotal="@Model.Quote.Price.GoodsToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
   <input type="hidden" name="token" value="@Model.Token">
   <input type="hidden" name="seen" value="@Model.Quote.Fingerprint">
   @* Enter in a field presses the first button of a form, which would be the one of the code. *@

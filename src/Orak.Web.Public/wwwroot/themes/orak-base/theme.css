@@ -1,5 +1,6 @@
 :root {
   --color-primary: #1f4e5f;
+  --waiting-color: var(--color-primary);
   --color-on-primary: #ffffff;
   --color-bg: #ffffff;
   --color-surface: #f5f3ef;
@@ -160,6 +161,10 @@ main {
 
 .button[hidden] {
   display: none;
+}
+
+.button[data-busy] {
+  opacity: 0.8;
 }
 
 .sold-out {
@@ -2850,6 +2855,24 @@ main {
 
 .cart__summary--old > :is(.sums, .cart__free, .saved) {
   opacity: 0.55;
+}
+
+/* The new sums are on their way: between the names and the numbers of the old ones. */
+.cart__summary[aria-busy="true"] > .sums {
+  position: relative;
+}
+
+.cart__summary[aria-busy="true"] > .sums::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 3px solid var(--color-line);
+  border-block-start-color: var(--color-primary);
+  border-radius: 50%;
+  animation: waiting-turn 0.8s linear infinite;
 }
 
 /* The contact button, over every page. */

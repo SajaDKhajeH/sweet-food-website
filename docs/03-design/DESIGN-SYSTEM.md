@@ -82,12 +82,27 @@ Small, documented set: `container`, `section`, `grid`, `card`, `btn` (primary/se
   - Every page: `PageHeader` (way back, the only `h1`, state, actions), `LoadPanel` (skeleton, error with retry), `NotFoundPanel`, `EmptyState`, `StatusChip` with a `StatusTone`.
   - Lists: `ListPage` (base class, filter in the address), `ListFilter`, `SearchField`, `FilterSelect`, `Pager`, `OrderedList` (drag, and arrows for the keyboard).
   - Forms: `FormPage` or `PublishPage` (base classes), `CmsForm` (lock until connected, unsaved changes, summary of errors), `FormText`, `FormSelect`, `FormSwitch`, `ColorField`, `SeoFields`, `SaveBar` or `PublishBar`, `SectionNav`.
+  - Waiting: `ActionButton`, `PageProgress`, `PageWait` (§7.1).
   - Questions and answers: `ConfirmDialog`, `ActionDialog` (a question with fields), `SavedNotice`, `UndoNotice`.
   - Media and text: `MediaPicker`, `ImageUpload`, `ImageGallery`, `RichTextEditor` (Tiptap wrapper).
   - Reports (`Components/Pages/Shop/Reports`): `ReportPage` (base class), `ReportTable`, `ReportRangeFilter`, `ReportFigure`, `ExportButton` (hidden without the permission).
   - Not built yet: `EntityPicker`, `LinkPicker`, `JalaliDatePicker`.
 - State colours are in `CmsTheme`: orange = it is your turn, blue = on its way, green = done, grey = nothing to do, red = problem. An icon and a word always say the same. `CmsColorTests` checks a contrast of 4.5 for text.
 - Names, addresses and notes are shown with Persian digits (`FaDigits`); codes that are copied stay Latin.
+
+### 7.1 Waiting, in the CMS and on the public sites (F-CNT-19)
+
+Whoever presses something sees at once that it was heard. Three signs, the look of which is in `css/waiting.css` (the same file in both apps, like `js/waiting.js`):
+
+| Sign | When | Seen |
+|---|---|---|
+| Ring on the button, which is disabled and keeps its size, colour and name | Its work is going on (`data-busy`) | At once |
+| Bar over the page | The next page or new content is on its way | After 0.2 s |
+| Cover with a sentence | Something is being changed and nothing else may be pressed; on a public site only for the order and the payment | Takes presses at once, seen after 0.4 s |
+
+- **Public site:** `waiting.js` does it for every form and link, nothing has to be added to a button. A form with `data-wait="…"` covers the page with that text. A script that leaves the page itself calls `waiting.go(button)`. A second press sends nothing; after 30 seconds without an answer the button works again.
+- **CMS:** a button with work behind it is an `ActionButton`, never a `MudButton` with its own ring; a plain `MudButton` is for what happens at once and for links. `FormPage` covers the page while it saves and `ListPage` shows the bar while it reads; other pages call `PageProgress.Start(covers: …)`. While a dialog asks something, nothing outside it looks as if it was working. Until the server has heard of a press, `cms.js` shows the ring on any button after 0.15 s.
+- With `prefers-reduced-motion` the signs pulse instead of moving.
 
 ## 8. Brand
 

@@ -103,7 +103,7 @@ public sealed partial class Orders
 
             // Finished even if the page is closed meanwhile: the user has pressed the button.
             Result<int>? prepared = null;
-            if (await TryUseDatabaseAsync(async () => prepared = await OrderService.PrepareAsync(wanted, CancellationToken.None)))
+            if (await TryUseDatabaseAsync(async () => prepared = await OrderService.PrepareAsync(wanted, CancellationToken.None), covers: true))
             {
                 var (text, severity) = prepared! switch
                 {

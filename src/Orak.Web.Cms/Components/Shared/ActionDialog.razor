@@ -18,13 +18,7 @@
     </DialogContent>
     <DialogActions>
       <MudButton Variant="Variant.Text" Disabled="_isSaving" OnClick="Dialog.Cancel">@L["Cms.Form.Cancel"]</MudButton>
-      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="@(IsDangerous ? Color.Error : Color.Primary)" Disabled="_isSaving">
-        @if (_isSaving)
-        {
-          <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="me-2" aria-label="@L["Cms.Form.Saving"]" />
-        }
-        @ConfirmText
-      </MudButton>
+      <ActionButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="@(IsDangerous ? Color.Error : Color.Primary)" IsBusy="_isSaving">@ConfirmText</ActionButton>
     </DialogActions>
   </MudDialog>
 </EditForm>

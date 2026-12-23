@@ -80,6 +80,7 @@ public sealed partial class Users
             return;
         }
 
+        using var progress = Progress.Start(covers: true);
         _busy = true;
         try
         {

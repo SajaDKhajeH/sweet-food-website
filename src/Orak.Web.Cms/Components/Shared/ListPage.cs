@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Orak.SharedKernel.Results;
+using Orak.Web.Cms.Components.Layout;
 using Orak.Web.Common;
 
 namespace Orak.Web.Cms.Components.Shared;
@@ -21,6 +22,9 @@ public abstract class ListPage : ComponentBase
 
     [Inject]
     protected ListAddresses Lists { get; set; } = null!;
+
+    [Inject]
+    protected PageProgress Progress { get; set; } = null!;
 
     protected string? LoadError { get; private set; }
 
@@ -45,6 +49,7 @@ public abstract class ListPage : ComponentBase
             return;
         }
 
+        using var progress = Progress.Start();
         _isLoading = true;
         try
         {
@@ -61,14 +66,17 @@ public abstract class ListPage : ComponentBase
     }
 
     /// <summary>Does something else with the database context, unless the list is being read.</summary>
+    /// <param name="action">What to do.</param>
+    /// <param name="covers">It changes something, so the page is covered meanwhile.</param>
     /// <returns>False when nothing was done.</returns>
-    protected async Task<bool> TryUseDatabaseAsync(Func<Task> action)
+    protected async Task<bool> TryUseDatabaseAsync(Func<Task> action, bool covers = false)
     {
         if (_isLoading)
         {
             return false;
         }
 
+        using var progress = Progress.Start(covers);
         _isLoading = true;
         try
         {

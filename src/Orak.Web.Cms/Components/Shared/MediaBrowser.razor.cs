@@ -69,6 +69,7 @@ public sealed partial class MediaBrowser : IDisposable
 
     private async Task LoadWhileStaleAsync()
     {
+        using var progress = Progress.Start();
         try
         {
             while (_stale)

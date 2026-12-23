@@ -1,6 +1,7 @@
 @typeparam TItem
 @using Orak.SharedKernel.Results
 @inject ISnackbar Snackbar
+@inject PageProgress Progress
 @inject IStringLocalizer<SharedResource> L
 
 @* A list whose order the user decides: by dragging, or with the arrows, which the keyboard and a phone can use too. *@
@@ -26,10 +27,10 @@ else
         <MudIcon Icon="@Icons.Material.Filled.DragIndicator" Class="item-list__grip" aria-hidden="true" />
         @Row(item)
         <span class="item-list__tools">
-          <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(_isBusy || index == 0)"
-                         aria-label="@L["Cms.List.MoveUp", NameOf(item)]" OnClick="@(() => PlaceAsync(item, index - 1))" />
-          <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(_isBusy || index == _items.Count - 1)"
-                         aria-label="@L["Cms.List.MoveDown", NameOf(item)]" OnClick="@(() => PlaceAsync(item, index + 1))" />
+          <ActionButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(_isBusy || index == 0)"
+                        aria-label="@L["Cms.List.MoveUp", NameOf(item)]" OnClick="@(() => PlaceAsync(item, index - 1))" />
+          <ActionButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(_isBusy || index == _items.Count - 1)"
+                        aria-label="@L["Cms.List.MoveDown", NameOf(item)]" OnClick="@(() => PlaceAsync(item, index + 1))" />
         </span>
       </li>
     }
@@ -94,6 +95,7 @@ else
       return;
     }
 
+    using var progress = Progress.Start();
     _isBusy = true;
     try
     {

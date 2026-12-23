@@ -88,8 +88,8 @@ else
           </div>
           <PublishStatusChip Status="product.Status" />
           <span class="item-list__tools">
-            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Disabled="_isEditing"
-                       aria-label="@L["Cms.QuickEdit.Label", FaDigits.ToPersian(product.Name)]" OnClick="@(() => EditAsync(product))">@L["Cms.QuickEdit.Title"]</MudButton>
+            <ActionButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Disabled="_isEditing"
+                          aria-label="@L["Cms.QuickEdit.Label", FaDigits.ToPersian(product.Name)]" OnClick="@(() => EditAsync(product))">@L["Cms.QuickEdit.Title"]</ActionButton>
             <MudIconButton Href="@($"/shop/products/new?from={product.Id}")" Icon="@Icons.Material.Filled.ContentCopy" Size="Size.Small"
                            title="@L["Cms.Product.Copy"]" aria-label="@L["Cms.Product.CopyLabel", FaDigits.ToPersian(product.Name)]" />
           </span>

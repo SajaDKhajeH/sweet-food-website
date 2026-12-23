@@ -18,10 +18,10 @@
         <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@_message</MudText>
       }
       <div class="button-row">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ConfirmAsync"
-                   Disabled="@(_uploading || _busy || _chosen.Count == 0 || (NeedsAltText && string.IsNullOrWhiteSpace(_altText)))">
+        <ActionButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ConfirmAsync"
+                      Disabled="@(_uploading || _busy || _chosen.Count == 0 || (NeedsAltText && string.IsNullOrWhiteSpace(_altText)))">
           @(_chosen.Count == 0 ? L["Cms.Media.PickNone"] : MaxCount == 1 ? L["Cms.Media.Pick"] : L["Cms.Media.PickCount", FaDigits.ToPersian(_chosen.Count)])
-        </MudButton>
+        </ActionButton>
         <MudButton Variant="Variant.Text" Disabled="@(_uploading || _busy)" OnClick="Close">@L["Cms.Form.Cancel"]</MudButton>
       </div>
     </div>

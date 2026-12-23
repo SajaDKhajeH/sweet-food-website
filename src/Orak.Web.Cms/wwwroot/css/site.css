@@ -29,9 +29,12 @@ h1, h2, h3, h4 {
 
 .reconnect {
   font-family: Vazirmatn, system-ui, sans-serif;
+  /* MudBlazor takes the margin and the padding from everything. */
+  margin: auto;
+  padding: 1.5rem 2rem;
   text-align: center;
   border: 1px solid #ccc;
-  border-radius: 8px;
+  border-radius: 14px;
 }
 
 .reconnect > p,
@@ -49,6 +52,11 @@ h1, h2, h3, h4 {
 .reconnect.components-reconnect-failed .reconnect__reload,
 .reconnect.components-reconnect-rejected .reconnect__reload {
   display: inline-block;
+}
+
+.reconnect__trying .waiting__ring {
+  display: block;
+  margin: 0 auto 0.75rem;
 }
 
 .login {
@@ -2490,4 +2498,66 @@ ol.item-list,
     margin: 0 !important;
     padding: 0 !important;
   }
+}
+
+/* What is being worked on (waiting.css): a button keeps its colour, so that the ring on it is seen. */
+body {
+  --waiting-color: var(--mud-palette-primary, #3f51b5);
+}
+
+/* Over the coloured bar of the panel. */
+body:has(.mud-appbar) {
+  --waiting-bar: #fff;
+}
+
+.mud-button-root[data-busy] {
+  opacity: 0.8;
+}
+
+.mud-button-root[data-busy]:disabled {
+  color: var(--mud-palette-primary) !important;
+}
+
+.mud-button-filled-primary[data-busy]:disabled,
+.mud-button-filled-error[data-busy]:disabled {
+  color: #fff !important;
+  background-color: var(--mud-palette-primary) !important;
+}
+
+.mud-button-filled-error[data-busy]:disabled {
+  background-color: var(--mud-palette-error) !important;
+}
+
+.mud-alert .mud-button-root[data-busy]:disabled {
+  color: inherit !important;
+}
+
+/* The question of a dialog waits for the user and not the other way round. */
+body:has(.mud-dialog-container) :is(.waiting--cover, .mud-layout [data-busy]::after) {
+  display: none;
+}
+
+body:has(.mud-dialog-container) .mud-layout [data-busy] {
+  -webkit-text-fill-color: currentColor;
+}
+
+body:has(.mud-dialog-container) .mud-layout [data-busy] > * {
+  opacity: 1;
+}
+
+/* The old content, until the new one has come. */
+.content > * {
+  transition: opacity 0.2s;
+}
+
+body:has(.waiting--bar:not(.waiting--starting)) .content > :not(.page-header, .list-filter, .tabs, .report-range, .load-panel, .cms-form) {
+  opacity: 0.55;
+  transition-delay: 0.2s;
+}
+
+/* Before the panel is connected its buttons do nothing yet; links work. */
+body:has(.waiting--starting) .content button.mud-button-root {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.2s 0.3s;
 }

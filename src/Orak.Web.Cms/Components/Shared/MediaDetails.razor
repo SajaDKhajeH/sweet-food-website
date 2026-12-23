@@ -42,11 +42,11 @@
     </div>
   </DialogContent>
   <DialogActions>
-    <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="@(_busy || _uses is not { Count: 0 })" OnClick="DeleteAsync">
+    <ActionButton Variant="Variant.Text" Color="Color.Error" Disabled="@(_busy || _uses is not { Count: 0 })" OnClick="DeleteAsync">
       @L["Cms.Form.Delete"]
-    </MudButton>
+    </ActionButton>
     <MudSpacer />
     <MudButton Variant="Variant.Text" OnClick="Close">@L["Cms.Form.Cancel"]</MudButton>
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="SaveAsync">@L["Cms.Form.Save"]</MudButton>
+    <ActionButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="SaveAsync">@L["Cms.Form.Save"]</ActionButton>
   </DialogActions>
 </MudDialog>

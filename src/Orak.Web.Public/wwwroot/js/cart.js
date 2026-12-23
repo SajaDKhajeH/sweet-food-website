@@ -19,6 +19,7 @@
       return;
     }
 
+    summary.setAttribute("aria-busy", "true");
     request = new AbortController();
     const sent = new FormData(form);
     sent.delete("code"); // Not finished yet; only its button sends it.
@@ -50,6 +51,8 @@
       if (error.name !== "AbortError") {
         console.warn("The cart was not saved.", error); // The numbers stay pale, and the buttons still work.
       }
+    } finally {
+      summary.removeAttribute("aria-busy");
     }
   };
 

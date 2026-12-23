@@ -36,7 +36,7 @@ else
             <MudTextField @ref="row.Field" T="string" @bind-Value="row.Code" Label="@L["Public.Order.TrackingCode"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                           Error="@(row.Error is not null)" ErrorText="@row.Error" ErrorId="@($"code-{row.Order.Id}")" MaxLength="OrderService.TrackingCodeMaxLength"
                           dir="ltr" autocomplete="off" />
-            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary" Disabled="_isSaving">@L["Cms.Order.Ship"]</MudButton>
+            <ActionButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(_saving is not null)" IsBusy="@(_saving == row)">@L["Cms.Order.Ship"]</ActionButton>
           </form>
         }
       </li>
@@ -49,7 +49,7 @@ else
   private List<Row>? _rows;
   private string? _error;
   private string? _told;
-  private bool _isSaving;
+  private Row? _saving;
 
   protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -69,12 +69,12 @@ else
 
   private async Task SaveAsync(Row row)
   {
-    if (_isSaving)
+    if (_saving is not null)
     {
       return;
     }
 
-    _isSaving = true;
+    _saving = row;
     try
     {
       var code = PersianText.Normalize(row.Code);
@@ -98,7 +98,7 @@ else
     }
     finally
     {
-      _isSaving = false;
+      _saving = null;
     }
 
     var next = _rows.Skip(_rows.IndexOf(row) + 1).Concat(_rows).FirstOrDefault(r => !r.IsShipped);
