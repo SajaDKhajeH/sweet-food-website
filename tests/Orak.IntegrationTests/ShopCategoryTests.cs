@@ -115,6 +115,15 @@ public sealed class ShopCategoryTests(PlatformEntitiesTests.Database database, S
     }
 
     [Fact]
+    [Trait("Feature", "F-CNT-17")]
+    public async Task Save_SeveralWrongFields_NamesThemAll()
+    {
+        var error = (await Save(new ShopCategoryInput { Name = " ", Slug = "!!", SeoTitle = new string('a', 201) })).Error.ShouldNotBeNull();
+
+        error.Others.Prepend(error).Select(e => e.Details![ShopCategoryService.ErrorField]).ShouldBe(["Name", "Slug", "SeoTitle"], ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task Save_UploadedImage_IsKept()
     {
         await using var session = database.Host.Open(_tenant);
@@ -127,19 +136,19 @@ public sealed class ShopCategoryTests(PlatformEntitiesTests.Database database, S
     }
 
     [Fact]
-    public async Task Move_ChangesTheOrderAndStopsAtTheEnds()
+    public async Task Place_MovesTheOthersAndStopsAtTheEnds()
     {
         var a = await Add("a");
         await Add("b");
         var c = await Add("c");
         (await Names()).ShouldBe(["a", "b", "c"]);
 
-        (await Run(s => s.MoveAsync(c, up: true, Ct))).IsSuccess.ShouldBeTrue();
+        (await Run(s => s.PlaceAsync(c, 1, Ct))).IsSuccess.ShouldBeTrue();
         (await Names()).ShouldBe(["a", "c", "b"]);
-        (await Run(s => s.MoveAsync(a, up: true, Ct))).IsSuccess.ShouldBeTrue();
+        (await Run(s => s.PlaceAsync(a, -1, Ct))).IsSuccess.ShouldBeTrue();
         (await Names()).ShouldBe(["a", "c", "b"]);
-        (await Run(s => s.MoveAsync(a, up: false, Ct))).IsSuccess.ShouldBeTrue();
-        (await Names()).ShouldBe(["c", "a", "b"]);
+        (await Run(s => s.PlaceAsync(a, 99, Ct))).IsSuccess.ShouldBeTrue();
+        (await Names()).ShouldBe(["c", "b", "a"]);
     }
 
     [Fact]
@@ -155,9 +164,9 @@ public sealed class ShopCategoryTests(PlatformEntitiesTests.Database database, S
         (await session.Db.Set<AuditLog>().AsNoTracking().Where(l => l.EntityId == id).OrderBy(l => l.Id).ToListAsync(Ct))
             .Select(l => (l.Action, l.DetailsJson)).ShouldBe(
                 [
-                    ("ShopCategory.StatusChanged", """{"from":"-","to":"Draft"}"""),
-                    ("ShopCategory.StatusChanged", """{"from":"Draft","to":"Published"}"""),
-                    ("ShopCategory.Deleted", "{}"),
+                    ("ShopCategory.StatusChanged", """{"name":"Silk","from":"-","to":"Draft"}"""),
+                    ("ShopCategory.StatusChanged", """{"name":"Silk 2","from":"Draft","to":"Published"}"""),
+                    ("ShopCategory.Deleted", """{"name":"Silk 2"}"""),
                 ],
                 ignoreOrder: true);
     }
@@ -171,7 +180,7 @@ public sealed class ShopCategoryTests(PlatformEntitiesTests.Database database, S
         string? Code(Result result) => result.Error?.Code;
         Code(await Run(s => s.GetAsync(id, Ct), other)).ShouldBe("shop.category.not_found");
         Code(await Save(new ShopCategoryInput { Name = "Mine" }, id, other)).ShouldBe("shop.category.not_found");
-        Code(await Run(s => s.MoveAsync(id, true, Ct), other)).ShouldBe("shop.category.not_found");
+        Code(await Run(s => s.PlaceAsync(id, 0, Ct), other)).ShouldBe("shop.category.not_found");
         Code(await Run(s => s.DeleteAsync(id, Ct), other)).ShouldBe("shop.category.not_found");
         (await Names()).ShouldBe(["Silk"]);
     }
@@ -189,7 +198,7 @@ public sealed class ShopCategoryTests(PlatformEntitiesTests.Database database, S
         (await Run(s => s.ListAsync(Ct))).IsSuccess.ShouldBeFalse();
         (await Run(s => s.GetAsync(id, Ct))).IsSuccess.ShouldBeFalse();
         (await Save(new ShopCategoryInput { Name = "x" })).IsSuccess.ShouldBeFalse();
-        (await Run(s => s.MoveAsync(id, true, Ct))).IsSuccess.ShouldBeFalse();
+        (await Run(s => s.PlaceAsync(id, 0, Ct))).IsSuccess.ShouldBeFalse();
     }
 
     [Fact]

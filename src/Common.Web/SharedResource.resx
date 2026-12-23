@@ -5,7 +5,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="App.Brand.Name" xml:space="preserve"><value>ORAK</value></data>
-  <data name="Cms.Home.Title" xml:space="preserve"><value>پنل مدیریت</value></data>
   <data name="Cms.Home.Intro" xml:space="preserve"><value>بخش‌های سایت را از منو انتخاب کنید. در گوشی، دکمه سه‌خط بالای صفحه منو را باز می‌کند.</value></data>
   <data name="Cms.Reconnect.Trying" xml:space="preserve"><value>ارتباط با سرور قطع شد. در حال اتصال دوباره…</value></data>
   <data name="Cms.Reconnect.Failed" xml:space="preserve"><value>اتصال دوباره ناموفق بود. اتصال اینترنت خود را بررسی کنید.</value></data>
@@ -27,11 +26,11 @@
   <data name="Identity.User.NameRequired" xml:space="preserve"><value>وارد کردن نام الزامی است.</value></data>
   <data name="Identity.User.NameTooLong" xml:space="preserve"><value>نام بیش از اندازه طولانی است.</value></data>
   <data name="Identity.User.CreateFailed" xml:space="preserve"><value>ساخت حساب کاربری انجام نشد. لطفاً دوباره تلاش کنید.</value></data>
-  <data name="Identity.Password.TooShort" xml:space="preserve"><value>گذرواژه باید دست‌کم ۱۰ نویسه باشد.</value></data>
-  <data name="Identity.Password.TooLong" xml:space="preserve"><value>گذرواژه نباید بیش از ۱۲۸ نویسه باشد.</value></data>
+  <data name="Identity.Password.TooShort" xml:space="preserve"><value>گذرواژه باید دست‌کم ۱۰ حرف باشد.</value></data>
+  <data name="Identity.Password.TooLong" xml:space="preserve"><value>گذرواژه نباید بیش از ۱۲۸ حرف باشد.</value></data>
   <data name="Identity.Password.TooCommon" xml:space="preserve"><value>این گذرواژه بسیار رایج است. گذرواژه دیگری انتخاب کنید.</value></data>
   <data name="Identity.Password.MatchesIdentity" xml:space="preserve"><value>گذرواژه نباید با شماره موبایل یا نام شما یکسان باشد.</value></data>
-  <data name="Platform.Tenant.SlugInvalid" xml:space="preserve"><value>نشانی سایت معتبر نیست. فقط حروف کوچک انگلیسی، رقم و خط تیره (نه در ابتدا یا انتها) و حداکثر ۶۳ نویسه مجاز است.</value></data>
+  <data name="Platform.Tenant.SlugInvalid" xml:space="preserve"><value>نشانی سایت معتبر نیست. فقط حروف کوچک انگلیسی، رقم و خط تیره (نه در ابتدا یا انتها) و حداکثر ۶۳ حرف مجاز است.</value></data>
   <data name="Platform.Tenant.SlugReserved" xml:space="preserve"><value>این نشانی رزرو شده است. نشانی دیگری انتخاب کنید.</value></data>
   <data name="Platform.Tenant.NameRequired" xml:space="preserve"><value>وارد کردن نام کسب‌وکار الزامی است.</value></data>
   <data name="Platform.Tenant.NameTooLong" xml:space="preserve"><value>نام کسب‌وکار بیش از اندازه طولانی است.</value></data>
@@ -49,18 +48,16 @@
   <data name="Cms.Setup.Open" xml:space="preserve"><value>مانده</value></data>
   <data name="Cms.Setup.Product" xml:space="preserve"><value>انتشار دست‌کم یک محصول</value></data>
   <data name="Cms.Setup.Shipping" xml:space="preserve"><value>فعال کردن یک روش ارسال</value></data>
-  <data name="Cms.Setup.Pages" xml:space="preserve"><value>انتشار صفحه قوانین (terms) و شرایط بازگشت (returns)</value></data>
   <data name="Cms.Setup.MerchantCode" xml:space="preserve"><value>وارد کردن کد پذیرنده درگاه پرداخت</value></data>
   <data name="Cms.Setup.Ordering" xml:space="preserve"><value>روشن کردن سفارش آنلاین</value></data>
   <data name="Cms.Setup.NotActive" xml:space="preserve"><value>این سایت هنوز فعال نشده است و بازدیدکننده‌ها فقط صفحه «به‌زودی» را می‌بینند. فعال کردن آن کار مدیر سامانه است.</value></data>
   <data name="Cms.Platform.Title" xml:space="preserve"><value>مدیریت پلتفرم</value></data>
-  <data name="Cms.Access.Denied" xml:space="preserve"><value>به این بخش دسترسی ندارید.</value></data>
   <data name="Identity.Password.SameAsTemporary" xml:space="preserve"><value>گذرواژه جدید باید با گذرواژه موقت متفاوت باشد.</value></data>
   <data name="Identity.Password.CurrentWrong" xml:space="preserve"><value>گذرواژه فعلی نادرست است.</value></data>
   <data name="Identity.Password.ChangeRefused" xml:space="preserve"><value>تغییر گذرواژه با این نشست ممکن نیست. خارج شوید و دوباره وارد شوید.</value></data>
   <data name="Identity.Password.ChangeFailed" xml:space="preserve"><value>تغییر گذرواژه انجام نشد. لطفاً دوباره تلاش کنید.</value></data>
   <data name="Cms.ChangePassword.Title" xml:space="preserve"><value>تغییر گذرواژه</value></data>
-  <data name="Cms.ChangePassword.Intro" xml:space="preserve"><value>گذرواژه شما موقت است. برای ادامه، گذرواژه‌ای تازه انتخاب کنید.</value></data>
+  <data name="Cms.ChangePassword.Intro" xml:space="preserve"><value>گذرواژه‌ای که گرفته‌اید موقت است. برای ادامه، یک گذرواژه برای خودتان انتخاب کنید.</value></data>
   <data name="Cms.ChangePassword.Current" xml:space="preserve"><value>گذرواژه فعلی (موقت)</value></data>
   <data name="Cms.ChangePassword.New" xml:space="preserve"><value>گذرواژه جدید</value></data>
   <data name="Cms.ChangePassword.Repeat" xml:space="preserve"><value>تکرار گذرواژه جدید</value></data>
@@ -79,7 +76,7 @@
   <data name="Cms.Image.Preview" xml:space="preserve"><value>عکس انتخاب‌شده</value></data>
   <data name="Cms.Image.Choose" xml:space="preserve"><value>بارگذاری عکس</value></data>
   <data name="Cms.Image.Remove" xml:space="preserve"><value>حذف عکس</value></data>
-  <data name="Cms.Settings.LogoHelp" xml:space="preserve"><value>عکس JPEG، PNG یا WebP. بعد از انتخاب، دکمه ذخیره را بزنید تا در سایت دیده شود. بدون لوگو، نام کسب‌وکار در بالای سایت می‌آید. لوگوی مربعی، آیکون سایت روی گوشی مشتری هم می‌شود؛ وگرنه حرف اول نام می‌آید.</value></data>
+  <data name="Cms.Settings.LogoHelp" xml:space="preserve"><value>عکس JPEG، PNG یا WebP. بعد از انتخاب، دکمه ذخیره را بزنید تا در سایت دیده شود. بدون لوگو، نام کسب‌وکار در بالای سایت می‌آید. لوگوی مربعی، آیکون سایت روی گوشی خریدار هم می‌شود؛ وگرنه حرف اول نام می‌آید.</value></data>
   <data name="Cms.RichText.Toolbar" xml:space="preserve"><value>ابزار قالب‌بندی متن</value></data>
   <data name="Cms.RichText.Heading" xml:space="preserve"><value>تیتر</value></data>
   <data name="Cms.RichText.Subheading" xml:space="preserve"><value>تیتر کوچک</value></data>
@@ -120,16 +117,14 @@
   <data name="Cms.Categories.Empty" xml:space="preserve"><value>هنوز دسته‌ای نساخته‌اید. با «دسته جدید» شروع کنید، مثلاً پارچه پرده‌ای یا مبلی.</value></data>
   <data name="Cms.Categories.OrderHelp" xml:space="preserve"><value>دسته‌ها با همین ترتیب در سایت دیده می‌شوند.</value></data>
   <data name="Cms.Category.NewTitle" xml:space="preserve"><value>دسته جدید</value></data>
-  <data name="Cms.Category.EditTitle" xml:space="preserve"><value>ویرایش دسته</value></data>
   <data name="Cms.Category.Name" xml:space="preserve"><value>نام دسته</value></data>
   <data name="Cms.Category.Image" xml:space="preserve"><value>عکس دسته</value></data>
   <data name="Cms.Category.Description" xml:space="preserve"><value>توضیح دسته</value></data>
   <data name="Cms.Category.DeleteTitle" xml:space="preserve"><value>حذف دسته</value></data>
   <data name="Cms.Category.DeleteQuestion" xml:space="preserve"><value>دسته «{0}» حذف شود؟ این کار برگشت ندارد.</value></data>
   <data name="Cms.Catalog.Status" xml:space="preserve"><value>وضعیت</value></data>
-  <data name="Cms.Catalog.StatusHelp" xml:space="preserve"><value>فقط موارد منتشر شده در سایت دیده می‌شوند.</value></data>
   <data name="Cms.Catalog.Seo" xml:space="preserve"><value>نشانی و موتورهای جستجو</value></data>
-  <data name="Cms.Catalog.Slug" xml:space="preserve"><value>نشانی صفحه</value></data>
+  <data name="Cms.Catalog.Slug" xml:space="preserve"><value>نشانی در سایت</value></data>
   <data name="Cms.Catalog.SlugHelp" xml:space="preserve"><value>اگر خالی بماند از روی نام ساخته می‌شود. اگر بعد از انتشار تغییر کند، نشانی قبلی خودکار به نشانی تازه می‌رود.</value></data>
   <data name="Cms.Catalog.SeoTitle" xml:space="preserve"><value>عنوان در نتایج جستجو</value></data>
   <data name="Cms.Catalog.SeoTitleHelp" xml:space="preserve"><value>اگر خالی بماند از نام استفاده می‌شود. حدود ۶۰ حرف مناسب است.</value></data>
@@ -166,16 +161,15 @@
   <data name="Cms.Settings.Appearance" xml:space="preserve"><value>ظاهر سایت</value></data>
   <data name="Cms.Settings.PrimaryColor" xml:space="preserve"><value>رنگ اصلی</value></data>
   <data name="Cms.Settings.ResetColor" xml:space="preserve"><value>برگشت به رنگ پیش‌فرض</value></data>
-  <data name="Cms.Settings.Seo" xml:space="preserve"><value>موتورهای جست‌وجو</value></data>
+  <data name="Cms.Settings.Seo" xml:space="preserve"><value>موتورهای جستجو</value></data>
   <data name="Cms.Settings.SeoTitle" xml:space="preserve"><value>عنوان پیش‌فرض</value></data>
-  <data name="Cms.Settings.SeoTitleHelp" xml:space="preserve"><value>بهتر است کوتاه‌تر از ۶۰ نویسه باشد.</value></data>
+  <data name="Cms.Settings.SeoTitleHelp" xml:space="preserve"><value>بهتر است کوتاه‌تر از ۶۰ حرف باشد.</value></data>
   <data name="Cms.Settings.SeoDescription" xml:space="preserve"><value>توضیح پیش‌فرض</value></data>
-  <data name="Cms.Settings.SeoDescriptionHelp" xml:space="preserve"><value>یک یا دو جمله که در نتیجه جست‌وجو زیر عنوان دیده می‌شود.</value></data>
+  <data name="Cms.Settings.SeoDescriptionHelp" xml:space="preserve"><value>یک یا دو جمله که در نتیجه جستجو زیر عنوان دیده می‌شود.</value></data>
   <data name="Cms.Settings.Notifications" xml:space="preserve"><value>اطلاع‌رسانی به شما</value></data>
   <data name="Cms.Settings.NotificationsHelp" xml:space="preserve"><value>این موارد در سایت نشان داده نمی‌شود.</value></data>
   <data name="Cms.Settings.NotificationMobile" xml:space="preserve"><value>موبایل برای پیامک</value></data>
   <data name="Cms.Settings.NotificationEmail" xml:space="preserve"><value>ایمیل برای اطلاع‌رسانی</value></data>
-  <data name="Cms.Settings.Save" xml:space="preserve"><value>ذخیره</value></data>
   <data name="Cms.Settings.Saved" xml:space="preserve"><value>تنظیمات ذخیره شد.</value></data>
   <data name="Platform.Tenant.SlugTaken" xml:space="preserve"><value>این نشانی پیش‌تر گرفته شده است. نشانی دیگری انتخاب کنید.</value></data>
   <data name="Platform.Tenant.NotFound" xml:space="preserve"><value>سایتی با این نشانی پیدا نشد.</value></data>
@@ -221,7 +215,6 @@
   <data name="Cms.Products.Empty" xml:space="preserve"><value>هنوز محصولی نساخته‌اید. با «محصول جدید» شروع کنید.</value></data>
   <data name="Cms.Products.NeedCategory" xml:space="preserve"><value>هر محصول در یک دسته قرار می‌گیرد. اول یک دسته بسازید.</value></data>
   <data name="Cms.Product.NewTitle" xml:space="preserve"><value>محصول جدید</value></data>
-  <data name="Cms.Product.EditTitle" xml:space="preserve"><value>ویرایش محصول</value></data>
   <data name="Cms.Product.Name" xml:space="preserve"><value>نام محصول</value></data>
   <data name="Cms.Product.Category" xml:space="preserve"><value>دسته</value></data>
   <data name="Cms.Product.Featured" xml:space="preserve"><value>نمایش در محصولات برگزیده صفحه اول</value></data>
@@ -229,11 +222,11 @@
   <data name="Cms.Product.ShortDescriptionHelp" xml:space="preserve"><value>یک یا دو جمله که کنار قیمت دیده می‌شود.</value></data>
   <data name="Cms.Product.Sale" xml:space="preserve"><value>قیمت و فروش</value></data>
   <data name="Cms.Product.SaleUnit" xml:space="preserve"><value>واحد فروش</value></data>
-  <data name="Cms.Product.Price" xml:space="preserve"><value>قیمت هر واحد (تومان)</value></data>
+  <data name="Cms.Product.Price" xml:space="preserve"><value>قیمت هر واحد</value></data>
   <data name="Cms.Product.PriceHelp" xml:space="preserve"><value>این قیمت برای همه رنگ‌ها یکی است.</value></data>
   <data name="Cms.Product.MinQuantity" xml:space="preserve"><value>حداقل خرید</value></data>
-  <data name="Cms.Product.QuantityStep" xml:space="preserve"><value>گام افزایش</value></data>
-  <data name="Cms.Product.QuantityHelp" xml:space="preserve"><value>مثلاً حداقل ۱ و گام ۰٫۵ یعنی خریدار ۱، ۱٫۵ یا ۲ متر سفارش می‌دهد.</value></data>
+  <data name="Cms.Product.QuantityStep" xml:space="preserve"><value>هر بار چقدر اضافه شود</value></data>
+  <data name="Cms.Product.QuantityHelp" xml:space="preserve"><value>مثلاً حداقل ۱ و افزایش ۰٫۵ یعنی خریدار ۱، ۱٫۵ یا ۲ متر سفارش می‌دهد.</value></data>
   <data name="Cms.Product.Colors" xml:space="preserve"><value>رنگ‌ها و موجودی</value></data>
   <data name="Cms.Product.ColorsHelp" xml:space="preserve"><value>هر رنگ موجودی جدا دارد. اگر محصول رنگ‌بندی ندارد، فقط موجودی را بنویسید و نام رنگ را خالی بگذارید.</value></data>
   <data name="Cms.Product.AddColor" xml:space="preserve"><value>افزودن رنگ</value></data>
@@ -249,7 +242,7 @@
   <data name="Cms.Product.ImagesHelp" xml:space="preserve"><value>تا ۱۲ عکس JPEG، PNG یا WebP. عکس اول، عکس اصلی محصول است.</value></data>
   <data name="Cms.Product.Details" xml:space="preserve"><value>مشخصات</value></data>
   <data name="Cms.Product.Description" xml:space="preserve"><value>توضیح کامل</value></data>
-  <data name="Cms.Product.Width" xml:space="preserve"><value>عرض پارچه (سانتی‌متر)</value></data>
+  <data name="Cms.Product.Width" xml:space="preserve"><value>عرض پارچه</value></data>
   <data name="Cms.Product.Composition" xml:space="preserve"><value>جنس و ترکیب</value></data>
   <data name="Cms.Product.Usage" xml:space="preserve"><value>کاربرد</value></data>
   <data name="Cms.Product.Care" xml:space="preserve"><value>روش شستشو و نگهداری</value></data>
@@ -314,7 +307,6 @@
   <data name="Cms.Pages.Empty" xml:space="preserve"><value>هنوز صفحه‌ای نساخته‌اید. با «صفحه جدید» شروع کنید، مثلاً درباره ما یا قوانین.</value></data>
   <data name="Cms.Pages.OrderHelp" xml:space="preserve"><value>پیوند صفحه‌ها با همین ترتیب در پایین سایت دیده می‌شود.</value></data>
   <data name="Cms.Page.NewTitle" xml:space="preserve"><value>صفحه جدید</value></data>
-  <data name="Cms.Page.EditTitle" xml:space="preserve"><value>ویرایش صفحه</value></data>
   <data name="Cms.Page.Name" xml:space="preserve"><value>عنوان صفحه</value></data>
   <data name="Cms.Page.ShowInFooter" xml:space="preserve"><value>پیوند در پایین سایت</value></data>
   <data name="Cms.Page.Body" xml:space="preserve"><value>متن صفحه</value></data>
@@ -361,7 +353,7 @@
   <data name="Shop.Settings.TrustBadgeInvalid" xml:space="preserve"><value>شناسه و کد نماد را هر دو و درست وارد کنید، یا هر دو را خالی بگذارید.</value></data>
   <data name="Shop.Settings.OrderingNeedsGateway" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول کد پذیرنده درگاه پرداخت را وارد کنید.</value></data>
   <data name="Shop.Settings.OrderingNeedsShipping" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول دست‌کم یک روش ارسال را فعال کنید.</value></data>
-  <data name="Shop.Settings.OrderingNeedsPages" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول صفحه قوانین (نشانی terms) و صفحه شرایط بازگشت (نشانی returns) را منتشر کنید.</value></data>
+  <data name="Shop.Settings.OrderingNeedsPages" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول صفحه قوانین و صفحه شرایط بازگشت را از بخش «صفحه‌ها» منتشر کنید.</value></data>
   <data name="Cms.Nav.Shipping" xml:space="preserve"><value>روش‌های ارسال</value></data>
   <data name="Cms.Nav.ShopSettings" xml:space="preserve"><value>تنظیمات فروشگاه</value></data>
   <data name="Cms.Shipping.Title" xml:space="preserve"><value>روش‌های ارسال</value></data>
@@ -371,12 +363,11 @@
   <data name="Cms.Shipping.Active" xml:space="preserve"><value>فعال</value></data>
   <data name="Cms.Shipping.Inactive" xml:space="preserve"><value>غیرفعال</value></data>
   <data name="Cms.Shipping.NewTitle" xml:space="preserve"><value>روش ارسال جدید</value></data>
-  <data name="Cms.Shipping.EditTitle" xml:space="preserve"><value>ویرایش روش ارسال</value></data>
   <data name="Cms.Shipping.Name" xml:space="preserve"><value>نام روش</value></data>
   <data name="Cms.Shipping.Description" xml:space="preserve"><value>توضیح برای خریدار</value></data>
   <data name="Cms.Shipping.DescriptionHelp" xml:space="preserve"><value>مثلاً زمان تحویل یا شهرهایی که ارسال می‌شود.</value></data>
   <data name="Cms.Shipping.PaidToCarrier" xml:space="preserve"><value>پس‌کرایه: خریدار هزینه را هنگام تحویل می‌پردازد</value></data>
-  <data name="Cms.Shipping.Price" xml:space="preserve"><value>هزینه ارسال (تومان)</value></data>
+  <data name="Cms.Shipping.Price" xml:space="preserve"><value>هزینه ارسال</value></data>
   <data name="Cms.Shipping.PriceHelp" xml:space="preserve"><value>برای کل سفارش. صفر یعنی رایگان.</value></data>
   <data name="Cms.Shipping.ActiveLabel" xml:space="preserve"><value>فعال و قابل انتخاب برای خریدار</value></data>
   <data name="Cms.Shipping.DeleteTitle" xml:space="preserve"><value>حذف روش ارسال</value></data>
@@ -469,8 +460,8 @@
   <data name="Public.FakeGateway.NoAnswer" xml:space="preserve"><value>درگاه جواب روشنی ندهد</value></data>
   <data name="Shop.Order.NotFound" xml:space="preserve"><value>این سفارش پیدا نشد.</value></data>
   <data name="Shop.Order.Conflict" xml:space="preserve"><value>وضعیت این سفارش در این فاصله تغییر کرده است. وضعیت تازه را ببینید و دوباره تصمیم بگیرید.</value></data>
-  <data name="Shop.Order.TrackingCodeInvalid" xml:space="preserve"><value>کد رهگیری مرسوله را وارد کنید (حداکثر ۵۰ نویسه).</value></data>
-  <data name="Shop.Order.RefundReferenceInvalid" xml:space="preserve"><value>شماره پیگیری واریز را وارد کنید (حداکثر ۵۰ نویسه).</value></data>
+  <data name="Shop.Order.TrackingCodeInvalid" xml:space="preserve"><value>کد رهگیری مرسوله را وارد کنید (حداکثر ۵۰ حرف).</value></data>
+  <data name="Shop.Order.RefundReferenceInvalid" xml:space="preserve"><value>شماره پیگیری واریز را وارد کنید (حداکثر ۵۰ حرف).</value></data>
   <data name="Public.Order.TrackingCode" xml:space="preserve"><value>کد رهگیری</value></data>
   <data name="Public.Order.Refunded" xml:space="preserve"><value>مبلغ این سفارش به شما برگردانده شده است.</value></data>
   <data name="Cms.Nav.Orders" xml:space="preserve"><value>سفارش‌ها</value></data>
@@ -481,26 +472,20 @@
   <data name="Cms.Orders.Today" xml:space="preserve"><value>امروز</value></data>
   <data name="Cms.Orders.Week" xml:space="preserve"><value>۷ روز اخیر</value></data>
   <data name="Cms.Orders.Month" xml:space="preserve"><value>۳۰ روز اخیر</value></data>
-  <data name="Cms.Orders.Empty" xml:space="preserve"><value>هنوز سفارشی ثبت نشده است.</value></data>
   <data name="Cms.Orders.RefundDue" xml:space="preserve"><value>نیاز به برگشت وجه</value></data>
-  <data name="Cms.Order.Title" xml:space="preserve"><value>سفارش {0}</value></data>
-  <data name="Cms.Order.PaidAt" xml:space="preserve"><value>زمان پرداخت</value></data>
   <data name="Cms.Order.Mobile" xml:space="preserve"><value>موبایل</value></data>
-  <data name="Cms.Order.Lines" xml:space="preserve"><value>کالاها</value></data>
+  <data name="Cms.Order.Lines" xml:space="preserve"><value>محصولات سفارش</value></data>
   <data name="Cms.Order.Payments" xml:space="preserve"><value>پرداخت‌ها</value></data>
   <data name="Cms.Order.BankReference" xml:space="preserve"><value>شماره پیگیری بانک: {0}</value></data>
-  <data name="Cms.Order.Advance" xml:space="preserve"><value>تغییر وضعیت به «{0}»</value></data>
   <data name="Cms.Order.TrackingCode" xml:space="preserve"><value>کد رهگیری مرسوله</value></data>
-  <data name="Cms.Order.TrackingCodeHelp" xml:space="preserve"><value>خریدار این کد را در صفحه سفارش خود می‌بیند.</value></data>
   <data name="Cms.Order.Changed" xml:space="preserve"><value>وضعیت سفارش تغییر کرد.</value></data>
   <data name="Cms.Order.Cancel" xml:space="preserve"><value>لغو سفارش</value></data>
-  <data name="Cms.Order.CancelQuestion" xml:space="preserve"><value>سفارش {0} لغو شود؟ کالاها به موجودی برمی‌گردد. اگر پولی پرداخت شده باشد، باید خودتان آن را به خریدار برگردانید و اینجا ثبت کنید.</value></data>
-  <data name="Cms.Order.CancelConfirm" xml:space="preserve"><value>بله، لغو شود</value></data>
-  <data name="Cms.Order.RefundHelp" xml:space="preserve"><value>این مبلغ باید به خریدار برگردد. بعد از واریز، شماره پیگیری آن را اینجا ثبت کنید.</value></data>
+  <data name="Cms.Order.CancelQuestion" xml:space="preserve"><value>سفارش {0} لغو شود؟ موجودی محصول‌ها برمی‌گردد. پولی برای این سفارش نرسیده است. این کار برگشت ندارد.</value></data>
+  <data name="Cms.Order.RefundHelp" xml:space="preserve"><value>مبلغ {0} تومان باید به خریدار برگردد. بعد از واریز، شماره پیگیری آن را ثبت کنید.</value></data>
   <data name="Cms.Order.RefundReference" xml:space="preserve"><value>شماره پیگیری واریز</value></data>
   <data name="Cms.Order.RefundNote" xml:space="preserve"><value>یادداشت (فقط برای فروشگاه)</value></data>
   <data name="Cms.Order.RefundSave" xml:space="preserve"><value>ثبت برگشت وجه</value></data>
-  <data name="Cms.Order.RefundOwnerOnly" xml:space="preserve"><value>ثبت برگشت وجه با مدیر فروشگاه است.</value></data>
+  <data name="Cms.Order.RefundOwnerOnly" xml:space="preserve"><value>ثبت برگشت وجه با صاحب سایت است.</value></data>
   <data name="Cms.Order.RefundDone" xml:space="preserve"><value>در {0} برگردانده شد. شماره پیگیری: {1}</value></data>
   <data name="Cms.Order.Slip" xml:space="preserve"><value>برگه ارسال</value></data>
   <data name="Cms.Order.SlipPrint" xml:space="preserve"><value>چاپ</value></data>
@@ -511,7 +496,7 @@
   <data name="Platform.Tenant.ReasonRequired" xml:space="preserve"><value>نوشتن دلیل الزامی است.</value></data>
   <data name="Platform.Tenant.ReasonTooLong" xml:space="preserve"><value>دلیل بیش از اندازه طولانی است.</value></data>
   <data name="Identity.User.NotFound" xml:space="preserve"><value>حسابی با این شماره موبایل پیدا نشد.</value></data>
-  <data name="Cms.Nav.Tenants" xml:space="preserve"><value>مشتری‌ها</value></data>
+  <data name="Cms.Nav.Tenants" xml:space="preserve"><value>سایت‌ها</value></data>
   <data name="Cms.Nav.Audit" xml:space="preserve"><value>گزارش رویدادها</value></data>
   <data name="Cms.TenantStatus.PendingSetup" xml:space="preserve"><value>در حال راه‌اندازی</value></data>
   <data name="Cms.TenantStatus.Active" xml:space="preserve"><value>فعال</value></data>
@@ -520,15 +505,15 @@
   <data name="Cms.Vertical.Bakery" xml:space="preserve"><value>شیرینی‌پزی</value></data>
   <data name="Cms.Vertical.CookingTeacher" xml:space="preserve"><value>آموزش آشپزی</value></data>
   <data name="Cms.Vertical.Shop" xml:space="preserve"><value>فروشگاه</value></data>
-  <data name="Cms.Tenants.Title" xml:space="preserve"><value>مشتری‌ها</value></data>
-  <data name="Cms.Tenants.New" xml:space="preserve"><value>مشتری جدید</value></data>
+  <data name="Cms.Tenants.Title" xml:space="preserve"><value>سایت‌ها</value></data>
+  <data name="Cms.Tenants.New" xml:space="preserve"><value>سایت جدید</value></data>
   <data name="Cms.Tenants.Search" xml:space="preserve"><value>نام یا نشانی سایت</value></data>
   <data name="Cms.Tenants.Status" xml:space="preserve"><value>وضعیت</value></data>
   <data name="Cms.Tenants.Vertical" xml:space="preserve"><value>نوع سایت</value></data>
-  <data name="Cms.Tenants.Empty" xml:space="preserve"><value>هنوز مشتری‌ای ساخته نشده است.</value></data>
-  <data name="Cms.Tenants.Count" xml:space="preserve"><value>{0} مشتری</value></data>
+  <data name="Cms.Tenants.Empty" xml:space="preserve"><value>هنوز سایتی ساخته نشده است.</value></data>
+  <data name="Cms.Tenants.Count" xml:space="preserve"><value>{0} سایت</value></data>
   <data name="Cms.Tenants.Summary" xml:space="preserve"><value>{0}، ساخته‌شده در {1}</value></data>
-  <data name="Cms.TenantNew.Title" xml:space="preserve"><value>مشتری جدید</value></data>
+  <data name="Cms.TenantNew.Title" xml:space="preserve"><value>سایت جدید</value></data>
   <data name="Cms.TenantNew.Name" xml:space="preserve"><value>نام کسب‌وکار</value></data>
   <data name="Cms.TenantNew.Slug" xml:space="preserve"><value>نشانی سایت (انگلیسی)</value></data>
   <data name="Cms.TenantNew.SlugHelp" xml:space="preserve"><value>حروف کوچک انگلیسی، رقم و خط تیره؛ بعداً تغییر نمی‌کند.</value></data>
@@ -538,27 +523,26 @@
   <data name="Cms.TenantNew.OwnerName" xml:space="preserve"><value>نام</value></data>
   <data name="Cms.TenantNew.OwnerMobile" xml:space="preserve"><value>شماره موبایل</value></data>
   <data name="Cms.TenantNew.OwnerMobileHelp" xml:space="preserve"><value>صاحب سایت با همین شماره وارد پنل می‌شود.</value></data>
-  <data name="Cms.TenantNew.Submit" xml:space="preserve"><value>ساخت مشتری</value></data>
+  <data name="Cms.TenantNew.Submit" xml:space="preserve"><value>ساخت سایت</value></data>
   <data name="Cms.TenantNew.Done" xml:space="preserve"><value>«{0}» ساخته شد.</value></data>
-  <data name="Cms.TenantNew.PasswordOnce" xml:space="preserve"><value>گذرواژه موقت فقط همین یک بار نمایش داده می‌شود. پیش از ترک این صفحه آن را بردارید و به صاحب سایت بدهید.</value></data>
   <data name="Cms.TenantNew.Login" xml:space="preserve"><value>نشانی ورود به پنل</value></data>
   <data name="Cms.TenantNew.Password" xml:space="preserve"><value>گذرواژه موقت</value></data>
   <data name="Cms.TenantNew.Next" xml:space="preserve"><value>بازدیدکننده‌ها تا فعال کردن سایت فقط صفحه «به‌زودی» را می‌بینند. صاحب سایت از همین حالا می‌تواند وارد پنل شود.</value></data>
-  <data name="Cms.TenantNew.Open" xml:space="preserve"><value>صفحه مشتری</value></data>
+  <data name="Cms.TenantNew.Open" xml:space="preserve"><value>رفتن به صفحه این سایت</value></data>
   <data name="Cms.Tenant.Site" xml:space="preserve"><value>نشانی سایت</value></data>
   <data name="Cms.Tenant.PrimaryDomain" xml:space="preserve"><value>(اصلی)</value></data>
   <data name="Cms.Tenant.InactiveDomain" xml:space="preserve"><value>(غیرفعال)</value></data>
   <data name="Cms.Tenant.CreatedAt" xml:space="preserve"><value>زمان ساخت</value></data>
   <data name="Cms.Tenant.ActivatedAt" xml:space="preserve"><value>زمان فعال شدن</value></data>
-  <data name="Cms.Tenant.Events" xml:space="preserve"><value>رویدادهای این مشتری</value></data>
+  <data name="Cms.Tenant.Events" xml:space="preserve"><value>رویدادهای این سایت</value></data>
   <data name="Cms.Tenant.Owner" xml:space="preserve"><value>صاحب سایت</value></data>
   <data name="Cms.Tenant.LastLogin" xml:space="preserve"><value>آخرین ورود</value></data>
   <data name="Cms.Tenant.NeverSignedIn" xml:space="preserve"><value>هنوز وارد نشده است</value></data>
   <data name="Cms.Tenant.State" xml:space="preserve"><value>وضعیت سایت</value></data>
   <data name="Cms.Tenant.PendingSetupHelp" xml:space="preserve"><value>بازدیدکننده‌ها صفحه «به‌زودی» را می‌بینند. صاحب سایت می‌تواند وارد پنل شود.</value></data>
   <data name="Cms.Tenant.ActiveHelp" xml:space="preserve"><value>سایت برای همه باز است.</value></data>
-  <data name="Cms.Tenant.SuspendedHelp" xml:space="preserve"><value>بازدیدکننده‌ها پیام «موقتاً در دسترس نیست» را می‌بینند و کسی از این مشتری نمی‌تواند وارد پنل شود. چیزی حذف نشده است.</value></data>
-  <data name="Cms.Tenant.ArchivedHelp" xml:space="preserve"><value>نشانی سایت به جایی نمی‌رسد و کسی از این مشتری نمی‌تواند وارد پنل شود. چیزی حذف نشده است.</value></data>
+  <data name="Cms.Tenant.SuspendedHelp" xml:space="preserve"><value>بازدیدکننده‌ها پیام «موقتاً در دسترس نیست» را می‌بینند و صاحب سایت و کارمندانش نمی‌توانند وارد پنل شوند. چیزی حذف نشده است.</value></data>
+  <data name="Cms.Tenant.ArchivedHelp" xml:space="preserve"><value>نشانی سایت به جایی نمی‌رسد و صاحب سایت و کارمندانش نمی‌توانند وارد پنل شوند. چیزی حذف نشده است.</value></data>
   <data name="Cms.Tenant.SuspendedReason" xml:space="preserve"><value>دلیل تعلیق: {0}</value></data>
   <data name="Cms.Tenant.Activate" xml:space="preserve"><value>فعال کردن سایت</value></data>
   <data name="Cms.Tenant.Reason" xml:space="preserve"><value>دلیل تغییر وضعیت</value></data>
@@ -566,11 +550,11 @@
   <data name="Cms.Tenant.Suspend" xml:space="preserve"><value>تعلیق</value></data>
   <data name="Cms.Tenant.Archive" xml:space="preserve"><value>بایگانی</value></data>
   <data name="Cms.Tenant.Reactivate" xml:space="preserve"><value>فعال کردن دوباره</value></data>
-  <data name="Cms.Tenant.SuspendQuestion" xml:space="preserve"><value>سایت «{0}» برای بازدیدکننده‌ها بسته می‌شود و صاحب آن دیگر نمی‌تواند وارد پنل شود. ادامه می‌دهید؟</value></data>
-  <data name="Cms.Tenant.ArchiveQuestion" xml:space="preserve"><value>سایت «{0}» از دسترس خارج می‌شود، انگار وجود ندارد. اطلاعات آن می‌ماند و می‌توانید دوباره فعالش کنید. ادامه می‌دهید؟</value></data>
+  <data name="Cms.Tenant.SuspendQuestion" xml:space="preserve"><value>سایت «{0}» برای بازدیدکننده‌ها بسته می‌شود و صاحب آن دیگر نمی‌تواند وارد پنل شود.</value></data>
+  <data name="Cms.Tenant.ArchiveQuestion" xml:space="preserve"><value>سایت «{0}» از دسترس خارج می‌شود، انگار وجود ندارد. اطلاعات آن می‌ماند و می‌توانید دوباره فعالش کنید.</value></data>
   <data name="Cms.Tenant.Changed" xml:space="preserve"><value>انجام شد. تغییر وضعیت حداکثر تا یک دقیقه دیگر روی سایت دیده می‌شود.</value></data>
-  <data name="Cms.Tenant.Rename" xml:space="preserve"><value>نام مشتری</value></data>
-  <data name="Cms.Tenant.RenameHelp" xml:space="preserve"><value>فقط در فهرست شما. نامی که روی سایت دیده می‌شود در تنظیمات خود سایت است.</value></data>
+  <data name="Cms.Tenant.Rename" xml:space="preserve"><value>تغییر نام</value></data>
+  <data name="Cms.Tenant.RenameHelp" xml:space="preserve"><value>این نام فقط در فهرست شما دیده می‌شود. نامی که روی سایت است، در تنظیمات خود سایت عوض می‌شود.</value></data>
   <data name="Cms.Copy.Label" xml:space="preserve"><value>کپی {0}</value></data>
   <data name="Cms.Copy.Done" xml:space="preserve"><value>کپی شد.</value></data>
   <data name="Cms.Copy.Failed" xml:space="preserve"><value>کپی انجام نشد. متن را انتخاب و دستی کپی کنید.</value></data>
@@ -579,9 +563,9 @@
   <data name="Cms.Audit.Period" xml:space="preserve"><value>زمان</value></data>
   <data name="Cms.Audit.Mobile" xml:space="preserve"><value>موبایل کاربر</value></data>
   <data name="Cms.Audit.OfUser" xml:space="preserve"><value>کاربر: {0}</value></data>
-  <data name="Cms.Audit.Tenant" xml:space="preserve"><value>مشتری:</value></data>
-  <data name="Cms.Audit.Actor" xml:space="preserve"><value>انجام‌دهنده:</value></data>
-  <data name="Cms.Audit.Account" xml:space="preserve"><value>حساب:</value></data>
+  <data name="Cms.Audit.Tenant" xml:space="preserve"><value>سایت</value></data>
+  <data name="Cms.Audit.Actor" xml:space="preserve"><value>انجام‌دهنده</value></data>
+  <data name="Cms.Audit.Account" xml:space="preserve"><value>حساب</value></data>
   <data name="Cms.Audit.Nobody" xml:space="preserve"><value>سامانه یا کاربر واردنشده</value></data>
   <data name="Cms.Audit.Unknown" xml:space="preserve"><value>نامشخص</value></data>
   <data name="Cms.Audit.User.LoginSucceeded" xml:space="preserve"><value>ورود به پنل</value></data>
@@ -589,12 +573,12 @@
   <data name="Cms.Audit.User.Created" xml:space="preserve"><value>ساخت حساب کاربری</value></data>
   <data name="Cms.Audit.User.PasswordChanged" xml:space="preserve"><value>تغییر گذرواژه</value></data>
   <data name="Cms.Audit.User.PasswordReset" xml:space="preserve"><value>گذرواژه موقت جدید</value></data>
-  <data name="Cms.Audit.Tenant.Created" xml:space="preserve"><value>ساخت مشتری</value></data>
-  <data name="Cms.Audit.Tenant.Renamed" xml:space="preserve"><value>تغییر نام مشتری</value></data>
+  <data name="Cms.Audit.Tenant.Created" xml:space="preserve"><value>ساخت سایت</value></data>
+  <data name="Cms.Audit.Tenant.Renamed" xml:space="preserve"><value>تغییر نام سایت</value></data>
   <data name="Cms.Audit.Tenant.Activated" xml:space="preserve"><value>فعال کردن سایت</value></data>
   <data name="Cms.Audit.Tenant.Suspended" xml:space="preserve"><value>تعلیق سایت</value></data>
   <data name="Cms.Audit.Tenant.Reactivated" xml:space="preserve"><value>فعال کردن دوباره سایت</value></data>
-  <data name="Cms.Audit.Tenant.Archived" xml:space="preserve"><value>بایگانی مشتری</value></data>
+  <data name="Cms.Audit.Tenant.Archived" xml:space="preserve"><value>بایگانی سایت</value></data>
   <data name="Cms.Audit.TenantDomain.MadePrimary" xml:space="preserve"><value>تعیین دامنه اصلی</value></data>
   <data name="Cms.Audit.SiteSettings.Updated" xml:space="preserve"><value>تغییر تنظیمات سایت</value></data>
   <data name="Cms.Audit.ShopSettings.Updated" xml:space="preserve"><value>تغییر تنظیمات فروشگاه</value></data>
@@ -634,7 +618,7 @@
   <data name="Cms.ForgotPassword.Check" xml:space="preserve"><value>ادامه</value></data>
   <data name="Cms.ForgotPassword.TimeLeft" xml:space="preserve"><value>زمان باقی‌مانده:</value></data>
   <data name="Cms.ForgotPassword.Resend" xml:space="preserve"><value>ارسال دوباره کد</value></data>
-  <data name="Cms.ForgotPassword.Choose" xml:space="preserve"><value>یک گذرواژه تازه با دست‌کم ۱۰ نویسه انتخاب کنید.</value></data>
+  <data name="Cms.ForgotPassword.Choose" xml:space="preserve"><value>یک گذرواژه تازه انتخاب کنید.</value></data>
   <data name="Cms.ForgotPassword.Done" xml:space="preserve"><value>گذرواژه شما عوض شد. حالا با گذرواژه جدید وارد شوید.</value></data>
   <data name="Cms.ForgotPassword.ToLogin" xml:space="preserve"><value>بازگشت به صفحه ورود</value></data>
   <data name="Cms.Account.Title" xml:space="preserve"><value>حساب من</value></data>
@@ -654,14 +638,14 @@
   <data name="Cms.Users.Inactive" xml:space="preserve"><value>غیرفعال</value></data>
   <data name="Cms.Users.TemporaryPassword" xml:space="preserve"><value>هنوز گذرواژه موقت دارد</value></data>
   <data name="Cms.Users.Reset" xml:space="preserve"><value>گذرواژه موقت جدید</value></data>
-  <data name="Cms.Users.ResetQuestion" xml:space="preserve"><value>گذرواژه فعلی {0} از کار می‌افتد و یک گذرواژه موقت ساخته می‌شود. ادامه می‌دهید؟</value></data>
+  <data name="Cms.Users.ResetQuestion" xml:space="preserve"><value>گذرواژه فعلی {0} از کار می‌افتد و یک گذرواژه موقت ساخته می‌شود.</value></data>
   <data name="Cms.Users.ResetDone" xml:space="preserve"><value>گذرواژه موقت جدید برای {0} ساخته شد.</value></data>
   <data name="Cms.Users.Deactivate" xml:space="preserve"><value>غیرفعال کردن</value></data>
-  <data name="Cms.Users.DeactivateQuestion" xml:space="preserve"><value>{0} دیگر نمی‌تواند وارد پنل شود و اگر الان وارد است، تا چند دقیقه دیگر خارج می‌شود. ادامه می‌دهید؟</value></data>
+  <data name="Cms.Users.DeactivateQuestion" xml:space="preserve"><value>{0} دیگر نمی‌تواند وارد پنل شود و اگر الان وارد است، تا چند دقیقه دیگر خارج می‌شود.</value></data>
   <data name="Cms.Users.Activate" xml:space="preserve"><value>فعال کردن دوباره</value></data>
-  <data name="Cms.Users.ActivateQuestion" xml:space="preserve"><value>{0} دوباره می‌تواند با گذرواژه قبلی خود وارد پنل شود. ادامه می‌دهید؟</value></data>
+  <data name="Cms.Users.ActivateQuestion" xml:space="preserve"><value>{0} دوباره می‌تواند با گذرواژه قبلی خود وارد پنل شود.</value></data>
   <data name="Cms.Users.Changed" xml:space="preserve"><value>انجام شد.</value></data>
-  <data name="Cms.Users.PasswordOnce" xml:space="preserve"><value>این گذرواژه فقط همین یک بار نشان داده می‌شود. آن را به خود کارمند بدهید؛ در اولین ورود باید عوضش کند.</value></data>
+  <data name="Cms.Users.PasswordOnce" xml:space="preserve"><value>این گذرواژه فقط همین یک بار نشان داده می‌شود. پیش از بستن، آن را به صاحب حساب بدهید؛ در اولین ورود باید عوضش کند.</value></data>
   <data name="Cms.Users.Created" xml:space="preserve"><value>حساب {0} ساخته شد.</value></data>
   <data name="Cms.Users.Create" xml:space="preserve"><value>ساخت حساب</value></data>
   <data name="Cms.Users.ToList" xml:space="preserve"><value>فهرست کارمندان</value></data>
@@ -683,7 +667,6 @@
   <data name="Cms.Media.UploadPaused" xml:space="preserve"><value>تعداد عکس‌ها در یک دقیقه زیاد شد. ارسال تا چند لحظه دیگر خودش ادامه پیدا می‌کند.</value></data>
   <data name="Cms.Media.UploadProcessing" xml:space="preserve"><value>در حال آماده‌سازی اندازه‌ها</value></data>
   <data name="Cms.Media.UploadBroken" xml:space="preserve"><value>ارسال این عکس قطع شد. دوباره امتحان کنید.</value></data>
-  <data name="Cms.Media.Retry" xml:space="preserve"><value>تلاش دوباره</value></data>
   <data name="Cms.Media.Search" xml:space="preserve"><value>جستجو در نام و توضیح عکس</value></data>
   <data name="Cms.Media.View" xml:space="preserve"><value>شکل نمایش</value></data>
   <data name="Cms.Media.ViewGrid" xml:space="preserve"><value>نمایش شبکه‌ای</value></data>
@@ -785,10 +768,10 @@
   <data name="Shop.Address.NotFound" xml:space="preserve"><value>نشانی انتخاب‌شده دیگر در دسترس نیست. نشانی را انتخاب کنید یا بنویسید.</value></data>
   <data name="Shop.Address.TooMany" xml:space="preserve"><value>بیشتر از ۱۰ نشانی ذخیره نمی‌شود. اول یکی از نشانی‌های قبلی را حذف کنید.</value></data>
   <data name="Shop.Settings.LoginCodeStaysHidden" xml:space="preserve"><value>روی این سرور کد ورود روی سایت نشان داده نمی‌شود، چون پرداخت آن واقعی است.</value></data>
-  <data name="Cms.ShopSettings.Login" xml:space="preserve"><value>ورود مشتری</value></data>
-  <data name="Cms.ShopSettings.LoginHelp" xml:space="preserve"><value>مشتری با شماره موبایل و یک کد وارد می‌شود. برای نمایش سایت به دیگران می‌توانید بخواهید کد به‌جای پیامک، روی خود صفحه نشان داده شود. این تنظیم فقط روی سایت آزمایشی کار می‌کند.</value></data>
+  <data name="Cms.ShopSettings.Login" xml:space="preserve"><value>ورود خریدار</value></data>
+  <data name="Cms.ShopSettings.LoginHelp" xml:space="preserve"><value>خریدار با شماره موبایل و یک کد وارد می‌شود. برای نمایش سایت به دیگران می‌توانید بخواهید کد به‌جای پیامک، روی خود صفحه نشان داده شود. این تنظیم فقط روی سایت آزمایشی کار می‌کند.</value></data>
   <data name="Cms.ShopSettings.LoginSwitch" xml:space="preserve"><value>کد ورود روی صفحه نشان داده شود و پیامک نرود</value></data>
-  <data name="Cms.ShopSettings.LoginWarning" xml:space="preserve"><value>تا وقتی این روشن است، هر کسی می‌تواند با هر شماره‌ای وارد شود و سفارش‌ها و نشانی‌های آن شماره را ببیند. با مشتری واقعی آن را روشن نگذارید.</value></data>
+  <data name="Cms.ShopSettings.LoginWarning" xml:space="preserve"><value>تا وقتی این روشن است، هر کسی می‌تواند با هر شماره‌ای وارد شود و سفارش‌ها و نشانی‌های آن شماره را ببیند. با خریدار واقعی آن را روشن نگذارید.</value></data>
   <data name="Public.Login.Title" xml:space="preserve"><value>ورود یا ثبت‌نام</value></data>
   <data name="Public.Login.Help" xml:space="preserve"><value>شماره موبایل خود را وارد کنید تا یک کد برای شما پیامک شود. رمز عبور لازم نیست.</value></data>
   <data name="Public.Login.HelpShown" xml:space="preserve"><value>شماره موبایل خود را وارد کنید. این سایت آزمایشی است و کد ورود به‌جای پیامک، در صفحه بعد نشان داده می‌شود.</value></data>
@@ -841,4 +824,143 @@
   <data name="Public.Checkout.OtherAddress" xml:space="preserve"><value>نشانی دیگر</value></data>
   <data name="Public.Checkout.SaveAddress" xml:space="preserve"><value>این نشانی برای خریدهای بعدی ذخیره شود</value></data>
   <data name="Public.Order.InAccount" xml:space="preserve"><value>این سفارش را هر وقت خواستید در حساب خود هم می‌بینید؛ با شماره موبایل همین سفارش وارد شوید:</value></data>
+  <data name="Cms.Form.LabelInGroup" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="Cms.Time.Now" xml:space="preserve"><value>چند لحظه پیش</value></data>
+  <data name="Cms.Time.Minutes" xml:space="preserve"><value>{0} دقیقه پیش</value></data>
+  <data name="Cms.Time.Hours" xml:space="preserve"><value>{0} ساعت پیش</value></data>
+  <data name="Cms.Time.Yesterday" xml:space="preserve"><value>دیروز</value></data>
+  <data name="Cms.Time.Days" xml:space="preserve"><value>{0} روز پیش</value></data>
+  <data name="Cms.Form.Saving" xml:space="preserve"><value>در حال ذخیره</value></data>
+  <data name="Cms.Order.Ship" xml:space="preserve"><value>ثبت ارسال</value></data>
+  <data name="Cms.Order.Prepare" xml:space="preserve"><value>شروع آماده‌سازی</value></data>
+  <data name="Cms.Order.Deliver" xml:space="preserve"><value>تحویل شد</value></data>
+  <data name="Cms.Order.DeliverQuestion" xml:space="preserve"><value>این سفارش به دست {0} رسیده است؟ بعد از این، وضعیت سفارش دیگر تغییر نمی‌کند.</value></data>
+  <data name="Cms.Order.ShipTitle" xml:space="preserve"><value>ثبت ارسال سفارش {0}</value></data>
+  <data name="Cms.Order.NoTrackingCode" xml:space="preserve"><value>این ارسال کد رهگیری ندارد (مثلاً با پیک)</value></data>
+  <data name="Cms.Order.ShipMessage" xml:space="preserve"><value>خریدار کد را در صفحه سفارش می‌بیند و برایش پیامک هم می‌رود. این کار به عقب برنمی‌گردد، ولی کد را بعداً می‌توانید اصلاح کنید.</value></data>
+  <data name="Cms.Order.ShipWithoutMessage" xml:space="preserve"><value>پیامک ارسال درباره کد رهگیری است، پس برای خریدار پیامکی نمی‌رود. وضعیت سفارش در صفحه خودش عوض می‌شود.</value></data>
+  <data name="Cms.Order.NotifyCode" xml:space="preserve"><value>این کد برای خریدار پیامک شود</value></data>
+  <data name="Cms.Order.CorrectCode" xml:space="preserve"><value>اصلاح کد رهگیری</value></data>
+  <data name="Cms.Order.AddCode" xml:space="preserve"><value>ثبت کد رهگیری</value></data>
+  <data name="Cms.Order.CodeCorrected" xml:space="preserve"><value>کد رهگیری ذخیره شد.</value></data>
+  <data name="Cms.Order.HasNoTrackingCode" xml:space="preserve"><value>ندارد</value></data>
+  <data name="Cms.Order.RefundQuestion" xml:space="preserve"><value>مبلغ {0} تومان را به خریدار برگردانده‌اید؟ شماره پیگیری واریز را بنویسید.</value></data>
+  <data name="Cms.Order.RefundSaved" xml:space="preserve"><value>برگشت وجه ثبت شد.</value></data>
+  <data name="Cms.Order.CancelPaidQuestion" xml:space="preserve"><value>سفارش {0} لغو شود؟ موجودی محصول‌ها برمی‌گردد و مبلغ {1} تومان را باید خودتان به خریدار برگردانید. این کار برگشت ندارد.</value></data>
+  <data name="Cms.Order.Steps" xml:space="preserve"><value>مراحل سفارش</value></data>
+  <data name="Cms.Order.StepPlaced" xml:space="preserve"><value>ثبت سفارش</value></data>
+  <data name="Cms.Order.StepPaid" xml:space="preserve"><value>پرداخت</value></data>
+  <data name="Cms.Order.StepPreparing" xml:space="preserve"><value>آماده‌سازی</value></data>
+  <data name="Cms.Order.StepShipped" xml:space="preserve"><value>ارسال</value></data>
+  <data name="Cms.Order.StepDelivered" xml:space="preserve"><value>تحویل</value></data>
+  <data name="Cms.Order.WaitsForPayment" xml:space="preserve"><value>منتظر پرداخت خریدار است. موجودی این محصول‌ها تا {0} برای او نگه داشته می‌شود.</value></data>
+  <data name="Cms.Order.CancelledHelp" xml:space="preserve"><value>این سفارش لغو شده و موجودی محصول‌هایش برگشته است.</value></data>
+  <data name="Cms.Order.ExpiredHelp" xml:space="preserve"><value>خریدار در مهلت تعیین‌شده پرداخت نکرد و موجودی محصول‌ها برگشته است.</value></data>
+  <data name="Cms.Order.ShippingMethod" xml:space="preserve"><value>روش ارسال</value></data>
+  <data name="Cms.Order.FullAddress" xml:space="preserve"><value>{0}، {1}، کد پستی {2}، موبایل {3}</value></data>
+  <data name="Cms.Order.CopyAddress" xml:space="preserve"><value>کپی نشانی کامل</value></data>
+  <data name="Cms.Order.BuyerNote" xml:space="preserve"><value>یادداشت خریدار</value></data>
+  <data name="Cms.Order.SlipCut" xml:space="preserve"><value>از اینجا ببرید: بالا روی بسته، پایین داخل بسته</value></data>
+  <data name="Cms.NotFound.Title" xml:space="preserve"><value>این صفحه پیدا نشد</value></data>
+  <data name="Cms.NotFound.Text" xml:space="preserve"><value>نشانی درست نیست، یا به این بخش دسترسی ندارید.</value></data>
+  <data name="Cms.NotFound.Home" xml:space="preserve"><value>بازگشت به صفحه اول پنل</value></data>
+  <data name="Cms.Nav.Skip" xml:space="preserve"><value>پرش به محتوای صفحه</value></data>
+  <data name="Cms.Site.View" xml:space="preserve"><value>دیدن سایت</value></data>
+  <data name="Cms.Account.Menu" xml:space="preserve"><value>منوی حساب من</value></data>
+  <data name="Cms.Nav.OrdersWaiting" xml:space="preserve"><value>{0} سفارش منتظر اقدام شماست</value></data>
+  <data name="Cms.Nav.GroupSale" xml:space="preserve"><value>فروش</value></data>
+  <data name="Cms.Nav.GroupGoods" xml:space="preserve"><value>محصول</value></data>
+  <data name="Cms.Nav.GroupSite" xml:space="preserve"><value>سایت</value></data>
+  <data name="Cms.Nav.GroupManagement" xml:space="preserve"><value>مدیریت</value></data>
+  <data name="Cms.Users.Editor" xml:space="preserve"><value>کارمند</value></data>
+  <data name="Cms.Users.SuperAdmin" xml:space="preserve"><value>مدیر پلتفرم</value></data>
+  <data name="Cms.Load.Retry" xml:space="preserve"><value>تلاش دوباره</value></data>
+  <data name="Cms.Load.Loading" xml:space="preserve"><value>در حال بارگذاری</value></data>
+  <data name="Cms.Form.GettingReady" xml:space="preserve"><value>فرم در حال آماده شدن است…</value></data>
+  <data name="Cms.Form.HasErrors" xml:space="preserve"><value>{0} مورد باید اصلاح شود و چیزی ذخیره نشده است:</value></data>
+  <data name="Cms.Form.UnsavedTitle" xml:space="preserve"><value>تغییرات ذخیره نشده است</value></data>
+  <data name="Cms.Form.UnsavedQuestion" xml:space="preserve"><value>اگر از این صفحه بیرون بروید، آنچه نوشته‌اید از دست می‌رود.</value></data>
+  <data name="Cms.Form.Leave" xml:space="preserve"><value>بیرون می‌روم</value></data>
+  <data name="Cms.Form.Stay" xml:space="preserve"><value>می‌مانم</value></data>
+  <data name="Cms.Form.More" xml:space="preserve"><value>کارهای بیشتر</value></data>
+  <data name="Cms.Form.Sections" xml:space="preserve"><value>بخش‌های فرم</value></data>
+  <data name="Cms.Form.SectionWrong" xml:space="preserve"><value>این بخش باید اصلاح شود</value></data>
+  <data name="Cms.Filter.Open" xml:space="preserve"><value>فیلتر</value></data>
+  <data name="Cms.Filter.OpenCount" xml:space="preserve"><value>فیلتر ({0})</value></data>
+  <data name="Cms.Filter.Clear" xml:space="preserve"><value>پاک کردن فیلترها</value></data>
+  <data name="Cms.List.Undo" xml:space="preserve"><value>برگرداندن</value></data>
+  <data name="Cms.Publish.SaveDraft" xml:space="preserve"><value>ذخیره پیش‌نویس</value></data>
+  <data name="Cms.Publish.Publish" xml:space="preserve"><value>انتشار</value></data>
+  <data name="Cms.Publish.ToDraft" xml:space="preserve"><value>برداشتن از سایت (پیش‌نویس)</value></data>
+  <data name="Cms.Publish.Archive" xml:space="preserve"><value>بایگانی</value></data>
+  <data name="Cms.Publish.SavedPublished" xml:space="preserve"><value>ذخیره شد و روی سایت دیده می‌شود.</value></data>
+  <data name="Cms.Publish.SavedDraft" xml:space="preserve"><value>ذخیره شد، ولی هنوز روی سایت دیده نمی‌شود.</value></data>
+  <data name="Cms.Publish.SavedArchived" xml:space="preserve"><value>بایگانی شد و روی سایت دیده نمی‌شود.</value></data>
+  <data name="Cms.Catalog.SeoIntro" xml:space="preserve"><value>می‌توانید دست نزنید؛ خودکار پر می‌شود.</value></data>
+  <data name="Cms.Images.MakeCover" xml:space="preserve"><value>عکس اصلی شود</value></data>
+  <data name="Cms.Images.MakeCoverOf" xml:space="preserve"><value>{0} عکس اصلی شود</value></data>
+  <data name="Cms.Images.Earlier" xml:space="preserve"><value>جلوتر</value></data>
+  <data name="Cms.Images.EarlierOf" xml:space="preserve"><value>جلوتر بردن {0}</value></data>
+  <data name="Cms.Images.Later" xml:space="preserve"><value>عقب‌تر</value></data>
+  <data name="Cms.Images.LaterOf" xml:space="preserve"><value>عقب‌تر بردن {0}</value></data>
+  <data name="Cms.Images.Removed" xml:space="preserve"><value>عکس برداشته شد. تا ذخیره نکنید چیزی تغییر نمی‌کند.</value></data>
+  <data name="Cms.Audit.Order.TrackingCodeCorrected" xml:space="preserve"><value>اصلاح کد رهگیری</value></data>
+  <data name="Cms.Site.ViewThis" xml:space="preserve"><value>دیدن در سایت</value></data>
+  <data name="Cms.Unit.Toman" xml:space="preserve"><value>تومان</value></data>
+  <data name="Cms.Orders.EmptyOpen" xml:space="preserve"><value>هنوز سفارشی ثبت نشده است. سایت آماده دریافت سفارش است و سفارش‌های تازه همین‌جا دیده می‌شوند.</value></data>
+  <data name="Cms.Orders.EmptyClosed" xml:space="preserve"><value>هنوز سفارشی ثبت نشده است و سفارش آنلاین خاموش است. صاحب سایت می‌تواند آن را از «تنظیمات فروشگاه» روشن کند.</value></data>
+  <data name="Cms.Orders.Queues" xml:space="preserve"><value>دسته‌های سفارش</value></data>
+  <data name="Cms.Orders.NeedsAction" xml:space="preserve"><value>نیاز به اقدام</value></data>
+  <data name="Cms.Orders.NothingToDo" xml:space="preserve"><value>سفارشی در این بخش نیست.</value></data>
+  <data name="Cms.Orders.ShowAll" xml:space="preserve"><value>دیدن همه سفارش‌ها</value></data>
+  <data name="Cms.Orders.Buyer" xml:space="preserve"><value>خریدار</value></data>
+  <data name="Cms.Orders.Items" xml:space="preserve"><value>محصولات</value></data>
+  <data name="Cms.Orders.Destination" xml:space="preserve"><value>شهر و روش ارسال</value></data>
+  <data name="Cms.Orders.LineCount" xml:space="preserve"><value>{0} قلم</value></data>
+  <data name="Cms.Product.Main" xml:space="preserve"><value>مشخصات اصلی</value></data>
+  <data name="Cms.Product.ColorMore" xml:space="preserve"><value>نمونه رنگ، عکس و نمایش</value></data>
+  <data name="Cms.Product.ColorHidden" xml:space="preserve"><value>در سایت دیده نمی‌شود</value></data>
+  <data name="Cms.Product.RemoveColor" xml:space="preserve"><value>حذف این رنگ</value></data>
+  <data name="Cms.Product.ColorRemoved" xml:space="preserve"><value>«{0}» برداشته شد. تا ذخیره نکنید چیزی حذف نمی‌شود.</value></data>
+  <data name="Cms.Product.SavedInHiddenCategory" xml:space="preserve"><value>ذخیره شد، ولی تا دسته «{0}» منتشر نشود، این محصول روی سایت دیده نمی‌شود.</value></data>
+  <data name="Cms.Unit.Centimetre" xml:space="preserve"><value>سانتی‌متر</value></data>
+  <data name="Cms.List.Drag" xml:space="preserve"><value>برای جابه‌جایی بکشید</value></data>
+  <data name="Cms.Home.Today" xml:space="preserve"><value>کارهای امروز</value></data>
+  <data name="Cms.Home.ToPrepare" xml:space="preserve"><value>سفارش منتظر آماده‌سازی</value></data>
+  <data name="Cms.Home.SoldOut" xml:space="preserve"><value>محصول ناموجود در سایت</value></data>
+  <data name="Cms.Home.LatestOrders" xml:space="preserve"><value>آخرین سفارش‌ها</value></data>
+  <data name="Cms.Products.OnlySoldOut" xml:space="preserve"><value>فقط ناموجودها</value></data>
+  <data name="Cms.Setup.Progress" xml:space="preserve"><value>{0} از {1} انجام شد. هر مورد شما را به همان قسمت می‌برد.</value></data>
+  <data name="Cms.Setup.Contact" xml:space="preserve"><value>نوشتن شماره تماس و نشانی فروشگاه</value></data>
+  <data name="Cms.Setup.Terms" xml:space="preserve"><value>انتشار صفحه قوانین</value></data>
+  <data name="Cms.Setup.Returns" xml:space="preserve"><value>انتشار صفحه شرایط بازگشت کالا</value></data>
+  <data name="Cms.Setup.NotificationMobile" xml:space="preserve"><value>موبایلی که خبر سفارش تازه به آن پیامک شود</value></data>
+  <data name="Cms.Setup.Logo" xml:space="preserve"><value>گذاشتن لوگو (اختیاری)</value></data>
+  <data name="Cms.Setup.Complete" xml:space="preserve"><value>فروشگاه آماده فروش است. سفارش‌های تازه همین‌جا و در «سفارش‌ها» دیده می‌شوند.</value></data>
+  <data name="Cms.Media.UploadShort" xml:space="preserve"><value>بارگذاری عکس تازه</value></data>
+  <data name="Cms.Media.OnlyUndescribed" xml:space="preserve"><value>فقط بدون توضیح</value></data>
+  <data name="Cms.Media.PickNone" xml:space="preserve"><value>عکسی انتخاب کنید</value></data>
+  <data name="Cms.Settings.ColorSample" xml:space="preserve"><value>نمونه دکمه</value></data>
+  <data name="Cms.Settings.ColorLink" xml:space="preserve"><value>نمونه پیوند</value></data>
+  <data name="Cms.ChangePassword.Rule" xml:space="preserve"><value>دست‌کم ۱۰ حرف، عدد یا علامت؛ شماره موبایل یا نام خودتان نباشد.</value></data>
+  <data name="Cms.Login.Show" xml:space="preserve"><value>نمایش</value></data>
+  <data name="Cms.Login.ShowPassword" xml:space="preserve"><value>نمایش {0}</value></data>
+  <data name="Cms.Tenant.ReactivateQuestion" xml:space="preserve"><value>سایت «{0}» دوباره برای همه باز می‌شود و صاحب آن می‌تواند وارد پنل شود.</value></data>
+  <data name="Cms.Tenant.ArchiveHelp" xml:space="preserve"><value>برای سایتی که دیگر کار نمی‌کند. سایت از دسترس خارج می‌شود، ولی اطلاعات آن می‌ماند.</value></data>
+  <data name="Cms.Audit.OfThing" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Cms.Audit.To" xml:space="preserve"><value>{0}، به {1}</value></data>
+  <data name="Cms.Audit.FromTo" xml:space="preserve"><value>{0}، از {1} به {2}</value></data>
+  <data name="Cms.Audit.Role" xml:space="preserve"><value>نقش</value></data>
+  <data name="Cms.Audit.Fields" xml:space="preserve"><value>بخش‌های تغییرکرده</value></data>
+  <data name="Cms.Audit.WasPaid" xml:space="preserve"><value>پرداخت شده بود</value></data>
+  <data name="Cms.Audit.PriceRial" xml:space="preserve"><value>هزینه (ریال)</value></data>
+  <data name="Cms.Audit.Hostname" xml:space="preserve"><value>دامنه</value></data>
+  <data name="Cms.Audit.Notified" xml:space="preserve"><value>به خریدار پیامک شد</value></data>
+  <data name="Cms.Audit.Yes" xml:space="preserve"><value>بله</value></data>
+  <data name="Cms.Audit.No" xml:space="preserve"><value>خیر</value></data>
+  <data name="Cms.Users.PasswordTaken" xml:space="preserve"><value>برداشتم، بستن</value></data>
+  <data name="Cms.Users.CopyMessage" xml:space="preserve"><value>کپی پیام آماده</value></data>
+  <data name="Cms.Users.ReadyMessage" xml:space="preserve"><value>ورود به پنل: {0}، شماره موبایل: {1}، گذرواژه موقت: {2}، در اولین ورود یک گذرواژه تازه از شما خواسته می‌شود.</value></data>
+  <data name="Cms.Access.Denied" xml:space="preserve"><value>به این بخش دسترسی ندارید.</value></data>
+  <data name="Cms.Orders.Amount" xml:space="preserve"><value>مبلغ کل</value></data>
 </root>

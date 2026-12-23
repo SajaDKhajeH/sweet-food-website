@@ -1,77 +1,46 @@
 @page "/platform/tenants/new"
 @attribute [Authorize(Policy = Policies.RequireSuperAdmin)]
+@inherits FormPage
 @inject TenantManagement Management
-@inject IOptions<PlatformOptions> Platform
-@inject ISnackbar Snackbar
-@inject IStringLocalizer<SharedResource> L
 @implements IDisposable
 
-<PageTitle>@L["Cms.TenantNew.Title"]</PageTitle>
-
-<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.TenantNew.Title"]</MudText>
+<PageHeader Title="@L["Cms.TenantNew.Title"]" Back="@Lists.Of("/platform")" BackText="@L["Cms.Tenants.Title"]" Narrow="true" />
 
 @if (_created is not null)
 {
-  <MudStack Spacing="4" Class="settings">
+  <div class="page-body--narrow">
     <MudAlert Severity="Severity.Success">@L["Cms.TenantNew.Done", _input.Name ?? string.Empty]</MudAlert>
-    <MudAlert Severity="Severity.Warning">@L["Cms.TenantNew.PasswordOnce"]</MudAlert>
-    <MudPaper Class="pa-4">
-      <dl class="order-facts">
-        <dt>@L["Cms.TenantNew.Login"]</dt>
-        <dd><CopyableText Text="@($"https://{Platform.Value.CmsHost}")" Label="@L["Cms.TenantNew.Login"]" /></dd>
-        <dt>@L["Cms.TenantNew.OwnerMobile"]</dt>
-        <dd><CopyableText Text="@_ownerMobile" Label="@L["Cms.TenantNew.OwnerMobile"]" /></dd>
-        <dt>@L["Cms.TenantNew.Password"]</dt>
-        <dd><CopyableText Text="@_created.TemporaryPassword" Label="@L["Cms.TenantNew.Password"]" /></dd>
+    <MudPaper Class="form-section">
+      <OneTimePassword Mobile="@_ownerMobile" Password="@_created.TemporaryPassword">
         <dt>@L["Cms.Tenant.Site"]</dt>
         <dd><CopyableText Text="@($"https://{_created.Hostname}")" Label="@L["Cms.Tenant.Site"]" /></dd>
-      </dl>
+      </OneTimePassword>
     </MudPaper>
-    <MudText>@L["Cms.TenantNew.Next"]</MudText>
-    <div>
-      <MudButton Href="@($"/platform/tenants/{_created.Id}")" Variant="Variant.Filled" Color="Color.Primary">@L["Cms.TenantNew.Open"]</MudButton>
-    </div>
-  </MudStack>
+    <p>@L["Cms.TenantNew.Next"]</p>
+    <MudButton Href="@($"/platform/tenants/{_created.Id}")" Variant="Variant.Filled" Color="Color.Primary">@L["Cms.TenantNew.Open"]</MudButton>
+  </div>
 }
 else
 {
-  <EditForm Model="_input" OnSubmit="SaveAsync" novalidate>
-    <MudStack Spacing="4" Class="settings">
-      <MudPaper Class="pa-4">
-        <MudTextField @bind-Value="_input.Name" Label="@L["Cms.TenantNew.Name"]" Required="true"
-                      MaxLength="TenantManagement.NameMaxLength"
-                      Error="@IsWrong(nameof(_input.Name))" ErrorText="@_fieldError" />
-        <MudTextField T="string" Value="_input.Slug" ValueChanged="CheckSlugAsync" DebounceInterval="400"
-                      Label="@L["Cms.TenantNew.Slug"]" Required="true"
-                      MaxLength="TenantManagement.SlugMaxLength" HelperText="@SlugHelp"
-                      Error="@IsWrong(nameof(_input.Slug))" ErrorText="@_fieldError" dir="ltr" />
-        <MudSelect @bind-Value="_input.Vertical" Label="@L["Cms.Tenants.Vertical"]" HelperText="@L["Cms.TenantNew.VerticalHelp"]"
-                   ToStringFunc="@(vertical => VerticalNames.For(L, vertical))">
-          @foreach (var vertical in Enum.GetValues<Vertical>())
-          {
-            <MudSelectItem Value="vertical">@VerticalNames.For(L, vertical)</MudSelectItem>
-          }
-        </MudSelect>
-        @if (_input.Vertical != Vertical.Shop)
-        {
-          <MudAlert Severity="Severity.Warning" Class="mt-4">@L["Cms.TenantNew.VerticalNotBuilt"]</MudAlert>
-        }
-      </MudPaper>
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.Tenant.Owner"]</MudText>
-        <MudTextField @bind-Value="_input.OwnerName" Label="@L["Cms.TenantNew.OwnerName"]" Required="true" MaxLength="200"
-                      Error="@IsWrong(nameof(_input.OwnerName))" ErrorText="@_fieldError" />
-        <MudTextField @bind-Value="_input.OwnerMobile" Label="@L["Cms.TenantNew.OwnerMobile"]" Required="true"
-                      HelperText="@L["Cms.TenantNew.OwnerMobileHelp"]" InputMode="InputMode.tel" MaxLength="LoginService.MobileInputMaxLength"
-                      Error="@IsWrong(nameof(_input.OwnerMobile))" ErrorText="@_fieldError" dir="ltr" />
-      </MudPaper>
-    </MudStack>
-
-    <div class="save-bar">
-      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy">
-        @L["Cms.TenantNew.Submit"]
-      </MudButton>
-      <MudButton Href="/platform" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
-    </div>
-  </EditForm>
+  <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="_input.Name" Field="@nameof(_input.Name)" Label="@L["Cms.TenantNew.Name"]" Required="true"
+                MaxLength="TenantManagement.NameMaxLength" />
+      <FormText Value="@_input.Slug" ValueChanged="CheckSlugAsync" Field="@nameof(_input.Slug)" DebounceInterval="400" Label="@L["Cms.TenantNew.Slug"]"
+                Required="true" MaxLength="TenantManagement.SlugMaxLength" Help="@SlugHelp" Direction="ltr" />
+      <FormSelect T="Vertical" @bind-Value="_input.Vertical" Field="@nameof(_input.Vertical)" Label="@L["Cms.Tenants.Vertical"]"
+                  Help="@L["Cms.TenantNew.VerticalHelp"]" Options="Enum.GetValues<Vertical>()" NameOf="@(vertical => VerticalNames.For(L, vertical))" />
+      @if (_input.Vertical != Vertical.Shop)
+      {
+        <MudAlert Severity="Severity.Warning">@L["Cms.TenantNew.VerticalNotBuilt"]</MudAlert>
+      }
+    </MudPaper>
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Tenant.Owner"]</h2>
+      <FormText @bind-Value="_input.OwnerName" Field="@nameof(_input.OwnerName)" Label="@L["Cms.TenantNew.OwnerName"]" Required="true" MaxLength="200" />
+      <FormText @bind-Value="_input.OwnerMobile" Field="@nameof(_input.OwnerMobile)" Label="@L["Cms.TenantNew.OwnerMobile"]" Required="true"
+                Help="@L["Cms.TenantNew.OwnerMobileHelp"]" InputMode="InputMode.tel" Direction="ltr" MaxLength="LoginService.MobileInputMaxLength" />
+    </MudPaper>
+    <SaveBar SaveText="@L["Cms.TenantNew.Submit"]" Back="@Lists.Of("/platform")" IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
 }

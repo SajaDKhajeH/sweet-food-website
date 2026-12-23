@@ -1,0 +1,31 @@
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@inject TimeProvider Clock
+@inject IStringLocalizer<SharedResource> L
+
+@* How long ago, for the last week; the date and time before that, and always when the pointer rests on it. *@
+<time datetime="@Value.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)"
+      title="@Dates.FormatDateTime(Value)">@Text</time>
+
+@code {
+  [Parameter, EditorRequired]
+  public DateTimeOffset Value { get; set; }
+
+  private string Text
+  {
+    get
+    {
+      var now = Clock.GetUtcNow();
+      var age = now - Value;
+      var days = TehranTime.DayOf(now).DayNumber - TehranTime.DayOf(Value).DayNumber;
+      return (age, days) switch
+      {
+        _ when age < TimeSpan.Zero || days > 7 => Dates.FormatDateTime(Value),
+        _ when age < TimeSpan.FromMinutes(1) => L["Cms.Time.Now"],
+        _ when age < TimeSpan.FromHours(1) => L["Cms.Time.Minutes", FaDigits.ToPersian((int)age.TotalMinutes)],
+        (_, 0) => L["Cms.Time.Hours", FaDigits.ToPersian((int)age.TotalHours)],
+        (_, 1) => L["Cms.Time.Yesterday"],
+        _ => L["Cms.Time.Days", FaDigits.ToPersian(days)],
+      };
+    }
+  }
+}

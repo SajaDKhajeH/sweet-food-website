@@ -1,72 +1,69 @@
 @page "/shop/orders"
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits ListPage
 @inject OrderService OrderService
-@inject Orak.SharedKernel.Time.IDateFormatter Dates
-@inject NavigationManager Navigation
-@inject IStringLocalizer<SharedResource> L
+@inject OpenWork Work
 
-<PageTitle>@L["Cms.Orders.Title"]</PageTitle>
-
-<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.Orders.Title"]</MudText>
+<PageHeader Title="@L["Cms.Orders.Title"]" />
 <TestSiteAlert />
 
-@if (_error is not null)
+@if (LoadError is not null || _orders is null || _counts is null)
 {
-  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
 }
-else if (_orders is not null)
+else if (_counts.Total == 0)
 {
-  <div class="list-filter">
-    <MudTextField T="string" Value="Search" ValueChanged="@(value => Show(value, Status, Period, 1))" Label="@L["Cms.Orders.Search"]"
-                  DebounceInterval="400" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
-    <MudSelect T="OrderStatus?" Value="ChosenStatus" ValueChanged="@(value => Show(Search, (int?)value, Period, 1))"
-               Label="@L["Cms.Orders.Status"]" ToStringFunc="StatusName">
-      <MudSelectItem T="OrderStatus?" Value="null">@L["Cms.List.All"]</MudSelectItem>
-      @foreach (var status in Enum.GetValues<OrderStatus>())
+  <EmptyState Icon="@Icons.Material.Outlined.ReceiptLong"
+              Text="@(_isOpen ? L["Cms.Orders.EmptyOpen"] : L["Cms.Orders.EmptyClosed"])" />
+}
+else
+{
+  <nav class="tabs" aria-label="@L["Cms.Orders.Queues"]">
+    @Tab(OrderQueue.NeedsAction, L["Cms.Orders.NeedsAction"], _counts.NeedsAction)
+    @Tab(OrderQueue.Preparing, L["Shop.Order.Preparing"], _counts.Preparing)
+    @Tab(OrderQueue.Shipped, L["Shop.Order.Shipped"], _counts.Shipped)
+    @Tab(OrderQueue.All, L["Cms.List.All"], _counts.Total)
+  </nav>
+
+  <ListFilter ActiveCount="@ActiveFilters" OnClear="@(() => ShowFilter(Search, null, null))">
+    <Search>
+      <SearchField Value="@Search" ValueChanged="@(value => ShowFilter(value, Status, Period))" Label="@L["Cms.Orders.Search"]" />
+    </Search>
+    <ChildContent>
+      @if (ChosenQueue == OrderQueue.All)
       {
-        <MudSelectItem T="OrderStatus?" Value="status">@OrderStatusNames.For(L, status)</MudSelectItem>
+        <FilterSelect T="OrderStatus?" Value="ChosenStatus" ValueChanged="@(value => ShowFilter(Search, (int?)value, Period))"
+                      Label="@L["Cms.Orders.Status"]" Options="@(Enum.GetValues<OrderStatus>().Cast<OrderStatus?>())"
+                      NameOf="@(status => OrderStatusNames.For(L, status!.Value))" />
       }
-    </MudSelect>
-    <MudSelect T="OrderPeriod" Value="ChosenPeriod" ValueChanged="@(value => Show(Search, Status, (int)value, 1))"
-               Label="@L["Cms.Orders.Period"]" ToStringFunc="PeriodName">
-      @foreach (var period in Enum.GetValues<OrderPeriod>())
-      {
-        <MudSelectItem T="OrderPeriod" Value="period">@PeriodName(period)</MudSelectItem>
-      }
-    </MudSelect>
-  </div>
+      <FilterSelect T="OrderPeriod" Value="ChosenPeriod" ValueChanged="@(value => ShowPeriod(value))" Label="@L["Cms.Orders.Period"]"
+                    Options="@(Enum.GetValues<OrderPeriod>().Where(p => p != OrderPeriod.All))" NameOf="PeriodName" />
+    </ChildContent>
+  </ListFilter>
 
   @if (_orders.TotalCount == 0)
   {
-    <MudAlert Severity="Severity.Info">@(IsFiltered ? L["Cms.List.NoMatch"] : L["Cms.Orders.Empty"])</MudAlert>
+    @if (IsFiltered)
+    {
+      <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Text="@L["Cms.List.NoMatch"]" />
+    }
+    else
+    {
+      <EmptyState Icon="@Icons.Material.Outlined.TaskAlt" Text="@L["Cms.Orders.NothingToDo"]"
+                  ActionHref="@AddressOf(OrderQueue.All)" ActionText="@L["Cms.Orders.ShowAll"]" />
+    }
   }
   else
   {
-    <ul class="item-list">
-      @foreach (var order in _orders.Items)
-      {
-        <li @key="order.Id" class="item-list__item">
-          <div class="item-list__name">
-            <a href="/shop/orders/@order.Id"><bdi dir="ltr">@order.ReferenceCode</bdi></a>
-            <MudText Typo="Typo.body2">@order.FullName</MudText>
-            <MudText Typo="Typo.body2">@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</MudText>
-            <MudText Typo="Typo.body2">@Dates.FormatDateTime(order.PlacedAt)</MudText>
-          </div>
-          @if (order.IsRefundDue)
-          {
-            <MudChip T="string" Size="Size.Small" Color="Color.Error">@L["Cms.Orders.RefundDue"]</MudChip>
-          }
-          <MudChip T="string" Size="Size.Small" Color="@(order.Status == OrderStatus.Paid ? Color.Success : Color.Default)">
-            @OrderStatusNames.For(L, order.Status)
-          </MudChip>
-        </li>
-      }
-    </ul>
-    @if (PageCount > 1)
-    {
-      <nav aria-label="@L["Cms.List.Pages"]">
-        <MudPagination Count="PageCount" Selected="@(PageNumber ?? 1)" SelectedChanged="@(page => Show(Search, Status, Period, page))" />
-      </nav>
-    }
+    <OrderTable Orders="_orders.Items" />
+    <Pager Page="PageNumber" TotalCount="_orders.TotalCount" PageSize="OrderService.PageSize"
+           PageChanged="@(page => Show(new Dictionary<string, object?> { ["page"] = page }))" />
   }
+}
+
+@code {
+  private RenderFragment Tab(OrderQueue queue, string text, int count) =>
+    @<a href="@AddressOf(queue)" aria-current="@(ChosenQueue == queue ? "page" : null)">
+      @text <span class="tabs__count">@FaDigits.ToPersian(count)</span>
+    </a>;
 }

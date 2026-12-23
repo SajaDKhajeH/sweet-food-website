@@ -217,7 +217,7 @@ public sealed class TenantUserTests(SqlServerFixture sql)
         page = await Change(page, Password, Password, Password);
         page.ShouldContain("با گذرواژه فعلی متفاوت باشد");
         page = await Change(page, Password, "short", "short");
-        page.ShouldContain("دست‌کم ۱۰ نویسه باشد");
+        page.ShouldContain("دست‌کم ۱۰ حرف باشد");
         page = await Change(page, Password, NewPassword, NewPassword);
         page.ShouldContain("گذرواژه شما عوض شد.");
         page.ShouldNotContain(NewPassword);

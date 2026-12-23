@@ -1,0 +1,55 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* Saving something that visitors see once it is published: the buttons say what will happen to it. *@
+<SaveBar SaveText="@(Status == PublishStatus.Draft ? L["Cms.Publish.SaveDraft"].Value : null)" Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving"
+         Menu="@(Id is null ? null : MenuItems)" ChildContent="@(Status == PublishStatus.Draft ? PublishButton : null)" />
+
+@code {
+  /// <summary>As it is stored.</summary>
+  [Parameter, EditorRequired]
+  public PublishStatus Status { get; set; }
+
+  /// <summary>Null while it is new.</summary>
+  [Parameter, EditorRequired]
+  public Guid? Id { get; set; }
+
+  /// <summary>Saves the form with another state. The button that sends the form keeps the state.</summary>
+  [Parameter, EditorRequired]
+  public EventCallback<PublishStatus> OnSaveAs { get; set; }
+
+  [Parameter, EditorRequired]
+  public EventCallback OnDelete { get; set; }
+
+  [Parameter]
+  public string? Back { get; set; }
+
+  [Parameter]
+  public bool IsBusy { get; set; }
+
+  [Parameter]
+  public bool IsSaving { get; set; }
+
+  private RenderFragment PublishButton =>
+    @<MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="IsBusy" data-publish
+                OnClick="@(() => OnSaveAs.InvokeAsync(PublishStatus.Published))">@L["Cms.Publish.Publish"]</MudButton>;
+
+  private RenderFragment MenuItems =>
+    @<text>
+      @if (Status == PublishStatus.Archived)
+      {
+        <MudMenuItem Icon="@Icons.Material.Filled.Publish" OnClick="@(() => OnSaveAs.InvokeAsync(PublishStatus.Published))">@L["Cms.Publish.Publish"]</MudMenuItem>
+      }
+      @if (Status != PublishStatus.Draft)
+      {
+        <MudMenuItem Icon="@Icons.Material.Filled.VisibilityOff" OnClick="@(() => OnSaveAs.InvokeAsync(PublishStatus.Draft))">@L["Cms.Publish.ToDraft"]</MudMenuItem>
+      }
+      @if (Status != PublishStatus.Archived)
+      {
+        <MudMenuItem Icon="@Icons.Material.Filled.Archive" OnClick="@(() => OnSaveAs.InvokeAsync(PublishStatus.Archived))">@L["Cms.Publish.Archive"]</MudMenuItem>
+      }
+      <AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
+        <MudDivider />
+        <MudMenuItem Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" OnClick="OnDelete">@L["Cms.Form.Delete"]</MudMenuItem>
+      </AuthorizeView>
+    </text>;
+}

@@ -1,6 +1,5 @@
-using Microsoft.AspNetCore.Components;
-using MudBlazor;
 using Orak.Modules.Shop.Services;
+using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 using Orak.Web.Cms.Components.Shared;
 
@@ -8,115 +7,38 @@ namespace Orak.Web.Cms.Components.Pages.Shop;
 
 public sealed partial class CategoryEdit
 {
-    private const string ListAddress = "/shop/categories";
-
-    private ShopCategoryInput? _input;
     private RichTextEditor? _description;
-    private string? _loadError;
-    private string? _wrongField;
-    private string? _fieldError;
-    private bool _busy;
-    private bool _uploading;
 
-    /// <summary>Null on the page for a new category.</summary>
-    [Parameter]
-    public Guid? Id { get; set; }
+    // As it is stored, while the fields change.
+    private string _path = string.Empty;
 
-    private string Title => Id is null ? L["Cms.Category.NewTitle"] : L["Cms.Category.EditTitle"];
+    protected override string List => "/shop/categories";
 
-    protected override async Task OnInitializedAsync()
+    protected override PublishStatus Status
     {
-        if (Id is not { } id)
-        {
-            _input = new ShopCategoryInput();
-            return;
-        }
-
-        var result = await CategoryService.GetAsync(id, CancellationToken.None);
-        if (result.IsSuccess)
-        {
-            _input = result.Value;
-        }
-        else
-        {
-            _loadError = L[result.Error!.MessageKey];
-        }
+        get => Input!.Status;
+        set => Input!.Status = value;
     }
 
-    private async Task SaveAsync()
+    protected override string? NameOf(ShopCategoryInput input) => input.Name;
+
+    protected override string PathOf(ShopCategoryInput input) => ShopPath.Category + SiteAddress.SlugOf(input.Slug, input.Name);
+
+    protected override (string Title, string Question) AskToDelete(string name) =>
+        (L["Cms.Category.DeleteTitle"], L["Cms.Category.DeleteQuestion", name]);
+
+    protected override async Task<Result<ShopCategoryInput>> ReadAsync(Guid id)
     {
-        if (_busy)
-        {
-            return;
-        }
-
-        _busy = true;
-        _wrongField = _fieldError = null;
-        try
-        {
-            _input!.DescriptionHtml = await _description!.ReadAsync();
-
-            // Finished even if the page is closed meanwhile: the user has pressed the button.
-            var result = await CategoryService.SaveAsync(Id, _input, CancellationToken.None);
-            if (result.IsSuccess)
-            {
-                Snackbar.Add(L["Cms.Form.Saved"].Value, Severity.Success);
-                Navigation.NavigateTo(ListAddress);
-            }
-            else
-            {
-                await ShowErrorAsync(result.Error!);
-            }
-        }
-        finally
-        {
-            _busy = false;
-        }
+        var category = await CategoryService.GetAsync(id, CancellationToken.None);
+        _path = category.IsSuccess ? PathOf(category.Value) : string.Empty;
+        return category;
     }
 
-    private async Task DeleteAsync()
+    protected override async Task<Result> StoreAsync(ShopCategoryInput input)
     {
-        var confirmed = await Dialogs.ShowMessageBoxAsync(
-            L["Cms.Category.DeleteTitle"],
-            L["Cms.Category.DeleteQuestion", _input!.Name ?? string.Empty],
-            yesText: L["Cms.Form.Delete"],
-            cancelText: L["Cms.Form.Cancel"]);
-        if (confirmed != true || _busy)
-        {
-            return;
-        }
-
-        _busy = true;
-        try
-        {
-            var result = await CategoryService.DeleteAsync(Id!.Value, CancellationToken.None);
-            if (result.IsSuccess)
-            {
-                Snackbar.Add(L["Cms.Form.Deleted"].Value, Severity.Success);
-                Navigation.NavigateTo(ListAddress);
-            }
-            else
-            {
-                await ShowErrorAsync(result.Error!);
-            }
-        }
-        finally
-        {
-            _busy = false;
-        }
+        input.DescriptionHtml = await _description!.ReadAsync();
+        return await CategoryService.SaveAsync(Id, input, CancellationToken.None);
     }
 
-    private async Task ShowErrorAsync(Error error)
-    {
-        var message = L[error.MessageKey].Value;
-        _wrongField = error.Details?.GetValueOrDefault(ShopCategoryService.ErrorField);
-        _fieldError = message;
-        Snackbar.Add(message, Severity.Error);
-        if (_wrongField is not null)
-        {
-            await ScrollManager.ScrollIntoViewAsync($"[data-field={_wrongField}]", ScrollBehavior.Smooth);
-        }
-    }
-
-    private bool IsWrong(string field) => _wrongField == field;
+    protected override Task<Result> RemoveAsync(Guid id) => CategoryService.DeleteAsync(id, CancellationToken.None);
 }

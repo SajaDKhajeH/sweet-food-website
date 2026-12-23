@@ -1,67 +1,40 @@
 @page "/shop/pages/new"
 @page "/shop/pages/{Id:guid}"
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits PublishPage<StorePageInput>
 @inject StorePageService PageService
-@inject NavigationManager Navigation
-@inject IDialogService Dialogs
-@inject ISnackbar Snackbar
-@inject IScrollManager ScrollManager
-@inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@Title</PageTitle>
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Page.NewTitle"]))" Back="@Back" BackText="@L["Cms.Pages.Title"]" Narrow="true">
+  <Status>
+    @if (Input is not null)
+    {
+      <PublishStatusChip Status="Status" />
+    }
+  </Status>
+  <Actions>
+    @if (Input is not null && Status == PublishStatus.Published)
+    {
+      <SiteLink Path="@_path" />
+    }
+  </Actions>
+</PageHeader>
 
-<MudText Typo="Typo.h4" GutterBottom="true">@Title</MudText>
-
-@if (_loadError is not null)
+@if (Input is null)
 {
-  <MudAlert Severity="Severity.Error">@_loadError</MudAlert>
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
 }
-else if (_input is not null)
+else
 {
-  <EditForm Model="_input" OnSubmit="SaveAsync" novalidate>
-    <MudStack Spacing="4" Class="settings">
-      <MudPaper Class="pa-4">
-        <MudTextField @bind-Value="_input.Title" Label="@L["Cms.Page.Name"]" Required="true"
-                      MaxLength="StorePageInput.TitleMaxLength"
-                      Error="@IsWrong(nameof(_input.Title))" ErrorText="@_fieldError" data-field="@nameof(_input.Title)" />
-        <MudSelect @bind-Value="_input.Status" Label="@L["Cms.Catalog.Status"]" HelperText="@L["Cms.Catalog.StatusHelp"]"
-                   ToStringFunc="@(status => PublishStatusNames.For(L, status))"
-                   Error="@IsWrong(nameof(_input.Status))" ErrorText="@_fieldError" data-field="@nameof(_input.Status)">
-          @foreach (var status in Enum.GetValues<PublishStatus>())
-          {
-            <MudSelectItem Value="status">@PublishStatusNames.For(L, status)</MudSelectItem>
-          }
-        </MudSelect>
-        <MudSwitch @bind-Value="_input.ShowInFooter" Label="@L["Cms.Page.ShowInFooter"]" Color="Color.Primary" />
-        <RichTextEditor @ref="_body" InitialHtml="@_input.BodyHtml" Label="@L["Cms.Page.Body"]"
-                        Error="@IsWrong(nameof(_input.BodyHtml))" ErrorText="@_fieldError" data-field="@nameof(_input.BodyHtml)" />
-      </MudPaper>
-
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.Catalog.Seo"]</MudText>
-        <MudTextField @bind-Value="_input.Slug" Label="@L["Cms.Catalog.Slug"]" HelperText="@L["Cms.Catalog.SlugHelp"]"
-                      MaxLength="Slug.MaxLength"
-                      Error="@IsWrong(nameof(_input.Slug))" ErrorText="@_fieldError" data-field="@nameof(_input.Slug)" />
-        <MudTextField @bind-Value="_input.SeoTitle" Label="@L["Cms.Catalog.SeoTitle"]" HelperText="@L["Cms.Catalog.SeoTitleHelp"]"
-                      MaxLength="StorePageInput.TitleMaxLength"
-                      Error="@IsWrong(nameof(_input.SeoTitle))" ErrorText="@_fieldError" data-field="@nameof(_input.SeoTitle)" />
-        <MudTextField @bind-Value="_input.SeoDescription" Label="@L["Cms.Catalog.SeoDescription"]" Lines="3"
-                      HelperText="@L["Cms.Catalog.SeoDescriptionHelp"]" MaxLength="StorePageInput.TextMaxLength"
-                      Error="@IsWrong(nameof(_input.SeoDescription))" ErrorText="@_fieldError" data-field="@nameof(_input.SeoDescription)" />
-      </MudPaper>
-    </MudStack>
-
-    <div class="save-bar">
-      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy">
-        @L["Cms.Form.Save"]
-      </MudButton>
-      <MudButton Href="@ListAddress" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
-      @if (Id is not null)
-      {
-        <AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
-          <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudButton>
-        </AuthorizeView>
-      }
-    </div>
-  </EditForm>
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="Input.Title" Field="@nameof(Input.Title)" Label="@L["Cms.Page.Name"]" Required="true"
+                MaxLength="StorePageInput.TitleMaxLength" />
+      <RichTextEditor @ref="_body" InitialHtml="@Input.BodyHtml" Label="@L["Cms.Page.Body"]" Field="@nameof(Input.BodyHtml)"
+                      ToolUsed="@(() => Form?.Touch())" />
+      <MudSwitch @bind-Value="Input.ShowInFooter" Label="@L["Cms.Page.ShowInFooter"]" Color="Color.Primary" />
+    </MudPaper>
+    <SeoFields @bind-Slug="Input.Slug" @bind-Title="Input.SeoTitle" @bind-Description="Input.SeoDescription" Name="@Input.Title"
+               Path="@ShopPath.Page" />
+    <PublishBar Status="Status" Id="Id" Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" OnSaveAs="SaveAsAsync" OnDelete="DeleteAsync" />
+  </CmsForm>
 }

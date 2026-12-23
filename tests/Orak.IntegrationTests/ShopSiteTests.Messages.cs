@@ -62,9 +62,39 @@ public sealed partial class ShopSiteTests
     {
         var (order, _, _) = await PlacePaidOrder();
         await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Preparing, null, Ct));
-        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Shipped, null, Ct));
+        (await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Shipped, "ignored", Ct, hasNoTrackingCode: true))).IsSuccess.ShouldBeTrue();
 
         (await Queue()).ShouldHaveSingleItem().Subject.ShouldBe(OrderMessages.PaidTemplate);
+        var file = (await Handle(s => s.GetAsync(order.Id, Ct))).Value.Details;
+        (file.Status, file.TrackingCode).ShouldBe((OrderStatus.Shipped, null));
+        (await Html($"/order/{order.AccessToken}")).ShouldContain("ارسال شده");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-09")]
+    [Trait("Feature", "F-SHP-10")]
+    public async Task TrackingCode_CorrectedOnTheWay_IsSentOnlyWhenAsked()
+    {
+        var (order, _, _) = await PlacePaidOrder();
+        Task<Orak.SharedKernel.Results.Result> Correct(string? code, bool notify) => Handle(s => s.CorrectTrackingCodeAsync(order.Id, code, notify, Ct));
+        async Task<string?[]> Sent() =>
+            [.. (await Queue()).Select(m => m.ToSms()).Where(m => m.Template == OrderMessages.ShippedTemplate).Select(m => m.Value)];
+
+        // Not on its way yet.
+        (await Correct("TR-1", true)).Error!.Code.ShouldBe("shop.order.conflict");
+        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Preparing, null, Ct));
+        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Shipped, "TR-1", Ct));
+
+        (await Correct(" ", true)).Error!.Details![OrderService.ErrorField].ShouldBe("TrackingCode");
+        (await Correct("TR-2", false)).IsSuccess.ShouldBeTrue();
+        (await Sent()).ShouldBe(["TR-1"]);
+        (await Correct("TR-3", true)).IsSuccess.ShouldBeTrue();
+        (await Sent()).ShouldBe(["TR-1", "TR-3"], ignoreOrder: true);
+        (await Html($"/order/{order.AccessToken}")).ShouldContain("TR-3");
+        (await Audits("Order.TrackingCodeCorrected")).ShouldBe(2);
+
+        await Handle(s => s.AdvanceAsync(order.Id, OrderStatus.Delivered, null, Ct));
+        (await Correct("TR-4", true)).Error!.Code.ShouldBe("shop.order.conflict");
     }
 
     [Fact]

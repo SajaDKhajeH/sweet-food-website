@@ -1,0 +1,113 @@
+@typeparam TItem
+@using Orak.SharedKernel.Results
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<SharedResource> L
+
+@* A list whose order the user decides: by dragging, or with the arrows, which the keyboard and a phone can use too. *@
+@if (_items is null)
+{
+  <LoadPanel Error="@_error" Retry="LoadAsync" />
+}
+else if (_items.Count == 0)
+{
+  @Empty
+}
+else
+{
+  <p class="help">@Help</p>
+  <ol class="item-list">
+    @for (var i = 0; i < _items.Count; i++)
+    {
+      var (index, item) = (i, _items[i]);
+      <li @key="IdOf(item)" draggable="@(_isBusy ? "false" : "true")"
+          class="@($"item-list__item {(_over == index && _dragged != index ? "item-list__item--target" : null)}")"
+          @ondragstart="@(() => _dragged = index)" @ondragenter="@(() => _over = index)" @ondragover:preventDefault="true"
+          @ondrop="@(() => DropAsync(index))" @ondrop:preventDefault="true" @ondragend="@(() => _dragged = _over = null)">
+        <MudIcon Icon="@Icons.Material.Filled.DragIndicator" Class="item-list__grip" aria-hidden="true" />
+        @Row(item)
+        <span class="item-list__tools">
+          <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(_isBusy || index == 0)"
+                         aria-label="@L["Cms.List.MoveUp", NameOf(item)]" OnClick="@(() => PlaceAsync(item, index - 1))" />
+          <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(_isBusy || index == _items.Count - 1)"
+                         aria-label="@L["Cms.List.MoveDown", NameOf(item)]" OnClick="@(() => PlaceAsync(item, index + 1))" />
+        </span>
+      </li>
+    }
+  </ol>
+}
+
+@code {
+  private IReadOnlyList<TItem>? _items;
+  private string? _error;
+  private int? _dragged;
+  private int? _over;
+  private bool _isBusy;
+
+  /// <summary>Reads all of them, in their order.</summary>
+  [Parameter, EditorRequired]
+  public Func<Task<Result<IReadOnlyList<TItem>>>> Read { get; set; } = null!;
+
+  /// <summary>Puts one at a place, counted from 0.</summary>
+  [Parameter, EditorRequired]
+  public Func<Guid, int, Task<Result>> Place { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public Func<TItem, Guid> IdOf { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public Func<TItem, string> NameOf { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public RenderFragment<TItem> Row { get; set; } = null!;
+
+  /// <summary>In the place of a list without anything in it.</summary>
+  [Parameter, EditorRequired]
+  public RenderFragment Empty { get; set; } = null!;
+
+  /// <summary>What the order means.</summary>
+  [Parameter]
+  public string? Help { get; set; }
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var result = await Read();
+    _items = result.IsSuccess ? result.Value : null;
+    _error = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
+  }
+
+  private async Task DropAsync(int place)
+  {
+    var dragged = _dragged;
+    _dragged = _over = null;
+    if (dragged is { } from && from != place)
+    {
+      await PlaceAsync(_items![from], place);
+    }
+  }
+
+  private async Task PlaceAsync(TItem item, int place)
+  {
+    if (_isBusy)
+    {
+      return;
+    }
+
+    _isBusy = true;
+    try
+    {
+      var result = await Place(IdOf(item), place);
+      if (!result.IsSuccess)
+      {
+        Snackbar.Add(L[result.Error!.MessageKey].Value, Severity.Error);
+      }
+
+      await LoadAsync();
+    }
+    finally
+    {
+      _isBusy = false;
+    }
+  }
+}

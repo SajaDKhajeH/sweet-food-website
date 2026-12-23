@@ -8,7 +8,8 @@ public interface IMediaLibrary
     /// <param name="search">Part of the file name or the description; everything when empty.</param>
     /// <param name="page">Counted from 1.</param>
     /// <param name="ct">Cancels the operation.</param>
-    Task<Result<MediaPage>> ListAsync(string? search, int page, CancellationToken ct);
+    /// <param name="onlyUndescribed">Those that nobody described yet.</param>
+    Task<Result<MediaPage>> ListAsync(string? search, int page, CancellationToken ct, bool onlyUndescribed = false);
 
     Task<Result<MediaStorageUse>> GetStorageUseAsync(CancellationToken ct);
 

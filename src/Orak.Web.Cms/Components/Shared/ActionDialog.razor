@@ -1,0 +1,88 @@
+@using Orak.SharedKernel.Results
+@inject IStringLocalizer<SharedResource> L
+
+@* A question with fields: it does the work itself, so that what was typed is still there when that fails. *@
+<EditForm Model="this" OnSubmit="SaveAsync" novalidate>
+  <MudDialog>
+    <DialogContent>
+      @* Not fixed: only so does a field whose own parameters are the same show an error that has come or gone. *@
+      <CascadingValue Value="_errors">
+        @if (_errors!.All.FirstOrDefault(e => e.Field is null) is { } error)
+        {
+          <MudAlert Severity="Severity.Error" Class="mb-4" role="alert">@error.Text</MudAlert>
+        }
+        <div class="dialog-fields">
+          @ChildContent
+        </div>
+      </CascadingValue>
+    </DialogContent>
+    <DialogActions>
+      <MudButton Variant="Variant.Text" Disabled="_isSaving" OnClick="Dialog.Cancel">@L["Cms.Form.Cancel"]</MudButton>
+      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="@(IsDangerous ? Color.Error : Color.Primary)" Disabled="_isSaving">
+        @if (_isSaving)
+        {
+          <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="me-2" aria-label="@L["Cms.Form.Saving"]" />
+        }
+        @ConfirmText
+      </MudButton>
+    </DialogActions>
+  </MudDialog>
+</EditForm>
+
+@code {
+  private FormErrors? _errors;
+  private bool _isSaving;
+
+  /// <summary>Something typed is not lost by a tap beside the dialog.</summary>
+  public static readonly DialogOptions Options = new() { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, BackdropClick = false };
+
+  [CascadingParameter]
+  private IMudDialogInstance Dialog { get; set; } = null!;
+
+  /// <summary>The verb of the action.</summary>
+  [Parameter, EditorRequired]
+  public string ConfirmText { get; set; } = string.Empty;
+
+  [Parameter]
+  public bool IsDangerous { get; set; }
+
+  /// <summary>Does it; the dialog closes when that succeeded.</summary>
+  [Parameter, EditorRequired]
+  public Func<Task<Result>> Save { get; set; } = null!;
+
+  /// <summary>For a service that names the field by the code of the error.</summary>
+  [Parameter]
+  public Func<Error, string?>? FieldOf { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  protected override void OnInitialized() => _errors = new FormErrors(L);
+
+  private async Task SaveAsync()
+  {
+    if (_isSaving)
+    {
+      return;
+    }
+
+    _isSaving = true;
+    _errors!.Clear();
+    try
+    {
+      var result = await Save();
+      if (result.IsSuccess)
+      {
+        Dialog.Close();
+      }
+      else
+      {
+        _errors.Show(result.Error!, FieldOf);
+      }
+    }
+    finally
+    {
+      _isSaving = false;
+    }
+  }
+}

@@ -1,4 +1,3 @@
-using MudBlazor;
 using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
@@ -17,24 +16,25 @@ public sealed partial class TenantCreate
     private ProvisionedTenant? _created;
     private string _ownerMobile = string.Empty;
     private string? _freeHost;
-    private string? _wrongField;
-    private string? _fieldError;
-    private bool _busy;
 
     private string SlugHelp => _freeHost is null ? L["Cms.TenantNew.SlugHelp"] : L["Cms.TenantNew.SlugFree", _freeHost];
 
     public void Dispose() => _database.Dispose();
 
+    protected override string? FieldOf(Error error) => error.Code switch
+    {
+        "platform.tenant.name_required" or "platform.tenant.name_too_long" => nameof(Input.Name),
+        "platform.tenant.slug_invalid" or "platform.tenant.slug_reserved" or "platform.tenant.slug_taken" => nameof(Input.Slug),
+        "identity.user.name_required" or "identity.user.name_too_long" => nameof(Input.OwnerName),
+        "identity.user.mobile_invalid" or "identity.user.mobile_taken" => nameof(Input.OwnerMobile),
+        _ => null,
+    };
+
     private async Task CheckSlugAsync(string? slug)
     {
         _input.Slug = slug;
         _freeHost = null;
-        if (_wrongField == nameof(Input.Slug))
-        {
-            _wrongField = _fieldError = null;
-        }
-
-        if (_busy || string.IsNullOrWhiteSpace(slug))
+        if (IsSaving || string.IsNullOrWhiteSpace(slug))
         {
             return;
         }
@@ -42,7 +42,7 @@ public sealed partial class TenantCreate
         var result = await OneAtATimeAsync(() => Management.CheckSlugAsync(slug, CancellationToken.None));
 
         // Typed on, or sent, while this was being asked.
-        if (_busy || _input.Slug != slug)
+        if (IsSaving || _input.Slug != slug)
         {
             return;
         }
@@ -53,40 +53,24 @@ public sealed partial class TenantCreate
         }
         else
         {
-            ShowError(result.Error!);
+            // Said at the field; the user is still filling in the others.
+            Errors.Set(nameof(Input.Slug), L[result.Error!.MessageKey]);
         }
     }
 
-    private async Task SaveAsync()
+    private Task SaveAsync() => RunAsync(async () =>
     {
-        if (_busy)
+        // Finished even if the page is closed meanwhile: the user has pressed the button.
+        var result = await OneAtATimeAsync(() => Management.CreateAsync(
+            _input.Name, _input.Slug, _input.Vertical, _input.OwnerName, _input.OwnerMobile, CancellationToken.None));
+        if (result.IsSuccess)
         {
-            return;
+            _ownerMobile = MobileNumber.TryNormalize(_input.OwnerMobile, out var mobile) ? mobile : string.Empty;
+            _created = result.Value;
         }
 
-        _busy = true;
-        _wrongField = _fieldError = null;
-        try
-        {
-            // Finished even if the page is closed meanwhile: the user has pressed the button.
-            var result = await OneAtATimeAsync(() => Management.CreateAsync(
-                _input.Name, _input.Slug, _input.Vertical, _input.OwnerName, _input.OwnerMobile, CancellationToken.None));
-            if (result.IsSuccess)
-            {
-                _ownerMobile = MobileNumber.TryNormalize(_input.OwnerMobile, out var mobile) ? mobile : string.Empty;
-                _created = result.Value;
-            }
-            else
-            {
-                ShowError(result.Error!);
-                Snackbar.Add(_fieldError!, Severity.Error);
-            }
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
+        return result;
+    });
 
     private async Task<Result<T>> OneAtATimeAsync<T>(Func<Task<Result<T>>> action)
     {
@@ -100,21 +84,6 @@ public sealed partial class TenantCreate
             _database.Release();
         }
     }
-
-    private void ShowError(Error error)
-    {
-        _fieldError = L[error.MessageKey];
-        _wrongField = error.Code switch
-        {
-            "platform.tenant.name_required" or "platform.tenant.name_too_long" => nameof(Input.Name),
-            "platform.tenant.slug_invalid" or "platform.tenant.slug_reserved" or "platform.tenant.slug_taken" => nameof(Input.Slug),
-            "identity.user.name_required" or "identity.user.name_too_long" => nameof(Input.OwnerName),
-            "identity.user.mobile_invalid" or "identity.user.mobile_taken" => nameof(Input.OwnerMobile),
-            _ => null,
-        };
-    }
-
-    private bool IsWrong(string field) => _wrongField == field;
 
     private sealed class Input
     {

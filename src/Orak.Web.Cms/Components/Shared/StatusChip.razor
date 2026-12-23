@@ -1,0 +1,26 @@
+@* A state in words, with a colour and an icon that say the same. *@
+<span class="@($"status status--{Tone.ToString().ToLowerInvariant()}")">
+  <MudIcon Icon="@(Icon ?? IconOf(Tone))" Size="Size.Small" aria-hidden="true" />@Text
+</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Text { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public StatusTone Tone { get; set; }
+
+  /// <summary>Instead of the one of the tone.</summary>
+  [Parameter]
+  public string? Icon { get; set; }
+
+  private static string IconOf(StatusTone tone) => tone switch
+  {
+    StatusTone.Waiting => Icons.Material.Filled.HourglassEmpty,
+    StatusTone.Action => Icons.Material.Filled.NotificationsActive,
+    StatusTone.Moving => Icons.Material.Filled.Autorenew,
+    StatusTone.Done => Icons.Material.Filled.CheckCircle,
+    StatusTone.Problem => Icons.Material.Filled.ErrorOutline,
+    _ => Icons.Material.Filled.RemoveCircleOutline,
+  };
+}

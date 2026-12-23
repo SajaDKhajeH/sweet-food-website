@@ -1,52 +1,36 @@
 @page "/shop/shipping/new"
 @page "/shop/shipping/{Id:guid}"
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits EditPage<ShippingMethodInput>
 @inject ShippingMethodService ShippingService
-@inject NavigationManager Navigation
-@inject IDialogService Dialogs
-@inject ISnackbar Snackbar
-@inject IScrollManager ScrollManager
-@inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@Title</PageTitle>
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Shipping.NewTitle"]))" Back="@Back" BackText="@L["Cms.Shipping.Title"]" Narrow="true" />
 
-<MudText Typo="Typo.h4" GutterBottom="true">@Title</MudText>
-
-@if (_loadError is not null)
+@if (Input is null)
 {
-  <MudAlert Severity="Severity.Error">@_loadError</MudAlert>
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
 }
-else if (_input is not null)
+else
 {
-  <EditForm Model="_input" OnSubmit="SaveAsync" novalidate>
-    <MudStack Spacing="4" Class="settings">
-      <MudPaper Class="pa-4">
-        <MudTextField @bind-Value="_input.Name" Label="@L["Cms.Shipping.Name"]" Required="true"
-                      MaxLength="ShippingMethodInput.NameMaxLength"
-                      Error="@IsWrong(nameof(_input.Name))" ErrorText="@_fieldError" data-field="@nameof(_input.Name)" />
-        <MudTextField @bind-Value="_input.Description" Label="@L["Cms.Shipping.Description"]" Lines="2"
-                      HelperText="@L["Cms.Shipping.DescriptionHelp"]" MaxLength="ShippingMethodInput.TextMaxLength"
-                      Error="@IsWrong(nameof(_input.Description))" ErrorText="@_fieldError" data-field="@nameof(_input.Description)" />
-        <MudSwitch @bind-Value="_input.IsPaidToCarrier" Label="@L["Cms.Shipping.PaidToCarrier"]" Color="Color.Primary" />
-        @if (!_input.IsPaidToCarrier)
-        {
-          <MudTextField @bind-Value="_input.PriceToman" Label="@L["Cms.Shipping.Price"]" HelperText="@L["Cms.Shipping.PriceHelp"]"
-                        InputMode="InputMode.numeric"
-                        Error="@IsWrong(nameof(_input.PriceToman))" ErrorText="@_fieldError" data-field="@nameof(_input.PriceToman)" />
-        }
-        <MudSwitch @bind-Value="_input.IsActive" Label="@L["Cms.Shipping.ActiveLabel"]" Color="Color.Primary" data-field="@nameof(_input.IsActive)" />
-      </MudPaper>
-    </MudStack>
-
-    <div class="save-bar">
-      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy">
-        @L["Cms.Form.Save"]
-      </MudButton>
-      <MudButton Href="@ListAddress" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
-      @if (Id is not null)
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="Input.Name" Field="@nameof(Input.Name)" Label="@L["Cms.Shipping.Name"]" Required="true"
+                MaxLength="ShippingMethodInput.NameMaxLength" />
+      <FormText @bind-Value="Input.Description" Field="@nameof(Input.Description)" Label="@L["Cms.Shipping.Description"]" Lines="2"
+                Help="@L["Cms.Shipping.DescriptionHelp"]" MaxLength="ShippingMethodInput.TextMaxLength" />
+      <MudSwitch @bind-Value="Input.IsPaidToCarrier" Label="@L["Cms.Shipping.PaidToCarrier"]" Color="Color.Primary" />
+      @if (!Input.IsPaidToCarrier)
       {
-        <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudButton>
+        <FormText @bind-Value="Input.PriceToman" Field="@nameof(Input.PriceToman)" Label="@L["Cms.Shipping.Price"]" Unit="@L["Cms.Unit.Toman"]"
+                  Help="@L["Cms.Shipping.PriceHelp"]" InputMode="InputMode.numeric" />
       }
-    </div>
-  </EditForm>
+      <FormSwitch @bind-Value="Input.IsActive" Field="@nameof(Input.IsActive)" Label="@L["Cms.Shipping.ActiveLabel"]" />
+    </MudPaper>
+    <SaveBar Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" Menu="@(Id is null ? null : DeleteItem)" />
+  </CmsForm>
+}
+
+@code {
+  private RenderFragment DeleteItem =>
+    @<MudMenuItem Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudMenuItem>;
 }

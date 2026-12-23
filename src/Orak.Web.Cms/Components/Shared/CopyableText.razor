@@ -1,31 +1,14 @@
-@inject IJSRuntime Js
-@inject ISnackbar Snackbar
-@inject IStringLocalizer<SharedResource> L
-
 <span class="copyable">
   <bdi dir="ltr">@Text</bdi>
-  <MudIconButton Icon="@Icons.Material.Filled.ContentCopy" aria-label="@L["Cms.Copy.Label", Label]" OnClick="CopyAsync" />
+  <CopyButton Text="@Text" Label="@Label" />
 </span>
 
 @code {
+  /// <summary>Copied as it is, so with Latin digits.</summary>
   [Parameter, EditorRequired]
   public string Text { get; set; } = string.Empty;
 
   /// <summary>What it is, for the name of the button.</summary>
   [Parameter, EditorRequired]
   public string Label { get; set; } = string.Empty;
-
-  private async Task CopyAsync()
-  {
-    try
-    {
-      await Js.InvokeVoidAsync("navigator.clipboard.writeText", Text);
-      Snackbar.Add(L["Cms.Copy.Done"].Value, Severity.Success);
-    }
-    catch (JSException)
-    {
-      // Refused by the browser: the text can still be selected.
-      Snackbar.Add(L["Cms.Copy.Failed"].Value, Severity.Warning);
-    }
-  }
 }

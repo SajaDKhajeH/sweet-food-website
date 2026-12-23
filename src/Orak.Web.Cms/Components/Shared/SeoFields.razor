@@ -1,0 +1,58 @@
+@inject SiteAddress Site
+@inject IStringLocalizer<SharedResource> L
+
+@* The address and what a search engine shows. Closed at first: it works when it is left alone. *@
+<MudPaper Class="form-section" id="section-seo">
+  <details class="disclosure" data-section="seo">
+    <summary><h2 class="section-title">@L["Cms.Catalog.Seo"]</h2><span>@L["Cms.Catalog.SeoIntro"]</span></summary>
+    <div class="search-preview" aria-hidden="true">
+      <bdi class="search-preview__address" dir="ltr">@Address</bdi>
+      <span class="search-preview__title">@(string.IsNullOrWhiteSpace(Title) ? Fallback(Name) : Title)</span>
+      <span class="search-preview__text">@(string.IsNullOrWhiteSpace(Description) ? Fallback(Summary) : Description)</span>
+    </div>
+    <FormText Value="@Slug" ValueChanged="SlugChanged" Field="Slug" Label="@L["Cms.Catalog.Slug"]" Help="@L["Cms.Catalog.SlugHelp"]"
+              MaxLength="Orak.SharedKernel.Text.Slug.MaxLength" />
+    <FormText Value="@Title" ValueChanged="TitleChanged" Field="SeoTitle" Label="@L["Cms.Catalog.SeoTitle"]" Help="@L["Cms.Catalog.SeoTitleHelp"]"
+              MaxLength="ShopProductInput.NameMaxLength" Counter="60" Immediate="true" />
+    <FormText Value="@Description" ValueChanged="DescriptionChanged" Field="SeoDescription" Label="@L["Cms.Catalog.SeoDescription"]" Lines="3"
+              Help="@L["Cms.Catalog.SeoDescriptionHelp"]" MaxLength="ShopProductInput.TextMaxLength" Counter="150" Immediate="true" />
+  </details>
+</MudPaper>
+
+@code {
+  [Parameter]
+  public string? Slug { get; set; }
+
+  [Parameter]
+  public EventCallback<string?> SlugChanged { get; set; }
+
+  [Parameter]
+  public string? Title { get; set; }
+
+  [Parameter]
+  public EventCallback<string?> TitleChanged { get; set; }
+
+  [Parameter]
+  public string? Description { get; set; }
+
+  [Parameter]
+  public EventCallback<string?> DescriptionChanged { get; set; }
+
+  /// <summary>Of the thing itself: shown when it has no title of its own for this.</summary>
+  [Parameter]
+  public string? Name { get; set; }
+
+  /// <summary>Its short description, for the same purpose.</summary>
+  [Parameter]
+  public string? Summary { get; set; }
+
+  /// <summary>What comes before the slug, such as "/shop/p/".</summary>
+  [Parameter, EditorRequired]
+  public string Path { get; set; } = string.Empty;
+
+  private string Address => Site.Of(Path) is { } start
+    ? start["https://".Length..] + SiteAddress.SlugOf(Slug, Name)
+    : string.Empty;
+
+  private static string Fallback(string? text) => string.IsNullOrWhiteSpace(text) ? "…" : text;
+}

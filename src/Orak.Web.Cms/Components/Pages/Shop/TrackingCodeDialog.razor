@@ -1,0 +1,22 @@
+@using Orak.SharedKernel.Results
+@inject OrderService OrderService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Form.Save"]" Save="SaveAsync">
+  <FormText @bind-Value="Code" Field="@nameof(OrderDetails.TrackingCode)" Label="@L["Cms.Order.TrackingCode"]" Direction="ltr"
+            MaxLength="OrderService.TrackingCodeMaxLength" />
+  <MudCheckBox T="bool" @bind-Value="_notify" Label="@L["Cms.Order.NotifyCode"]" Color="Color.Primary" />
+</ActionDialog>
+
+@code {
+  private bool _notify = true;
+
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  /// <summary>As it is now.</summary>
+  [Parameter]
+  public string? Code { get; set; }
+
+  private Task<Result> SaveAsync() => OrderService.CorrectTrackingCodeAsync(Id, Code, _notify, CancellationToken.None);
+}

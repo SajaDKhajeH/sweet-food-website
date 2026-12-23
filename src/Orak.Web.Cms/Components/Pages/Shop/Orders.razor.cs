@@ -1,17 +1,19 @@
 using Microsoft.AspNetCore.Components;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
-using Orak.Web.Common;
+using Orak.SharedKernel.Results;
 
 namespace Orak.Web.Cms.Components.Pages.Shop;
 
-/// <summary>The filter lives in the address, so that "back" from an order returns to the same list.</summary>
+/// <summary>The orders by what has to be done with them; a search looks in all of them.</summary>
 public sealed partial class Orders
 {
     private OrderPage? _orders;
-    private string? _error;
-    private bool _loading;
-    private bool _stale;
+    private OrderCounts? _counts;
+    private bool _isOpen;
+
+    [SupplyParameterFromQuery(Name = "queue")]
+    public int? Queue { get; set; }
 
     [SupplyParameterFromQuery(Name = "q")]
     public string? Search { get; set; }
@@ -25,64 +27,66 @@ public sealed partial class Orders
     [SupplyParameterFromQuery(Name = "page")]
     public int? PageNumber { get; set; }
 
+    protected override string Path => "/shop/orders";
+
+    // Without anything in the address, what waits for the staff.
+    private OrderQueue ChosenQueue => Queue switch
+    {
+        { } queue when Enum.IsDefined((OrderQueue)queue) => (OrderQueue)queue,
+        _ when ChosenStatus is not null || !string.IsNullOrWhiteSpace(Search) => OrderQueue.All,
+        _ => OrderQueue.NeedsAction,
+    };
+
     private OrderStatus? ChosenStatus =>
         Status is { } status && Enum.IsDefined((OrderStatus)status) ? (OrderStatus)status : null;
 
     private OrderPeriod ChosenPeriod =>
         Period is { } period && Enum.IsDefined((OrderPeriod)period) ? (OrderPeriod)period : OrderPeriod.All;
 
-    private bool IsFiltered =>
-        !string.IsNullOrWhiteSpace(Search) || ChosenStatus is not null || ChosenPeriod != OrderPeriod.All;
+    private int ActiveFilters => (ChosenStatus is null ? 0 : 1) + (ChosenPeriod == OrderPeriod.All ? 0 : 1);
 
-    private int PageCount => (_orders!.TotalCount + OrderService.PageSize - 1) / OrderService.PageSize;
+    private bool IsFiltered => !string.IsNullOrWhiteSpace(Search) || ActiveFilters > 0;
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task<Result> LoadAsync()
     {
-        // The address can change while the last list is still being read, and the database context does one thing at
-        // a time. The call that is under way then reads once more.
-        _stale = true;
-        if (_loading)
+        var counts = await OrderService.CountAsync(CancellationToken.None);
+        if (!counts.IsSuccess)
         {
-            return;
+            return counts;
         }
 
-        _loading = true;
-        try
+        var filter = new OrderFilter(Search, ChosenStatus, ChosenPeriod, ChosenQueue);
+        var orders = await OrderService.ListAsync(filter, PageNumber ?? 1, CancellationToken.None);
+        if (!orders.IsSuccess)
         {
-            while (_stale)
-            {
-                _stale = false;
-                var filter = new OrderFilter(Search, ChosenStatus, ChosenPeriod);
-                var orders = await OrderService.ListAsync(filter, PageNumber ?? 1, CancellationToken.None);
-                if (orders.IsSuccess)
-                {
-                    _orders = orders.Value;
-                }
-                else
-                {
-                    _error = L[orders.Error!.MessageKey];
-                }
-            }
+            return orders;
         }
-        finally
+
+        if (counts.Value.Total == 0)
         {
-            _loading = false;
+            _isOpen = await OrderService.IsTakingOrdersAsync(CancellationToken.None);
         }
+
+        (_counts, _orders) = (counts.Value, orders.Value);
+        Work.Report(_counts.NeedsAction);
+        return Result.Success();
     }
 
-    private void Show(string? search, int? status, int? period, int page) =>
-        Navigation.NavigateTo(
-            Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
-            {
-                ["q"] = string.IsNullOrWhiteSpace(search) ? null : search,
-                ["status"] = status,
-                ["period"] = period is null or (int)OrderPeriod.All ? null : period,
-                ["page"] = page > 1 ? page : null,
-            }),
-            replace: true);
+    private static string AddressOf(OrderQueue queue) =>
+        queue == OrderQueue.NeedsAction ? "/shop/orders" : $"/shop/orders?queue={(int)queue}";
 
-    private string StatusName(OrderStatus? status) =>
-        status is { } value ? OrderStatusNames.For(L, value) : L["Cms.List.All"];
+    // Somebody who looks for one order does not care how far it is.
+    private void ShowFilter(string? search, int? status, int? period) => Show(new Dictionary<string, object?>
+    {
+        ["queue"] = search != Search ? (int)OrderQueue.All : Queue,
+        ["q"] = NullIfEmpty(search),
+        ["status"] = status,
+        ["period"] = period,
+        ["page"] = null,
+    });
+
+    private void ShowPeriod(OrderPeriod period) =>
+        ShowFilter(Search, Status, period == OrderPeriod.All ? null : (int)period);
 
     private string PeriodName(OrderPeriod period) => period switch
     {

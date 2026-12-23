@@ -26,6 +26,10 @@ public sealed class SiteSettingsService(
     /// <summary>Shown in the form while the owner has not chosen a colour.</summary>
     public const string DefaultPrimaryColor = ThemeColor.DefaultPrimary;
 
+    /// <summary>Whether a site can have this main colour: white text on it, and the colour on white, can be read.</summary>
+    /// <param name="color">As <c>#rrggbb</c>.</param>
+    public static bool IsColorReadable(string color) => ThemeColor.IsValid(color) && ThemeColor.IsReadableWithWhite(color);
+
     public async Task<Result<SiteSettingsInput>> GetAsync(CancellationToken ct)
     {
         if (guard.Require(Permission.EditSiteSettings) is { IsSuccess: false } denied)

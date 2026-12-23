@@ -10,7 +10,7 @@
     <div class="media-picker__actions">
       @if (NeedsAltText)
       {
-        <MudTextField @bind-Value="_altText" Label="@L["Cms.Media.AltText"]" HelperText="@L["Cms.Media.AltTextNeeded"]" Required="true"
+        <MudTextField @bind-Value="_altText" Variant="Variant.Outlined" Label="@L["Cms.Media.AltText"]" HelperText="@L["Cms.Media.AltTextNeeded"]" Required="true"
                       Immediate="true" MaxLength="MediaLibraryLimits.AltTextMaxLength" data-field="AltText" />
       }
       @if (_message is not null)
@@ -20,7 +20,7 @@
       <div class="button-row">
         <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ConfirmAsync"
                    Disabled="@(_uploading || _busy || _chosen.Count == 0 || (NeedsAltText && string.IsNullOrWhiteSpace(_altText)))">
-          @(MaxCount == 1 ? L["Cms.Media.Pick"] : L["Cms.Media.PickCount", FaDigits.ToPersian(_chosen.Count)])
+          @(_chosen.Count == 0 ? L["Cms.Media.PickNone"] : MaxCount == 1 ? L["Cms.Media.Pick"] : L["Cms.Media.PickCount", FaDigits.ToPersian(_chosen.Count)])
         </MudButton>
         <MudButton Variant="Variant.Text" Disabled="@(_uploading || _busy)" OnClick="Close">@L["Cms.Form.Cancel"]</MudButton>
       </div>

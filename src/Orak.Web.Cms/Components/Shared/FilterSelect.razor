@@ -1,0 +1,32 @@
+@typeparam T
+@inject IStringLocalizer<SharedResource> L
+
+@* A filter of a list. Null, which is everything, is its first choice. *@
+<MudSelect T="T" Value="Value" ValueChanged="ValueChanged" Label="@Label" ToStringFunc="@(value => Name(value))" Variant="Variant.Outlined"
+           Margin="Margin.Dense">
+  <MudSelectItem T="T" Value="default(T)">@L["Cms.List.All"]</MudSelectItem>
+  @foreach (var option in Options)
+  {
+    <MudSelectItem T="T" Value="option">@NameOf(option)</MudSelectItem>
+  }
+</MudSelect>
+
+@code {
+  [Parameter, EditorRequired]
+  public T? Value { get; set; }
+
+  [Parameter, EditorRequired]
+  public EventCallback<T?> ValueChanged { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  /// <summary>Without the one for everything.</summary>
+  [Parameter, EditorRequired]
+  public IEnumerable<T> Options { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public Func<T, string> NameOf { get; set; } = null!;
+
+  private string Name(T? value) => value is null || EqualityComparer<T>.Default.Equals(value, default) ? L["Cms.List.All"] : NameOf(value);
+}

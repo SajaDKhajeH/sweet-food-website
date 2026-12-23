@@ -1,0 +1,38 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* In the place of content that is not there yet: the shape of it, or why it did not come. *@
+@if (Error is not null)
+{
+  <MudAlert Severity="Severity.Error" role="alert">
+    @Error
+    @if (Retry.HasDelegate)
+    {
+      <MudButton Variant="Variant.Text" Color="Color.Inherit" OnClick="Retry">@L["Cms.Load.Retry"]</MudButton>
+    }
+  </MudAlert>
+}
+else
+{
+  <div class="load-panel" role="status" aria-label="@L["Cms.Load.Loading"]">
+    @for (var i = 0; i < Rows; i++)
+    {
+      <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="@Height" />
+    }
+  </div>
+}
+
+@code {
+  /// <summary>Null while it is still loading.</summary>
+  [Parameter, EditorRequired]
+  public string? Error { get; set; }
+
+  /// <summary>Only when asking again can help.</summary>
+  [Parameter]
+  public EventCallback Retry { get; set; }
+
+  [Parameter]
+  public int Rows { get; set; } = 6;
+
+  [Parameter]
+  public string Height { get; set; } = "56px";
+}

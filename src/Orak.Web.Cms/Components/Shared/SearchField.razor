@@ -1,0 +1,14 @@
+<MudTextField T="string" Value="Value" ValueChanged="ValueChanged" Label="@Label" DebounceInterval="400" Clearable="true"
+              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined" Margin="Margin.Dense"
+              InputType="InputType.Search" />
+
+@code {
+  [Parameter, EditorRequired]
+  public string? Value { get; set; }
+
+  [Parameter, EditorRequired]
+  public EventCallback<string?> ValueChanged { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+}

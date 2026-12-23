@@ -1,0 +1,89 @@
+@inject ShopSetupReader Setup
+@inject OrderService OrderService
+@inject ShopProductService ProductService
+@inject OpenWork Work
+@inject IStringLocalizer<SharedResource> L
+
+@* What waits for the staff today, each with the way to it. Reports are another matter (CMS-PRODUCT-REVIEW.md). *@
+<TestSiteAlert />
+@if (_counts is null)
+{
+  <LoadPanel Error="@_error" Retry="LoadAsync" Rows="3" Height="96px" />
+}
+else
+{
+  @if (_setup is not null)
+  {
+    <ShopSetupList Setup="_setup" />
+  }
+  <h2 class="section-title">@L["Cms.Home.Today"]</h2>
+  <ul class="tiles">
+    @Tile("/shop/orders?queue=0&status=2", L["Cms.Home.ToPrepare"], _counts.ToPrepare, isUrgent: true)
+    @Tile("/shop/orders?queue=2", L["Shop.Order.Preparing"], _counts.Preparing)
+    @Tile("/shop/orders", L["Cms.Orders.RefundDue"], _counts.RefundDue, isUrgent: true)
+    @Tile("/shop/products?status=2&soldout=true", L["Cms.Home.SoldOut"], _soldOut)
+  </ul>
+  <div class="button-row">
+    <MudButton Href="/shop/products/new" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add">@L["Cms.Products.Add"]</MudButton>
+    <SiteLink Path="/" />
+  </div>
+  @if (_orders.Count > 0)
+  {
+    <h2 class="section-title">@L["Cms.Home.LatestOrders"]</h2>
+    <OrderTable Orders="_orders" />
+    <p class="after-table"><a class="text-link" href="/shop/orders?queue=0">@L["Cms.Orders.ShowAll"]</a></p>
+  }
+}
+
+@code {
+  private const int LatestCount = 5;
+
+  private ShopSetup? _setup;
+  private OrderCounts? _counts;
+  private IReadOnlyList<OrderItem> _orders = [];
+  private int _soldOut;
+  private string? _error;
+
+  [CascadingParameter]
+  private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    // Only the owner can do its steps.
+    var user = (await Authentication).User;
+    if (Permissions.RolesFor(Permission.EditShopSettings).Any(user.IsInRole)
+      && await Setup.GetAsync(CancellationToken.None) is { IsSuccess: true } setup)
+    {
+      _setup = setup.Value;
+    }
+
+    var counts = await OrderService.CountAsync(CancellationToken.None);
+    if (!counts.IsSuccess)
+    {
+      _error = L[counts.Error!.MessageKey];
+      return;
+    }
+
+    if (counts.Value.Total > 0)
+    {
+      var orders = await OrderService.ListAsync(new OrderFilter(), 1, CancellationToken.None);
+      _orders = orders.IsSuccess ? [.. orders.Value.Items.OrderByDescending(o => o.PlacedAt).Take(LatestCount)] : [];
+    }
+
+    var soldOut = await ProductService.ListAsync(
+      new ShopProductFilter(Status: PublishStatus.Published, OnlySoldOut: true), 1, CancellationToken.None);
+    _soldOut = soldOut.IsSuccess ? soldOut.Value.TotalCount : 0;
+    _counts = counts.Value;
+    Work.Report(_counts.NeedsAction);
+  }
+
+  private static RenderFragment Tile(string address, string text, int count, bool isUrgent = false) =>
+    @<li>
+      <a class="@($"tile {(isUrgent && count > 0 ? "tile--urgent" : null)}")" href="@address">
+        <strong>@FaDigits.ToPersian(count)</strong>
+        <span>@text</span>
+      </a>
+    </li>;
+}

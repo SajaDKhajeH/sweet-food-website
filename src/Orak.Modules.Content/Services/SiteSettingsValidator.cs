@@ -10,11 +10,11 @@ namespace Orak.Modules.Content.Services;
 internal static partial class SiteSettingsValidator
 {
     /// <returns>
-    /// The values to store, or the first problem. Its details name the <see cref="SiteSettingsService.ErrorField"/>.
+    /// The values to store, or the first problem with the others. Its details name the <see cref="SiteSettingsService.ErrorField"/>.
     /// </returns>
     public static Result<SiteSettingsValues> Validate(SiteSettingsInput input)
     {
-        Error? error = null;
+        List<(string Field, Error Problem)> problems = [];
 
         var name = Text(input.BusinessName, SiteSettingsInput.NameMaxLength, nameof(input.BusinessName));
 
@@ -39,12 +39,20 @@ internal static partial class SiteSettingsValidator
             Mobile(input.NotificationMobile, nameof(input.NotificationMobile)),
             input.LogoMediaId);
 
-        return error is null ? Result.Success(values) : Result.Failure<SiteSettingsValues>(error);
+        return problems is [var (_, first), .. var others]
+            ? Result.Failure<SiteSettingsValues>(first with { Others = [.. others.Select(o => o.Problem)] })
+            : Result.Success(values);
 
-        void Fail(Error problem, string field) => error ??= problem with
+        void Fail(Error problem, string field)
         {
-            Details = new Dictionary<string, string> { [SiteSettingsService.ErrorField] = field },
-        };
+            if (!problems.Exists(p => p.Field == field))
+            {
+                problems.Add((field, problem with
+                {
+                    Details = new Dictionary<string, string> { [SiteSettingsService.ErrorField] = field },
+                }));
+            }
+        }
 
         string? Text(string? value, int maxLength, string field)
         {

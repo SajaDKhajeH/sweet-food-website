@@ -1,0 +1,5 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* The same words for what does not exist and what the user may not see (MULTITENANCY.md). *@
+<PageHeader Title="@L["Cms.NotFound.Title"]" />
+<EmptyState Icon="@Icons.Material.Outlined.SearchOff" Text="@L["Cms.NotFound.Text"]" ActionHref="/" ActionText="@L["Cms.NotFound.Home"]" />

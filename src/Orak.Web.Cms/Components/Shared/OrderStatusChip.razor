@@ -1,0 +1,18 @@
+@inject IStringLocalizer<SharedResource> L
+
+<StatusChip Text="@OrderStatusNames.For(L, Status)" Tone="Look.Tone" Icon="@Look.Icon" />
+
+@code {
+  [Parameter, EditorRequired]
+  public OrderStatus Status { get; set; }
+
+  private (StatusTone Tone, string? Icon) Look => Status switch
+  {
+    OrderStatus.PendingPayment => (StatusTone.Waiting, null),
+    OrderStatus.Paid => (StatusTone.Action, null),
+    OrderStatus.Preparing => (StatusTone.Moving, Icons.Material.Filled.Inventory),
+    OrderStatus.Shipped => (StatusTone.Moving, Icons.Material.Filled.LocalShipping),
+    OrderStatus.Delivered => (StatusTone.Done, null),
+    _ => (StatusTone.Off, null),
+  };
+}

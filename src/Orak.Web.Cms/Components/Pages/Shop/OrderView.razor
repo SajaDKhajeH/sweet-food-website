@@ -1,142 +1,161 @@
 @page "/shop/orders/{Id:guid}"
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inject OrderService OrderService
+@inject OpenWork Work
+@inject ListAddresses Lists
 @inject Orak.SharedKernel.Time.IDateFormatter Dates
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject IStringLocalizer<SharedResource> L
 
-@if (_error is not null)
+@if (_file is null)
 {
-  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+  <PageHeader Title="@L["Public.Order.Heading"]" Back="@Lists.Of("/shop/orders")" BackText="@L["Cms.Orders.Title"]" />
+  <LoadPanel Error="@_error" Retry="LoadAsync" />
 }
-else if (_file is not null)
+else
 {
   var order = _file.Details;
-  <PageTitle>@L["Cms.Order.Title", order.ReferenceCode]</PageTitle>
+  <PageHeader Title="@L["Public.Order.Heading"]" Code="@order.ReferenceCode" Back="@Lists.Of("/shop/orders")" BackText="@L["Cms.Orders.Title"]">
+    <Status><OrderStatusChip Status="order.Status" /></Status>
+    <Actions>
+      <MudButton Href="@($"/shop/orders/{Id}/slip")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print">@L["Cms.Order.Slip"]</MudButton>
+    </Actions>
+  </PageHeader>
+  <TestSiteAlert />
 
-  <div class="page-header">
-    <MudText Typo="Typo.h4">@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></MudText>
-    <MudButton Href="@($"/shop/orders/{Id}/slip")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print">@L["Cms.Order.Slip"]</MudButton>
-  </div>
+  <MudPaper Class="form-section order-next">
+    @if (order.Status is not (OrderStatus.Cancelled or OrderStatus.Expired))
+    {
+      <OrderSteps File="_file" />
+    }
+    @switch (order.Status)
+    {
+      case OrderStatus.PendingPayment:
+        <p>@L["Cms.Order.WaitsForPayment", Dates.FormatDateTime(order.ReservedUntil)]</p>
+        break;
+      case OrderStatus.Cancelled:
+        <p>@L["Cms.Order.CancelledHelp"]</p>
+        break;
+      case OrderStatus.Expired:
+        <p>@L["Cms.Order.ExpiredHelp"]</p>
+        break;
+    }
+    @if (order.Status is OrderStatus.Shipped or OrderStatus.Delivered)
+    {
+      <div class="order-tracking">
+        <span>@L["Public.Order.TrackingCode"]:</span>
+        @if (order.TrackingCode is null)
+        {
+          <span>@L["Cms.Order.HasNoTrackingCode"]</span>
+        }
+        else
+        {
+          <CopyableText Text="@order.TrackingCode" Label="@L["Public.Order.TrackingCode"]" />
+        }
+        @if (order.Status == OrderStatus.Shipped)
+        {
+          <MudButton Variant="Variant.Text" Color="Color.Primary" Disabled="_busy" StartIcon="@Icons.Material.Filled.Edit" OnClick="CorrectCodeAsync">
+            @(order.TrackingCode is null ? L["Cms.Order.AddCode"] : L["Cms.Order.CorrectCode"])
+          </MudButton>
+        }
+      </div>
+    }
+    @if (_file.NextStatus is { } next)
+    {
+      <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="_busy" OnClick="@(() => AdvanceAsync(next))" data-next="@next">
+        @(next switch
+        {
+          OrderStatus.Preparing => L["Cms.Order.Prepare"],
+          OrderStatus.Shipped => L["Cms.Order.Ship"],
+          _ => L["Cms.Order.Deliver"],
+        })
+      </MudButton>
+    }
+    @foreach (var payment in _file.Payments.Where(p => p.IsRefundDue))
+    {
+      <MudAlert @key="payment.Id" Severity="Severity.Error" Class="order-refund">
+        <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(payment.AmountToman)]</p>
+        <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
+          <Authorized>
+            <MudButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundAsync(payment))">@L["Cms.Order.RefundSave"]</MudButton>
+          </Authorized>
+          <NotAuthorized>
+            <p>@L["Cms.Order.RefundOwnerOnly"]</p>
+          </NotAuthorized>
+        </AuthorizeView>
+      </MudAlert>
+    }
+  </MudPaper>
 
-  <MudStack Spacing="4" Class="settings">
-    <MudPaper Class="pa-4">
-      <dl class="order-facts">
-        <dt>@L["Cms.Orders.Status"]</dt>
-        <dd><strong>@OrderStatusNames.For(L, order.Status)</strong></dd>
-        <dt>@L["Public.Order.PlacedAt"]</dt>
-        <dd>@Dates.FormatDateTime(order.PlacedAt)</dd>
-        @if (_file.PaidAt is { } paidAt)
-        {
-          <dt>@L["Cms.Order.PaidAt"]</dt>
-          <dd>@Dates.FormatDateTime(paidAt)</dd>
-        }
-        @if (order.Status == OrderStatus.PendingPayment)
-        {
-          <dt>@L["Public.Order.ReservedUntil"]</dt>
-          <dd>@Dates.FormatDateTime(order.ReservedUntil)</dd>
-        }
-        @if (order.TrackingCode is not null)
-        {
-          <dt>@L["Public.Order.TrackingCode"]</dt>
-          <dd><bdi dir="ltr">@order.TrackingCode</bdi></dd>
-        }
-      </dl>
-      @if (_file.NextStatus is { } next)
-      {
-        @if (next == OrderStatus.Shipped)
-        {
-          <MudTextField @bind-Value="_trackingCode" Label="@L["Cms.Order.TrackingCode"]" HelperText="@L["Cms.Order.TrackingCodeHelp"]"
-                        MaxLength="OrderService.TrackingCodeMaxLength" Required="true"
-                        Error="@IsWrong(nameof(order.TrackingCode))" ErrorText="@_fieldError" />
-        }
-        <MudButton Class="mt-4" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="@(() => AdvanceAsync(next))">
-          @L["Cms.Order.Advance", OrderStatusNames.For(L, next)]
-        </MudButton>
-      }
-    </MudPaper>
-
-    <MudPaper Class="pa-4">
-      <MudText Typo="Typo.h6">@L["Cms.Order.Lines"]</MudText>
+  <div class="order-columns">
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Order.Lines"]</h2>
+      <BuyerNote Text="@order.BuyerNote" />
       <OrderLines Order="order" />
     </MudPaper>
 
-    <MudPaper Class="pa-4">
-      <MudText Typo="Typo.h6">@L["Public.Checkout.Recipient"]</MudText>
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Public.Checkout.Recipient"]</h2>
       <dl class="order-facts">
         <dt>@L["Public.Checkout.FullName"]</dt>
-        <dd>@order.FullName</dd>
+        <dd>@FaDigits.ToPersian(order.FullName)</dd>
         <dt>@L["Cms.Order.Mobile"]</dt>
-        <dd><a href="tel:@_file.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></a></dd>
+        <dd class="copyable">
+          <a class="text-link" href="tel:@_file.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></a>
+          <CopyButton Text="@_file.Mobile" Label="@L["Cms.Order.Mobile"]" />
+        </dd>
         <dt>@L["Public.Checkout.Address"]</dt>
-        <dd>@L["Public.Order.Address", order.Province, order.City, FaDigits.ToPersian(order.Address)]</dd>
+        <dd>@Address</dd>
         <dt>@L["Public.Checkout.PostalCode"]</dt>
-        <dd>@FaDigits.ToPersian(order.PostalCode)</dd>
-        @if (order.BuyerNote is not null)
-        {
-          <dt>@L["Public.Checkout.Note"]</dt>
-          <dd>@order.BuyerNote</dd>
-        }
+        <dd class="copyable">
+          @FaDigits.ToPersian(order.PostalCode)
+          <CopyButton Text="@order.PostalCode" Label="@L["Public.Checkout.PostalCode"]" />
+        </dd>
+        <dt>@L["Cms.Order.ShippingMethod"]</dt>
+        <dd>@FaDigits.ToPersian(order.ShippingMethodName)</dd>
       </dl>
+      <CopyButton Text="@L["Cms.Order.FullAddress", order.FullName, Address, order.PostalCode, _file.Mobile]" ButtonText="@L["Cms.Order.CopyAddress"]" />
     </MudPaper>
 
     @if (_file.Payments.Count > 0)
     {
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.Order.Payments"]</MudText>
-        @foreach (var payment in _file.Payments)
-        {
-          <div @key="payment.Id">
-            <MudText>
-              @L["Shop.Price.Amount", PersianNumber.Format(payment.AmountToman)]
+      <MudPaper Class="form-section">
+        <h2 class="section-title">@L["Cms.Order.Payments"]</h2>
+        <ul class="order-payments">
+          @foreach (var payment in _file.Payments)
+          {
+            <li @key="payment.Id">
+              <strong>@L["Shop.Price.Amount", PersianNumber.Format(payment.AmountToman)]</strong>
               @if (payment.VerifiedAt is { } verifiedAt)
               {
-                <span>&nbsp;(@Dates.FormatDateTime(verifiedAt))</span>
+                <span>@Dates.FormatDateTime(verifiedAt)</span>
               }
-            </MudText>
-            @if (payment.BankReference is not null)
-            {
-              <MudText Typo="Typo.body2">@L["Cms.Order.BankReference", payment.BankReference]</MudText>
-            }
-            @if (payment.RefundedAt is { } refundedAt)
-            {
-              <MudText Typo="Typo.body2">@L["Cms.Order.RefundDone", Dates.FormatDateTime(refundedAt), payment.RefundReference ?? string.Empty]</MudText>
-              <MudText Typo="Typo.body2">@payment.RefundNote</MudText>
-            }
-            else if (payment.IsRefundDue)
-            {
-              <MudAlert Severity="Severity.Warning" Class="my-2">@L["Cms.Order.RefundHelp"]</MudAlert>
-              <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
-                <Authorized>
-                  <MudTextField @bind-Value="_refund[payment.Id].Reference" Label="@L["Cms.Order.RefundReference"]" Required="true"
-                                MaxLength="OrderService.TrackingCodeMaxLength"
-                                Error="@IsWrong(nameof(payment.RefundReference))" ErrorText="@_fieldError" />
-                  <MudTextField @bind-Value="_refund[payment.Id].Note" Label="@L["Cms.Order.RefundNote"]" Lines="2"
-                                MaxLength="OrderService.TextMaxLength"
-                                Error="@IsWrong(nameof(payment.RefundNote))" ErrorText="@_fieldError" />
-                  <MudButton Class="mt-4" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="@(() => RefundAsync(payment.Id))">
-                    @L["Cms.Order.RefundSave"]
-                  </MudButton>
-                </Authorized>
-                <NotAuthorized>
-                  <MudText Typo="Typo.body2">@L["Cms.Order.RefundOwnerOnly"]</MudText>
-                </NotAuthorized>
-              </AuthorizeView>
-            }
-          </div>
-        }
+              @if (payment.BankReference is not null)
+              {
+                <span class="help">@L["Cms.Order.BankReference", payment.BankReference]</span>
+              }
+              @if (payment.RefundedAt is { } refundedAt)
+              {
+                <span>@L["Cms.Order.RefundDone", Dates.FormatDateTime(refundedAt), payment.RefundReference ?? string.Empty]</span>
+                @if (payment.RefundNote is not null)
+                {
+                  <span class="help">@FaDigits.ToPersian(payment.RefundNote)</span>
+                }
+              }
+            </li>
+          }
+        </ul>
       </MudPaper>
     }
+  </div>
 
-    <div>
-      <MudButton Href="/shop/orders" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
-      @if (_file.CanBeCancelled)
-      {
-        <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
-          <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="CancelAsync">@L["Cms.Order.Cancel"]</MudButton>
-        </AuthorizeView>
-      }
-    </div>
-  </MudStack>
+  @if (_file.CanBeCancelled)
+  {
+    <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
+      <div class="danger-zone">
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="CancelAsync">@L["Cms.Order.Cancel"]</MudButton>
+      </div>
+    </AuthorizeView>
+  }
 }

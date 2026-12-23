@@ -1,0 +1,24 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* The parts of a long form: beside it on a wide screen, in one line above it on a phone. *@
+<nav class="section-nav" aria-label="@L["Cms.Form.Sections"]">
+  @foreach (var (id, text) in Sections)
+  {
+    <button type="button" data-goto="@($"section-{id}")" class="@(HasError?.Invoke(id) == true ? "section-nav__wrong" : null)">
+      @text
+      @if (HasError?.Invoke(id) == true)
+      {
+        <MudIcon Icon="@Icons.Material.Filled.ErrorOutline" Size="Size.Small" Title="@L["Cms.Form.SectionWrong"]" />
+      }
+    </button>
+  }
+</nav>
+
+@code {
+  /// <summary>The id of an element without its beginning "section-", and what it is called.</summary>
+  [Parameter, EditorRequired]
+  public IReadOnlyList<(string Id, string Text)> Sections { get; set; } = [];
+
+  [Parameter]
+  public Func<string, bool>? HasError { get; set; }
+}

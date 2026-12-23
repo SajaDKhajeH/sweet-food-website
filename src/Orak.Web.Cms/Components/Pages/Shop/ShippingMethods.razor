@@ -1,84 +1,24 @@
 @page "/shop/shipping"
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
 @inject ShippingMethodService ShippingService
-@inject ISnackbar Snackbar
 @inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@L["Cms.Shipping.Title"]</PageTitle>
+<PageHeader Title="@L["Cms.Shipping.Title"]" Narrow="true">
+  <Actions><AddButton Href="/shop/shipping/new" Text="@L["Cms.Shipping.Add"]" /></Actions>
+</PageHeader>
 
-<div class="page-header">
-  <MudText Typo="Typo.h4">@L["Cms.Shipping.Title"]</MudText>
-  <MudButton Href="/shop/shipping/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
-    @L["Cms.Shipping.Add"]
-  </MudButton>
-</div>
-
-@if (_error is not null)
-{
-  <MudAlert Severity="Severity.Error">@_error</MudAlert>
-}
-else if (_methods is { Count: 0 })
-{
-  <MudAlert Severity="Severity.Info">@L["Cms.Shipping.Empty"]</MudAlert>
-}
-else if (_methods is not null)
-{
-  <MudText Typo="Typo.body2" GutterBottom="true">@L["Cms.Shipping.OrderHelp"]</MudText>
-  <ol class="item-list">
-    @for (var i = 0; i < _methods.Count; i++)
-    {
-      var method = _methods[i];
-      <li @key="method.Id" class="item-list__item">
-        <a class="item-list__name" href="/shop/shipping/@method.Id">@method.Name</a>
-        <span>@ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier)</span>
-        <MudChip T="string" Size="Size.Small" Color="@(method.IsActive ? Color.Success : Color.Default)">
-          @(method.IsActive ? L["Cms.Shipping.Active"] : L["Cms.Shipping.Inactive"])
-        </MudChip>
-        <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(_moving || i == 0)"
-                       aria-label="@L["Cms.List.MoveUp", method.Name]" OnClick="@(() => MoveAsync(method.Id, up: true))" />
-        <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(_moving || i == _methods.Count - 1)"
-                       aria-label="@L["Cms.List.MoveDown", method.Name]" OnClick="@(() => MoveAsync(method.Id, up: false))" />
-      </li>
-    }
-  </ol>
-}
-
-@code {
-  private IReadOnlyList<ShippingMethodItem>? _methods;
-  private string? _error;
-  private bool _moving;
-
-  protected override Task OnInitializedAsync() => LoadAsync();
-
-  private async Task LoadAsync()
-  {
-    var result = await ShippingService.ListAsync(CancellationToken.None);
-    if (result.IsSuccess)
-    {
-      _methods = result.Value;
-    }
-    else
-    {
-      _error = L[result.Error!.MessageKey];
-    }
-  }
-
-  private async Task MoveAsync(Guid id, bool up)
-  {
-    _moving = true;
-    try
-    {
-      var result = await ShippingService.MoveAsync(id, up, CancellationToken.None);
-      if (!result.IsSuccess)
-      {
-        Snackbar.Add(L[result.Error!.MessageKey].Value, Severity.Error);
-      }
-
-      await LoadAsync();
-    }
-    finally
-    {
-      _moving = false;
-    }
-  }
-}
+<OrderedList TItem="ShippingMethodItem" Read="@(() => ShippingService.ListAsync(CancellationToken.None))"
+             Place="@((id, place) => ShippingService.PlaceAsync(id, place, CancellationToken.None))"
+             IdOf="@(method => method.Id)" NameOf="@(method => method.Name)" Help="@L["Cms.Shipping.OrderHelp"]">
+  <Row Context="method">
+    <div class="item-list__name">
+      <a href="/shop/shipping/@method.Id" draggable="false">@FaDigits.ToPersian(method.Name)</a>
+      <span class="help">@ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier)</span>
+    </div>
+    <StatusChip Text="@(method.IsActive ? L["Cms.Shipping.Active"] : L["Cms.Shipping.Inactive"])"
+                Tone="@(method.IsActive ? StatusTone.Done : StatusTone.Off)" />
+  </Row>
+  <Empty>
+    <EmptyState Icon="@Icons.Material.Outlined.LocalShipping" Text="@L["Cms.Shipping.Empty"]" />
+  </Empty>
+</OrderedList>

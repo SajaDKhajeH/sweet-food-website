@@ -1,0 +1,15 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* How the goods have to be cut or packed is often only written here, so it comes before them. *@
+@if (Text is not null)
+{
+  <div class="buyer-note">
+    <strong>@L["Cms.Order.BuyerNote"]</strong>
+    <p>@FaDigits.ToPersian(Text)</p>
+  </div>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public string? Text { get; set; }
+}

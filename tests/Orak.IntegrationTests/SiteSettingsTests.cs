@@ -104,6 +104,18 @@ public sealed class SiteSettingsTests(PlatformEntitiesTests.Database database, S
     }
 
     [Fact]
+    [Trait("Feature", "F-CNT-17")]
+    public async Task Save_SeveralWrongFields_NamesThemAll()
+    {
+        var input = (await Load()).Value;
+        (input.BusinessName, input.Phone, input.Email) = (" ", "x", "x");
+
+        var error = (await Save(input)).Error.ShouldNotBeNull();
+
+        error.Others.Prepend(error).Select(e => e.Details!["field"]).ShouldBe(["BusinessName", "Phone", "Email"], ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task Save_FormFilledBeforeAnotherSave_IsAConflict()
     {
         (await Save((await Load()).Value)).IsSuccess.ShouldBeTrue();

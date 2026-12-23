@@ -51,9 +51,9 @@ public sealed class MediaDetailsTests : IAsyncDisposable
         var changed = await Open(item);
 
         await _context.Dialogs.InvokeAsync(() => Delete.Click());
-        _context.Dialogs.WaitForElement(".mud-message-box .mud-button-root").ShouldNotBeNull();
+        _context.Dialogs.WaitForElement(".dialog-text").ShouldNotBeNull();
         _context.Media.Items.Count.ShouldBe(1);
-        await _context.Dialogs.InvokeAsync(() => _context.Dialogs.Find(".mud-message-box__yes-button").Click());
+        await _context.Dialogs.InvokeAsync(() => _context.Dialogs.Find(".mud-button-filled-error").Click());
 
         (await changed).ShouldBeTrue();
         _context.Media.Items.ShouldBeEmpty();

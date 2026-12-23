@@ -7,10 +7,10 @@
 
 <div class="media-browser">
   @* The input covers the whole area: a click, the keyboard and files dropped on it all work without a script. *@
-  <div class="@($"media-drop {(_uploading ? "media-drop--busy" : null)}")">
+  <div class="@($"media-drop {(_uploading ? "media-drop--busy" : null)} {(IsSelected is null ? null : "media-drop--short")}")">
     <MudIcon Icon="@Icons.Material.Filled.CloudUpload" />
-    <MudText Typo="Typo.subtitle1">@L["Cms.Media.Upload"]</MudText>
-    <MudText Typo="Typo.caption">@L["Cms.Media.UploadHelp"]</MudText>
+    <span class="media-drop__text">@(IsSelected is null ? L["Cms.Media.Upload"] : L["Cms.Media.UploadShort"])</span>
+    <span class="help">@L["Cms.Media.UploadHelp"]</span>
     <InputFile @key="_inputKey" OnChange="UploadAsync" multiple accept="image/jpeg,image/png,image/webp"
                disabled="@_uploading" aria-label="@L["Cms.Media.Upload"]" />
   </div>
@@ -59,9 +59,7 @@
 
   @if (_error is not null)
   {
-    <MudAlert Severity="Severity.Error">
-      @_error <MudButton Variant="Variant.Text" OnClick="ReloadAsync">@L["Cms.Media.Retry"]</MudButton>
-    </MudAlert>
+    <LoadPanel Error="@_error" Retry="ReloadAsync" />
   }
   else if (_page is null)
   {
@@ -76,7 +74,13 @@
   {
     <div class="media-tools">
       <MudTextField T="string" Value="_search" ValueChanged="SearchAsync" Label="@L["Cms.Media.Search"]" Disabled="_uploading"
-                    DebounceInterval="400" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+                    DebounceInterval="400" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                    Variant="Variant.Outlined" Margin="Margin.Dense" />
+      @if (IsSelected is null)
+      {
+        <MudCheckBox T="bool" Value="_onlyUndescribed" ValueChanged="FilterAsync" Label="@L["Cms.Media.OnlyUndescribed"]" Disabled="_uploading"
+                     Color="Color.Primary" />
+      }
       <div class="media-tools__view" role="group" aria-label="@L["Cms.Media.View"]">
         <MudIconButton Icon="@Icons.Material.Filled.GridView" Color="@(_asList ? Color.Default : Color.Primary)"
                        aria-label="@L["Cms.Media.ViewGrid"]" title="@L["Cms.Media.ViewGrid"]" aria-pressed="@(_asList ? "false" : "true")" OnClick="@(() => _asList = false)" />
@@ -87,7 +91,8 @@
 
     @if (_page.TotalCount == 0)
     {
-      <MudAlert Severity="Severity.Info">@(string.IsNullOrWhiteSpace(_search) ? L["Cms.Media.Empty"] : L["Cms.List.NoMatch"])</MudAlert>
+      <EmptyState Icon="@Icons.Material.Outlined.PhotoLibrary"
+                  Text="@(string.IsNullOrWhiteSpace(_search) && !_onlyUndescribed ? L["Cms.Media.Empty"] : L["Cms.List.NoMatch"])" />
     }
     else
     {
@@ -99,15 +104,15 @@
                     @onclick="@(() => ClickAsync(item))">
               <img src="@MediaEndpoint.AddressOf(item.Id, "thumb")" alt="@item.AltText" loading="lazy" />
               <span class="media-item__text">
-                <span class="media-item__name"><bdi>@item.FileName</bdi></span>
                 @if (item.AltText.Length == 0)
                 {
                   <span class="media-item__missing">@L["Cms.Media.NoAltText"]</span>
                 }
                 else
                 {
-                  <span class="media-item__alt">@item.AltText</span>
+                  <span class="media-item__alt">@FaDigits.ToPersian(item.AltText)</span>
                 }
+                <span class="media-item__name"><bdi>@item.FileName</bdi></span>
                 <span class="media-item__facts">
                   @L["Cms.Media.Dimensions", FaDigits.ToPersian(item.Width), FaDigits.ToPersian(item.Height)]
                   · @FileSizeText.For(L, item.SizeBytes)
@@ -133,9 +138,7 @@
 
     @if (_storage is { Count: > 0 } storage)
     {
-      <MudText Typo="Typo.caption">
-        @L["Cms.Media.Storage", PersianNumber.Format(storage.Count), FileSizeText.For(L, storage.SizeBytes)]
-      </MudText>
+      <p class="help">@L["Cms.Media.Storage", PersianNumber.Format(storage.Count), FileSizeText.For(L, storage.SizeBytes)]</p>
     }
   }
 </div>

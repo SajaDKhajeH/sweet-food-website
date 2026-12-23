@@ -2,48 +2,52 @@
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inject OrderService OrderService
 @inject ISiteProfileReader Profile
-@using Microsoft.JSInterop
 @inject IJSRuntime Script
 @inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@L["Cms.Order.Slip"]</PageTitle>
+<div class="no-print">
+  <PageHeader Title="@L["Cms.Order.Slip"]" Code="@_file?.Details.ReferenceCode" Back="@($"/shop/orders/{Id}")" BackText="@L["Public.Order.Heading"]">
+    <Actions>
+      <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" Disabled="@(_file is null)" OnClick="PrintAsync">
+        @L["Cms.Order.SlipPrint"]
+      </MudButton>
+    </Actions>
+  </PageHeader>
+</div>
 
-@if (_error is not null)
+@if (_file is null)
 {
-  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+  <LoadPanel Error="@_error" Retry="LoadAsync" />
 }
-else if (_file is not null)
+else
 {
   var order = _file.Details;
-  <div class="page-header no-print">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" OnClick="PrintAsync">
-      @L["Cms.Order.SlipPrint"]
-    </MudButton>
-    <MudButton Href="@($"/shop/orders/{Id}")" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
+  <div class="slip">
+    @* The upper part goes on the parcel. *@
+    <section class="slip__label">
+      <div class="slip__to">
+        <h2>@L["Cms.Order.SlipRecipient"]</h2>
+        <p class="slip__name">@FaDigits.ToPersian(order.FullName)</p>
+        <p>@FaDigits.ToPersian(L["Public.Order.Address", order.Province, order.City, order.Address])</p>
+        <p>@L["Public.Checkout.PostalCode"]: <strong>@FaDigits.ToPersian(order.PostalCode)</strong></p>
+        <p>@L["Cms.Order.Mobile"]: <strong><bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></strong></p>
+      </div>
+      <div class="slip__from">
+        <h2>@L["Cms.Order.SlipSender"]</h2>
+        <p><strong>@FaDigits.ToPersian(_sender?.BusinessName)</strong></p>
+        <p>@FaDigits.ToPersian(_sender?.Address)</p>
+        <p><bdi dir="ltr">@FaDigits.ToPersian(_sender?.Phone ?? _sender?.Mobile)</bdi></p>
+        <p>@FaDigits.ToPersian(order.ShippingMethodName)</p>
+      </div>
+    </section>
+    <p class="slip__cut" aria-hidden="true">@L["Cms.Order.SlipCut"]</p>
+    @* The lower part goes into it. *@
+    <section>
+      <h2 class="section-title">@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></h2>
+      <BuyerNote Text="@order.BuyerNote" />
+      <OrderLines Order="order" ShowPrices="false" />
+    </section>
   </div>
-
-  <MudStack Spacing="4" Class="settings">
-    <MudText Typo="Typo.h5">@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></MudText>
-    <div>
-      <MudText Typo="Typo.h6">@L["Cms.Order.SlipSender"]</MudText>
-      <MudText>@_sender?.BusinessName</MudText>
-      <MudText>@_sender?.Address</MudText>
-      <MudText>@FaDigits.ToPersian(_sender?.Phone ?? _sender?.Mobile)</MudText>
-    </div>
-    <div>
-      <MudText Typo="Typo.h6">@L["Cms.Order.SlipRecipient"]</MudText>
-      <MudText>@order.FullName</MudText>
-      <MudText>@L["Public.Order.Address", order.Province, order.City, FaDigits.ToPersian(order.Address)]</MudText>
-      <MudText>@L["Public.Checkout.PostalCode"]: @FaDigits.ToPersian(order.PostalCode)</MudText>
-      <MudText>@L["Cms.Order.Mobile"]: <bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></MudText>
-    </div>
-    <OrderLines Order="order" ShowPrices="false" />
-    <MudText>@order.ShippingMethodName</MudText>
-    @if (order.BuyerNote is not null)
-    {
-      <MudText>@L["Public.Checkout.Note"]: @order.BuyerNote</MudText>
-    }
-  </MudStack>
 }
 
 @code {
@@ -54,8 +58,11 @@ else if (_file is not null)
   [Parameter]
   public Guid Id { get; set; }
 
-  protected override async Task OnInitializedAsync()
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
   {
+    _error = null;
     var result = await OrderService.GetAsync(Id, CancellationToken.None);
     if (!result.IsSuccess)
     {

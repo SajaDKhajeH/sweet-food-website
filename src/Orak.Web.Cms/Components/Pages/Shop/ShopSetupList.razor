@@ -1,32 +1,42 @@
-@inject ShopSetupReader Reader
 @inject IStringLocalizer<SharedResource> L
 
-@if (_setup is { IsComplete: false } setup)
+@* The way to the first order. When everything is there it says so, until that order comes. *@
+@if (!Setup.IsComplete)
 {
-  <MudText Typo="Typo.h5" Class="mt-6">@L["Cms.Setup.Title"]</MudText>
-  <ol class="item-list">
-    @Step(setup.HasProduct, "/shop/products", L["Cms.Setup.Product"])
-    @Step(setup.HasShipping, "/shop/shipping", L["Cms.Setup.Shipping"])
-    @Step(setup.HasPages, "/shop/pages", L["Cms.Setup.Pages"])
-    @Step(setup.HasMerchantCode, "/shop/settings", L["Cms.Setup.MerchantCode"])
-    @Step(setup.IsOnlineOrderingEnabled, "/shop/settings", L["Cms.Setup.Ordering"])
-  </ol>
+  <MudPaper Class="form-section setup">
+    <h2 class="section-title">@L["Cms.Setup.Title"]</h2>
+    <p>@L["Cms.Setup.Progress", FaDigits.ToPersian(Setup.DoneCount), FaDigits.ToPersian(Setup.StepCount)]</p>
+    <MudProgressLinear Color="Color.Primary" Value="@(100.0 * Setup.DoneCount / Setup.StepCount)" aria-label="@L["Cms.Setup.Title"]" />
+    <ol class="item-list">
+      @Step(Setup.HasContact, "/settings#section-contact", L["Cms.Setup.Contact"])
+      @Step(Setup.HasProduct, "/shop/products", L["Cms.Setup.Product"])
+      @Step(Setup.HasShipping, "/shop/shipping", L["Cms.Setup.Shipping"])
+      @Step(Setup.Terms.IsPublished, AddressOf(Setup.Terms), L["Cms.Setup.Terms"])
+      @Step(Setup.Returns.IsPublished, AddressOf(Setup.Returns), L["Cms.Setup.Returns"])
+      @Step(Setup.HasNotificationMobile, "/settings#section-notifications", L["Cms.Setup.NotificationMobile"])
+      @Step(Setup.HasMerchantCode, "/shop/settings#section-gateway", L["Cms.Setup.MerchantCode"])
+      @Step(Setup.IsOnlineOrderingEnabled, "/shop/settings#section-ordering", L["Cms.Setup.Ordering"])
+      @if (!Setup.HasLogo)
+      {
+        @Step(false, "/settings#section-business", L["Cms.Setup.Logo"])
+      }
+    </ol>
+  </MudPaper>
+}
+else if (!Setup.HasOrders)
+{
+  <MudAlert Severity="Severity.Success" Class="mb-4">@L["Cms.Setup.Complete"]</MudAlert>
 }
 
 @code {
-  private ShopSetup? _setup;
+  [Parameter, EditorRequired]
+  public ShopSetup Setup { get; set; } = null!;
 
-  protected override async Task OnInitializedAsync()
-  {
-    var result = await Reader.GetAsync(CancellationToken.None);
-    _setup = result.IsSuccess ? result.Value : null;
-  }
+  private static string AddressOf(ShopSetupPage page) => page.Id is { } id ? $"/shop/pages/{id}" : "/shop/pages";
 
   private RenderFragment Step(bool isDone, string address, string text) =>
     @<li class="item-list__item">
       <a class="item-list__name" href="@address">@text</a>
-      <MudChip T="string" Size="Size.Small" Color="@(isDone ? Color.Success : Color.Default)">
-        @(isDone ? L["Cms.Setup.Done"] : L["Cms.Setup.Open"])
-      </MudChip>
+      <StatusChip Text="@(isDone ? L["Cms.Setup.Done"] : L["Cms.Setup.Open"])" Tone="@(isDone ? StatusTone.Done : StatusTone.Waiting)" />
     </li>;
 }

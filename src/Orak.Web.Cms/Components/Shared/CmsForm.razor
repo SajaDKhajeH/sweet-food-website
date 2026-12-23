@@ -1,0 +1,45 @@
+@inject IStringLocalizer<SharedResource> L
+@inject IDialogService Dialogs
+@inject IJSRuntime Js
+
+@* What every form of the panel needs: nothing typed is lost, and everything that is wrong is shown at once. *@
+<NavigationLock ConfirmExternalNavigation="IsDirty" OnBeforeInternalNavigation="AskAsync" />
+@if (!RendererInfo.IsInteractive)
+{
+  <p class="cms-form__wait" role="status">@L["Cms.Form.GettingReady"]</p>
+}
+<EditForm Model="Model" OnSubmit="OnSave" class="cms-form" novalidate inert="@(!RendererInfo.IsInteractive)">
+  @* Not fixed: only so does a field whose own parameters are the same show an error that has come or gone. *@
+  <CascadingValue Value="Errors">
+    @if (Errors.All.Count > 0)
+    {
+      <div class="form-errors" role="alert" tabindex="-1" data-form-errors>
+        @if (Errors.All is [{ Field: null } only])
+        {
+          <p>@only.Text</p>
+        }
+        else
+        {
+          <p>@L["Cms.Form.HasErrors", FaDigits.ToPersian(Errors.All.Count)]</p>
+          <ul>
+            @foreach (var error in Errors.All)
+            {
+              <li @key="error">
+                @if (error.Field is { } field)
+                {
+                  <button type="button" class="text-link" @onclick="@(() => FocusAsync(field))">@(Errors.LabelOf(error) ?? field)</button><text>: </text>
+                }
+                @error.Text
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+    @* The first sign that somebody types; from then on the event is not sent any more. *@
+    @* A press of a button inside may have changed something too, which decides whether closing the page is asked about. *@
+    <div @oninput="Touched" @onclick="@(() => { })">
+      @ChildContent
+    </div>
+  </CascadingValue>
+</EditForm>

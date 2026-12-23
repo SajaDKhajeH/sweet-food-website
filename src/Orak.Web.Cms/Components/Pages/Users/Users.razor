@@ -6,42 +6,28 @@
 @inject ISnackbar Snackbar
 @inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@L["Cms.Users.Title"]</PageTitle>
+<PageHeader Title="@L["Cms.Users.Title"]" Narrow="true">
+  <Actions><AddButton Href="/users/new" Text="@L["Cms.Users.Add"]" /></Actions>
+</PageHeader>
 
-<div class="page-header">
-  <MudText Typo="Typo.h4">@L["Cms.Users.Title"]</MudText>
-  <MudButton Href="/users/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd">
-    @L["Cms.Users.Add"]
-  </MudButton>
-</div>
-
-@if (_error is not null)
+@if (_users is null)
 {
-  <MudAlert Severity="Severity.Error">@_error</MudAlert>
+  <LoadPanel Error="@_error" Retry="LoadAsync" Rows="3" Height="120px" />
 }
-else if (_users is not null)
+else
 {
-  <MudStack Spacing="4" Class="settings">
-    <MudText>@L["Cms.Users.Help"]</MudText>
-    @if (_reset is { } reset)
-    {
-      <MudAlert Severity="Severity.Success">@L["Cms.Users.ResetDone", reset.User.Name]</MudAlert>
-      <OneTimePassword Mobile="@reset.User.Mobile" Password="@reset.Password" />
-    }
-    @if (_users.All(u => u.IsOwner))
-    {
-      <MudAlert Severity="Severity.Info">@L["Cms.Users.Empty"]</MudAlert>
-    }
+  <div class="page-body--narrow">
+    <p class="help">@L["Cms.Users.Help"]</p>
     @foreach (var user in _users)
     {
-      <MudPaper @key="user.Id" Class="pa-4">
-        <div class="page-header">
-          <MudText Typo="Typo.h6">@user.Name</MudText>
-          <MudChip T="string" Size="Size.Small" Color="@ColorOf(user)">@StateOf(user)</MudChip>
+      <MudPaper @key="user.Id" Class="form-section">
+        <div class="person">
+          <h2 class="section-title">@FaDigits.ToPersian(user.Name)</h2>
+          <StatusChip Text="@StateOf(user)" Tone="@ToneOf(user)" />
         </div>
         <dl class="order-facts">
           <dt>@L["Cms.Login.Mobile"]</dt>
-          <dd><a href="tel:@user.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(user.Mobile)</bdi></a></dd>
+          <dd><a class="text-link" href="tel:@user.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(user.Mobile)</bdi></a></dd>
           <dt>@L["Cms.Tenant.LastLogin"]</dt>
           <dd>@(user.LastLoginAt is { } at ? Dates.FormatDateTime(at) : L["Cms.Tenant.NeverSignedIn"])</dd>
         </dl>
@@ -51,6 +37,7 @@ else if (_users is not null)
             @if (user.IsActive)
             {
               <MudButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ResetAsync(user))">@L["Cms.Users.Reset"]</MudButton>
+              <MudSpacer />
               <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="@(() => DeactivateAsync(user))">@L["Cms.Users.Deactivate"]</MudButton>
             }
             else
@@ -61,5 +48,9 @@ else if (_users is not null)
         }
       </MudPaper>
     }
-  </MudStack>
+    @if (_users.All(u => u.IsOwner))
+    {
+      <EmptyState Icon="@Icons.Material.Outlined.People" Text="@L["Cms.Users.Empty"]" ActionHref="/users/new" ActionText="@L["Cms.Users.Add"]" />
+    }
+  </div>
 }

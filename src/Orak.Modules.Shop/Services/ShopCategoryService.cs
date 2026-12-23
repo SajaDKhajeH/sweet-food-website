@@ -122,7 +122,7 @@ public sealed class ShopCategoryService(
                 "ShopCategory.StatusChanged",
                 nameof(ShopCategory),
                 category.Id,
-                new Dictionary<string, string> { ["from"] = before.ToString()!, ["to"] = category.Status.ToString() }));
+                new Dictionary<string, string> { ["name"] = category.Name, ["from"] = before.ToString()!, ["to"] = category.Status.ToString() }));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -156,8 +156,11 @@ public sealed class ShopCategoryService(
         return Result.Success(category.Id);
     }
 
-    /// <summary>Moves a category one place up or down; at the end of the list nothing happens.</summary>
-    public async Task<Result> MoveAsync(Guid id, bool up, CancellationToken ct)
+    /// <summary>Puts it at a place of the list and moves the others.</summary>
+    /// <param name="id">What to move.</param>
+    /// <param name="place">Counted from 0; the nearest one there is.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    public async Task<Result> PlaceAsync(Guid id, int place, CancellationToken ct)
     {
         if (guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied)
         {
@@ -172,8 +175,9 @@ public sealed class ShopCategoryService(
             return Result.Failure(ShopErrors.CategoryNotFound);
         }
 
-        var to = Math.Clamp(up ? from - 1 : from + 1, 0, categories.Count - 1);
-        (categories[from], categories[to]) = (categories[to], categories[from]);
+        var moved = categories[from];
+        categories.RemoveAt(from);
+        categories.Insert(Math.Clamp(place, 0, categories.Count), moved);
         for (var i = 0; i < categories.Count; i++)
         {
             categories[i].PlaceAt(i + 1);
@@ -205,7 +209,8 @@ public sealed class ShopCategoryService(
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await mediaUsage.SetAsync(nameof(ShopCategory), id, [], ct);
         db.Remove(category);
-        audit.Record(new AuditEntry("ShopCategory.Deleted", nameof(ShopCategory), id));
+        audit.Record(new AuditEntry(
+            "ShopCategory.Deleted", nameof(ShopCategory), id, new Dictionary<string, string> { ["name"] = category.Name }));
         cache.Publish(CacheTags.Pages);
         try
         {

@@ -1,0 +1,37 @@
+@inject SiteAddress Site
+@inject IStringLocalizer<SharedResource> L
+
+@* What a save has done to the site, with a link to see it. *@
+<span>@Text</span>
+@if (Path is not null && Site.Of(Path) is { } address)
+{
+  <a class="notice-link" href="@address" target="_blank" rel="noopener">@L["Cms.Site.View"]</a>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public string Text { get; set; } = string.Empty;
+
+  /// <summary>Of the public page; null when visitors do not see it.</summary>
+  [Parameter]
+  public string? Path { get; set; }
+
+  /// <summary>Tells the user after the page has changed to the list.</summary>
+  public static void Show(ISnackbar snackbar, string text, string? path = null, bool isVisible = true) =>
+    snackbar.Add<SavedNotice>(
+      new Dictionary<string, object> { [nameof(Text)] = text, [nameof(Path)] = path! },
+      isVisible ? Severity.Success : Severity.Info,
+      options => options.VisibleStateDuration = 8000);
+
+  public static void Show(ISnackbar snackbar, IStringLocalizer<SharedResource> localizer, PublishStatus status, string path) =>
+    Show(
+      snackbar,
+      status switch
+      {
+        PublishStatus.Published => localizer["Cms.Publish.SavedPublished"],
+        PublishStatus.Draft => localizer["Cms.Publish.SavedDraft"],
+        _ => localizer["Cms.Publish.SavedArchived"],
+      },
+      status == PublishStatus.Published ? path : null,
+      status == PublishStatus.Published);
+}

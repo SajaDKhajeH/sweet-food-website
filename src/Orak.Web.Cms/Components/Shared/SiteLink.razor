@@ -1,0 +1,13 @@
+@inject SiteAddress Site
+@inject IStringLocalizer<SharedResource> L
+
+@if (Site.Of(Path) is { } address)
+{
+  <MudButton Href="@address" Target="_blank" rel="noopener" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.OpenInNew">@L["Cms.Site.ViewThis"]</MudButton>
+}
+
+@code {
+  /// <summary>Of a page that visitors can see.</summary>
+  [Parameter, EditorRequired]
+  public string Path { get; set; } = string.Empty;
+}

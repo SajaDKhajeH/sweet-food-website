@@ -82,7 +82,8 @@ public sealed class AuthorizationPolicyTests(SqlServerFixture sql)
     }
 
     [Theory]
-    [InlineData(Roles.SuperAdmin, HttpStatusCode.OK, HttpStatusCode.NotFound)]
+    // The home page is for tenant staff; whoever types the bare address is sent to their own area.
+    [InlineData(Roles.SuperAdmin, HttpStatusCode.OK, HttpStatusCode.Redirect)]
     [InlineData(Roles.TenantOwner, HttpStatusCode.NotFound, HttpStatusCode.OK)]
     [InlineData(Roles.TenantEditor, HttpStatusCode.NotFound, HttpStatusCode.OK)]
     public async Task Pages_SignedIn_OpenOnlyToTheirRoles(string role, HttpStatusCode platform, HttpStatusCode home)
@@ -92,6 +93,31 @@ public sealed class AuthorizationPolicyTests(SqlServerFixture sql)
 
         (await client.GetAsync("/platform", Ct)).StatusCode.ShouldBe(platform);
         (await client.GetAsync("/", Ct)).StatusCode.ShouldBe(home);
+    }
+
+    // Whether it is missing, of another role or of another tenant, a browser gets the same page.
+    [Fact]
+    [Trait("Feature", "F-CNT-17")]
+    public async Task Pages_NotFound_SayItInWordsWithAWayBack()
+    {
+        await using var cms = await Ready(new SessionProbe());
+        var client = await SignedIn(cms, Roles.TenantOwner);
+        async Task<(HttpStatusCode Status, string Text)> Get(string path, string accept)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, path);
+            request.Headers.Accept.ParseAdd(accept);
+            var response = await client.SendAsync(request, Ct);
+            return (response.StatusCode, await response.Content.ReadAsStringAsync(Ct));
+        }
+
+        var missing = await Get("/no/such/page", "text/html");
+        missing.Status.ShouldBe(HttpStatusCode.NotFound);
+        System.Net.WebUtility.HtmlDecode(missing.Text).ShouldContain("این صفحه پیدا نشد");
+        missing.Text.ShouldContain("href=\"/\"");
+        (await Get("/platform", "text/html")).ShouldBe(missing);
+
+        // Anything that is not a page stays empty.
+        (await Get("/no/such/file", "*/*")).ShouldBe((HttpStatusCode.NotFound, string.Empty));
     }
 
     [Theory]

@@ -1,0 +1,38 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* Rows on a wide screen, cards on a phone. The link of the name covers the whole row. *@
+<div class="data-table" role="table" aria-label="@L["Cms.Orders.Title"]">
+  <div class="data-table__head" role="row">
+    <span role="columnheader">@L["Cms.Orders.Buyer"]</span>
+    <span role="columnheader">@L["Cms.Orders.Amount"]</span>
+    <span role="columnheader">@L["Cms.Orders.Items"]</span>
+    <span role="columnheader">@L["Cms.Orders.Destination"]</span>
+    <span role="columnheader">@L["Cms.Orders.Period"]</span>
+    <span role="columnheader">@L["Cms.Orders.Status"]</span>
+  </div>
+  @foreach (var order in Orders)
+  {
+    <div @key="order.Id" class="data-table__row" role="row">
+      <span role="cell" class="data-table__main">
+        <a href="/shop/orders/@order.Id">@FaDigits.ToPersian(order.FullName)</a>
+        <bdi class="help" dir="ltr">@order.ReferenceCode</bdi>
+      </span>
+      <strong role="cell" class="data-table__amount">@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong>
+      <span role="cell">@L["Cms.Orders.LineCount", FaDigits.ToPersian(order.LineCount)]</span>
+      <span role="cell">@FaDigits.ToPersian(order.City)<span class="help">@FaDigits.ToPersian(order.ShippingMethodName)</span></span>
+      <span role="cell"><TimeText Value="order.PlacedAt" /></span>
+      <span role="cell" class="data-table__state">
+        @if (order.IsRefundDue)
+        {
+          <StatusChip Text="@L["Cms.Orders.RefundDue"]" Tone="StatusTone.Problem" />
+        }
+        <OrderStatusChip Status="order.Status" />
+      </span>
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<OrderItem> Orders { get; set; } = [];
+}

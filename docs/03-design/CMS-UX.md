@@ -10,7 +10,7 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 
 | Section | Route | Roles | Visibility |
 |---|---|---|---|
-| Dashboard | `/` | staff | all: new submissions count, unpublished drafts, subscription banner, quick actions |
+| Dashboard | `/` | staff | all: new submissions count, unpublished drafts, subscription banner, quick actions. As built for the Shop: orders to prepare, being prepared, refunds due and sold out products, each a link to its list; the latest orders; "new product" and "view site" |
 | Pages | `/pages`, `/pages/{id}/edit` | staff | all |
 | Products & categories | `/bakery/products`, `/bakery/categories` | staff | Bakery |
 | Branches & hours | `/bakery/branches` | staff | Bakery |
@@ -34,6 +34,8 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 
 **Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend), Plans, Subscriptions & payments, Domain certificate activation (F-DOM-06), Audit log, System status. Post-MVP: support access, cross-tenant domains overview. Visually distinct (colored top bar "مدیریت پلتفرم"). Built so far: tenants (`/platform`, `/platform/tenants/new`, `/platform/tenants/{id}`) and the audit log (`/platform/audit`); the menu shows only what exists.
 
+The menu has groups: "فروش" (orders, with the number that wait for the shop), "محصول" (products, categories, images), "سایت" (pages, site settings) and "مدیریت" (shipping, shop settings, users). The top bar shows the name of the shop, a link to its site, and the menu of the user (name, role, account, logout). A page that does not exist, one of another tenant and one the user may not see give the same page "این صفحه پیدا نشد", with status 404 and a way back.
+
 Menu items for modules not enabled by `Vertical` are not rendered ([ADR-0006](../02-architecture/adr/ADR-0006-one-vertical-per-tenant.md)).
 
 ## 3. Key flows
@@ -41,13 +43,13 @@ Menu items for modules not enabled by `Vertical` are not rendered ([ADR-0006](..
 ### 3.1 Tenant provisioning (Super Admin)
 Form: business name, slug (live availability + reserved check, preview of `{slug}.{platform-domain}`), vertical, owner name + mobile, plan. Submit → provisioning transaction ([MULTITENANCY.md](../02-architecture/MULTITENANCY.md) §8) → result screen shows owner login URL and **one-time temporary password** (copy button). Tenant remains `PendingSetup` until "Activate" is pressed. As built (F-PLT-04): no plan field, because there is only `Trial` (F-SUB-01, Q-01); the form warns that only the Shop vertical is complete. The name of a tenant can be changed; it is for the platform's lists, the site shows `SiteSettings.BusinessName`.
 
-The page of a tenant shows its addresses, its owner with mobile and last login, and its status. Suspending, archiving and reactivating ask for a reason; the first two also for a confirmation.
+The page of a tenant shows its addresses, its owner with mobile and last login, and its status. Each action opens a dialog of its own that asks for the reason; archiving stands apart at the end of the page. The audit log shows one sentence for each entry, with the name or code of the thing where the entry has it.
 
 ### 3.1a Forgot password
 Login page has a "فراموشی رمز عبور" link → enter mobile → "اگر این شماره ثبت شده باشد، کد ارسال شد" → enter 6-digit code (2-minute countdown, resend after countdown) → set new password → back to login. Rules: [SECURITY.md](../02-architecture/SECURITY.md) §2.
 
 ### 3.2 First-time owner experience
-Login → forced password change (temporary password, new password, new password again; a logout button; no other navigation) → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags. Built so far, for the Shop vertical and its owner only: published product, active shipping method, the pages `terms` and `returns`, merchant code, online ordering; the list disappears when all are done. A `PendingSetup` tenant gets a notice that visitors see "coming soon". The start page of the Super Admin is the list of tenants.
+Login → forced password change (temporary password, new password, new password again; a logout button; no other navigation) → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags. Built so far, for the Shop vertical and its owner only: published product, active shipping method, the pages `terms` and `returns`, merchant code, online ordering, contact data, mobile for notifications, and the logo, which is optional and does not count. The list says how many steps are done, each step links to the field or page itself, and it gives way to "ready to sell" until the first order. A `PendingSetup` tenant gets a notice that visitors see "coming soon". The start page of the Super Admin is the list of tenants.
 
 ### 3.3 Page editing
 Page list (title, status chip `پیش‌نویس/منتشر شده/لغو انتشار`, "unpublished changes" dot, updated at). Editor layout:
@@ -61,7 +63,7 @@ Page list (title, status chip `پیش‌نویس/منتشر شده/لغو انت
 - Conflict handling per [BLOCK-SYSTEM.md](BLOCK-SYSTEM.md) §5.
 
 ### 3.4 Catalog items (products/courses)
-List with search, status filter, category filter, drag-sort or sort order field, bulk archive. Edit form with tabs: Basic · Details · Images (media picker, reorder, set cover) · SEO. Course form adds **Curriculum** tab (sections with nested items, reorder). Slug auto-generated from title (editable; uniqueness checked live).
+List with search, status filter, category filter, drag-sort or sort order field, bulk archive. Edit form with tabs: Basic · Details · Images (media picker, reorder, set cover) · SEO. As built for the Shop: one page with an index of its sections instead of tabs, so that no error hides behind a closed tab; each colour is a row that opens; "publish" and "save draft" are two buttons, and the message after saving says whether visitors see it. Course form adds **Curriculum** tab (sections with nested items, reorder). Slug auto-generated from title (editable; uniqueness checked live).
 
 ### 3.5 Media library
 Grid + list toggle, drag-and-drop/multi-upload with per-file progress and errors (type/size), search by name/alt, edit alt text (required prompt for content images), "used in" panel, delete blocked if used with the list of usages. Picker dialog reuses the same component. Shows quota usage bar.
@@ -79,9 +81,11 @@ Pick theme (cards with previews), edit tokens (color pickers with contrast feedb
 
 ## 4. Standard UX behaviours
 
-- Every list: loading skeleton, empty state, error state with retry, pagination (25/page).
-- Validation messages in Persian next to fields; server errors (`Error.Code`) map to message keys.
-- Unsaved-changes guard on navigation.
+- Every list: loading skeleton, empty state with the next action, error state with retry, pagination (25/page). The filter and the page number are in the address, and "back" and "save" return to the list as it was.
+- Validation messages in Persian next to fields; server errors (`Error.Code`) map to message keys. All errors of a form are shown at once, with a summary at the top that links to each field; the focus goes to the first one.
+- Unsaved-changes guard on navigation, also when the browser tab is closed.
+- A form cannot be used before the page is connected: what is typed earlier would be lost.
+- Destructive actions ask first, in a dialog whose red button names the action. What can be put back (a colour or an image of a form) is removed at once, with "undo" in the message.
 - Subscription banners: `PastDue` (warning), `Expired` (read-only notice; publish/create buttons disabled with tooltip) per [BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md).
 - Support access banner (post-MVP; Super Admin inside a tenant): persistent red bar with "خروج از حالت پشتیبانی".
 - Keyboard shortcuts: not in MVP.

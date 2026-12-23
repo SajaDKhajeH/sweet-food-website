@@ -54,6 +54,11 @@ public sealed class ShopProductService(
             products = products.Where(p => p.Status == status);
         }
 
+        if (filter.OnlySoldOut)
+        {
+            products = products.Where(p => !p.Variants.Any(v => v.IsActive && v.StockQuantity > 0));
+        }
+
         var search = PersianText.Normalize(filter.Search);
         if (search.Length > 0)
         {
@@ -189,7 +194,7 @@ public sealed class ShopProductService(
                 "ShopProduct.StatusChanged",
                 nameof(ShopProduct),
                 product.Id,
-                new Dictionary<string, string> { ["from"] = before, ["to"] = product.Status.ToString() }));
+                new Dictionary<string, string> { ["name"] = product.Name, ["from"] = before, ["to"] = product.Status.ToString() }));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -235,7 +240,7 @@ public sealed class ShopProductService(
 
         for (var i = 0; i < variants.Count; i++)
         {
-            if (!await ChangeStockAsync(variants[i].Id, values.Variants[i].StockChange, ct))
+            if (!await ChangeStockAsync(product, variants[i], values.Variants[i].StockChange, ct))
             {
                 return Result.Failure<Guid>(ShopErrors.StockTooLow.For(
                     VariantField(i, nameof(ShopProductVariantInput.Stock))));
@@ -273,7 +278,8 @@ public sealed class ShopProductService(
 
         // The database deletes the variants and images with it.
         db.Remove(product);
-        audit.Record(new AuditEntry("ShopProduct.Deleted", nameof(ShopProduct), id));
+        audit.Record(new AuditEntry(
+            "ShopProduct.Deleted", nameof(ShopProduct), id, new Dictionary<string, string> { ["name"] = product.Name }));
         cache.Publish(CacheTags.Pages);
         try
         {
@@ -369,7 +375,11 @@ public sealed class ShopProductService(
         foreach (var removed in stored.Values)
         {
             db.Remove(removed);
-            audit.Record(new AuditEntry("ShopProductVariant.Deleted", nameof(ShopProductVariant), removed.Id));
+            audit.Record(new AuditEntry(
+                "ShopProductVariant.Deleted",
+                nameof(ShopProductVariant),
+                removed.Id,
+                new Dictionary<string, string> { ["name"] = NameOf(product, removed) }));
         }
 
         return variants;
@@ -393,18 +403,19 @@ public sealed class ShopProductService(
 
     /// <summary>Adds to the stored value in the database, whatever sales have made of it. Needs a transaction.</summary>
     /// <returns>False when there is less than would be taken away.</returns>
-    private async Task<bool> ChangeStockAsync(Guid variantId, decimal change, CancellationToken ct)
+    private async Task<bool> ChangeStockAsync(
+        ShopProduct product, ShopProductVariant changed, decimal change, CancellationToken ct)
     {
         if (change == 0)
         {
             return true;
         }
 
-        var variant = db.Set<ShopProductVariant>().Where(v => v.Id == variantId);
-        var changed = await variant
+        var variant = db.Set<ShopProductVariant>().Where(v => v.Id == changed.Id);
+        var rows = await variant
             .Where(v => v.StockQuantity + change >= 0 && v.StockQuantity + change <= SaleQuantity.Max)
             .ExecuteUpdateAsync(s => s.SetProperty(v => v.StockQuantity, v => v.StockQuantity + change), ct);
-        if (changed == 0)
+        if (rows == 0)
         {
             return false;
         }
@@ -414,12 +425,21 @@ public sealed class ShopProductService(
         audit.Record(new AuditEntry(
             "ShopProductVariant.StockChanged",
             nameof(ShopProductVariant),
-            variantId,
-            new Dictionary<string, string> { ["from"] = Invariant(stock - change), ["to"] = Invariant(stock) }));
+            changed.Id,
+            new Dictionary<string, string>
+            {
+                ["name"] = NameOf(product, changed),
+                ["from"] = Invariant(stock - change),
+                ["to"] = Invariant(stock),
+            }));
         return true;
 
         static string Invariant(decimal value) => FormattableString.Invariant($"{value:0.##}");
     }
+
+    /// <summary>What the log calls a colour: it has no name when the product comes in one only.</summary>
+    private static string NameOf(ShopProduct product, ShopProductVariant variant) =>
+        $"{product.Name} {variant.ColorName}".TrimEnd();
 
     /// <summary>Of the gallery and the colours.</summary>
     private static IEnumerable<Guid> ImagesOf(ShopProductValues values) =>

@@ -1,0 +1,27 @@
+@* A list without anything in it: what it is for, and the next step. *@
+<div class="empty-state">
+  <MudIcon Icon="@Icon" Size="Size.Large" aria-hidden="true" />
+  <p>@Text</p>
+  @if (ActionHref is not null)
+  {
+    <MudButton Href="@ActionHref" Variant="Variant.Filled" Color="Color.Primary">@ActionText</MudButton>
+  }
+  @ChildContent
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Text { get; set; } = string.Empty;
+
+  [Parameter]
+  public string Icon { get; set; } = Icons.Material.Outlined.Inbox;
+
+  [Parameter]
+  public string? ActionText { get; set; }
+
+  [Parameter]
+  public string? ActionHref { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+}

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using MudBlazor;
 using MudBlazor.Services;
 using Orak.Modules.Identity;
 using Orak.SharedKernel.Authorization;
@@ -10,6 +11,8 @@ using Orak.SharedKernel.Configuration;
 using Orak.Web.Cms;
 using Orak.Web.Cms.Cli;
 using Orak.Web.Cms.Components;
+using Orak.Web.Cms.Components.Layout;
+using Orak.Web.Cms.Components.Shared;
 using Orak.Web.Common;
 
 // Operator commands are not configuration, so they are kept away from the host builder.
@@ -32,7 +35,17 @@ builder.Services.AddAntiforgery(options =>
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddScoped<CircuitHandler, TenantCircuitHandler>();
 builder.Services.AddScoped<CmsRoutes>();
-builder.Services.AddMudServices();
+builder.Services.AddScoped<ListAddresses>();
+builder.Services.AddScoped<SiteAddress>();
+builder.Services.AddScoped<OpenWork>();
+builder.Services.AddMudServices(options =>
+{
+    // Above the buttons of a form, where the menu and the title of the page stay readable.
+    options.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomCenter;
+    options.SnackbarConfiguration.MaximumOpacity = 100;
+    options.SnackbarConfiguration.VisibleStateDuration = 5000;
+    options.SnackbarConfiguration.PreventDuplicates = true;
+});
 builder.Services.AddSingleton<PaymentWorkerHeartbeat>();
 builder.Services.AddHealthChecks().AddCheck<PaymentWorkerHeartbeat>("payments", tags: [OrakHostExtensions.ReadyTag]);
 builder.Services.AddHostedService<PaymentReconciliationWorker>();
@@ -54,6 +67,7 @@ if (isCliCommand)
 
 app.UseOrakDefaults();
 app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseMiddleware<NotFoundPageMiddleware>();
 
 // Ahead of authentication and antiforgery, so that a refused request costs next to nothing.
 app.UseRateLimiter();
@@ -70,6 +84,7 @@ app.UseCookiePolicy(new CookiePolicyOptions { Secure = CookieSecurePolicy.Always
 app.UseAuthentication();
 app.UseMiddleware<SuperAdminAddressGate>();
 app.UseMiddleware<PasswordChangeGate>();
+app.UseMiddleware<StartPageMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<TenantContextMiddleware>();
 app.UseAntiforgery();

@@ -124,6 +124,7 @@ public sealed class MediaLibraryTests(PlatformEntitiesTests.Database database, S
         (await Search("img_")).ShouldBe([described]);
         (await Search("%")).ShouldBe([percent]);
         (await Search("linen")).ShouldBeEmpty();
+        (await Library(l => l.ListAsync(null, 1, Ct, onlyUndescribed: true))).Value.Items.Select(i => i.Id).ShouldBe([percent, arabic]);
     }
 
     [Fact]

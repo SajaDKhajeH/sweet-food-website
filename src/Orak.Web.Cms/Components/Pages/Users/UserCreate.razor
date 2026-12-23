@@ -1,42 +1,30 @@
 @page "/users/new"
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits FormPage
 @inject TenantUserService UserService
-@inject ISnackbar Snackbar
-@inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@L["Cms.Users.Add"]</PageTitle>
-
-<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.Users.Add"]</MudText>
+<PageHeader Title="@L["Cms.Users.Add"]" Back="/users" BackText="@L["Cms.Users.Title"]" Narrow="true" />
 
 @if (_password is not null)
 {
-  <MudStack Spacing="4" Class="settings">
+  <div class="page-body--narrow">
     <MudAlert Severity="Severity.Success">@L["Cms.Users.Created", _input.Name ?? string.Empty]</MudAlert>
-    <OneTimePassword Mobile="@_mobile" Password="@_password" />
-    <div>
-      <MudButton Href="/users" Variant="Variant.Filled" Color="Color.Primary">@L["Cms.Users.ToList"]</MudButton>
-    </div>
-  </MudStack>
+    <MudPaper Class="form-section">
+      <OneTimePassword Mobile="@_mobile" Password="@_password" />
+    </MudPaper>
+    <MudButton Href="/users" Variant="Variant.Filled" Color="Color.Primary">@L["Cms.Users.ToList"]</MudButton>
+  </div>
 }
 else
 {
-  <EditForm Model="_input" OnSubmit="SaveAsync" novalidate>
-    <MudStack Spacing="4" Class="settings">
-      <MudText>@L["Cms.Users.Help"]</MudText>
-      <MudPaper Class="pa-4">
-        <MudTextField @bind-Value="_input.Name" Label="@L["Cms.Account.NameLabel"]" Required="true" MaxLength="TenantUserService.NameMaxLength"
-                      Error="@(_wrong == Wrong.Name)" ErrorText="@_fieldError" />
-        <MudTextField @bind-Value="_input.Mobile" Label="@L["Cms.Login.Mobile"]" Required="true" HelperText="@L["Cms.Users.MobileHelp"]"
-                      InputMode="InputMode.tel" MaxLength="LoginService.MobileInputMaxLength"
-                      Error="@(_wrong == Wrong.Mobile)" ErrorText="@_fieldError" dir="ltr" />
-      </MudPaper>
-    </MudStack>
-
-    <div class="save-bar">
-      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy">
-        @L["Cms.Users.Create"]
-      </MudButton>
-      <MudButton Href="/users" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
-    </div>
-  </EditForm>
+  <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
+    <p class="help">@L["Cms.Users.Help"]</p>
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="_input.Name" Field="@nameof(_input.Name)" Label="@L["Cms.Account.NameLabel"]" Required="true"
+                MaxLength="TenantUserService.NameMaxLength" />
+      <FormText @bind-Value="_input.Mobile" Field="@nameof(_input.Mobile)" Label="@L["Cms.Login.Mobile"]" Required="true"
+                Help="@L["Cms.Users.MobileHelp"]" InputMode="InputMode.tel" Direction="ltr" MaxLength="LoginService.MobileInputMaxLength" />
+    </MudPaper>
+    <SaveBar SaveText="@L["Cms.Users.Create"]" Back="/users" IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
 }

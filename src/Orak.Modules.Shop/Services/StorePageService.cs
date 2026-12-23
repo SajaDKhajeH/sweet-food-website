@@ -124,7 +124,7 @@ public sealed class StorePageService(
                 "StorePage.StatusChanged",
                 nameof(StorePage),
                 page.Id,
-                new Dictionary<string, string> { ["from"] = before.ToString()!, ["to"] = page.Status.ToString() }));
+                new Dictionary<string, string> { ["name"] = page.Title, ["from"] = before.ToString()!, ["to"] = page.Status.ToString() }));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -155,8 +155,11 @@ public sealed class StorePageService(
         return Result.Success(page.Id);
     }
 
-    /// <summary>Moves a page one place up or down; at the end of the list nothing happens.</summary>
-    public async Task<Result> MoveAsync(Guid id, bool up, CancellationToken ct)
+    /// <summary>Puts it at a place of the list and moves the others.</summary>
+    /// <param name="id">What to move.</param>
+    /// <param name="place">Counted from 0; the nearest one there is.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    public async Task<Result> PlaceAsync(Guid id, int place, CancellationToken ct)
     {
         if (guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied)
         {
@@ -171,8 +174,9 @@ public sealed class StorePageService(
             return Result.Failure(ShopErrors.PageNotFound);
         }
 
-        var to = Math.Clamp(up ? from - 1 : from + 1, 0, pages.Count - 1);
-        (pages[from], pages[to]) = (pages[to], pages[from]);
+        var moved = pages[from];
+        pages.RemoveAt(from);
+        pages.Insert(Math.Clamp(place, 0, pages.Count), moved);
         for (var i = 0; i < pages.Count; i++)
         {
             pages[i].PlaceAt(i + 1);
@@ -204,7 +208,8 @@ public sealed class StorePageService(
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await mediaUsage.SetAsync(nameof(StorePage), id, [], ct);
         db.Remove(page);
-        audit.Record(new AuditEntry("StorePage.Deleted", nameof(StorePage), id));
+        audit.Record(new AuditEntry(
+            "StorePage.Deleted", nameof(StorePage), id, new Dictionary<string, string> { ["name"] = page.Title }));
         cache.Publish(CacheTags.Pages);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);

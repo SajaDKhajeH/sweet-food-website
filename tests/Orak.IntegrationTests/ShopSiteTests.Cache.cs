@@ -97,7 +97,7 @@ public sealed partial class ShopSiteTests
             "stock" => EditProduct(p => p.Variants[0].Stock = "0"),
             "delete product" => Do<ShopProductService>(async s => await s.DeleteAsync(await ProductId(), Ct)),
             "category" => EditCategory(c => c.Name = "Renamed"),
-            "move category" => Do<ShopCategoryService>(async s => await s.MoveAsync((await s.ListAsync(Ct)).Value[0].Id, up: false, Ct)),
+            "move category" => Do<ShopCategoryService>(async s => await s.PlaceAsync((await s.ListAsync(Ct)).Value[0].Id, 1, Ct)),
             "hero" => Do<ShopSettingsService>(async s =>
             {
                 var input = (await s.GetAsync(Ct)).Value;

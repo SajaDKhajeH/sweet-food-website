@@ -21,9 +21,8 @@
   <InputText id="mobile" class="login__input" type="tel" inputmode="tel" dir="ltr" autocomplete="username"
              maxlength="@LoginService.MobileInputMaxLength" @bind-Value="Input.Mobile" />
 
-  <label for="password">@L["Cms.Login.Password"]</label>
-  <InputText id="password" class="login__input" type="password" autocomplete="current-password"
-             maxlength="@LoginService.PasswordInputMaxLength" @bind-Value="Input.Password" />
+  <PasswordField Id="password" Label="@L["Cms.Login.Password"]" Autocomplete="current-password"
+                 MaxLength="@LoginService.PasswordInputMaxLength" @bind-Value="Input.Password" />
 
   <label class="login__remember">
     <InputCheckbox @bind-Value="Input.RememberMe" />

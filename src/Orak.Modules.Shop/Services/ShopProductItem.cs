@@ -26,4 +26,9 @@ public sealed record ShopProductItem(
 public sealed record ShopProductPage(IReadOnlyList<ShopProductItem> Items, int TotalCount);
 
 /// <summary>What the product list shows; null means everything.</summary>
-public sealed record ShopProductFilter(string? Search = null, Guid? CategoryId = null, PublishStatus? Status = null);
+/// <param name="Search">Part of the name.</param>
+/// <param name="CategoryId">The category.</param>
+/// <param name="Status">Whether visitors see it.</param>
+/// <param name="OnlySoldOut">Nothing is left of any colour that can be chosen.</param>
+public sealed record ShopProductFilter(
+    string? Search = null, Guid? CategoryId = null, PublishStatus? Status = null, bool OnlySoldOut = false);

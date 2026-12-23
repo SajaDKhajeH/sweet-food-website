@@ -1,0 +1,25 @@
+@using Orak.SharedKernel.Results
+@inject OrderService OrderService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Order.RefundSave"]" Save="SaveAsync">
+  <p class="dialog-text">@L["Cms.Order.RefundQuestion", PersianNumber.Format(AmountToman)]</p>
+  <FormText @bind-Value="_reference" Field="@nameof(OrderFilePayment.RefundReference)" Label="@L["Cms.Order.RefundReference"]" Required="true"
+            Direction="ltr" MaxLength="OrderService.TrackingCodeMaxLength" />
+  <FormText @bind-Value="_note" Field="@nameof(OrderFilePayment.RefundNote)" Label="@L["Cms.Order.RefundNote"]" Lines="2"
+            MaxLength="OrderService.TextMaxLength" />
+</ActionDialog>
+
+@code {
+  private string? _reference;
+  private string? _note;
+
+  /// <summary>Of the payment.</summary>
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  [Parameter, EditorRequired]
+  public decimal AmountToman { get; set; }
+
+  private Task<Result> SaveAsync() => OrderService.RecordRefundAsync(Id, _reference, _note, CancellationToken.None);
+}

@@ -61,7 +61,7 @@ public sealed class PasswordResetTests(SqlServerFixture sql)
             page.ShouldNotContain(NewPassword);
             page = await PageForm.Post(
                 client, Path, page, "reset-password", ("PasswordForm.New", "short"), ("PasswordForm.Repeat", "short"));
-            page.ShouldContain("دست‌کم ۱۰ نویسه باشد");
+            page.ShouldContain("دست‌کم ۱۰ حرف باشد");
             page = await PageForm.Post(
                 client, Path, page, "reset-password", ("PasswordForm.New", NewPassword), ("PasswordForm.Repeat", NewPassword));
             page.ShouldContain("گذرواژه شما عوض شد");

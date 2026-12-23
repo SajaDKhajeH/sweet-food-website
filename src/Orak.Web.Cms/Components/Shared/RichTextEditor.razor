@@ -1,11 +1,11 @@
 @inject IStringLocalizer<SharedResource> L
 @inject IDialogService Dialogs
 
-<div @ref="_root" @attributes="Attributes" class="@($"rich-text {(Error ? "rich-text--wrong" : null)}")">
-  <MudText Typo="Typo.subtitle2">@Label</MudText>
+<div @ref="_root" data-field="@Field" class="@($"rich-text {(ErrorText is null ? null : "rich-text--wrong")}")">
+  <p class="field-title">@Label</p>
   <div class="rich-text__frame">
     @* The script attaches to the data attributes and keeps aria-pressed and hidden up to date. *@
-    <div class="rich-text__toolbar" role="group" aria-label="@L["Cms.RichText.Toolbar"]">
+    <div class="rich-text__toolbar" role="group" aria-label="@L["Cms.RichText.Toolbar"]" @onclick="ToolUsed">
       @foreach (var (command, name, icon) in Commands())
       {
         <button type="button" data-command="@command" title="@name" aria-label="@name"><MudIcon Icon="@icon" /></button>
@@ -24,8 +24,8 @@
     </div>
     <div class="rich-text__content" data-content></div>
   </div>
-  @if (Error)
+  @if (ErrorText is not null)
   {
-    <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@ErrorText</MudText>
+    <p class="field-error" role="alert">@ErrorText</p>
   }
 </div>

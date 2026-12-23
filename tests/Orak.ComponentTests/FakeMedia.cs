@@ -24,9 +24,10 @@ internal sealed class FakeMedia : IMediaLibrary, IMediaService
         return item;
     }
 
-    public Task<Result<MediaPage>> ListAsync(string? search, int page, CancellationToken ct) => Alone(() =>
+    public Task<Result<MediaPage>> ListAsync(string? search, int page, CancellationToken ct, bool onlyUndescribed = false) => Alone(() =>
     {
-        var found = Items.Where(i => string.IsNullOrEmpty(search) || i.FileName.Contains(search, StringComparison.Ordinal)).ToList();
+        var found = Items.Where(i => !(onlyUndescribed && i.AltText.Length > 0))
+            .Where(i => string.IsNullOrEmpty(search) || i.FileName.Contains(search, StringComparison.Ordinal)).ToList();
         return Result.Success(new MediaPage(
             [.. found.Skip((page - 1) * MediaLibraryLimits.PageSize).Take(MediaLibraryLimits.PageSize)], found.Count));
     });

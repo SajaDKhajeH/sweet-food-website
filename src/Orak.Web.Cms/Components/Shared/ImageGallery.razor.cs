@@ -13,6 +13,11 @@ public sealed partial class ImageGallery : IDisposable
     private readonly List<string> _uploadErrors = [];
 
     private bool _uploading;
+    private int? _dragged;
+    private int? _over;
+
+    [CascadingParameter]
+    private FormErrors? Errors { get; set; }
 
     /// <summary>Changed in place.</summary>
     [Parameter, EditorRequired]
@@ -32,16 +37,17 @@ public sealed partial class ImageGallery : IDisposable
     [Parameter]
     public string? Help { get; set; }
 
-    /// <summary>The form's own complaint about the images, if any.</summary>
-    [Parameter]
-    public string? ErrorText { get; set; }
+    /// <summary>The property of the form, as a service names it.</summary>
+    [Parameter, EditorRequired]
+    public string Field { get; set; } = string.Empty;
+
+    /// <summary>What the images are called in a list of errors.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
 
     /// <summary>For the form to say that something else is going on: uploads share its database context.</summary>
     [Parameter]
     public bool Disabled { get; set; }
-
-    [Parameter(CaptureUnmatchedValues = true)]
-    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
     private bool IsFull => Images.Count >= MaxCount;
 
@@ -52,6 +58,8 @@ public sealed partial class ImageGallery : IDisposable
         _closed.Cancel();
         _closed.Dispose();
     }
+
+    protected override void OnParametersSet() => Errors?.Name(Field, Label);
 
     private async Task UploadAsync(IReadOnlyList<IBrowserFile>? files)
     {
@@ -107,7 +115,37 @@ public sealed partial class ImageGallery : IDisposable
         Images.AddRange(chosen.Select(image => image.Id).Except(Images));
     }
 
-    private void Move(int from, int to) => (Images[from], Images[to]) = (Images[to], Images[from]);
+    private void Move(int from, int to)
+    {
+        var image = Images[from];
+        Images.RemoveAt(from);
+        Images.Insert(to, image);
+    }
+
+    private void Drop(int place)
+    {
+        var dragged = _dragged;
+        _dragged = _over = null;
+        if (dragged is { } from && from != place && !IsBusy)
+        {
+            Move(from, place);
+        }
+    }
+
+    // Without a question, because it can be taken back.
+    private void Remove(int index)
+    {
+        var image = Images[index];
+        Images.RemoveAt(index);
+        UndoNotice.Show(Snackbar, L, L["Cms.Images.Removed"], () => InvokeAsync(() =>
+        {
+            if (!Images.Contains(image) && !IsFull)
+            {
+                Images.Insert(Math.Min(index, Images.Count), image);
+                StateHasChanged();
+            }
+        }));
+    }
 
     private Task SetUploadingAsync(bool uploading)
     {

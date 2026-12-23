@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Localization;
-using MudBlazor;
 using Orak.SharedKernel.Tenancy;
+using Orak.Web.Cms.Components.Shared;
 using Orak.Web.Common;
 
 namespace Orak.Web.Cms.Components.Pages.Platform;
@@ -16,11 +16,11 @@ internal static class TenantStatusNames
         _ => throw new ArgumentOutOfRangeException(nameof(status), status, "A status without a name."),
     };
 
-    public static Color ColorOf(TenantStatus status) => status switch
+    public static StatusTone ToneOf(TenantStatus status) => status switch
     {
-        TenantStatus.PendingSetup => Color.Info,
-        TenantStatus.Active => Color.Success,
-        TenantStatus.Suspended => Color.Error,
-        _ => Color.Default,
+        TenantStatus.PendingSetup => StatusTone.Waiting,
+        TenantStatus.Active => StatusTone.Done,
+        TenantStatus.Suspended => StatusTone.Problem,
+        _ => StatusTone.Off,
     };
 }

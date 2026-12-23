@@ -76,7 +76,15 @@ Small, documented set: `container`, `section`, `grid`, `card`, `btn` (primary/se
 - Persian RTL (`MudRTLProvider`), Vazirmatn, brand primary (ORAK brand color TBD with brand work — placeholder neutral indigo), light theme only in MVP.
 - Density comfortable on desktop; mobile (≥ 360 px) uses bottom-sheet dialogs and a collapsible drawer.
 - Standard patterns: list page = search + filters + table/cards + "New" action; form page = sticky save bar; destructive actions = confirm dialog naming the item; every async action shows a progress state and a Persian success/failure snackbar.
-- Shared components in `Orak.Web.Cms/Shared`: `PageHeader`, `ConfirmDialog`, `MediaPicker`, `EntityPicker`, `LinkPicker`, `JalaliDatePicker`, `RichTextEditor` (Tiptap wrapper), `StatusChip`, `EmptyState`, `SaveBar`.
+- Shared components in `Orak.Web.Cms/Components/Shared`; use them instead of building the same again:
+  - Every page: `PageHeader` (way back, the only `h1`, state, actions), `LoadPanel` (skeleton, error with retry), `NotFoundPanel`, `EmptyState`, `StatusChip` with a `StatusTone`.
+  - Lists: `ListPage` (base class, filter in the address), `ListFilter`, `SearchField`, `FilterSelect`, `Pager`, `OrderedList` (drag, and arrows for the keyboard).
+  - Forms: `FormPage` or `PublishPage` (base classes), `CmsForm` (lock until connected, unsaved changes, summary of errors), `FormText`, `FormSelect`, `FormSwitch`, `ColorField`, `SeoFields`, `SaveBar` or `PublishBar`, `SectionNav`.
+  - Questions and answers: `ConfirmDialog`, `ActionDialog` (a question with fields), `SavedNotice`, `UndoNotice`.
+  - Media and text: `MediaPicker`, `ImageUpload`, `ImageGallery`, `RichTextEditor` (Tiptap wrapper).
+  - Not built yet: `EntityPicker`, `LinkPicker`, `JalaliDatePicker`.
+- State colours are in `CmsTheme`: orange = it is your turn, blue = on its way, green = done, grey = nothing to do, red = problem. An icon and a word always say the same. `CmsColorTests` checks a contrast of 4.5 for text.
+- Names, addresses and notes are shown with Persian digits (`FaDigits`); codes that are copied stay Latin.
 
 ## 8. Brand
 

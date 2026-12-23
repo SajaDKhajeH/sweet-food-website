@@ -51,7 +51,7 @@ internal sealed class Order : Entity, ITenantOwned
 
     public DateTimeOffset? PaidAt { get; private set; }
 
-    /// <summary>Of the parcel; needed to become <see cref="OrderStatus.Shipped"/>.</summary>
+    /// <summary>Of the parcel; null for a delivery that has none, such as by courier.</summary>
     public string? TrackingCode { get; private set; }
 
     public string? IpHash { get; private set; }
@@ -122,6 +122,18 @@ internal sealed class Order : Entity, ITenantOwned
 
         Status = to;
         TrackingCode ??= trackingCode;
+        return true;
+    }
+
+    /// <summary>For one that was mistyped, or that the carrier gave later.</summary>
+    public bool TryCorrectTrackingCode(string trackingCode)
+    {
+        if (Status != OrderStatus.Shipped || TrackingCode == trackingCode)
+        {
+            return false;
+        }
+
+        TrackingCode = trackingCode;
         return true;
     }
 

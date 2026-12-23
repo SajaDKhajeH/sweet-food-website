@@ -1,87 +1,24 @@
 @page "/shop/categories"
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inject ShopCategoryService CategoryService
-@inject ISnackbar Snackbar
 @inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@L["Cms.Categories.Title"]</PageTitle>
+<PageHeader Title="@L["Cms.Categories.Title"]" Narrow="true">
+  <Actions><AddButton Href="/shop/categories/new" Text="@L["Cms.Categories.Add"]" /></Actions>
+</PageHeader>
 
-<div class="page-header">
-  <MudText Typo="Typo.h4">@L["Cms.Categories.Title"]</MudText>
-  <MudButton Href="/shop/categories/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
-    @L["Cms.Categories.Add"]
-  </MudButton>
-</div>
-
-@if (_error is not null)
-{
-  <MudAlert Severity="Severity.Error">@_error</MudAlert>
-}
-else if (_categories is { Count: 0 })
-{
-  <MudAlert Severity="Severity.Info">@L["Cms.Categories.Empty"]</MudAlert>
-}
-else if (_categories is not null)
-{
-  <MudText Typo="Typo.body2" GutterBottom="true">@L["Cms.Categories.OrderHelp"]</MudText>
-  <ol class="item-list">
-    @for (var i = 0; i < _categories.Count; i++)
+<OrderedList TItem="ShopCategoryItem" Read="@(() => CategoryService.ListAsync(CancellationToken.None))"
+             Place="@((id, place) => CategoryService.PlaceAsync(id, place, CancellationToken.None))"
+             IdOf="@(category => category.Id)" NameOf="@(category => category.Name)" Help="@L["Cms.Categories.OrderHelp"]">
+  <Row Context="category">
+    @if (category.ImageMediaId is { } image)
     {
-      var category = _categories[i];
-      <li @key="category.Id" class="item-list__item">
-        @if (category.ImageMediaId is { } image)
-        {
-          <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="" loading="lazy" />
-        }
-        <a class="item-list__name" href="/shop/categories/@category.Id">@category.Name</a>
-        <MudChip T="string" Size="Size.Small" Color="@(category.Status == PublishStatus.Published ? Color.Success : Color.Default)">
-          @PublishStatusNames.For(L, category.Status)
-        </MudChip>
-        <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(_moving || i == 0)"
-                       aria-label="@L["Cms.List.MoveUp", category.Name]" OnClick="@(() => MoveAsync(category.Id, up: true))" />
-        <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(_moving || i == _categories.Count - 1)"
-                       aria-label="@L["Cms.List.MoveDown", category.Name]" OnClick="@(() => MoveAsync(category.Id, up: false))" />
-      </li>
+      <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="" loading="lazy" draggable="false" />
     }
-  </ol>
-}
-
-@code {
-  private IReadOnlyList<ShopCategoryItem>? _categories;
-  private string? _error;
-  private bool _moving;
-
-  protected override Task OnInitializedAsync() => LoadAsync();
-
-  private async Task LoadAsync()
-  {
-    var result = await CategoryService.ListAsync(CancellationToken.None);
-    if (result.IsSuccess)
-    {
-      _categories = result.Value;
-    }
-    else
-    {
-      _error = L[result.Error!.MessageKey];
-    }
-  }
-
-  private async Task MoveAsync(Guid id, bool up)
-  {
-    _moving = true;
-    try
-    {
-      var result = await CategoryService.MoveAsync(id, up, CancellationToken.None);
-      if (!result.IsSuccess)
-      {
-        Snackbar.Add(L[result.Error!.MessageKey].Value, Severity.Error);
-      }
-
-      await LoadAsync();
-    }
-    finally
-    {
-      _moving = false;
-    }
-  }
-}
+    <a class="item-list__name" href="/shop/categories/@category.Id" draggable="false">@FaDigits.ToPersian(category.Name)</a>
+    <PublishStatusChip Status="category.Status" />
+  </Row>
+  <Empty>
+    <EmptyState Icon="@Icons.Material.Outlined.Category" Text="@L["Cms.Categories.Empty"]" />
+  </Empty>
+</OrderedList>

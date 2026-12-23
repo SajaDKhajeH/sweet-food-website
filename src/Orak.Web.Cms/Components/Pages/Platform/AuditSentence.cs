@@ -1,0 +1,83 @@
+using Microsoft.Extensions.Localization;
+using Orak.Modules.Platform.Services;
+using Orak.Modules.Shop.Domain;
+using Orak.SharedKernel.Publishing;
+using Orak.SharedKernel.Security;
+using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Text;
+using Orak.Web.Common;
+
+namespace Orak.Web.Cms.Components.Pages.Platform;
+
+/// <summary>An entry of the audit log in words. Older entries say less about what they concern.</summary>
+internal static class AuditSentence
+{
+    private const string From = "from";
+    private const string To = "to";
+    private const string Status = "status";
+
+    // What the sentence itself says.
+    private static readonly string[] Told = ["name", "code", From, To, Status];
+
+    /// <returns>For example "Stock changed: "Linen", from 0 to 54", in Persian.</returns>
+    public static string For(IStringLocalizer<SharedResource> localizer, AuditItem entry)
+    {
+        var details = entry.Details;
+        var sentence = AuditActionNames.For(localizer, entry.Action);
+        if (details.GetValueOrDefault("name") is { } name)
+        {
+            sentence = localizer["Cms.Audit.OfThing", sentence, FaDigits.ToPersian(name)];
+        }
+        else if (details.GetValueOrDefault("code") is { } code)
+        {
+            // Read out at the counter as it is printed, so with Latin digits.
+            sentence = localizer["Cms.Audit.OfThing", sentence, code];
+        }
+
+        // A dash is what a new thing was before.
+        var (before, after) = (details.GetValueOrDefault(From), details.GetValueOrDefault(To) ?? details.GetValueOrDefault(Status));
+        return (before, after) switch
+        {
+            (_, null) => sentence,
+            (null or "-" or "", _) => localizer["Cms.Audit.To", sentence, Value(localizer, entry.Action, after)],
+            _ => localizer["Cms.Audit.FromTo", sentence, Value(localizer, entry.Action, before), Value(localizer, entry.Action, after)],
+        };
+    }
+
+    /// <returns>What <see cref="For"/> leaves out, with a label.</returns>
+    public static IEnumerable<(string Label, string Value)> Rest(IStringLocalizer<SharedResource> localizer, AuditItem entry) =>
+        entry.Details.Where(d => !Told.Contains(d.Key)).Select(d => (Label(localizer, d.Key), Value(localizer, entry.Action, d.Value)));
+
+    private static string Label(IStringLocalizer<SharedResource> localizer, string key) => key switch
+    {
+        "reason" => localizer["Cms.Audit.Reason"],
+        "role" => localizer["Cms.Audit.Role"],
+        "fields" => localizer["Cms.Audit.Fields"],
+        "slug" => localizer["Cms.TenantNew.Slug"],
+        "vertical" => localizer["Cms.Tenants.Vertical"],
+        "wasPaid" => localizer["Cms.Audit.WasPaid"],
+        "priceRial" => localizer["Cms.Audit.PriceRial"],
+        "active" => localizer["Cms.Shipping.Active"],
+        "hostname" => localizer["Cms.Audit.Hostname"],
+        "notified" => localizer["Cms.Audit.Notified"],
+        "onlineOrdering" => localizer["Cms.ShopSettings.Ordering"],
+        _ => key,
+    };
+
+    private static string Value(IStringLocalizer<SharedResource> localizer, string action, string value) => value switch
+    {
+        "True" => localizer["Cms.Audit.Yes"],
+        "False" => localizer["Cms.Audit.No"],
+        Roles.TenantOwner => localizer["Cms.Tenant.Owner"],
+        Roles.TenantEditor => localizer["Cms.Users.Editor"],
+        Roles.SuperAdmin => localizer["Cms.Users.SuperAdmin"],
+        _ when action.StartsWith("Order.", StringComparison.Ordinal) && Enum.TryParse<OrderStatus>(value, out var order) && Enum.IsDefined(order) =>
+            OrderStatusNames.For(localizer, order),
+        _ when action.EndsWith(".StatusChanged", StringComparison.Ordinal) && Enum.TryParse<PublishStatus>(value, out var publish)
+            && Enum.IsDefined(publish) => PublishStatusNames.For(localizer, publish),
+        _ when action == "Tenant.Created" && Enum.TryParse<Vertical>(value, out var vertical) && Enum.IsDefined(vertical) =>
+            VerticalNames.For(localizer, vertical),
+        _ when action == "ShopProductVariant.StockChanged" && PersianNumber.TryParse(value, out var number) => PersianNumber.Format(number),
+        _ => value,
+    };
+}

@@ -24,14 +24,18 @@ public sealed partial class RichTextEditor(IJSRuntime js) : IAsyncDisposable
     [Parameter, EditorRequired]
     public string Label { get; set; } = string.Empty;
 
-    [Parameter]
-    public bool Error { get; set; }
+    /// <summary>The property of the form, as a service names it.</summary>
+    [Parameter, EditorRequired]
+    public string Field { get; set; } = string.Empty;
 
+    /// <summary>A button of the toolbar was used. Typing the browser reports by itself.</summary>
     [Parameter]
-    public string? ErrorText { get; set; }
+    public EventCallback ToolUsed { get; set; }
 
-    [Parameter(CaptureUnmatchedValues = true)]
-    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+    [CascadingParameter]
+    private FormErrors? Errors { get; set; }
+
+    private string? ErrorText => Errors?.Of(Field);
 
     /// <summary>
     /// What is in the editor now, for a service that sanitizes it. A text over <see cref="RichText.MaxLength"/>
@@ -70,6 +74,8 @@ public sealed partial class RichTextEditor(IJSRuntime js) : IAsyncDisposable
             // The page is gone, and the editor with it.
         }
     }
+
+    protected override void OnParametersSet() => Errors?.Name(Field, Label);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

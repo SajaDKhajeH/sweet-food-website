@@ -1,0 +1,34 @@
+@* A choice between on and off that a service can refuse. *@
+<div data-field="@Field">
+  <MudSwitch T="bool" Value="Value" ValueChanged="ChangeAsync" Label="@Label" Color="Color.Primary" />
+  @if (Errors.Of(Field) is { } error)
+  {
+    <p class="field-error" role="alert">@error</p>
+  }
+</div>
+
+@code {
+  [CascadingParameter]
+  private FormErrors Errors { get; set; } = null!;
+
+  [Parameter]
+  public bool Value { get; set; }
+
+  [Parameter]
+  public EventCallback<bool> ValueChanged { get; set; }
+
+  /// <inheritdoc cref="FormText.Field"/>
+  [Parameter, EditorRequired]
+  public string Field { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  protected override void OnParametersSet() => Errors.Name(Field, Label);
+
+  private Task ChangeAsync(bool value)
+  {
+    Errors.Clear(Field);
+    return ValueChanged.InvokeAsync(value);
+  }
+}

@@ -1,24 +1,23 @@
 using MudBlazor;
 using Orak.Modules.Identity.Services;
 using Orak.SharedKernel.Results;
+using Orak.Web.Cms.Components.Shared;
 
 namespace Orak.Web.Cms.Components.Pages.Users;
 
 public sealed partial class Users
 {
     private IReadOnlyList<TenantUserItem>? _users;
-    private (TenantUserItem User, string Password)? _reset;
     private string? _error;
     private bool _busy;
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
-    private static Color ColorOf(TenantUserItem user) => user switch
+    private static StatusTone ToneOf(TenantUserItem user) => user switch
     {
-        { IsOwner: true } => Color.Primary,
-        { IsActive: false } => Color.Default,
-        { HasTemporaryPassword: true } => Color.Warning,
-        _ => Color.Success,
+        { IsActive: false } => StatusTone.Off,
+        { HasTemporaryPassword: true } => StatusTone.Waiting,
+        _ => StatusTone.Done,
     };
 
     private string StateOf(TenantUserItem user) => user switch
@@ -45,28 +44,36 @@ public sealed partial class Users
     private Task DeactivateAsync(TenantUserItem user) => RunAsync(
         L["Cms.Users.Deactivate"],
         L["Cms.Users.DeactivateQuestion", user.Name],
-        () => UserService.DeactivateAsync(user.Id, CancellationToken.None));
+        () => UserService.DeactivateAsync(user.Id, CancellationToken.None),
+        isDangerous: true);
 
     private Task ActivateAsync(TenantUserItem user) => RunAsync(
         L["Cms.Users.Activate"],
         L["Cms.Users.ActivateQuestion", user.Name],
         () => UserService.ActivateAsync(user.Id, CancellationToken.None));
 
-    private Task ResetAsync(TenantUserItem user) => RunAsync(
-        L["Cms.Users.Reset"],
-        L["Cms.Users.ResetQuestion", user.Name],
-        async () =>
-        {
-            var result = await UserService.ResetPasswordAsync(user.Id, CancellationToken.None);
-            if (result.IsSuccess)
+    private async Task ResetAsync(TenantUserItem user)
+    {
+        string? password = null;
+        await RunAsync(
+            L["Cms.Users.Reset"],
+            L["Cms.Users.ResetQuestion", user.Name],
+            async () =>
             {
-                _reset = (user, result.Value);
-            }
+                var result = await UserService.ResetPasswordAsync(user.Id, CancellationToken.None);
+                password = result.IsSuccess ? result.Value : null;
+                return result;
+            });
+        if (password is not null)
+        {
+            await Dialogs.ShowAsync<OneTimePasswordDialog>(
+                L["Cms.Users.ResetDone", user.Name],
+                new DialogParameters<OneTimePasswordDialog> { { d => d.Mobile, user.Mobile }, { d => d.Password, password } },
+                OneTimePasswordDialog.Options);
+        }
+    }
 
-            return result;
-        });
-
-    private async Task RunAsync(string title, string question, Func<Task<Result>> action)
+    private async Task RunAsync(string title, string question, Func<Task<Result>> action, bool isDangerous = false)
     {
         if (_busy)
         {
@@ -76,13 +83,12 @@ public sealed partial class Users
         _busy = true;
         try
         {
-            if (await Dialogs.ShowMessageBoxAsync(title, question, yesText: title, cancelText: L["Cms.Form.Cancel"]) != true)
+            if (!await ConfirmDialog.AskAsync(Dialogs, title, question, title, isDangerous))
             {
                 return;
             }
 
             // Finished even if the page is closed meanwhile: the user has pressed the button.
-            _reset = null;
             var result = await action();
             if (result.IsSuccess)
             {

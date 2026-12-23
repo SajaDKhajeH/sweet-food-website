@@ -5,7 +5,7 @@
     @foreach (var line in Order.Lines)
     {
       <tr>
-        <td>@line.ProductName @line.ColorName</td>
+        <td>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName)</td>
         <td>@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</td>
         @if (ShowPrices)
         {
@@ -16,7 +16,7 @@
     @if (ShowPrices)
     {
       <tr>
-        <td colspan="2">@Order.ShippingMethodName</td>
+        <td colspan="2">@FaDigits.ToPersian(Order.ShippingMethodName)</td>
         <td>@ShippingPriceNames.For(L, Order.ShippingPriceToman, Order.IsShippingPaidToCarrier)</td>
       </tr>
       <tr>

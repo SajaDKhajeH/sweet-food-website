@@ -1,13 +1,34 @@
+@using Orak.Modules.Identity.Services
 @inherits LayoutComponentBase
 @inject IStringLocalizer<SharedResource> L
+@inject AccountService Accounts
 
 @* Another colour and title than the CMS of a tenant, so that nobody takes one for the other (CMS-UX.md §2). *@
-<CmsShell Title="@L["Cms.Platform.Title"]" Policy="@Policies.RequireSuperAdmin" BarColor="#7a1f3d">
+<CmsShell Title="@L["Cms.Platform.Title"]" Policy="@Policies.RequireSuperAdmin" BarColor="@CmsTheme.PlatformBar"
+          UserName="@_userName" RoleName="@L["Cms.Users.SuperAdmin"]">
   <Menu>
     <MudNavLink Href="/platform" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Store">@L["Cms.Nav.Tenants"]</MudNavLink>
     <MudNavLink Href="/platform/audit" Icon="@Icons.Material.Filled.History">@L["Cms.Nav.Audit"]</MudNavLink>
   </Menu>
   <ChildContent>
-    @Body
+    @* After the bar has read its part: both use one database context. *@
+    @if (_isReady)
+    {
+      @Body
+    }
   </ChildContent>
 </CmsShell>
+
+@code {
+  private string? _userName;
+  private bool _isReady;
+
+  [CascadingParameter]
+  private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+  protected override async Task OnInitializedAsync()
+  {
+    _userName = await Accounts.GetAsync((await Authentication).User) is { IsSuccess: true } account ? account.Value.Name : null;
+    _isReady = true;
+  }
+}

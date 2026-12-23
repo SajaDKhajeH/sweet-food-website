@@ -1,99 +1,113 @@
 @page "/settings"
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits FormPage
 @inject SiteSettingsService SettingsService
-@inject ISnackbar Snackbar
-@inject IScrollManager ScrollManager
-@inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@L["Cms.Settings.Title"]</PageTitle>
+<PageHeader Title="@L["Cms.Settings.Title"]" Narrow="true" />
 
-<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.Settings.Title"]</MudText>
-
-@if (_loadError is not null)
+@if (_input is null)
 {
-  <MudAlert Severity="Severity.Error">@_loadError</MudAlert>
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
 }
-else if (_input is not null)
+else
 {
-  <EditForm Model="_input" OnSubmit="SaveAsync" novalidate>
-    <MudStack Spacing="4" Class="settings">
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.Settings.Business"]</MudText>
-        <MudTextField @bind-Value="_input.BusinessName" Label="@L["Cms.Settings.BusinessName"]" Required="true"
-                      MaxLength="SiteSettingsInput.NameMaxLength"
-                      Error="@IsWrong(nameof(_input.BusinessName))" ErrorText="@_fieldError" data-field="@nameof(_input.BusinessName)" />
-        <MudTextField @bind-Value="_input.Tagline" Label="@L["Cms.Settings.Tagline"]"
-                      MaxLength="SiteSettingsInput.NameMaxLength"
-                      Error="@IsWrong(nameof(_input.Tagline))" ErrorText="@_fieldError" data-field="@nameof(_input.Tagline)" />
-        <ImageUpload @bind-Value="_input.LogoMediaId" UploadingChanged="@(uploading => _uploading = uploading)"
-                     Label="@L["Cms.Settings.Logo"]" Help="@L["Cms.Settings.LogoHelp"]"
-                     ErrorText="@(IsWrong(nameof(_input.LogoMediaId)) ? _fieldError : null)" data-field="@nameof(_input.LogoMediaId)" />
-      </MudPaper>
+  <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section" id="section-business">
+      <h2 class="section-title">@L["Cms.Settings.Business"]</h2>
+      <FormText @bind-Value="_input.BusinessName" Field="@nameof(_input.BusinessName)" Label="@L["Cms.Settings.BusinessName"]" Required="true"
+                MaxLength="SiteSettingsInput.NameMaxLength" />
+      <FormText @bind-Value="_input.Tagline" Field="@nameof(_input.Tagline)" Label="@L["Cms.Settings.Tagline"]" MaxLength="SiteSettingsInput.NameMaxLength" />
+      <ImageUpload @bind-Value="_input.LogoMediaId" UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsSaving"
+                   Label="@L["Cms.Settings.Logo"]" Help="@L["Cms.Settings.LogoHelp"]" Field="@nameof(_input.LogoMediaId)" />
+    </MudPaper>
 
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.Settings.Contact"]</MudText>
-        <MudText Typo="Typo.body2">@L["Cms.Settings.ContactHelp"]</MudText>
-        <MudTextField @bind-Value="_input.Phone" Label="@L["Cms.Settings.Phone"]" InputType="InputType.Telephone"
-                      Error="@IsWrong(nameof(_input.Phone))" ErrorText="@_fieldError" data-field="@nameof(_input.Phone)" />
-        <MudTextField @bind-Value="_input.Mobile" Label="@L["Cms.Settings.Mobile"]" InputType="InputType.Telephone"
-                      Error="@IsWrong(nameof(_input.Mobile))" ErrorText="@_fieldError" data-field="@nameof(_input.Mobile)" />
-        <MudTextField @bind-Value="_input.Email" Label="@L["Cms.Settings.Email"]" InputType="InputType.Email"
-                      MaxLength="SiteSettingsInput.EmailMaxLength"
-                      Error="@IsWrong(nameof(_input.Email))" ErrorText="@_fieldError" data-field="@nameof(_input.Email)" />
-        <MudTextField @bind-Value="_input.Address" Label="@L["Cms.Settings.Address"]" Lines="2"
-                      MaxLength="SiteSettingsInput.TextMaxLength"
-                      Error="@IsWrong(nameof(_input.Address))" ErrorText="@_fieldError" data-field="@nameof(_input.Address)" />
-      </MudPaper>
+    <MudPaper Class="form-section" id="section-contact">
+      <h2 class="section-title">@L["Cms.Settings.Contact"]</h2>
+      <p class="help">@L["Cms.Settings.ContactHelp"]</p>
+      <FormText @bind-Value="_input.Phone" Field="@nameof(_input.Phone)" Label="@L["Cms.Settings.Phone"]" InputType="InputType.Telephone" Direction="ltr" />
+      <FormText @bind-Value="_input.Mobile" Field="@nameof(_input.Mobile)" Label="@L["Cms.Settings.Mobile"]" InputType="InputType.Telephone" Direction="ltr" />
+      <FormText @bind-Value="_input.Email" Field="@nameof(_input.Email)" Label="@L["Cms.Settings.Email"]" InputType="InputType.Email" Direction="ltr"
+                MaxLength="SiteSettingsInput.EmailMaxLength" />
+      <FormText @bind-Value="_input.Address" Field="@nameof(_input.Address)" Label="@L["Cms.Settings.Address"]" Lines="2"
+                MaxLength="SiteSettingsInput.TextMaxLength" />
+    </MudPaper>
 
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.Settings.Social"]</MudText>
-        <MudText Typo="Typo.body2">@L["Cms.Settings.SocialHelp"]</MudText>
-        @foreach (var network in Enum.GetValues<SocialNetwork>())
-        {
-          <MudTextField T="string" Value="@_input.SocialLinks.GetValueOrDefault(network)"
-                        ValueChanged="@(text => _input.SocialLinks[network] = text)"
-                        Label="@SocialNetworkNames.For(L, network)"
-                        Error="@IsWrong(network.ToString())" ErrorText="@_fieldError" data-field="@network" />
-        }
-      </MudPaper>
+    <MudPaper Class="form-section" id="section-notifications">
+      <h2 class="section-title">@L["Cms.Settings.Notifications"]</h2>
+      <p class="help">@L["Cms.Settings.NotificationsHelp"]</p>
+      <FormText @bind-Value="_input.NotificationMobile" Field="@nameof(_input.NotificationMobile)" Label="@L["Cms.Settings.NotificationMobile"]"
+                InputType="InputType.Telephone" Direction="ltr" />
+      <FormText @bind-Value="_input.NotificationEmail" Field="@nameof(_input.NotificationEmail)" Label="@L["Cms.Settings.NotificationEmail"]"
+                InputType="InputType.Email" Direction="ltr" MaxLength="SiteSettingsInput.EmailMaxLength" />
+    </MudPaper>
 
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.Settings.Appearance"]</MudText>
-        <MudTextField @bind-Value="_input.PrimaryColor" Label="@L["Cms.Settings.PrimaryColor"]" InputType="InputType.Color"
-                      Error="@IsWrong(nameof(_input.PrimaryColor))" ErrorText="@_fieldError" data-field="@nameof(_input.PrimaryColor)" />
-        <MudButton Variant="Variant.Text" OnClick="ResetColor">@L["Cms.Settings.ResetColor"]</MudButton>
-      </MudPaper>
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Settings.Appearance"]</h2>
+      <ColorField @bind-Value="_input.PrimaryColor" Field="@nameof(_input.PrimaryColor)" Label="@L["Cms.Settings.PrimaryColor"]" />
+    </MudPaper>
 
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.Settings.Seo"]</MudText>
-        <MudTextField @bind-Value="_input.DefaultSeoTitle" Label="@L["Cms.Settings.SeoTitle"]"
-                      MaxLength="SiteSettingsInput.NameMaxLength" HelperText="@L["Cms.Settings.SeoTitleHelp"]"
-                      Error="@IsWrong(nameof(_input.DefaultSeoTitle))" ErrorText="@_fieldError" data-field="@nameof(_input.DefaultSeoTitle)" />
-        <MudTextField @bind-Value="_input.DefaultSeoDescription" Label="@L["Cms.Settings.SeoDescription"]" Lines="3"
-                      MaxLength="SiteSettingsInput.TextMaxLength" HelperText="@L["Cms.Settings.SeoDescriptionHelp"]"
-                      Error="@IsWrong(nameof(_input.DefaultSeoDescription))" ErrorText="@_fieldError" data-field="@nameof(_input.DefaultSeoDescription)" />
-      </MudPaper>
-
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.Settings.Notifications"]</MudText>
-        <MudText Typo="Typo.body2">@L["Cms.Settings.NotificationsHelp"]</MudText>
-        <MudTextField @bind-Value="_input.NotificationMobile" Label="@L["Cms.Settings.NotificationMobile"]"
-                      InputType="InputType.Telephone"
-                      Error="@IsWrong(nameof(_input.NotificationMobile))" ErrorText="@_fieldError" data-field="@nameof(_input.NotificationMobile)" />
-        <MudTextField @bind-Value="_input.NotificationEmail" Label="@L["Cms.Settings.NotificationEmail"]"
-                      InputType="InputType.Email" MaxLength="SiteSettingsInput.EmailMaxLength"
-                      Error="@IsWrong(nameof(_input.NotificationEmail))" ErrorText="@_fieldError" data-field="@nameof(_input.NotificationEmail)" />
-      </MudPaper>
-    </MudStack>
-
-    <div class="save-bar">
-      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_saving || _uploading">
-        @L["Cms.Settings.Save"]
-      </MudButton>
-      @if (_saving)
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Settings.Social"]</h2>
+      <p class="help">@L["Cms.Settings.SocialHelp"]</p>
+      @foreach (var network in Enum.GetValues<SocialNetwork>())
       {
-        <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+        <FormText Value="@_input.SocialLinks.GetValueOrDefault(network)" ValueChanged="@(text => _input.SocialLinks[network] = text)"
+                  Field="@network.ToString()" Label="@SocialNetworkNames.For(L, network)" Direction="ltr" />
       }
-    </div>
-  </EditForm>
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Settings.Seo"]</h2>
+      <FormText @bind-Value="_input.DefaultSeoTitle" Field="@nameof(_input.DefaultSeoTitle)" Label="@L["Cms.Settings.SeoTitle"]"
+                MaxLength="SiteSettingsInput.NameMaxLength" Help="@L["Cms.Settings.SeoTitleHelp"]" Counter="60" Immediate="true" />
+      <FormText @bind-Value="_input.DefaultSeoDescription" Field="@nameof(_input.DefaultSeoDescription)" Label="@L["Cms.Settings.SeoDescription"]"
+                Lines="3" MaxLength="SiteSettingsInput.TextMaxLength" Help="@L["Cms.Settings.SeoDescriptionHelp"]" Counter="150" Immediate="true" />
+    </MudPaper>
+    <SaveBar IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
+}
+
+@code {
+  private SiteSettingsInput? _input;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var result = await SettingsService.GetAsync(CancellationToken.None);
+    if (result.IsSuccess)
+    {
+      Show(result.Value);
+    }
+    else
+    {
+      LoadError = L[result.Error!.MessageKey];
+    }
+  }
+
+  private async Task SaveAsync()
+  {
+    var saved = await RunAsync(async () =>
+    {
+      // Finished even if the page is closed meanwhile: the owner has pressed the button.
+      var result = await SettingsService.SaveAsync(_input!, CancellationToken.None);
+      if (result.IsSuccess)
+      {
+        Show(result.Value);
+      }
+
+      return result;
+    });
+    if (saved)
+    {
+      SavedNotice.Show(Snackbar, L["Cms.Settings.Saved"], "/");
+    }
+  }
+
+  // A colour input cannot be empty, so it shows the theme's colour; the service does not store that one.
+  private void Show(SiteSettingsInput settings)
+  {
+    settings.PrimaryColor ??= SiteSettingsService.DefaultPrimaryColor;
+    _input = settings;
+  }
 }

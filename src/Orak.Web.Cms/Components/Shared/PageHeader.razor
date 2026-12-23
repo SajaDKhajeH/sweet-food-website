@@ -1,0 +1,50 @@
+
+@* The top of every page: the way back, the one h1, the state of the thing and what can be done with it. *@
+<PageTitle>@Title @Code</PageTitle>
+<header class="@($"page-header {(Narrow ? "page-header--narrow" : null)}")">
+  @if (Back is not null)
+  {
+    <a class="page-header__back" href="@Back"><MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" />@BackText</a>
+  }
+  <div class="page-header__row">
+    <h1 class="page-header__title">
+      @Title
+      @if (Code is not null)
+      {
+        <bdi dir="ltr">@Code</bdi>
+      }
+    </h1>
+    @Status
+    @if (Actions is not null)
+    {
+      <div class="page-header__actions">@Actions</div>
+    }
+  </div>
+</header>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = string.Empty;
+
+  /// <summary>After the title, for something that is known by a code in Latin letters.</summary>
+  [Parameter]
+  public string? Code { get; set; }
+
+  /// <summary>The address of the list this page belongs to.</summary>
+  [Parameter]
+  public string? Back { get; set; }
+
+  /// <summary>What that list is called.</summary>
+  [Parameter]
+  public string? BackText { get; set; }
+
+  /// <summary>As wide as a form instead of a list.</summary>
+  [Parameter]
+  public bool Narrow { get; set; }
+
+  [Parameter]
+  public RenderFragment? Status { get; set; }
+
+  [Parameter]
+  public RenderFragment? Actions { get; set; }
+}

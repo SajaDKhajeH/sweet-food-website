@@ -1,4 +1,4 @@
-using MudBlazor;
+using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Text;
 
 namespace Orak.Web.Cms.Components.Pages.Users;
@@ -6,53 +6,30 @@ namespace Orak.Web.Cms.Components.Pages.Users;
 public sealed partial class UserCreate
 {
     private readonly Input _input = new();
+
+    // Held by this page only: leaving it loses the password for good.
     private string? _password;
     private string _mobile = string.Empty;
-    private string? _fieldError;
-    private Wrong _wrong;
-    private bool _busy;
 
-    private enum Wrong
+    protected override string? FieldOf(Error error) => error.Code switch
     {
-        Nothing,
-        Name,
-        Mobile,
-    }
+        "identity.user.name_required" or "identity.user.name_too_long" => nameof(Input.Name),
+        "identity.user.mobile_invalid" or "identity.user.mobile_taken" => nameof(Input.Mobile),
+        _ => null,
+    };
 
-    private async Task SaveAsync()
+    private Task SaveAsync() => RunAsync(async () =>
     {
-        if (_busy)
+        // Finished even if the page is closed meanwhile: the user has pressed the button.
+        var result = await UserService.CreateEditorAsync(_input.Name, _input.Mobile, CancellationToken.None);
+        if (result.IsSuccess)
         {
-            return;
+            _mobile = MobileNumber.TryNormalize(_input.Mobile, out var mobile) ? mobile : string.Empty;
+            _password = result.Value;
         }
 
-        _busy = true;
-        _wrong = Wrong.Nothing;
-        try
-        {
-            // Finished even if the page is closed meanwhile: the user has pressed the button.
-            var result = await UserService.CreateEditorAsync(_input.Name, _input.Mobile, CancellationToken.None);
-            if (result.IsSuccess)
-            {
-                _mobile = MobileNumber.TryNormalize(_input.Mobile, out var mobile) ? mobile : string.Empty;
-                _password = result.Value;
-                return;
-            }
-
-            _fieldError = L[result.Error!.MessageKey];
-            _wrong = result.Error.Code switch
-            {
-                "identity.user.name_required" or "identity.user.name_too_long" => Wrong.Name,
-                "identity.user.mobile_invalid" or "identity.user.mobile_taken" => Wrong.Mobile,
-                _ => Wrong.Nothing,
-            };
-            Snackbar.Add(_fieldError, Severity.Error);
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
+        return result;
+    });
 
     private sealed class Input
     {

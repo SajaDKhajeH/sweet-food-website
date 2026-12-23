@@ -140,16 +140,17 @@ public sealed class PaymentService(
             return;
         }
 
+        var code = await OrderCode.ForAuditAsync(db, payment.OrderId, ct);
         if (await PayAsync(payment.OrderId, now, ct))
         {
             await payments.ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, false), ct);
-            audit.Record(new AuditEntry("Order.Paid", nameof(Order), payment.OrderId));
+            audit.Record(new AuditEntry("Order.Paid", nameof(Order), payment.OrderId, code));
             await messages.AddPaidAsync(payment.OrderId, ct);
         }
         else
         {
             logger.LogWarning("Payment {PaymentId} has to be refunded: its order cannot be paid any more", payment.Id);
-            audit.Record(new AuditEntry("OrderPayment.RefundDue", nameof(OrderPayment), payment.Id));
+            audit.Record(new AuditEntry("OrderPayment.RefundDue", nameof(OrderPayment), payment.Id, code));
         }
 
         await db.SaveChangesAsync(ct);

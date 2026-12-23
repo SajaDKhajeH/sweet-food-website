@@ -4,6 +4,7 @@ using Orak.Modules.Identity.Services;
 using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
+using Orak.Web.Cms.Components.Shared;
 
 namespace Orak.Web.Cms.Components.Pages.Platform;
 
@@ -11,19 +12,8 @@ public sealed partial class TenantView
 {
     private TenantFile? _tenant;
     private IReadOnlyList<OwnerContact> _owners = [];
-    private string? _name;
-    private string? _reason;
     private string? _error;
-    private string? _fieldError;
-    private Wrong _wrong;
     private bool _busy;
-
-    private enum Wrong
-    {
-        Nothing,
-        Name,
-        Reason,
-    }
 
     [Parameter]
     public Guid Id { get; set; }
@@ -40,6 +30,7 @@ public sealed partial class TenantView
 
     private async Task LoadAsync()
     {
+        _error = null;
         var tenant = await TenantQueries.GetAsync(Id, CancellationToken.None);
         if (!tenant.IsSuccess)
         {
@@ -50,31 +41,68 @@ public sealed partial class TenantView
         var owners = await Users.ListOwnersAsync(Id, CancellationToken.None);
         _owners = owners.IsSuccess ? owners.Value : [];
         _tenant = tenant.Value;
-        _name = _tenant.Name;
-        _reason = null;
     }
 
-    private Task SuspendAsync() => ConfirmAsync(
+    private Task ActivateAsync() => RunAsync(async () =>
+    {
+        // Finished even if the page is closed meanwhile: the user has pressed the button.
+        var result = await Management.ActivateAsync(Id, CancellationToken.None);
+        if (!result.IsSuccess)
+        {
+            Snackbar.Add(L[result.Error!.MessageKey].Value, Severity.Error);
+        }
+
+        return result.IsSuccess;
+    });
+
+    private Task RenameAsync() => AskAsync(L["Cms.Tenant.Rename"], new()
+    {
+        { d => d.Question, L["Cms.Tenant.RenameHelp"] },
+        { d => d.ConfirmText, L["Cms.Form.Save"] },
+        { d => d.Label, L["Cms.TenantNew.Name"] },
+        { d => d.Text, _tenant!.Name },
+        { d => d.MaxLength, TenantManagement.NameMaxLength },
+        { d => d.Save, name => Management.RenameAsync(Id, name, CancellationToken.None) },
+    });
+
+    private Task SuspendAsync() => AskReasonAsync(
         L["Cms.Tenant.Suspend"],
         L["Cms.Tenant.SuspendQuestion", _tenant!.Name],
-        () => Management.SuspendAsync(Id, _reason, CancellationToken.None));
+        reason => Management.SuspendAsync(Id, reason, CancellationToken.None),
+        isDangerous: true);
 
-    private Task ArchiveAsync() => ConfirmAsync(
+    private Task ArchiveAsync() => AskReasonAsync(
         L["Cms.Tenant.Archive"],
         L["Cms.Tenant.ArchiveQuestion", _tenant!.Name],
-        () => Management.ArchiveAsync(Id, _reason, CancellationToken.None));
+        reason => Management.ArchiveAsync(Id, reason, CancellationToken.None),
+        isDangerous: true);
 
-    private async Task ConfirmAsync(string title, string question, Func<Task<Result>> action)
-    {
-        // Without a reason it is refused anyway, so that is said first.
-        var confirmed = string.IsNullOrWhiteSpace(_reason) ? true : await Dialogs.ShowMessageBoxAsync(title, question, yesText: title, cancelText: L["Cms.Form.Cancel"]);
-        if (confirmed == true)
+    private Task ReactivateAsync() => AskReasonAsync(
+        L["Cms.Tenant.Reactivate"],
+        L["Cms.Tenant.ReactivateQuestion", _tenant!.Name],
+        reason => Management.ReactivateAsync(Id, reason, CancellationToken.None));
+
+    private Task AskReasonAsync(string title, string question, Func<string?, Task<Result>> save, bool isDangerous = false) =>
+        AskAsync(title, new()
         {
-            await RunAsync(action);
-        }
-    }
+            { d => d.Question, question },
+            { d => d.ConfirmText, title },
+            { d => d.Label, L["Cms.Tenant.Reason"] },
+            { d => d.Help, L["Cms.Tenant.ReasonHelp"] },
+            { d => d.Lines, 2 },
+            { d => d.MaxLength, TenantManagement.ReasonMaxLength },
+            { d => d.IsDangerous, isDangerous },
+            { d => d.Save, save },
+        });
 
-    private async Task RunAsync(Func<Task<Result>> action)
+    private Task AskAsync(string title, DialogParameters<TenantTextDialog> parameters) => RunAsync(async () =>
+    {
+        var dialog = await Dialogs.ShowAsync<TenantTextDialog>(title, parameters, ActionDialog.Options);
+        return await dialog.Result is { Canceled: false };
+    });
+
+    /// <param name="action">Whether it was done.</param>
+    private async Task RunAsync(Func<Task<bool>> action)
     {
         if (_busy)
         {
@@ -82,32 +110,15 @@ public sealed partial class TenantView
         }
 
         _busy = true;
-        _wrong = Wrong.Nothing;
         try
         {
-            // Finished even if the page is closed meanwhile: the user has pressed the button.
-            var result = await action();
-            if (result.IsSuccess)
+            if (await action())
             {
                 Snackbar.Add(L["Cms.Tenant.Changed"].Value, Severity.Success);
             }
-            else
-            {
-                _fieldError = L[result.Error!.MessageKey];
-                _wrong = result.Error.Code switch
-                {
-                    "platform.tenant.name_required" or "platform.tenant.name_too_long" => Wrong.Name,
-                    "platform.tenant.reason_required" or "platform.tenant.reason_too_long" => Wrong.Reason,
-                    _ => Wrong.Nothing,
-                };
-                Snackbar.Add(_fieldError, Severity.Error);
-            }
 
-            // What was typed stays when only that was wrong.
-            if (_wrong == Wrong.Nothing)
-            {
-                await LoadAsync();
-            }
+            // Also when it was refused: somebody else may have changed the state meanwhile.
+            await LoadAsync();
         }
         finally
         {

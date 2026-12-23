@@ -1,0 +1,28 @@
+@inject IStringLocalizer<SharedResource> L
+
+@if (Count > 1)
+{
+  <nav class="pager" aria-label="@L["Cms.List.Pages"]">
+    <MudPagination Count="Count" Selected="@Math.Clamp(Page ?? 1, 1, Count)" SelectedChanged="Changed" />
+  </nav>
+}
+
+@code {
+  /// <summary>Counted from 1; null is the first.</summary>
+  [Parameter, EditorRequired]
+  public int? Page { get; set; }
+
+  [Parameter, EditorRequired]
+  public int TotalCount { get; set; }
+
+  [Parameter, EditorRequired]
+  public int PageSize { get; set; }
+
+  /// <summary>The number of the page to show; null for the first.</summary>
+  [Parameter, EditorRequired]
+  public EventCallback<int?> PageChanged { get; set; }
+
+  private int Count => (TotalCount + PageSize - 1) / PageSize;
+
+  private Task Changed(int page) => PageChanged.InvokeAsync(page > 1 ? page : null);
+}

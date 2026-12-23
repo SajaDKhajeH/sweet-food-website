@@ -1,0 +1,49 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* The buttons at the end of a form, always in sight. What takes something away is in the menu, away from "save". *@
+<div class="save-bar">
+  @ChildContent
+  <MudButton ButtonType="ButtonType.Submit" Variant="@(ChildContent is null ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Disabled="IsBusy">
+    @if (IsSaving)
+    {
+      <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="me-2" aria-label="@L["Cms.Form.Saving"]" />
+    }
+    @(SaveText ?? L["Cms.Form.Save"])
+  </MudButton>
+  @if (Back is not null)
+  {
+    <MudButton Href="@Back" Variant="Variant.Text">@L["Cms.Form.Back"]</MudButton>
+  }
+  @if (Menu is not null)
+  {
+    <MudSpacer />
+    <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Cms.Form.More"]" Disabled="IsBusy"
+             AnchorOrigin="Origin.TopRight" TransformOrigin="Origin.BottomRight">
+      @Menu
+    </MudMenu>
+  }
+</div>
+
+@code {
+  /// <summary>Another button, which then is the main one.</summary>
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  /// <summary>Of the button that sends the form.</summary>
+  [Parameter]
+  public string? SaveText { get; set; }
+
+  [Parameter]
+  public string? Back { get; set; }
+
+  /// <summary>The menu items of what is seldom needed or cannot be undone.</summary>
+  [Parameter]
+  public RenderFragment? Menu { get; set; }
+
+  /// <summary>Nothing can be sent now, for example during an upload.</summary>
+  [Parameter]
+  public bool IsBusy { get; set; }
+
+  [Parameter]
+  public bool IsSaving { get; set; }
+}

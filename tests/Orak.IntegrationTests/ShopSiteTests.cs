@@ -846,7 +846,12 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
             InterceptionResult<DbDataReader> result,
             CancellationToken cancellationToken = default)
         {
-            Interlocked.Increment(ref _count);
+            // The poller of the page cache asks every two seconds, also in the middle of a request.
+            if (!command.CommandText.Contains("[CacheInvalidations]", StringComparison.Ordinal))
+            {
+                Interlocked.Increment(ref _count);
+            }
+
             if (BreakOn is { } text && command.CommandText.Contains(text, StringComparison.Ordinal))
             {
                 throw new BrokenConnectionException();

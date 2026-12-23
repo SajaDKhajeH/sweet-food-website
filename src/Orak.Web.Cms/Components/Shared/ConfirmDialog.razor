@@ -1,0 +1,51 @@
+@inject IStringLocalizer<SharedResource> L
+
+<MudDialog>
+  <DialogContent>
+    <p class="dialog-text">@Question</p>
+  </DialogContent>
+  <DialogActions>
+    <MudButton Variant="Variant.Text" OnClick="Dialog.Cancel">@(CancelText ?? L["Cms.Form.Cancel"])</MudButton>
+    <MudButton Variant="Variant.Filled" Color="@(IsDangerous ? Color.Error : Color.Primary)" OnClick="@(() => Dialog.Close())">@ConfirmText</MudButton>
+  </DialogActions>
+</MudDialog>
+
+@code {
+  [CascadingParameter]
+  private IMudDialogInstance Dialog { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Question { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string ConfirmText { get; set; } = string.Empty;
+
+  [Parameter]
+  public string? CancelText { get; set; }
+
+  [Parameter]
+  public bool IsDangerous { get; set; }
+
+  /// <summary>Asks before something that cannot be undone, or that others notice.</summary>
+  /// <param name="dialogs">Of the page.</param>
+  /// <param name="title">What is about to happen.</param>
+  /// <param name="question">What follows from it.</param>
+  /// <param name="confirmText">The verb of the action, not "yes".</param>
+  /// <param name="isDangerous">Something is lost: the button is red.</param>
+  /// <param name="cancelText">When "cancel" could be read as the action itself.</param>
+  public static async Task<bool> AskAsync(
+    IDialogService dialogs, string title, string question, string confirmText, bool isDangerous = false, string? cancelText = null)
+  {
+    var dialog = await dialogs.ShowAsync<ConfirmDialog>(
+      title,
+      new DialogParameters<ConfirmDialog>
+      {
+        { d => d.Question, question },
+        { d => d.ConfirmText, confirmText },
+        { d => d.CancelText, cancelText },
+        { d => d.IsDangerous, isDangerous },
+      },
+      new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
+    return await dialog.Result is { Canceled: false };
+  }
+}

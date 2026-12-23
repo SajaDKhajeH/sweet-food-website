@@ -2,8 +2,8 @@
 @inject IMediaService MediaService
 @inject IDialogService Dialogs
 
-<div class="image-upload" @attributes="Attributes">
-  <MudText Typo="Typo.subtitle2">@Label</MudText>
+<div class="image-upload" data-field="@Field" role="group" aria-label="@Label">
+  <p class="field-title">@Label</p>
   @if (Value is { } image)
   {
     <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="@L["Cms.Image.Preview"]" />
@@ -28,9 +28,12 @@
       <MudProgressCircular Indeterminate="true" Size="Size.Small" />
     }
   </div>
-  <MudText Typo="Typo.caption">@Help</MudText>
-  @if ((_uploadError ?? ErrorText) is { } error)
+  @if (Help is not null)
   {
-    <MudText Typo="Typo.body2" Color="Color.Error" role="alert">@error</MudText>
+    <p class="help">@Help</p>
+  }
+  @if ((_uploadError ?? Errors?.Of(Field)) is { } error)
+  {
+    <p class="field-error" role="alert">@error</p>
   }
 </div>

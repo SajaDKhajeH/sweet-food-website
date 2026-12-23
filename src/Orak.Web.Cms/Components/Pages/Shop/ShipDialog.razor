@@ -1,0 +1,26 @@
+@using Orak.SharedKernel.Results
+@inject OrderService OrderService
+@inject IStringLocalizer<SharedResource> L
+
+@* An order leaves the shop. Not every delivery has a tracking code, and then nothing is made up. *@
+<ActionDialog ConfirmText="@L["Cms.Order.Ship"]" Save="SaveAsync">
+  @if (!_hasNoCode)
+  {
+    <FormText @bind-Value="_code" Field="@nameof(OrderDetails.TrackingCode)" Label="@L["Cms.Order.TrackingCode"]" Direction="ltr"
+              MaxLength="OrderService.TrackingCodeMaxLength" />
+  }
+  <MudCheckBox T="bool" @bind-Value="_hasNoCode" Label="@L["Cms.Order.NoTrackingCode"]" Color="Color.Primary" />
+  <p class="help">@(_hasNoCode ? L["Cms.Order.ShipWithoutMessage"] : L["Cms.Order.ShipMessage"])</p>
+</ActionDialog>
+
+@code {
+  private string? _code;
+  private bool _hasNoCode;
+
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  // Finished even if the page is closed meanwhile: the user has pressed the button.
+  private Task<Result> SaveAsync() =>
+    OrderService.AdvanceAsync(Id, OrderStatus.Shipped, _code, CancellationToken.None, _hasNoCode);
+}

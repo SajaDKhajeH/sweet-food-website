@@ -100,6 +100,7 @@ public sealed class ShippingMethodService(
                 method.Id,
                 new Dictionary<string, string>
                 {
+                    ["name"] = method.Name,
                     ["priceRial"] = method.PriceRial.ToString("0", CultureInfo.InvariantCulture),
                     ["active"] = method.IsActive.ToString(),
                 }));
@@ -110,8 +111,11 @@ public sealed class ShippingMethodService(
         return Result.Success(method.Id);
     }
 
-    /// <summary>Moves a method one place up or down; at the end of the list nothing happens.</summary>
-    public async Task<Result> MoveAsync(Guid id, bool up, CancellationToken ct)
+    /// <summary>Puts it at a place of the list and moves the others.</summary>
+    /// <param name="id">What to move.</param>
+    /// <param name="place">Counted from 0; the nearest one there is.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    public async Task<Result> PlaceAsync(Guid id, int place, CancellationToken ct)
     {
         if (guard.Require(Permission.EditShopSettings) is { IsSuccess: false } denied)
         {
@@ -126,8 +130,9 @@ public sealed class ShippingMethodService(
             return Result.Failure(ShopErrors.ShippingNotFound);
         }
 
-        var to = Math.Clamp(up ? from - 1 : from + 1, 0, methods.Count - 1);
-        (methods[from], methods[to]) = (methods[to], methods[from]);
+        var moved = methods[from];
+        methods.RemoveAt(from);
+        methods.Insert(Math.Clamp(place, 0, methods.Count), moved);
         for (var i = 0; i < methods.Count; i++)
         {
             methods[i].PlaceAt(i + 1);
@@ -157,7 +162,8 @@ public sealed class ShippingMethodService(
         }
 
         db.Remove(method);
-        audit.Record(new AuditEntry("ShippingMethod.Deleted", nameof(ShippingMethod), id));
+        audit.Record(new AuditEntry(
+            "ShippingMethod.Deleted", nameof(ShippingMethod), id, new Dictionary<string, string> { ["name"] = method.Name }));
         cache.Publish(CacheTags.Pages);
         await db.SaveChangesAsync(ct);
         return Result.Success();

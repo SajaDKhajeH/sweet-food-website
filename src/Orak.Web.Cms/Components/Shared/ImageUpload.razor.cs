@@ -14,6 +14,9 @@ public sealed partial class ImageUpload : IDisposable
     private bool _uploading;
     private string? _uploadError;
 
+    [CascadingParameter]
+    private FormErrors? Errors { get; set; }
+
     [Parameter]
     public Guid? Value { get; set; }
 
@@ -30,16 +33,13 @@ public sealed partial class ImageUpload : IDisposable
     [Parameter]
     public string? Help { get; set; }
 
-    /// <summary>The form's own complaint about the image, if any.</summary>
-    [Parameter]
-    public string? ErrorText { get; set; }
+    /// <summary>The property of the form, as a service names it.</summary>
+    [Parameter, EditorRequired]
+    public string Field { get; set; } = string.Empty;
 
     /// <summary>For the form to say that something else is going on: uploads share its database context.</summary>
     [Parameter]
     public bool Disabled { get; set; }
-
-    [Parameter(CaptureUnmatchedValues = true)]
-    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
     private bool IsBusy => _uploading || Disabled;
 
@@ -48,6 +48,8 @@ public sealed partial class ImageUpload : IDisposable
         _closed.Cancel();
         _closed.Dispose();
     }
+
+    protected override void OnParametersSet() => Errors?.Name(Field, Label);
 
     private async Task UploadAsync(IBrowserFile? file)
     {

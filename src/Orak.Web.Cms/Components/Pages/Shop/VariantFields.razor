@@ -1,0 +1,109 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* One colour: what changes often is in the first line, the rest opens. *@
+<div class="variant">
+  <div class="variant__line">
+    <span class="variant__swatch" style="@(IsColor(Input.ColorHex) ? $"background: {Input.ColorHex}" : null)" aria-hidden="true">
+      @if (Input.ColorHex is null && Input.ImageMediaId is { } image)
+      {
+        <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="" />
+      }
+    </span>
+    <FormText @bind-Value="Input.ColorName" Field="@Field(nameof(Input.ColorName))" Label="@L["Cms.Product.ColorName"]" Group="@Name"
+              MaxLength="ShopProductInput.NameMaxLength" />
+    <FormText @bind-Value="Input.Stock" Field="@Field(nameof(Input.Stock))" Label="@L["Cms.Product.Stock"]" Group="@Name" Unit="@Unit"
+              InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
+    <span class="variant__tools">
+      <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="IsFirst" aria-label="@L["Cms.List.MoveUp", Name]" OnClick="@(() => Move.InvokeAsync(-1))" />
+      <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="IsLast" aria-label="@L["Cms.List.MoveDown", Name]" OnClick="@(() => Move.InvokeAsync(1))" />
+    </span>
+  </div>
+  <details class="disclosure" open="@_startsOpen">
+    <summary>
+      @L["Cms.Product.ColorMore"]
+      @if (!Input.IsActive)
+      {
+        <StatusChip Text="@L["Cms.Product.ColorHidden"]" Tone="StatusTone.Off" />
+      }
+    </summary>
+    <div class="color-sample" data-field="@Field(nameof(Input.ColorHex))">
+      <p class="field-title">@L["Cms.Product.ColorSample"]</p>
+      @if (Input.ColorHex is null)
+      {
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => Input.ColorHex = "#808080")">@L["Cms.Product.ColorPick"]</MudButton>
+      }
+      else
+      {
+        <input type="color" @bind="Input.ColorHex" aria-label="@L["Cms.Product.ColorSample"]" />
+        <MudButton Variant="Variant.Text" OnClick="@(() => Input.ColorHex = null)">@L["Cms.Product.ColorClear"]</MudButton>
+      }
+    </div>
+    @if (Errors.Of(Field(nameof(Input.ColorHex))) is { } error)
+    {
+      <p class="field-error" role="alert">@error</p>
+    }
+    <ImageUpload @bind-Value="Input.ImageMediaId" UploadingChanged="UploadingChanged" Disabled="IsBusy"
+                 Label="@L["Cms.Product.ColorImage"]" Field="@Field(nameof(Input.ImageMediaId))" />
+    <MudSwitch @bind-Value="Input.IsActive" Label="@L["Cms.Product.ColorActive"]" Color="Color.Primary" />
+    @if (!(IsFirst && IsLast))
+    {
+      <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete" Disabled="IsBusy" OnClick="Remove">
+        @L["Cms.Product.RemoveColor"]
+      </MudButton>
+    }
+  </details>
+</div>
+
+@code {
+  private bool _startsOpen;
+
+  [CascadingParameter]
+  private FormErrors Errors { get; set; } = null!;
+
+  /// <summary>Changed in place.</summary>
+  [Parameter, EditorRequired]
+  public ShopProductVariantInput Input { get; set; } = null!;
+
+  /// <summary>Its place among the others, counted from 0.</summary>
+  [Parameter, EditorRequired]
+  public int Index { get; set; }
+
+  /// <summary>Of the stock.</summary>
+  [Parameter, EditorRequired]
+  public string Unit { get; set; } = string.Empty;
+
+  [Parameter]
+  public bool IsFirst { get; set; }
+
+  [Parameter]
+  public bool IsLast { get; set; }
+
+  [Parameter]
+  public bool IsBusy { get; set; }
+
+  [Parameter]
+  public EventCallback<bool> UploadingChanged { get; set; }
+
+  /// <summary>By so many places.</summary>
+  [Parameter]
+  public EventCallback<int> Move { get; set; }
+
+  [Parameter]
+  public EventCallback Remove { get; set; }
+
+  private string Name => L["Cms.Product.ColorNumber", FaDigits.ToPersian(Index + 1)];
+
+  // A new one has to be filled in.
+  protected override void OnInitialized() => _startsOpen = Input.Id is null;
+
+  protected override void OnParametersSet()
+  {
+    Errors.Name(Field(nameof(Input.ColorHex)), L["Cms.Form.LabelInGroup", Name, L["Cms.Product.ColorSample"]]);
+    Errors.Name(Field(nameof(Input.ImageMediaId)), L["Cms.Form.LabelInGroup", Name, L["Cms.Product.ColorImage"]]);
+  }
+
+  // It becomes a style, and comes from a form.
+  internal static bool IsColor(string? text) => text is { Length: 7 } && text[0] == '#' && text.AsSpan(1).IndexOfAnyExcept("0123456789abcdefABCDEF") < 0;
+
+  private string Field(string property) => ShopProductService.VariantField(Index, property);
+}

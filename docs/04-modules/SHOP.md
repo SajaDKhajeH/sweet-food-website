@@ -110,7 +110,7 @@ stateDiagram-v2
   PendingPayment --> Cancelled: owner
   Expired --> Paid: late payment verified and stock still available
   Paid --> Preparing
-  Preparing --> Shipped: tracking code
+  Preparing --> Shipped: tracking code, or said to have none
   Shipped --> Delivered
   Paid --> Cancelled: owner, refund recorded
   Preparing --> Cancelled: owner, refund recorded
@@ -149,7 +149,7 @@ An adapter implements `IPaymentGateway`: amounts are in Rial, no answer is `null
 
 Products (one page with sections: basic, price and sale, colours and stock, images, details, SEO), Categories, Orders (filter by status and date, search by code or mobile, detail with status actions and refund record, printable packing slip), Shipping methods, Pages, Shop settings (hero, gateway credentials, online ordering switch, code of the buyer sign-in on the page, trust badge). Orders waiting for a refund are listed first with a badge.
 
-Orders (F-SHP-09): the list starts with orders that wait for a refund, and filters by status and by today, 7 or 30 days. The search takes a part of the code or a whole mobile number. An order moves one step at a time; two people cannot both move it. Cancelling is possible until it is shipped, returns the stock, and marks a paid payment `RequiresRefund`; a payment that arrives for a cancelled order is marked the same way. The owner makes the refund outside ORAK and then records its reference, which ends the "refund due" state for the staff and on the page of the buyer. `/shop/orders/{id}/slip` is the packing slip: addresses and goods without prices.
+Orders (F-SHP-09): the list opens with what waits for the shop: paid orders and refunds due, the refunds first. Tabs with counts show those that are being prepared, those that are shipped, and all; it also filters by status and by today, 7 or 30 days. The search takes a part of the code or a whole mobile number and always looks in all orders. An order moves one step at a time; two people cannot both move it. "Shipped" needs a tracking code, or the choice that this delivery has none (a courier). While the order is shipped, the code can be corrected or added, and the staff chooses whether the buyer gets a message with it. Cancelling is possible until it is shipped, returns the stock, and marks a paid payment `RequiresRefund`; a payment that arrives for a cancelled order is marked the same way. The owner makes the refund outside ORAK and then records its reference, which ends the "refund due" state for the staff and on the page of the buyer. `/shop/orders/{id}/slip` is the packing slip: addresses, the note of the buyer and goods without prices.
 
 The stock field of a colour stores the difference to the amount the user saw, so a sale made while the form is open is kept; if more is taken away than is left, saving is refused. Numbers may be typed with Persian digits, `٫` and `٬`. Two people cannot save over each other (`RowVersion`). Technical limits: 50 colours and 12 images per product, a price up to 1,000,000,000 Toman, quantities with two decimals.
 
@@ -181,7 +181,7 @@ Registered as templates in the Kavenegar panel under these names; the text there
 |---|---|---|
 | `orak-order-new` | order `Paid`, to the owner | `سفارش جدید در %token10` ⏎ `کد سفارش: %token` ⏎ `مبلغ: %token2 تومان` |
 | `orak-order-paid` | order `Paid`, to the buyer | `%token10` ⏎ `سفارش شما ثبت و پرداخت شد.` ⏎ `کد سفارش: %token` ⏎ `پیگیری: %token2` |
-| `orak-order-shipped` | order `Shipped`, to the buyer | `%token10` ⏎ `سفارش %token ارسال شد.` ⏎ `کد رهگیری: %token2` |
+| `orak-order-shipped` | order `Shipped` with a tracking code, or its code corrected with a message, to the buyer | `%token10` ⏎ `سفارش %token ارسال شد.` ⏎ `کد رهگیری: %token2` |
 | `orak-login-code` | a buyer signs in | `%token10` ⏎ `کد ورود شما: %token` ⏎ `این کد را به کسی ندهید.` |
 
 `%token` is the order code or the code of the sign-in. `%token2` is the amount, the link of the order page or the tracking code, always without spaces. `%token10` is the business name, which may contain spaces. The rules for tokens and links could not be read from the provider's documentation on 2026-12-22 (not reachable from the build environment): check them when the panel approves the templates.

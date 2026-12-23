@@ -80,12 +80,9 @@ public sealed partial class MediaDetails
 
     private async Task DeleteAsync()
     {
-        var confirmed = await Dialogs.ShowMessageBoxAsync(
-            L["Cms.Media.DeleteTitle"],
-            L["Cms.Media.DeleteQuestion", Item.FileName],
-            yesText: L["Cms.Form.Delete"],
-            cancelText: L["Cms.Form.Cancel"]);
-        if (confirmed != true || _busy)
+        var confirmed = await ConfirmDialog.AskAsync(
+            Dialogs, L["Cms.Media.DeleteTitle"], L["Cms.Media.DeleteQuestion", Item.FileName], L["Cms.Form.Delete"], isDangerous: true);
+        if (!confirmed || _busy)
         {
             return;
         }

@@ -1,0 +1,15 @@
+@inject IStringLocalizer<SharedResource> L
+
+<StatusChip Text="@PublishStatusNames.For(L, Status)" Tone="Look.Tone" Icon="@Look.Icon" />
+
+@code {
+  [Parameter, EditorRequired]
+  public PublishStatus Status { get; set; }
+
+  private (StatusTone Tone, string? Icon) Look => Status switch
+  {
+    PublishStatus.Published => (StatusTone.Done, null),
+    PublishStatus.Draft => (StatusTone.Waiting, Icons.Material.Filled.Edit),
+    _ => (StatusTone.Off, Icons.Material.Filled.Archive),
+  };
+}

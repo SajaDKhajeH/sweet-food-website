@@ -1,0 +1,83 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* A text field of a form, with its errors from the form. The attribute data-field is how the form finds it. *@
+<MudTextField T="string" Value="Value" ValueChanged="ChangeAsync" Label="@Label" HelperText="@Help" Required="Required" Lines="Lines"
+              MaxLength="MaxLength" InputType="InputType" InputMode="InputMode" DebounceInterval="DebounceInterval" Immediate="Immediate"
+              Counter="Counter" Adornment="@(Unit is null ? Adornment.None : Adornment.End)" AdornmentText="@Unit"
+              Variant="Variant.Outlined" Class="form-field" ShrinkLabel="@(Placeholder is not null)" Placeholder="@Placeholder"
+              Error="@(Text is not null)" ErrorText="@Text" ErrorId="@($"{Field}-error")" dir="@Direction" autocomplete="@Autocomplete"
+              data-field="@Field" />
+
+@code {
+  [CascadingParameter]
+  private FormErrors Errors { get; set; } = null!;
+
+  [Parameter]
+  public string? Value { get; set; }
+
+  [Parameter]
+  public EventCallback<string?> ValueChanged { get; set; }
+
+  /// <summary>The property of the form, as a service names it.</summary>
+  [Parameter, EditorRequired]
+  public string Field { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  /// <summary>Before the label in the summary of errors, when a form has several fields of that name.</summary>
+  [Parameter]
+  public string? Group { get; set; }
+
+  [Parameter]
+  public string? Help { get; set; }
+
+  [Parameter]
+  public string? Placeholder { get; set; }
+
+  [Parameter]
+  public bool Required { get; set; }
+
+  [Parameter]
+  public int Lines { get; set; } = 1;
+
+  [Parameter]
+  public int MaxLength { get; set; } = 524288;
+
+  /// <summary>Shows how many letters there are, of so many that fit well.</summary>
+  [Parameter]
+  public int? Counter { get; set; }
+
+  /// <summary>What a number counts.</summary>
+  [Parameter]
+  public string? Unit { get; set; }
+
+  [Parameter]
+  public InputType InputType { get; set; } = InputType.Text;
+
+  [Parameter]
+  public InputMode InputMode { get; set; } = InputMode.text;
+
+  [Parameter]
+  public double DebounceInterval { get; set; }
+
+  [Parameter]
+  public bool Immediate { get; set; }
+
+  /// <summary>Of a value that is not Persian.</summary>
+  [Parameter]
+  public string? Direction { get; set; }
+
+  [Parameter]
+  public string? Autocomplete { get; set; }
+
+  private string? Text => Errors.Of(Field);
+
+  protected override void OnParametersSet() => Errors.Name(Field, Group is null ? Label : L["Cms.Form.LabelInGroup", Group, Label]);
+
+  private Task ChangeAsync(string? value)
+  {
+    Errors.Clear(Field);
+    return ValueChanged.InvokeAsync(value);
+  }
+}

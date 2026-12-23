@@ -190,6 +190,20 @@ public sealed class ShopProductTests(PlatformEntitiesTests.Database database, Sq
     }
 
     [Fact]
+    [Trait("Feature", "F-CNT-17")]
+    public async Task Save_SeveralWrongFields_NamesThemAll()
+    {
+        var input = Input();
+        (input.Name, input.PriceToman) = (" ", "x");
+        input.Variants = [new() { ColorName = "Red", Stock = "x" }, new() { Stock = "1", ColorHex = "red" }];
+
+        var error = (await Save(input)).Error.ShouldNotBeNull();
+
+        error.Others.Prepend(error).Select(e => e.Details![ShopProductService.ErrorField]).ShouldBe(
+            ["Name", "PriceToman", "Variants-0-Stock", "Variants-1-ColorName", "Variants-1-ColorHex"], ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task Save_ProductSoldByThePiece_TakesWholeNumbersOnly()
     {
         var input = Input(stock: "2.5");
@@ -221,7 +235,7 @@ public sealed class ShopProductTests(PlatformEntitiesTests.Database database, Sq
         (await Save(after, id)).IsSuccess.ShouldBeTrue();
         (await Get(id)).Variants[0].StockSeen.ShouldBe(12m);
 
-        (await StockAudit(variant)).ShouldBe(["""{"from":"0","to":"10"}""", """{"from":"7.5","to":"12.5"}"""], ignoreOrder: true);
+        (await StockAudit(variant)).ShouldBe(["""{"name":"Velvet","from":"0","to":"10"}""", """{"name":"Velvet","from":"7.5","to":"12.5"}"""], ignoreOrder: true);
     }
 
     [Fact]
@@ -349,6 +363,12 @@ public sealed class ShopProductTests(PlatformEntitiesTests.Database database, Sq
         (await List(new(" velvet ۲"))).TotalCount.ShouldBe(8);
         (await List(new("100%"))).TotalCount.ShouldBe(1);
         (await List(new("%"))).TotalCount.ShouldBe(1);
+
+        // Sold out is what a visitor sees: a colour that is hidden does not count.
+        var soldOut = Input("Lace", stock: "0");
+        soldOut.Variants = [new() { ColorName = "a", Stock = "0" }, new() { ColorName = "b", Stock = "4", IsActive = false }];
+        await Add(soldOut);
+        (await List(new(OnlySoldOut: true))).Items.ShouldHaveSingleItem().Name.ShouldBe("Lace");
     }
 
     [Fact]

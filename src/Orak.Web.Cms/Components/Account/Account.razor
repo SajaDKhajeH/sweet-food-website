@@ -1,7 +1,7 @@
 @page "/account"
 @attribute [Authorize]
 @attribute [ExcludeFromInteractiveRouting]
-@layout AccountLayout
+@layout ProfileLayout
 @inject AccountService AccountService
 @inject PasswordChangeService PasswordChangeService
 @inject IStringLocalizer<SharedResource> L
@@ -24,7 +24,7 @@
   <p>@L["Cms.Login.Mobile"]: <bdi dir="ltr">@FaDigits.ToPersian(mobile)</bdi></p>
 }
 
-<section class="login__section">
+<section class="login__card">
   <h2>@L["Cms.Account.Name"]</h2>
   <EditForm Model="NameForm" FormName="account-name" method="post" OnSubmit="RenameAsync" class="login__form">
     <label for="name">@L["Cms.Account.NameLabel"]</label>
@@ -33,24 +33,20 @@
   </EditForm>
 </section>
 
-<section class="login__section">
+<section class="login__card">
   <h2>@L["Cms.ChangePassword.Title"]</h2>
   <p>@L["Cms.Account.PasswordHelp"]</p>
   <EditForm Model="PasswordForm" FormName="account-password" method="post" OnSubmit="ChangePasswordAsync" class="login__form">
-    <label for="current-password">@L["Cms.Account.CurrentPassword"]</label>
-    <InputText id="current-password" class="login__input" type="password" autocomplete="current-password"
-               maxlength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.Current" />
-    <label for="new-password">@L["Cms.ChangePassword.New"]</label>
-    <InputText id="new-password" class="login__input" type="password" autocomplete="new-password"
-               maxlength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.New" />
-    <label for="repeat-password">@L["Cms.ChangePassword.Repeat"]</label>
-    <InputText id="repeat-password" class="login__input" type="password" autocomplete="new-password"
-               maxlength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.Repeat" />
+    <PasswordField Id="current-password" Label="@L["Cms.Account.CurrentPassword"]" Autocomplete="current-password"
+                   MaxLength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.Current" />
+    <PasswordField Id="new-password" Label="@L["Cms.ChangePassword.New"]" Autocomplete="new-password"
+                   Help="@L["Cms.ChangePassword.Rule"]"
+                   MaxLength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.New" />
+    <PasswordField Id="repeat-password" Label="@L["Cms.ChangePassword.Repeat"]" Autocomplete="new-password"
+                   MaxLength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.Repeat" />
     <button type="submit" class="login__submit">@L["Cms.ChangePassword.Submit"]</button>
   </EditForm>
 </section>
-
-<p class="login__logout"><a class="login__link" href="@StartPage.For(HttpContext.User)">@L["Cms.Account.ToPanel"]</a></p>
 
 @code {
   private string? mobile;

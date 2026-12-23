@@ -114,19 +114,19 @@ public sealed class StorePageTests(PlatformEntitiesTests.Database database, SqlS
     }
 
     [Fact]
-    public async Task Move_ChangesTheOrderAndStopsAtTheEnds()
+    public async Task Place_MovesTheOthersAndStopsAtTheEnds()
     {
         var a = await Add("a");
         await Add("b");
         var c = await Add("c");
         (await Names()).ShouldBe(["a", "b", "c"]);
 
-        (await Run(s => s.MoveAsync(c, up: true, Ct))).IsSuccess.ShouldBeTrue();
+        (await Run(s => s.PlaceAsync(c, 1, Ct))).IsSuccess.ShouldBeTrue();
         (await Names()).ShouldBe(["a", "c", "b"]);
-        (await Run(s => s.MoveAsync(a, up: true, Ct))).IsSuccess.ShouldBeTrue();
+        (await Run(s => s.PlaceAsync(a, -1, Ct))).IsSuccess.ShouldBeTrue();
         (await Names()).ShouldBe(["a", "c", "b"]);
-        (await Run(s => s.MoveAsync(a, up: false, Ct))).IsSuccess.ShouldBeTrue();
-        (await Names()).ShouldBe(["c", "a", "b"]);
+        (await Run(s => s.PlaceAsync(a, 99, Ct))).IsSuccess.ShouldBeTrue();
+        (await Names()).ShouldBe(["c", "b", "a"]);
     }
 
     [Fact]
@@ -142,9 +142,9 @@ public sealed class StorePageTests(PlatformEntitiesTests.Database database, SqlS
         (await session.Db.Set<AuditLog>().AsNoTracking().Where(l => l.EntityId == id).OrderBy(l => l.Id).ToListAsync(Ct))
             .Select(l => (l.Action, l.DetailsJson)).ShouldBe(
                 [
-                    ("StorePage.StatusChanged", """{"from":"-","to":"Draft"}"""),
-                    ("StorePage.StatusChanged", """{"from":"Draft","to":"Published"}"""),
-                    ("StorePage.Deleted", "{}"),
+                    ("StorePage.StatusChanged", """{"name":"Silk","from":"-","to":"Draft"}"""),
+                    ("StorePage.StatusChanged", """{"name":"Silk 2","from":"Draft","to":"Published"}"""),
+                    ("StorePage.Deleted", """{"name":"Silk 2"}"""),
                 ],
                 ignoreOrder: true);
     }
@@ -158,7 +158,7 @@ public sealed class StorePageTests(PlatformEntitiesTests.Database database, SqlS
         string? Code(Result result) => result.Error?.Code;
         Code(await Run(s => s.GetAsync(id, Ct), other)).ShouldBe("shop.page.not_found");
         Code(await Save(new StorePageInput { Title = "Mine" }, id, other)).ShouldBe("shop.page.not_found");
-        Code(await Run(s => s.MoveAsync(id, true, Ct), other)).ShouldBe("shop.page.not_found");
+        Code(await Run(s => s.PlaceAsync(id, 0, Ct), other)).ShouldBe("shop.page.not_found");
         Code(await Run(s => s.DeleteAsync(id, Ct), other)).ShouldBe("shop.page.not_found");
         (await Names()).ShouldBe(["Silk"]);
     }
@@ -176,7 +176,7 @@ public sealed class StorePageTests(PlatformEntitiesTests.Database database, SqlS
         (await Run(s => s.ListAsync(Ct))).IsSuccess.ShouldBeFalse();
         (await Run(s => s.GetAsync(id, Ct))).IsSuccess.ShouldBeFalse();
         (await Save(new StorePageInput { Title = "x" })).IsSuccess.ShouldBeFalse();
-        (await Run(s => s.MoveAsync(id, true, Ct))).IsSuccess.ShouldBeFalse();
+        (await Run(s => s.PlaceAsync(id, 0, Ct))).IsSuccess.ShouldBeFalse();
     }
 
     [Fact]

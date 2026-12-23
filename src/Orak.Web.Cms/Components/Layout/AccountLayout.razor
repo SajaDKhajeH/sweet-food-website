@@ -1,6 +1,10 @@
 @inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
 
 @* Static SSR pages only: MudBlazor providers need a circuit. *@
 <main class="login">
-  @Body
+  <p class="login__brand">@L["App.Brand.Name"]</p>
+  <div class="login__card">
+    @Body
+  </div>
 </main>

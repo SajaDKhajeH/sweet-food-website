@@ -23,6 +23,7 @@ public sealed partial class MediaBrowser : IDisposable
     private int _pageNumber = 1;
     private int _inputKey;
     private bool _asList;
+    private bool _onlyUndescribed;
     private bool _uploading;
     private bool _stale;
     private Task _load = Task.CompletedTask;
@@ -88,12 +89,12 @@ public sealed partial class MediaBrowser : IDisposable
     private async Task LoadAsync()
     {
         _error = null;
-        var page = await Library.ListAsync(_search, _pageNumber, _closed.Token);
+        var page = await Library.ListAsync(_search, _pageNumber, _closed.Token, _onlyUndescribed);
         if (page.IsSuccess && page.Value is { Items.Count: 0, TotalCount: > 0 } && _pageNumber > 1)
         {
             // The last image of the last page was deleted.
             _pageNumber = (page.Value.TotalCount + MediaLibraryLimits.PageSize - 1) / MediaLibraryLimits.PageSize;
-            page = await Library.ListAsync(_search, _pageNumber, _closed.Token);
+            page = await Library.ListAsync(_search, _pageNumber, _closed.Token, _onlyUndescribed);
         }
 
         if (!page.IsSuccess)
@@ -110,6 +111,13 @@ public sealed partial class MediaBrowser : IDisposable
     private Task SearchAsync(string? search)
     {
         _search = search;
+        _pageNumber = 1;
+        return ReloadAsync();
+    }
+
+    private Task FilterAsync(bool onlyUndescribed)
+    {
+        _onlyUndescribed = onlyUndescribed;
         _pageNumber = 1;
         return ReloadAsync();
     }
@@ -139,6 +147,7 @@ public sealed partial class MediaBrowser : IDisposable
 
         // The new images come first in the list that is not searched.
         _search = null;
+        _onlyUndescribed = false;
         _pageNumber = 1;
         _uploading = true;
         await UploadingChanged.InvokeAsync(true);

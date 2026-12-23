@@ -1,94 +1,100 @@
 @page "/shop/settings"
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits FormPage
 @inject ShopSettingsService SettingsService
-@inject ISnackbar Snackbar
-@inject IScrollManager ScrollManager
-@inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@L["Cms.ShopSettings.Title"]</PageTitle>
-
-<MudText Typo="Typo.h4" GutterBottom="true">@L["Cms.ShopSettings.Title"]</MudText>
+<PageHeader Title="@L["Cms.ShopSettings.Title"]" Narrow="true" />
 <TestSiteAlert />
 
-@if (_loadError is not null)
+@if (_input is null)
 {
-  <MudAlert Severity="Severity.Error">@_loadError</MudAlert>
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
 }
-else if (_input is not null)
+else
 {
-  <EditForm Model="_input" OnSubmit="SaveAsync" novalidate>
-    <MudStack Spacing="4" Class="settings">
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.ShopSettings.Hero"]</MudText>
-        <MudText Typo="Typo.body2">@L["Cms.ShopSettings.HeroHelp"]</MudText>
-        <MudTextField @bind-Value="_input.HeroTitle" Label="@L["Cms.ShopSettings.HeroTitle"]" MaxLength="ShopSettingsInput.NameMaxLength"
-                      Error="@IsWrong(nameof(_input.HeroTitle))" ErrorText="@_fieldError" data-field="@nameof(_input.HeroTitle)" />
-        <MudTextField @bind-Value="_input.HeroText" Label="@L["Cms.ShopSettings.HeroText"]" Lines="3" MaxLength="ShopSettingsInput.TextMaxLength"
-                      Error="@IsWrong(nameof(_input.HeroText))" ErrorText="@_fieldError" data-field="@nameof(_input.HeroText)" />
-        <ImageUpload @bind-Value="_input.HeroMediaId" UploadingChanged="@(uploading => _uploading = uploading)" Disabled="_saving"
-                     Label="@L["Cms.ShopSettings.HeroImage"]" Help="@L["Cms.Image.Help"]"
-                     ErrorText="@(IsWrong(nameof(_input.HeroMediaId)) ? _fieldError : null)" data-field="@nameof(_input.HeroMediaId)" />
-      </MudPaper>
+  <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section" id="section-ordering">
+      <h2 class="section-title">@L["Cms.ShopSettings.Ordering"]</h2>
+      <p class="help">@L["Cms.ShopSettings.OrderingHelp"]</p>
+      <FormSwitch @bind-Value="_input.IsOnlineOrderingEnabled" Field="@nameof(_input.IsOnlineOrderingEnabled)" Label="@L["Cms.ShopSettings.OrderingSwitch"]" />
+    </MudPaper>
 
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.ShopSettings.Ordering"]</MudText>
-        <MudText Typo="Typo.body2">@L["Cms.ShopSettings.OrderingHelp"]</MudText>
-        <MudSwitch @bind-Value="_input.IsOnlineOrderingEnabled" Label="@L["Cms.ShopSettings.OrderingSwitch"]" Color="Color.Primary"
-                   data-field="@nameof(_input.IsOnlineOrderingEnabled)" />
-        @if (IsWrong(nameof(_input.IsOnlineOrderingEnabled)))
+    <MudPaper Class="form-section" id="section-gateway">
+      <h2 class="section-title">@L["Cms.ShopSettings.Gateway"]</h2>
+      <p class="help">@(_input.HasMerchantCode ? L["Cms.ShopSettings.GatewayStored"] : L["Cms.ShopSettings.GatewayMissing"])</p>
+      <FormText @bind-Value="_input.MerchantCode" Field="@nameof(_input.MerchantCode)" Label="@L["Cms.ShopSettings.MerchantCode"]"
+                InputType="InputType.Password" Autocomplete="off" Direction="ltr" MaxLength="ShopSettingsInput.CodeMaxLength"
+                Help="@L["Cms.ShopSettings.MerchantCodeHelp"]" />
+      @if (_input.HasMerchantCode)
+      {
+        <MudCheckBox @bind-Value="_input.RemoveMerchantCode" Label="@L["Cms.ShopSettings.RemoveMerchantCode"]" Color="Color.Primary" />
+      }
+    </MudPaper>
+
+    @if (_input.CanShowLoginCode)
+    {
+      <MudPaper Class="form-section">
+        <h2 class="section-title">@L["Cms.ShopSettings.Login"]</h2>
+        <p class="help">@L["Cms.ShopSettings.LoginHelp"]</p>
+        <FormSwitch @bind-Value="_input.ShowsLoginCode" Field="@nameof(_input.ShowsLoginCode)" Label="@L["Cms.ShopSettings.LoginSwitch"]" />
+        @if (_input.ShowsLoginCode)
         {
-          <MudAlert Severity="Severity.Error">@_fieldError</MudAlert>
+          <MudAlert Severity="Severity.Warning">@L["Cms.ShopSettings.LoginWarning"]</MudAlert>
         }
       </MudPaper>
+    }
 
-      @if (_input.CanShowLoginCode)
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.ShopSettings.Hero"]</h2>
+      <p class="help">@L["Cms.ShopSettings.HeroHelp"]</p>
+      <FormText @bind-Value="_input.HeroTitle" Field="@nameof(_input.HeroTitle)" Label="@L["Cms.ShopSettings.HeroTitle"]"
+                MaxLength="ShopSettingsInput.NameMaxLength" />
+      <FormText @bind-Value="_input.HeroText" Field="@nameof(_input.HeroText)" Label="@L["Cms.ShopSettings.HeroText"]" Lines="3"
+                MaxLength="ShopSettingsInput.TextMaxLength" />
+      <ImageUpload @bind-Value="_input.HeroMediaId" UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsSaving"
+                   Label="@L["Cms.ShopSettings.HeroImage"]" Help="@L["Cms.Image.Help"]" Field="@nameof(_input.HeroMediaId)" />
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.ShopSettings.TrustBadge"]</h2>
+      <p class="help">@L["Cms.ShopSettings.TrustBadgeHelp"]</p>
+      <FormText @bind-Value="_input.ENamadId" Field="@nameof(_input.ENamadId)" Label="@L["Cms.ShopSettings.ENamadId"]" Direction="ltr"
+                MaxLength="ShopSettingsInput.CodeMaxLength" />
+      <FormText @bind-Value="_input.ENamadCode" Field="@nameof(_input.ENamadCode)" Label="@L["Cms.ShopSettings.ENamadCode"]" Direction="ltr"
+                MaxLength="ShopSettingsInput.CodeMaxLength" />
+    </MudPaper>
+    <SaveBar IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
+}
+
+@code {
+  private ShopSettingsInput? _input;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var result = await SettingsService.GetAsync(CancellationToken.None);
+    _input = result.IsSuccess ? result.Value : null;
+    LoadError = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
+  }
+
+  private async Task SaveAsync()
+  {
+    var saved = await RunAsync(async () =>
+    {
+      // Finished even if the page is closed meanwhile: the owner has pressed the button.
+      var result = await SettingsService.SaveAsync(_input!, CancellationToken.None);
+      if (result.IsSuccess)
       {
-        <MudPaper Class="pa-4">
-          <MudText Typo="Typo.h6">@L["Cms.ShopSettings.Login"]</MudText>
-          <MudText Typo="Typo.body2">@L["Cms.ShopSettings.LoginHelp"]</MudText>
-          <MudSwitch @bind-Value="_input.ShowsLoginCode" Label="@L["Cms.ShopSettings.LoginSwitch"]" Color="Color.Primary"
-                     data-field="@nameof(_input.ShowsLoginCode)" />
-          @if (IsWrong(nameof(_input.ShowsLoginCode)))
-          {
-            <MudAlert Severity="Severity.Error">@_fieldError</MudAlert>
-          }
-          @if (_input.ShowsLoginCode)
-          {
-            <MudAlert Severity="Severity.Warning">@L["Cms.ShopSettings.LoginWarning"]</MudAlert>
-          }
-        </MudPaper>
+        _input = result.Value;
       }
 
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.ShopSettings.Gateway"]</MudText>
-        <MudText Typo="Typo.body2">@(_input.HasMerchantCode ? L["Cms.ShopSettings.GatewayStored"] : L["Cms.ShopSettings.GatewayMissing"])</MudText>
-        <MudTextField @bind-Value="_input.MerchantCode" Label="@L["Cms.ShopSettings.MerchantCode"]" InputType="InputType.Password" autocomplete="off"
-                      MaxLength="ShopSettingsInput.CodeMaxLength" HelperText="@L["Cms.ShopSettings.MerchantCodeHelp"]"
-                      Error="@IsWrong(nameof(_input.MerchantCode))" ErrorText="@_fieldError" data-field="@nameof(_input.MerchantCode)" />
-        @if (_input.HasMerchantCode)
-        {
-          <MudCheckBox @bind-Value="_input.RemoveMerchantCode" Label="@L["Cms.ShopSettings.RemoveMerchantCode"]" />
-        }
-      </MudPaper>
-
-      <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Cms.ShopSettings.TrustBadge"]</MudText>
-        <MudText Typo="Typo.body2">@L["Cms.ShopSettings.TrustBadgeHelp"]</MudText>
-        <MudTextField @bind-Value="_input.ENamadId" Label="@L["Cms.ShopSettings.ENamadId"]" MaxLength="ShopSettingsInput.CodeMaxLength"
-                      Error="@IsWrong(nameof(_input.ENamadId))" ErrorText="@_fieldError" data-field="@nameof(_input.ENamadId)" />
-        <MudTextField @bind-Value="_input.ENamadCode" Label="@L["Cms.ShopSettings.ENamadCode"]" MaxLength="ShopSettingsInput.CodeMaxLength"
-                      Error="@IsWrong(nameof(_input.ENamadCode))" ErrorText="@_fieldError" data-field="@nameof(_input.ENamadCode)" />
-      </MudPaper>
-    </MudStack>
-
-    <div class="save-bar">
-      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_saving || _uploading">
-        @L["Cms.Settings.Save"]
-      </MudButton>
-      @if (_saving)
-      {
-        <MudProgressCircular Indeterminate="true" Size="Size.Small" />
-      }
-    </div>
-  </EditForm>
+      return result;
+    });
+    if (saved)
+    {
+      Snackbar.Add(L["Cms.Settings.Saved"].Value, Severity.Success);
+    }
+  }
 }

@@ -1,0 +1,20 @@
+@using Orak.Modules.Identity.Services
+@inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
+
+@* The account page of someone who is signed in: static like the other account pages, with a bar like the panel's. *@
+<header class="login-bar">
+  <a href="@StartPage.For(HttpContext.User)"><MudIcon Icon="@Icons.Material.Filled.ArrowForward" />@L["Cms.Account.ToPanel"]</a>
+  <form method="post" action="/account/logout">
+    <AntiforgeryToken />
+    <button type="submit">@L["Cms.Logout.Submit"]</button>
+  </form>
+</header>
+<main class="login login--wide">
+  @Body
+</main>
+
+@code {
+  [CascadingParameter]
+  private HttpContext HttpContext { get; set; } = default!;
+}

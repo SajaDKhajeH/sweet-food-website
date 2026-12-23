@@ -16,10 +16,10 @@
           · @FileSizeText.For(L, Item.SizeBytes)
           · @Dates.FormatDate(Item.CreatedAt)
         </MudText>
-        <MudTextField @bind-Value="_altText" Label="@L["Cms.Media.AltText"]" HelperText="@L["Cms.Media.AltTextHelp"]" Lines="2"
+        <MudTextField @bind-Value="_altText" Variant="Variant.Outlined" Label="@L["Cms.Media.AltText"]" HelperText="@L["Cms.Media.AltTextHelp"]" Lines="2"
                       MaxLength="MediaLibraryLimits.AltTextMaxLength" Error="@(_error is not null)" ErrorText="@_error" Class="mt-4" />
 
-        <MudText Typo="Typo.subtitle2" Class="mt-4">@L["Cms.Media.UsedIn"]</MudText>
+        <h2 class="field-title mt-4">@L["Cms.Media.UsedIn"]</h2>
         @if (_uses is null)
         {
           <MudProgressCircular Indeterminate="true" Size="Size.Small" aria-label="@L["Cms.Media.UsedIn"]" />
@@ -36,7 +36,7 @@
               <li @key="use"><MediaUseName Use="use" /></li>
             }
           </ul>
-          <MudText Typo="Typo.caption">@L["Cms.Media.DeleteBlocked"]</MudText>
+          <p class="help">@L["Cms.Media.DeleteBlocked"]</p>
         }
       </div>
     </div>

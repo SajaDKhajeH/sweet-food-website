@@ -1,0 +1,9 @@
+<MudButton Href="@Href" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">@Text</MudButton>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Href { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Text { get; set; } = string.Empty;
+}

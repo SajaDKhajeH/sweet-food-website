@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
+using Orak.Modules.Content.Services;
 using Orak.Modules.Platform.Domain;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
@@ -100,19 +101,32 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
     [Fact]
     public async Task Setup_FollowsTheData_AndIsForTheOwner()
     {
-        Task<Result<ShopSetup>> Read() => Run<ShopSetupReader, Result<ShopSetup>>(s => s.GetAsync(Ct));
+        Task<Result<ShopSetup>> Read() => AsTenant<ShopSetupReader, Result<ShopSetup>>(s => s.GetAsync(Ct));
 
-        (await Read()).Value.ShouldBe(new ShopSetup(false, false, false, false, false));
+        var none = new ShopSetupPage(null, false);
+        (await Read()).Value.ShouldBe(new ShopSetup(false, false, none, none, false, false, false, false, false, false));
 
         await Save(s => s.MerchantCode = Secret);
         await AddShipping("Post");
-        await SavePage(null, "terms", PublishStatus.Published);
-        (await Read()).Value.ShouldBe(new ShopSetup(false, true, false, true, false));
-        await SavePage(null, "returns", PublishStatus.Published);
+        var terms = (await SavePage(null, "terms", PublishStatus.Published)).Value;
+        var returns = (await SavePage(null, "returns", PublishStatus.Draft)).Value;
+        (await Read()).Value.ShouldBe(new ShopSetup(
+            false, true, new ShopSetupPage(terms, true), new ShopSetupPage(returns, false), true, false, false, false, false, false));
+        await SavePage(returns, "returns", PublishStatus.Published);
         await Save(s => s.IsOnlineOrderingEnabled = true);
         var setup = (await Read()).Value;
-        setup.ShouldBe(new ShopSetup(false, true, true, true, true));
-        setup.IsComplete.ShouldBeFalse();
+        setup.ShouldBe(new ShopSetup(
+            false, true, new ShopSetupPage(terms, true), new ShopSetupPage(returns, true), true, true, false, false, false, false));
+        (setup.DoneCount, setup.StepCount, setup.IsComplete).ShouldBe((5, 8, false));
+
+        (await AsTenant<SiteSettingsService, Result<SiteSettingsInput>>(async s =>
+        {
+            var site = (await s.GetAsync(Ct)).Value;
+            (site.Mobile, site.Address, site.NotificationMobile) = ("09121234567", "Tehran", "09121234567");
+            return await s.SaveAsync(site, Ct);
+        })).IsSuccess.ShouldBeTrue();
+        setup = (await Read()).Value;
+        (setup.HasContact, setup.HasNotificationMobile, setup.DoneCount).ShouldBe((true, true, 7));
 
         database.Host.User.Role = Roles.TenantEditor;
         (await Read()).IsSuccess.ShouldBeFalse();
@@ -197,7 +211,7 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
             new(carrier, "Bus", 0, true, false),
         ]);
 
-        await Shipping(s => s.MoveAsync(carrier, up: true, Ct));
+        await Shipping(s => s.PlaceAsync(carrier, 1, Ct));
         (await List()).Select(m => m.Name).ShouldBe(["Post", "Bus", "Free"]);
         (await Shipping(s => s.GetAsync(post, Ct))).Value.PriceToman.ShouldBe("45000");
         (await Shipping(s => s.DeleteAsync(free, Ct))).IsSuccess.ShouldBeTrue();
@@ -222,7 +236,7 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
         (await Shipping(s => s.GetAsync(id, Ct), other)).Error!.Code.ShouldBe("shop.shipping.not_found");
         (await Shipping(s => s.SaveAsync(id, new ShippingMethodInput { Name = "x", PriceToman = "1" }, Ct), other)).Error!.Code
             .ShouldBe("shop.shipping.not_found");
-        (await Shipping(s => s.MoveAsync(id, true, Ct), other)).Error!.Code.ShouldBe("shop.shipping.not_found");
+        (await Shipping(s => s.PlaceAsync(id, 0, Ct), other)).Error!.Code.ShouldBe("shop.shipping.not_found");
         (await Shipping(s => s.DeleteAsync(id, Ct), other)).Error!.Code.ShouldBe("shop.shipping.not_found");
         (await Shipping(s => s.ListAsync(Ct), other)).Value.ShouldBeEmpty();
     }
@@ -240,7 +254,7 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
             await Shipping<Result>(async s => await s.ListAsync(Ct)),
             await Shipping<Result>(async s => await s.GetAsync(id, Ct)),
             await Shipping<Result>(async s => await s.SaveAsync(null, new ShippingMethodInput(), Ct)),
-            await Shipping(s => s.MoveAsync(id, true, Ct)),
+            await Shipping(s => s.PlaceAsync(id, 0, Ct)),
             await Shipping(s => s.DeleteAsync(id, Ct)),
         };
 
@@ -282,6 +296,16 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
         where TService : notnull
     {
         await using var session = database.Host.Open(tenant ?? _tenant);
+        return await action(session.Services.GetRequiredService<TService>());
+    }
+
+    /// <summary>With the name of the tenant and all, as a request has it.</summary>
+    private async Task<T> AsTenant<TService, T>(Func<TService, Task<T>> action)
+        where TService : notnull
+    {
+        await using var session = database.Host.Open();
+        session.Services.GetRequiredService<ITenantContextAccessor>()
+            .Set(new TenantInfo(_tenant, "parche", "Parche", Vertical.Shop, TenantStatus.Active, null));
         return await action(session.Services.GetRequiredService<TService>());
     }
 

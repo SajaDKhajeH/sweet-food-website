@@ -1,0 +1,51 @@
+@using Orak.Web.Cms.Components.Pages.Shop
+@inject IStringLocalizer<SharedResource> L
+
+@* The main colour of the site, as visitors will see it, with a warning before it is sent. *@
+<div class="color-field" data-field="@Field">
+  <label class="field-title" for="@($"{Field}-input")">@Label</label>
+  <div class="color-field__line">
+    <input id="@($"{Field}-input")" type="color" value="@Value" @onchange="@(e => ChangeAsync(e.Value as string))" />
+    <span class="color-field__sample" style="@($"background-color: {Shown}")" aria-hidden="true">@L["Cms.Settings.ColorSample"]</span>
+    <span class="color-field__link" style="@($"color: {Shown}")" aria-hidden="true">@L["Cms.Settings.ColorLink"]</span>
+    <MudButton Variant="Variant.Text" OnClick="@(() => ChangeAsync(SiteSettingsService.DefaultPrimaryColor))">@L["Cms.Settings.ResetColor"]</MudButton>
+  </div>
+  @if (Errors.Of(Field) is { } error)
+  {
+    <p class="field-error" role="alert">@error</p>
+  }
+  else if (!SiteSettingsService.IsColorReadable(Shown))
+  {
+    <p class="field-error" role="alert">@L["Content.SiteSettings.ColorUnreadable"]</p>
+  }
+</div>
+
+@code {
+  [CascadingParameter]
+  private FormErrors Errors { get; set; } = null!;
+
+  /// <summary>As "#rrggbb".</summary>
+  [Parameter]
+  public string? Value { get; set; }
+
+  [Parameter]
+  public EventCallback<string?> ValueChanged { get; set; }
+
+  /// <inheritdoc cref="FormText.Field"/>
+  [Parameter, EditorRequired]
+  public string Field { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  // It becomes a style: only what the picker of a browser gives.
+  private string Shown => VariantFields.IsColor(Value) ? Value! : SiteSettingsService.DefaultPrimaryColor;
+
+  protected override void OnParametersSet() => Errors.Name(Field, Label);
+
+  private Task ChangeAsync(string? value)
+  {
+    Errors.Clear(Field);
+    return ValueChanged.InvokeAsync(value);
+  }
+}

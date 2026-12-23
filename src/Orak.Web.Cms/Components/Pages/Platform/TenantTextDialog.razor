@@ -1,0 +1,49 @@
+@using Orak.SharedKernel.Results
+
+@* A change of a tenant that needs one text: its new name, or the reason, which goes into the audit log. *@
+<ActionDialog ConfirmText="@ConfirmText" IsDangerous="IsDangerous" Save="@(() => Save(_text))" FieldOf="FieldOf">
+  <p class="dialog-text">@Question</p>
+  <FormText @bind-Value="_text" Field="@nameof(Text)" Label="@Label" Help="@Help" Lines="Lines" MaxLength="MaxLength" Required="true" />
+</ActionDialog>
+
+@code {
+  private string? _text;
+
+  [Parameter, EditorRequired]
+  public string Question { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string ConfirmText { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  [Parameter]
+  public string? Help { get; set; }
+
+  /// <summary>What it is now.</summary>
+  [Parameter]
+  public string? Text { get; set; }
+
+  [Parameter]
+  public int Lines { get; set; } = 1;
+
+  [Parameter, EditorRequired]
+  public int MaxLength { get; set; }
+
+  [Parameter]
+  public bool IsDangerous { get; set; }
+
+  /// <summary>Does it with the text.</summary>
+  [Parameter, EditorRequired]
+  public Func<string?, Task<Result>> Save { get; set; } = null!;
+
+  protected override void OnInitialized() => _text = Text;
+
+  private static string? FieldOf(Error error) => error.Code switch
+  {
+    "platform.tenant.name_required" or "platform.tenant.name_too_long" => nameof(Text),
+    "platform.tenant.reason_required" or "platform.tenant.reason_too_long" => nameof(Text),
+    _ => null,
+  };
+}

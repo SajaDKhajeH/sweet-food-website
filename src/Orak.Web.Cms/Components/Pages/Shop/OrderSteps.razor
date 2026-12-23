@@ -1,0 +1,46 @@
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@inject IStringLocalizer<SharedResource> L
+
+@* The way of an order. The times of preparing, shipping and delivery are not stored yet (CMS-PRODUCT-REVIEW.md, CF-01). *@
+<ol class="steps" aria-label="@L["Cms.Order.Steps"]">
+  @foreach (var (status, text, time) in Steps)
+  {
+    var state = StateOf(status);
+    <li class="@($"steps__item steps__item--{state}")" aria-current="@(state == "now" ? "step" : null)">
+      <span class="steps__mark" aria-hidden="true">
+        @if (state == "done")
+        {
+          <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" />
+        }
+      </span>
+      <span class="steps__text">@text<span class="visually-hidden"> (@(state == "next" ? L["Cms.Setup.Open"] : L["Cms.Setup.Done"]))</span></span>
+      @if (time is { } at)
+      {
+        <span class="steps__time">@Dates.FormatDateTime(at)</span>
+      }
+    </li>
+  }
+</ol>
+
+@code {
+  /// <summary>Not one that was cancelled or expired: it has left this way.</summary>
+  [Parameter, EditorRequired]
+  public OrderFile File { get; set; } = null!;
+
+  private IEnumerable<(OrderStatus Status, string Text, DateTimeOffset? Time)> Steps =>
+  [
+    (OrderStatus.PendingPayment, L["Cms.Order.StepPlaced"], File.Details.PlacedAt),
+    (OrderStatus.Paid, L["Cms.Order.StepPaid"], File.PaidAt),
+    (OrderStatus.Preparing, L["Cms.Order.StepPreparing"], null),
+    (OrderStatus.Shipped, L["Cms.Order.StepShipped"], null),
+    (OrderStatus.Delivered, L["Cms.Order.StepDelivered"], null),
+  ];
+
+  // The steps have the order of the values.
+  private string StateOf(OrderStatus status) => File.Details.Status.CompareTo(status) switch
+  {
+    > 0 => "done",
+    0 => status == OrderStatus.Preparing ? "now" : "done",
+    _ => "next",
+  };
+}

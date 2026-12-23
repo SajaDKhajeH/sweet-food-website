@@ -22,7 +22,8 @@ internal sealed class MediaLibrary(
     private IQueryable<MediaAsset> Shown =>
         db.Set<MediaAsset>().Where(a => a.Status == MediaStatus.Ready && !a.IsDeleted);
 
-    public async Task<Result<MediaPage>> ListAsync(string? search, int page, CancellationToken ct)
+    public async Task<Result<MediaPage>> ListAsync(
+        string? search, int page, CancellationToken ct, bool onlyUndescribed = false)
     {
         if (guard.Require(Permission.EditMedia) is { IsSuccess: false } denied)
         {
@@ -37,6 +38,11 @@ internal sealed class MediaLibrary(
             var typed = search!.Trim();
             assets = assets.Where(a => a.AltText.Contains(normalized)
                 || a.OriginalFileName.Contains(normalized) || a.OriginalFileName.Contains(typed));
+        }
+
+        if (onlyUndescribed)
+        {
+            assets = assets.Where(a => a.AltText == string.Empty);
         }
 
         var total = await assets.CountAsync(ct);

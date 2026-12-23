@@ -29,8 +29,8 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
     private const string Temporary = "hbwqzrmfkd";
     private const string Chosen = "nxtpvjgsyc";
 
-    private const string TooShort = "گذرواژه باید دست‌کم ۱۰ نویسه باشد.";
-    private const string TooLong = "گذرواژه نباید بیش از ۱۲۸ نویسه باشد.";
+    private const string TooShort = "گذرواژه باید دست‌کم ۱۰ حرف باشد.";
+    private const string TooLong = "گذرواژه نباید بیش از ۱۲۸ حرف باشد.";
     private const string TooCommon = "این گذرواژه بسیار رایج است.";
     private const string MatchesIdentity = "گذرواژه نباید با شماره موبایل یا نام شما یکسان باشد.";
     private const string SameAsTemporary = "گذرواژه جدید باید با گذرواژه موقت متفاوت باشد.";

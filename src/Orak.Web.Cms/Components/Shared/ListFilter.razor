@@ -1,0 +1,38 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* The search of a list is always there. On a phone the other filters wait behind a button that says how many are set. *@
+<div class="list-filter">
+  <div class="list-filter__search">@Search</div>
+  @if (ChildContent is not null)
+  {
+    <MudButton Class="list-filter__toggle" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.FilterList"
+               aria-expanded="@(_isOpen ? "true" : "false")" OnClick="@(() => _isOpen = !_isOpen)">
+      @(ActiveCount == 0 ? L["Cms.Filter.Open"] : L["Cms.Filter.OpenCount", FaDigits.ToPersian(ActiveCount)])
+    </MudButton>
+    <div class="@($"list-filter__more {(_isOpen ? "list-filter__more--open" : null)}")">
+      @ChildContent
+    </div>
+  }
+  @if (ActiveCount > 0)
+  {
+    <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Clear" OnClick="OnClear">@L["Cms.Filter.Clear"]</MudButton>
+  }
+</div>
+
+@code {
+  private bool _isOpen;
+
+  [Parameter, EditorRequired]
+  public RenderFragment Search { get; set; } = null!;
+
+  /// <summary>The other filters.</summary>
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  /// <summary>How many of the other filters leave something out.</summary>
+  [Parameter]
+  public int ActiveCount { get; set; }
+
+  [Parameter]
+  public EventCallback OnClear { get; set; }
+}
