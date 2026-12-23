@@ -1,0 +1,198 @@
+@page "/shop/discounts/new/{Word}"
+@page "/shop/discounts/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits EditPage<DiscountInput>
+@inject DiscountService DiscountService
+@inject TimeProvider Clock
+
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Discounts.NewTitle"]))" Back="@Back" BackText="@L["Cms.Discounts.Title"]">
+  <Status>
+    @if (_stored is not null)
+    {
+      <StatusChip Text="@DiscountNames.For(L, _stored.State)" Tone="@DiscountNames.ToneOf(_stored.State)" />
+    }
+  </Status>
+</PageHeader>
+
+@if (Input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  var isOrder = Input.Kind is DiscountKind.Code or DiscountKind.Cart;
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <div class="form-layout form-layout--preview">
+      <div>
+        <MudPaper Class="form-section">
+          <h2 class="section-title">@DiscountNames.For(L, Input.Kind)</h2>
+          <p class="help">@DiscountNames.HelpFor(L, Input.Kind)</p>
+          <FormText @bind-Value="Input.Name" Field="@nameof(Input.Name)" Label="@L["Cms.Discount.Name"]" Required="true"
+                    Help="@(isOrder && Input.Kind == DiscountKind.Cart ? L["Cms.Discount.NameHelpCart"] : L["Cms.Discount.NameHelp"])" MaxLength="DiscountInput.NameMaxLength" />
+          @if (Input.Kind == DiscountKind.Code)
+          {
+            <FormText @bind-Value="Input.Code" Field="@nameof(Input.Code)" Label="@L["Cms.Discount.Code"]" Required="true" Direction="ltr"
+                      Help="@L["Cms.Discount.CodeHelp"]" MaxLength="40" Autocomplete="off" />
+            <div class="button-row">
+              <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.AutoFixHigh" OnClick="CreateCode">@L["Cms.Discount.CreateCode"]</MudButton>
+            </div>
+          }
+          <FormSwitch @bind-Value="Input.IsActive" Field="@nameof(Input.IsActive)" Label="@L["Cms.Discount.IsActive"]" />
+        </MudPaper>
+
+        <MudPaper Class="form-section">
+          <h2 class="section-title">@L["Cms.Discount.HowMuch"]</h2>
+          @if (Input.Kind == DiscountKind.Quantity)
+          {
+            <FormSelect T="SaleUnit" @bind-Value="Input.SaleUnit" Field="@nameof(Input.SaleUnit)" Label="@L["Cms.Discount.SaleUnit"]"
+                        Help="@L["Cms.Discount.SaleUnitHelp"]" Options="@(Enum.GetValues<SaleUnit>())" NameOf="@(unit => SaleUnitNames.For(L, unit))" />
+            <div data-field="@nameof(Input.Tiers)">
+              @for (var i = 0; i < Input.Tiers.Count; i++)
+              {
+                var index = i;
+                var tier = Input.Tiers[i];
+                var name = L["Cms.Discount.Tier", FaDigits.ToPersian(i + 1)].Value;
+                <div @key="tier" class="form-line">
+                  <div class="form-line__head">
+                    <p class="field-title">@name</p>
+                    @if (Input.Tiers.Count > 1)
+                    {
+                      <MudIconButton Icon="@Icons.Material.Filled.Delete" aria-label="@L["Cms.Discount.RemoveTier", name]" OnClick="@(() => RemoveTier(index))" />
+                    }
+                  </div>
+                  <div class="field-row">
+                    <FormText @bind-Value="tier.From" Field="@($"{nameof(Input.Tiers)}[{i}].{nameof(tier.From)}")" Label="@L["Cms.Discount.TierFrom"]" Group="@name"
+                              Unit="@SaleUnitNames.For(L, Input.SaleUnit)" InputMode="@(InputMode.@decimal)" MaxLength="20" />
+                    <FormText @bind-Value="tier.Percent" Field="@($"{nameof(Input.Tiers)}[{i}].{nameof(tier.Percent)}")" Label="@L["Cms.Discount.Percent"]" Group="@name"
+                              Unit="@L["Cms.LengthGuide.Percent"]" InputMode="InputMode.numeric" MaxLength="20" />
+                  </div>
+                </div>
+              }
+              @if (Errors.Of(nameof(Input.Tiers)) is { } tiersError)
+              {
+                <p class="field-error" role="alert">@tiersError</p>
+              }
+            </div>
+            @if (Input.Tiers.Count < DiscountInput.MaxTiers)
+            {
+              <div class="button-row">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="AddTier">@L["Cms.Discount.AddTier"]</MudButton>
+              </div>
+            }
+            <p class="help">@L["Cms.Discount.TiersHelp"]</p>
+          }
+          else
+          {
+            <MudRadioGroup T="DiscountValueKind" @bind-Value="Input.ValueKind" aria-label="@L["Cms.Discount.HowMuch"]">
+              @foreach (var kind in Enum.GetValues<DiscountValueKind>().Where(k => k != DiscountValueKind.FreeShipping || Input.Kind == DiscountKind.Code))
+              {
+                <MudRadio T="DiscountValueKind" Value="kind" Color="Color.Primary">@DiscountNames.For(L, kind)</MudRadio>
+              }
+            </MudRadioGroup>
+            @if (Input.ValueKind == DiscountValueKind.Percent)
+            {
+              <div class="field-row">
+                <FormText @bind-Value="Input.Percent" Field="@nameof(Input.Percent)" Label="@L["Cms.Discount.Percent"]" Required="true"
+                          Unit="@L["Cms.LengthGuide.Percent"]" InputMode="InputMode.numeric" MaxLength="20" />
+                @if (isOrder)
+                {
+                  <FormText @bind-Value="Input.MaxAmountToman" Field="@nameof(Input.MaxAmountToman)" Label="@L["Cms.Discount.MaxAmount"]"
+                            Help="@L["Cms.Discount.MaxAmountHelp"]" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
+                }
+              </div>
+            }
+            else if (Input.ValueKind == DiscountValueKind.Amount)
+            {
+              <FormText @bind-Value="Input.AmountToman" Field="@nameof(Input.AmountToman)" Required="true" Label="@L["Cms.Discount.Amount"]"
+                        Help="@(isOrder ? L["Cms.Discount.AmountHelpOrder"] : L["Cms.Discount.AmountHelpUnit"])" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
+            }
+          }
+          @if (IsLarge)
+          {
+            <MudAlert Severity="Severity.Warning" Class="mt-3" role="status">@L["Cms.Discount.Large"]</MudAlert>
+          }
+          @if (isOrder)
+          {
+            <FormText @bind-Value="Input.MinGoodsToman" Field="@nameof(Input.MinGoodsToman)" Label="@L["Cms.Discount.MinGoods"]" Required="@(Input.Kind == DiscountKind.Cart)"
+                      Help="@(Input.Kind == DiscountKind.Cart ? L["Cms.Discount.MinGoodsHelpCart"] : L["Cms.Discount.MinGoodsHelp"])" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
+          }
+        </MudPaper>
+
+        <MudPaper Class="form-section">
+          <h2 class="section-title">@L["Cms.Discount.WhichGoods"]</h2>
+          <MudRadioGroup T="DiscountScope" @bind-Value="Input.Scope" aria-label="@L["Cms.Discount.WhichGoods"]">
+            @foreach (var scope in Enum.GetValues<DiscountScope>())
+            {
+              <MudRadio T="DiscountScope" Value="scope" Color="Color.Primary">@DiscountNames.For(L, scope)</MudRadio>
+            }
+          </MudRadioGroup>
+          @if (Input.Scope == DiscountScope.Categories)
+          {
+            <DiscountTargets @key="@DiscountScope.Categories" Choices="_choices!.Categories" Value="Input.CategoryIds" OnChanged="StateHasChanged" Field="@nameof(Input.CategoryIds)" Label="@L["Cms.Discount.Scope.Categories"]" />
+          }
+          else if (Input.Scope == DiscountScope.Products)
+          {
+            <DiscountTargets @key="@DiscountScope.Products" Choices="_choices!.Products" Value="Input.ProductIds" OnChanged="StateHasChanged" Field="@nameof(Input.ProductIds)" Label="@L["Cms.Discount.Scope.Products"]" />
+          }
+          @if (isOrder)
+          {
+            <FormSwitch @bind-Value="Input.IncludesDiscounted" Field="@nameof(Input.IncludesDiscounted)" Label="@L["Cms.Discount.IncludesDiscounted"]" />
+            <p class="help">@L["Cms.Discount.IncludesDiscountedHelp"]</p>
+          }
+        </MudPaper>
+
+        <MudPaper Class="form-section">
+          <h2 class="section-title">@L["Cms.Discount.When"]</h2>
+          <div class="field-row">
+            <FormText @bind-Value="Input.StartDate" Field="@nameof(Input.StartDate)" Label="@L["Cms.Discount.StartDate"]" Help="@L["Cms.Discount.StartHelp"]"
+                      Placeholder="@DateExample" InputMode="InputMode.numeric" MaxLength="20" />
+            <FormText @bind-Value="Input.StartTime" Field="@nameof(Input.StartTime)" Label="@L["Cms.Discount.StartTime"]" Placeholder="@TimeExample" MaxLength="10" />
+          </div>
+          <div class="field-row">
+            <FormText @bind-Value="Input.EndDate" Field="@nameof(Input.EndDate)" Label="@L["Cms.Discount.EndDate"]" Help="@L["Cms.Discount.EndHelp"]"
+                      Placeholder="@DateExample" InputMode="InputMode.numeric" MaxLength="20" />
+            <FormText @bind-Value="Input.EndTime" Field="@nameof(Input.EndTime)" Label="@L["Cms.Discount.EndTime"]" Placeholder="@TimeExample" MaxLength="10" />
+          </div>
+          <div class="button-row" role="group" aria-label="@L["Cms.Discount.Length"]">
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => EndAfter(3))">@L["Cms.Discount.ThreeDays"]</MudButton>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => EndAfter(7))">@L["Cms.Discount.OneWeek"]</MudButton>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="EndWithMonth">@L["Cms.Discount.EndOfMonth"]</MudButton>
+          </div>
+        </MudPaper>
+
+        @if (Input.Kind == DiscountKind.Code)
+        {
+          <MudPaper Class="form-section">
+            <h2 class="section-title">@L["Cms.Discount.Who"]</h2>
+            <div class="field-row">
+              <FormText @bind-Value="Input.MaxUses" Field="@nameof(Input.MaxUses)" Label="@L["Cms.Discount.MaxUses"]" Help="@L["Cms.Discount.LimitHelp"]"
+                        InputMode="InputMode.numeric" MaxLength="20" />
+              <FormText @bind-Value="Input.MaxUsesPerBuyer" Field="@nameof(Input.MaxUsesPerBuyer)" Label="@L["Cms.Discount.MaxUsesPerBuyer"]"
+                        Help="@L["Cms.Discount.LimitHelp"]" InputMode="InputMode.numeric" MaxLength="20" />
+            </div>
+            <FormSwitch @bind-Value="Input.IsFirstPurchaseOnly" Field="@nameof(Input.IsFirstPurchaseOnly)" Label="@L["Cms.Discount.FirstPurchase"]" />
+            <FormText @bind-Value="Input.BuyerMobile" Field="@nameof(Input.BuyerMobile)" Label="@L["Cms.Discount.BuyerMobile"]" Help="@L["Cms.Discount.BuyerMobileHelp"]"
+                      Direction="ltr" InputMode="InputMode.tel" MaxLength="20" Autocomplete="off" />
+          </MudPaper>
+        }
+      </div>
+      <DiscountPreviewCard Input="Input" Read="PreviewAsync" />
+    </div>
+    <SaveBar Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" Menu="@(Id is null ? null : MenuItems)" />
+  </CmsForm>
+}
+
+@code {
+  private RenderFragment MenuItems =>
+    @<text>
+      @if (_stored!.State is DiscountState.Live or DiscountState.UsedUp)
+      {
+        <MudMenuItem Icon="@Icons.Material.Filled.StopCircle" OnClick="EndAsync">@L["Cms.Discount.End"]</MudMenuItem>
+      }
+      <MudMenuItem Icon="@Icons.Material.Filled.ContentCopy" Href="@($"/shop/discounts/new/{WordOf(Input!.Kind)}?from={Id}")" ForceLoad="true">@L["Cms.Discount.Copy"]</MudMenuItem>
+      @if (!_stored.HasOrders)
+      {
+        <MudMenuItem Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudMenuItem>
+      }
+    </text>;
+}

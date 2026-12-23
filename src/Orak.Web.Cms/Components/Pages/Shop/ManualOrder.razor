@@ -37,7 +37,8 @@ else
                       Unit="@SaleUnitNames.For(L, product.SaleUnit)" InputMode="@(InputMode.@decimal)" MaxLength="20" Required="true" />
             <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)" Context="owner">
               <FormText @bind-Value="line.PriceToman" Field="@ManualOrderService.LineField(index, nameof(line.PriceToman))" Label="@L["Cms.ManualOrder.UnitPrice"]" Group="@name"
-                        Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
+                        Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" Placeholder="@PersianNumber.Format(SitePrice(product, line))"
+                        Help="@L["Cms.ManualOrder.UnitPriceHelp"]" />
             </AuthorizeView>
           </div>
           <p>@L["Shop.Price.Amount", PersianNumber.Format(TotalOf(product, line))]</p>

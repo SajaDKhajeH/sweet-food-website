@@ -1,4 +1,5 @@
 using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 
 namespace Orak.Modules.Shop.Services;
@@ -12,7 +13,7 @@ public sealed record ShopCategoryLink(string Name, string Slug);
 /// <summary>A product as a link of the site.</summary>
 /// <param name="Name">Its name.</param>
 /// <param name="Slug">Its address.</param>
-/// <param name="PriceToman">For one unit.</param>
+/// <param name="Price">For one unit, by quantity.</param>
 /// <param name="SaleUnit">The unit of the price.</param>
 /// <param name="IsAvailable">Whether some colour has enough stock for the smallest quantity.</param>
 /// <param name="Image">The cover.</param>
@@ -21,7 +22,7 @@ public sealed record ShopCategoryLink(string Name, string Slug);
 public sealed record ShopProductCard(
     string Name,
     string Slug,
-    decimal PriceToman,
+    ProductPrice Price,
     SaleUnit SaleUnit,
     bool IsAvailable,
     MediaImage? Image,
@@ -58,7 +59,7 @@ public sealed record ShopCategoryDetails(
 /// <param name="ShortDescription">Plain text.</param>
 /// <param name="DescriptionHtml">Sanitized.</param>
 /// <param name="SaleUnit">The unit of the price and the quantities.</param>
-/// <param name="PriceToman">For one unit.</param>
+/// <param name="Price">For one unit, by quantity.</param>
 /// <param name="MinQuantity">The smallest quantity a buyer can take.</param>
 /// <param name="QuantityStep">What a larger quantity grows by.</param>
 /// <param name="WidthCm">Of the fabric.</param>
@@ -78,7 +79,7 @@ public sealed record ShopProductDetails(
     string? ShortDescription,
     string? DescriptionHtml,
     SaleUnit SaleUnit,
-    decimal PriceToman,
+    ProductPrice Price,
     decimal MinQuantity,
     decimal QuantityStep,
     int? WidthCm,
@@ -106,14 +107,16 @@ public sealed record ShopProductColor(Guid Id, string? Name, string? Hex, decima
 /// <param name="HeroText">Below the title.</param>
 /// <param name="HeroImage">Beside the title.</param>
 /// <param name="Categories">In the order of the staff.</param>
-/// <param name="Featured">Chosen by the staff, newest first.</param>
-/// <param name="Newest">None of <paramref name="Featured"/>.</param>
+/// <param name="OnSale">Cheaper than usual now, newest first.</param>
+/// <param name="Featured">Chosen by the staff, newest first; none of <paramref name="OnSale"/>.</param>
+/// <param name="Newest">None of the two before.</param>
 /// <param name="Usages">What several of the products are for, the most frequent first.</param>
 public sealed record ShopHome(
     string? HeroTitle,
     string? HeroText,
     MediaImage? HeroImage,
     IReadOnlyList<ShopCategoryCard> Categories,
+    IReadOnlyList<ShopProductCard> OnSale,
     IReadOnlyList<ShopProductCard> Featured,
     IReadOnlyList<ShopProductCard> Newest,
     IReadOnlyList<string> Usages);

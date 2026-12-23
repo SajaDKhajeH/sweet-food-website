@@ -13,6 +13,7 @@ public sealed class OrderReturnLineInput
 
     public SaleUnit SaleUnit { get; init; }
 
+    /// <summary>What the buyer paid for one unit, after every discount; not always whole.</summary>
     public decimal UnitPriceToman { get; init; }
 
     /// <summary>What did not come back yet.</summary>

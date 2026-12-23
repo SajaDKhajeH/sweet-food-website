@@ -1,0 +1,35 @@
+@model TypedCode
+@{
+  var code = Model.Code;
+  var error = Model.IsTooOften ? L["Public.Code.TooOften"].Value
+    : code is { CanStillCount: false } ? CodeMessage.For(L, code)
+    : null;
+}
+@* Part of the form around it: what else is typed there is kept. *@
+<div class="code" id="code">
+  @if (code is { CanStillCount: true } && error is null)
+  {
+    <div class="code__applied" role="status">
+      <p>
+        @if (code.Problem == CodeProblem.None)
+        {
+          <partial name="_Icon" model="Icon.Check" />
+        }
+        <span><bdi>@code.Text</bdi>: @(code.Problem != CodeProblem.None ? CodeMessage.For(L, code) : code.IsFreeShipping ? L["Public.Code.FreeShipping"] : L["Public.Code.Applied"])</span>
+      </p>
+      <button class="button button--plain" name="dropCode" value="true" formaction="@Model.Address" aria-label="@L["Public.Code.Remove"]">@L["Public.Cart.Remove"]</button>
+    </div>
+  }
+  else
+  {
+    <label for="code-field">@L["Public.Code.Label"]</label>
+    <div class="code__row">
+      <input id="code-field" name="code" value="@(Model.Typed ?? code?.Text)" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="auto" maxlength="40" autofocus="@(error is not null)" aria-invalid="@(error is null ? null : "true")" aria-describedby="@(error is null ? null : "code-error")">
+      <button class="button button--quiet" formaction="@Model.Address">@L["Public.Code.Apply"]</button>
+    </div>
+    @if (error is not null)
+    {
+      <p class="field__error" id="code-error" role="alert">@error</p>
+    }
+  }
+</div>

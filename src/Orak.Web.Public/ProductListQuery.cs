@@ -14,6 +14,7 @@ internal sealed record ProductListQuery
     public const string MinPriceName = "min";
     public const string MaxPriceName = "max";
     public const string AvailableName = "available";
+    public const string SaleName = "sale";
     public const string SortName = "sort";
     public const string PageName = "page";
 
@@ -40,6 +41,8 @@ internal sealed record ProductListQuery
 
     public bool OnlyAvailable { get; init; }
 
+    public bool OnlyOnSale { get; init; }
+
     /// <summary>Null for the order the list has by itself.</summary>
     public ShopProductSort? Sort { get; init; }
 
@@ -48,7 +51,10 @@ internal sealed record ProductListQuery
 
     /// <summary>Without the search, which has a form of its own.</summary>
     public int FilterCount => Colors.Count + Materials.Count + Usages.Count
-        + new[] { Category is not null, MinPrice is not null || MaxPrice is not null, OnlyAvailable }.Count(isGiven => isGiven);
+        + new[] { Category is not null, MinPrice is not null || MaxPrice is not null, OnlyAvailable, OnlyOnSale }.Count(isGiven => isGiven);
+
+    /// <summary>What the menu calls the discounts, in any order.</summary>
+    public bool IsSale => OnlyOnSale && FilterCount == 1 && Search is null;
 
     /// <summary>Null when it is not given, or not a number (<see cref="IsUnreadable"/>).</summary>
     public decimal? MinPriceToman => Prices().Min;
@@ -70,6 +76,7 @@ internal sealed record ProductListQuery
             MinPrice = Text(MinPriceName),
             MaxPrice = Text(MaxPriceName),
             OnlyAvailable = Text(AvailableName) is not null,
+            OnlyOnSale = Text(SaleName) is not null,
             Sort = ShopAddress.Sort(query[SortName]),
         };
 
@@ -88,6 +95,7 @@ internal sealed record ProductListQuery
         MinPriceToman = MinPriceToman,
         MaxPriceToman = MaxPriceToman,
         OnlyAvailable = OnlyAvailable,
+        OnlyOnSale = OnlyOnSale,
     };
 
     private static string? Clean(string? value)

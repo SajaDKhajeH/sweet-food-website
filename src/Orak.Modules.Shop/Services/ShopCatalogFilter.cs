@@ -23,6 +23,9 @@ public sealed record ShopCatalogFilter
 
     public decimal? MaxPriceToman { get; init; }
 
+    /// <summary>Only what is cheaper than usual now, whatever quantity somebody takes.</summary>
+    public bool OnlyOnSale { get; init; }
+
     /// <summary>With colours, in one of those.</summary>
     public bool OnlyAvailable { get; init; }
 }

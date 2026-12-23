@@ -41,7 +41,7 @@ public sealed partial class ShopSiteTests
         unreadable.StatusCode.ShouldBe(HttpStatusCode.OK);
         var html = await unreadable.Content.ReadAsStringAsync(Ct);
         html.ShouldContain("این مقدار درست نیست. یک عدد بنویسید، مثلاً ۱.");
-        html.ShouldContain("جمع سبد: <strong>۱۸۵٬۰۰۰ تومان</strong>");
+        Sums(html).ShouldBe(["جمع سبد: ۱۸۵٬۰۰۰ تومان"]);
 
         // A number that cannot be bought: the checkout sends it back.
         foreach (var (typed, message) in new[] { ("11", "فقط ۱۰ متر موجود است."), ("2.3", "۲٫۳ متر ممکن نیست. ۲ یا ۲٫۵ متر را انتخاب کنید.") })

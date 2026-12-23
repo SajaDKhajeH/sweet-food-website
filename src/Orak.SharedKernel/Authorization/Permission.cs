@@ -28,4 +28,5 @@ public enum Permission
     ViewBuyers,
     ExportData,
     ChangeManyPrices,
+    EditDiscounts,
 }

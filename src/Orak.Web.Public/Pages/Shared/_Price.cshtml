@@ -1,0 +1,15 @@
+@model PriceText
+@{
+  // The number is the large part of it on the page of a product.
+  var parts = L["Shop.Price.PerUnit", "{0}", SaleUnitNames.For(L, Model.Unit)].Value.Split("{0}");
+}
+@if (Model.Toman < Model.ListToman)
+{
+  @* A screen reader does not say that a price is crossed out. *@
+  <ins><span class="visually-hidden">@L["Public.Price.Now"]</span> @parts[0]<strong>@PersianNumber.Format(Model.Toman)</strong>@parts[1]</ins>
+  <del><span class="visually-hidden">@L["Public.Price.Before"]</span> @L["Shop.Price.Amount", PersianNumber.Format(Model.ListToman)]</del>
+}
+else
+{
+  @L["Shop.Price.PerUnit", PersianNumber.Format(Model.Toman), SaleUnitNames.For(L, Model.Unit)]
+}

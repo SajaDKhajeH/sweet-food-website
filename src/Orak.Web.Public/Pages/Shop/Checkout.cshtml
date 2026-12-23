@@ -16,7 +16,7 @@
   var isTermsFirst = firstWrong is null && shippingProblem is null && termsProblem is not null;
   var chosenShipping = Model.Quote.ShippingMethods.FirstOrDefault(m => m.Id == input.ShippingMethodId);
   var total = new CheckoutTotal(
-    PersianNumber.Format(Model.Quote.SubtotalToman + (chosenShipping?.PriceToman ?? 0)),
+    PersianNumber.Format(Model.Quote.Price.GoodsToman + (chosenShipping?.PriceToman ?? 0)),
     chosenShipping is null ? L["Public.Checkout.PlusShipping"].Value : chosenShipping.IsPaidToCarrier ? L["Public.Checkout.PlusCarrier"].Value : null);
 }
 
@@ -30,6 +30,14 @@
 {
   <p class="notice" role="alert">@L["Public.Checkout.PriceChanged"]</p>
 }
+@if (Model.IsCodeNew)
+{
+  <p class="notice notice--good" role="status">@L["Public.Checkout.CodeApplied"]</p>
+}
+@if (Model.CodeProblem != CodeProblem.None)
+{
+  <p class="notice" role="alert">@CodeMessage.For(L, Model.CodeProblem) @L["Public.Checkout.WithoutCode"]</p>
+}
 @if (Model.Errors.Count > 0)
 {
   <p class="notice" role="alert">@L["Public.Checkout.HasErrors"]</p>
@@ -41,9 +49,11 @@
 }
 
 @* The server says what is wrong, in Persian and with everything at once; the browser would do it one by one. *@
-<form class="checkout" method="post" action="@ShopAddress.Checkout" asp-antiforgery="false" novalidate data-checkout data-subtotal="@Model.Quote.SubtotalToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+<form class="checkout" method="post" action="@ShopAddress.Checkout" asp-antiforgery="false" novalidate data-checkout data-subtotal="@Model.Quote.Price.GoodsToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
   <input type="hidden" name="token" value="@Model.Token">
   <input type="hidden" name="seen" value="@Model.Quote.Fingerprint">
+  @* Enter in a field presses the first button of a form, which would be the one of the code. *@
+  <button class="visually-hidden" tabindex="-1" aria-hidden="true">@L["Public.Checkout.Submit"]</button>
   @* On a phone the summary is far below. *@
   <div class="checkout__top">
     <partial name="_CheckoutTotal" model="total" />
@@ -96,7 +106,13 @@
         <input type="radio" name="Input.ShippingMethodId" value="@method.Id" checked="@(method.Id == input.ShippingMethodId)" data-price="@method.PriceToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-plus="@(method.IsPaidToCarrier ? L["Public.Checkout.PlusCarrier"].Value : string.Empty)" autofocus="@(isShippingFirst && index == 0)">
         <span>
           <strong>@FaDigits.ToPersian(method.Name)</strong>
-          <span>@ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier)</span>
+          <span>
+            @(method.DiscountToman > 0 ? L["Public.Code.FreeShippingWith", Model.Quote.Price.Code!.Text] : ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier))
+            @if (method.DiscountToman > 0)
+            {
+              <del class="price__before"><span class="visually-hidden">@L["Public.Price.Before"]</span> @L["Shop.Price.Amount", PersianNumber.Format(method.DiscountToman)]</del>
+            }
+          </span>
           @if (method.Description is not null)
           {
             <span class="option__help">@FaDigits.ToPersian(method.Description)</span>
@@ -113,15 +129,19 @@
   <section class="checkout__summary" aria-labelledby="summary">
     <h2 id="summary">@L["Public.Checkout.Summary"]</h2>
     <ul class="order-lines">
-      @foreach (var line in Model.Quote.Lines)
+      @foreach (var line in Model.Quote.Price.Lines)
       {
         <li>
           <span>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName) <span class="order-lines__quantity">@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</span></span>
           <span>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</span>
         </li>
       }
-      <li><span>@L["Public.Cart.Subtotal"]</span> <span>@L["Shop.Price.Amount", PersianNumber.Format(Model.Quote.SubtotalToman)]</span></li>
     </ul>
+    @if (Model.Code is { } code)
+    {
+      <partial name="_DiscountCode" model="code" />
+    }
+    <partial name="_PriceSums" model="@(new PriceSums(Model.Quote.Price, HasTotal: false))" />
     <div aria-live="polite">
       <partial name="_CheckoutTotal" model="total" />
     </div>

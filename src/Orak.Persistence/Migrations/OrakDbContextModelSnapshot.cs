@@ -1181,6 +1181,204 @@ namespace Orak.Persistence.Migrations
                     b.ToTable("BuyerSessions", "shop");
                 });
 
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.Discount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BuyerMobile")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("EndsAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<bool>("IncludesDiscounted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFirstPurchaseOnly")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("MaxAmountRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<int?>("MaxUses")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxUsesPerBuyer")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("MinGoodsRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("SaleUnit")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Scope")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartsAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("Value")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<int>("ValueKind")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasFilter("[Code] IS NOT NULL");
+
+                    b.HasIndex("TenantId", "Kind", "IsActive", "EndsAt");
+
+                    b.ToTable("Discounts", "shop", t =>
+                        {
+                            t.HasCheckConstraint("CK_Discounts_Code", "([Kind] = 4 AND [Code] IS NOT NULL) OR ([Kind] <> 4 AND [Code] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Discounts_EndsAt", "[EndsAt] > [StartsAt]");
+
+                            t.HasCheckConstraint("CK_Discounts_Kind", "[Kind] BETWEEN 1 AND 4");
+
+                            t.HasCheckConstraint("CK_Discounts_Limits", "[MaxAmountRial] > 0 AND [MinGoodsRial] > 0 AND [MaxUses] > 0 AND [MaxUsesPerBuyer] > 0");
+
+                            t.HasCheckConstraint("CK_Discounts_SaleUnit", "([Kind] = 2 AND [SaleUnit] IS NOT NULL AND [SaleUnit] IN (1, 2)) OR ([Kind] <> 2 AND [SaleUnit] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Discounts_Scope", "[Scope] BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("CK_Discounts_Value", "([Kind] = 2 AND [ValueKind] = 1 AND [Value] IS NULL) OR ([Kind] <> 2 AND [ValueKind] = 1 AND [Value] IS NOT NULL AND [Value] > 0 AND [Value] <= 90) OR ([Kind] <> 2 AND [ValueKind] = 2 AND [Value] IS NOT NULL AND [Value] > 0) OR ([Kind] = 4 AND [ValueKind] = 3 AND [Value] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.DiscountTarget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DiscountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "CategoryId");
+
+                    b.HasIndex("TenantId", "DiscountId");
+
+                    b.HasIndex("TenantId", "ProductId");
+
+                    b.ToTable("DiscountTargets", "shop", t =>
+                        {
+                            t.HasCheckConstraint("CK_DiscountTargets_One", "([CategoryId] IS NULL AND [ProductId] IS NOT NULL) OR ([CategoryId] IS NOT NULL AND [ProductId] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.DiscountTier", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DiscountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("FromQuantity")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<decimal>("Percent")
+                        .HasPrecision(5)
+                        .HasColumnType("decimal(5,0)");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "DiscountId", "FromQuantity")
+                        .IsUnique();
+
+                    b.ToTable("DiscountTiers", "shop", t =>
+                        {
+                            t.HasCheckConstraint("CK_DiscountTiers_FromQuantity", "[FromQuantity] > 0");
+
+                            t.HasCheckConstraint("CK_DiscountTiers_Percent", "[Percent] > 0 AND [Percent] <= 90");
+                        });
+                });
+
             modelBuilder.Entity("Orak.Modules.Shop.Domain.LengthGuide", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1254,6 +1452,13 @@ namespace Orak.Persistence.Migrations
                     b.Property<int?>("CancelReason")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("CartDiscountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CartDiscountName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<Guid>("CheckoutId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1262,11 +1467,23 @@ namespace Orak.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<Guid?>("CodeDiscountId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2(3)");
 
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DiscountCode")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<decimal>("DiscountRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -1316,6 +1533,10 @@ namespace Orak.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<decimal>("ShippingDiscountRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
                     b.Property<string>("ShippingMethodName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1356,8 +1577,14 @@ namespace Orak.Persistence.Migrations
 
                     b.HasIndex("TenantId", "BuyerId");
 
+                    b.HasIndex("TenantId", "CartDiscountId")
+                        .HasFilter("[CartDiscountId] IS NOT NULL");
+
                     b.HasIndex("TenantId", "CheckoutId")
                         .IsUnique();
+
+                    b.HasIndex("TenantId", "CodeDiscountId")
+                        .HasFilter("[CodeDiscountId] IS NOT NULL");
 
                     b.HasIndex("TenantId", "Mobile");
 
@@ -1374,11 +1601,13 @@ namespace Orak.Persistence.Migrations
                         {
                             t.HasCheckConstraint("CK_Orders_CancelReason", "[CancelReason] BETWEEN 1 AND 4");
 
+                            t.HasCheckConstraint("CK_Orders_DiscountRial", "[DiscountRial] >= 0 AND [DiscountRial] <= [ItemsTotalRial] AND [ShippingDiscountRial] >= 0");
+
                             t.HasCheckConstraint("CK_Orders_Source", "[Source] BETWEEN 1 AND 3");
 
                             t.HasCheckConstraint("CK_Orders_Status", "[Status] BETWEEN 1 AND 7");
 
-                            t.HasCheckConstraint("CK_Orders_TotalRial", "[TotalRial] = [ItemsTotalRial] + [ShippingPriceRial]");
+                            t.HasCheckConstraint("CK_Orders_TotalRial", "[TotalRial] = [ItemsTotalRial] - [DiscountRial] + [ShippingPriceRial]");
                         });
                 });
 
@@ -1442,10 +1671,21 @@ namespace Orak.Persistence.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("DiscountId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("LineNumber")
                         .HasColumnType("int");
 
                     b.Property<decimal>("LineTotalRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<decimal>("ListPriceRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<decimal>("OrderDiscountRial")
                         .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
@@ -1486,6 +1726,9 @@ namespace Orak.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TenantId", "DiscountId")
+                        .HasFilter("[DiscountId] IS NOT NULL");
+
                     b.HasIndex("TenantId", "ProductId");
 
                     b.HasIndex("TenantId", "VariantId");
@@ -1494,6 +1737,10 @@ namespace Orak.Persistence.Migrations
 
                     b.ToTable("OrderLines", "shop", t =>
                         {
+                            t.HasCheckConstraint("CK_OrderLines_ListPriceRial", "[ListPriceRial] >= [UnitPriceRial]");
+
+                            t.HasCheckConstraint("CK_OrderLines_OrderDiscountRial", "[OrderDiscountRial] >= 0 AND [OrderDiscountRial] <= [LineTotalRial]");
+
                             t.HasCheckConstraint("CK_OrderLines_Quantity", "[Quantity] > 0");
 
                             t.HasCheckConstraint("CK_OrderLines_SaleUnit", "[SaleUnit] IN (1, 2)");
@@ -2341,11 +2588,55 @@ namespace Orak.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.DiscountTarget", b =>
+                {
+                    b.HasOne("Orak.Modules.Shop.Domain.ShopCategory", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CategoryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Orak.Modules.Shop.Domain.Discount", null)
+                        .WithMany("Targets")
+                        .HasForeignKey("TenantId", "DiscountId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Orak.Modules.Shop.Domain.ShopProduct", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProductId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.DiscountTier", b =>
+                {
+                    b.HasOne("Orak.Modules.Shop.Domain.Discount", null)
+                        .WithMany("Tiers")
+                        .HasForeignKey("TenantId", "DiscountId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Orak.Modules.Shop.Domain.Order", b =>
                 {
                     b.HasOne("Orak.Modules.Shop.Domain.Buyer", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "BuyerId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Orak.Modules.Shop.Domain.Discount", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CartDiscountId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Orak.Modules.Shop.Domain.Discount", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CodeDiscountId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
                 });
@@ -2362,6 +2653,12 @@ namespace Orak.Persistence.Migrations
 
             modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderLine", b =>
                 {
+                    b.HasOne("Orak.Modules.Shop.Domain.Discount", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DiscountId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Orak.Modules.Shop.Domain.Order", null)
                         .WithMany("Lines")
                         .HasForeignKey("TenantId", "OrderId")
@@ -2454,6 +2751,13 @@ namespace Orak.Persistence.Migrations
             modelBuilder.Entity("Orak.Modules.Media.Domain.MediaAsset", b =>
                 {
                     b.Navigation("Variants");
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.Discount", b =>
+                {
+                    b.Navigation("Targets");
+
+                    b.Navigation("Tiers");
                 });
 
             modelBuilder.Entity("Orak.Modules.Shop.Domain.Order", b =>

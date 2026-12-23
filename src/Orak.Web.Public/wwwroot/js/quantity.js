@@ -26,6 +26,12 @@
   };
   const write = (quantity) => numbers.format(quantity / 100);
 
+  // For one unit. More of it may be cheaper: the steps are written "5:380000;10:360000".
+  const priceAt = ({ price, tiers }, quantity) =>
+    (tiers ? tiers.split(";") : []).map((step) => step.split(":").map(Number))
+      .reduce((toman, [from, less]) => (quantity >= from * 100 ? less : toman), Number(price));
+  globalThis.priceAt = priceAt; // For the guide of lengths.
+
   // A value that lives as long as the tab. Null when there is none, and when the browser keeps nothing.
   const kept = (key, value) => {
     try {
@@ -82,7 +88,8 @@
       return quantity > available ? dataset.notEnough : "";
     };
 
-    const amount = () => (problem() ? 0 : Math.round((Number(dataset.price) * quantityOf()) / 100));
+    const costs = (toman) => (problem() ? 0 : Math.round((toman * quantityOf()) / 100));
+    const amount = () => costs(priceAt(dataset, quantityOf()));
 
     const showProblem = () => {
       const text = problem();
@@ -111,6 +118,26 @@
       return quantity % 100 === 0 ? "" : quantity < 100 ? fill(dataset.centimetres, centimetres) : fill(dataset.both, metres, centimetres);
     };
 
+    // The price of which length it is now, and what is missing for the next one.
+    const tiers = element.closest("form").querySelector(".tiers");
+    const showTiers = () => {
+      if (!tiers) {
+        return;
+      }
+      const quantity = problem() ? 0 : quantityOf();
+      const items = Array.from(tiers.querySelectorAll("li"));
+      const isReached = (item) => quantity >= Number(item.dataset.from) * 100;
+      const now = items.findLast(isReached) ?? items[0];
+      items.forEach((item) => (item === now ? item.setAttribute("aria-current", "true") : item.removeAttribute("aria-current")));
+      const following = items.find((item) => !isReached(item));
+      const from = following ? Number(following.dataset.from) * 100 : 0;
+      const hint = tiers.querySelector("[data-tier-hint]");
+      hint.hidden = !following || quantity === 0 || from > available;
+      if (!hint.hidden) {
+        hint.textContent = fill(hint.dataset.tierHint, write(from - quantity), numbers.format(priceAt(dataset, from)));
+      }
+    };
+
     const show = () => {
       const quantity = quantityOf();
       const isAll = quantity === available && available > 0;
@@ -130,7 +157,14 @@
       totals.forEach((total) => {
         total.hidden = amount() === 0;
         total.querySelector("strong").textContent = fill(total.dataset.total, numbers.format(amount()));
+        const before = total.querySelector("del");
+        if (before) {
+          const list = costs(Number(dataset.listPrice));
+          before.hidden = list <= amount();
+          before.textContent = numbers.format(list);
+        }
       });
+      showTiers();
 
       // Not disabled, because a disabled button loses the focus of the keyboard.
       buttons.forEach((button) => button.setAttribute("aria-disabled", next(Number(button.dataset.change)) === undefined));
@@ -145,7 +179,8 @@
       } else {
         showProblem();
       }
-      showSubtotal();
+      dataset.isReady = String(!problem() && quantityOf() > 0);
+      element.dispatchEvent(new CustomEvent("quantity", { bubbles: true })); // For the cart.
     };
 
     const set = (quantity) => {
@@ -307,21 +342,9 @@
       document.fonts?.ready.then(show);
     }
     show();
-    return { input, amount, showProblem, settle };
+    dataset.isReady = String(!problem() && quantityOf() > 0);
+    return { input, showProblem, settle };
   });
-
-  const subtotal = document.querySelector("[data-subtotal]");
-  const free = document.querySelector("[data-free-from]");
-  function showSubtotal() {
-    if (subtotal) {
-      const sum = fields.reduce((amount, field) => amount + field.amount(), 0);
-      subtotal.querySelector("strong").textContent = fill(subtotal.dataset.subtotal, numbers.format(sum));
-      if (free) {
-        const missing = Number(free.dataset.freeFrom) - sum;
-        free.textContent = missing > 0 ? fill(free.dataset.missing, numbers.format(missing)) : free.dataset.reached;
-      }
-    }
-  }
 
   fields[0]?.input.form.addEventListener("submit", (event) => {
     fields.forEach((field) => field.settle());

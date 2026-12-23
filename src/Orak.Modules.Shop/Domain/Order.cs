@@ -48,7 +48,26 @@ internal sealed class Order : Entity, ITenantOwned
     /// <summary>The buyer pays the carrier; the price is zero then.</summary>
     public bool IsShippingPaidToCarrier { get; private set; }
 
+    /// <summary>The lines together, before <see cref="DiscountRial"/>.</summary>
     public decimal ItemsTotalRial { get; private set; }
+
+    /// <summary>Off the goods of the whole order: by the code, or else by the discount of the cart (ADR-0021).</summary>
+    public decimal DiscountRial { get; private set; }
+
+    /// <summary>What the code took off the shipping; <see cref="ShippingPriceRial"/> is without it.</summary>
+    public decimal ShippingDiscountRial { get; private set; }
+
+    /// <summary>The <see cref="DiscountKind.Code"/> discount that was used; null when it took nothing off.</summary>
+    public Guid? CodeDiscountId { get; private set; }
+
+    /// <summary>As the buyer typed it.</summary>
+    public string? DiscountCode { get; private set; }
+
+    /// <summary>The <see cref="DiscountKind.Cart"/> discount; <see cref="DiscountRial"/> is its amount then.</summary>
+    public Guid? CartDiscountId { get; private set; }
+
+    /// <summary>Of <see cref="CartDiscountId"/>, as the buyer saw it.</summary>
+    public string? CartDiscountName { get; private set; }
 
     public decimal TotalRial { get; private set; }
 
@@ -96,7 +115,8 @@ internal sealed class Order : Entity, ITenantOwned
         DateTimeOffset reservedUntil,
         string? ipHash,
         Guid? buyerId,
-        OrderSource source = OrderSource.Site)
+        OrderSource source = OrderSource.Site,
+        OrderDiscounts? discounts = null)
     {
         var order = new Order
         {
@@ -118,14 +138,20 @@ internal sealed class Order : Entity, ITenantOwned
             ReservedUntil = reservedUntil,
             IpHash = ipHash,
             BuyerId = buyerId,
+            ShippingDiscountRial = discounts?.ShippingRial ?? 0,
+            CodeDiscountId = discounts?.CodeId,
+            DiscountCode = discounts?.Code,
+            CartDiscountId = discounts?.CartId,
+            CartDiscountName = discounts?.CartName,
         };
         foreach (var line in lines)
         {
             order.Lines.Add(line);
             order.ItemsTotalRial += line.LineTotalRial;
+            order.DiscountRial += line.OrderDiscountRial;
         }
 
-        order.TotalRial = order.ItemsTotalRial + order.ShippingPriceRial;
+        order.TotalRial = order.ItemsTotalRial - order.DiscountRial + order.ShippingPriceRial;
         return order;
     }
 

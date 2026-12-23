@@ -14,9 +14,17 @@
           {
             <span class="card__label">@L["Shop.Stock.SoldOut"]</span>
           }
+          else if (product.Price.IsOnSale)
+          {
+            <span class="sale-badge">@DiscountTexts.Badge(L, product.Price.Steps[0].Percent)</span>
+          }
+          else if (product.Price.HasTiers)
+          {
+            <span class="sale-badge sale-badge--soft">@L["Public.Tiers.Card"]</span>
+          }
         </span>
         <span class="card__name">@FaDigits.ToPersian(product.Name)</span>
-        <span class="card__price">@L["Shop.Price.PerUnit", PersianNumber.Format(product.PriceToman), SaleUnitNames.For(L, product.SaleUnit)]</span>
+        <span class="card__price price @(product.Price.IsOnSale ? "price--sale" : null)"><partial name="_Price" model="@(new PriceText(product.Price.Toman, product.Price.ListToman, product.SaleUnit))" /></span>
         @if (product.ColorCount > 1)
         {
           <span class="card__colors">

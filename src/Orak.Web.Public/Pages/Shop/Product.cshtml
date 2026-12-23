@@ -45,7 +45,18 @@
   }
   <div class="product__details">
     <h1>@name</h1>
-    <p class="product__price">@L["Shop.Price.PerUnit", PersianNumber.Format(product.PriceToman), SaleUnitNames.For(L, product.SaleUnit)]</p>
+    @if (product.Price.IsOnSale)
+    {
+      <p class="product__price price price--sale">
+        <partial name="_Price" model="@(new PriceText(product.Price.Toman, product.Price.ListToman, product.SaleUnit))" />
+        <span class="sale-badge">@DiscountTexts.Badge(L, product.Price.Steps[0].Percent)</span>
+      </p>
+      <partial name="_SaleNote" model="product" />
+    }
+    else
+    {
+      <p class="product__price">@L["Shop.Price.PerUnit", PersianNumber.Format(product.Price.Toman), SaleUnitNames.For(L, product.SaleUnit)]</p>
+    }
     @if (Model.IsOrderingEnabled && Model.Color is { } chosen)
     {
       @* Sold out, it only leads to the other colours. *@
@@ -57,10 +68,14 @@
           <button class="visually-hidden" tabindex="-1" aria-hidden="true">@L["Public.Cart.Add"]</button>
         }
         <partial name="_ProductColors" model="Model" />
+        @if (product.Price.HasTiers)
+        {
+          <partial name="_PriceTiers" model="product" />
+        }
         @if (chosen.IsAvailable)
         {
-          <partial name="_QuantityField" model="@(new QuantityField("quantity", ShopAddress.QuantityName, Model.Quantity, product.SaleUnit, product.PriceToman, product.MinQuantity, product.QuantityStep, chosen.Available) { TakesFocus = true, IsMeasured = isMeasured, ColorHex = chosen.Hex, HasGuide = guide is not null })" />
-          <p class="buy__total" data-total="@L["Shop.Price.Amount", "{0}"]" aria-live="polite" hidden>@L["Public.Cart.Total"] <strong></strong></p>
+          <partial name="_QuantityField" model="@(new QuantityField("quantity", ShopAddress.QuantityName, Model.Quantity, product.SaleUnit, product.Price, product.MinQuantity, product.QuantityStep, chosen.Available) { TakesFocus = true, IsMeasured = isMeasured, ColorHex = chosen.Hex, HasGuide = guide is not null })" />
+          <p class="buy__total" data-total="@L["Shop.Price.Amount", "{0}"]" aria-live="polite" hidden>@L["Public.Cart.Total"] <span class="price"><del hidden></del> <strong></strong></span></p>
           <button class="button button--main" data-buy-button>@L["Public.Cart.Add"]</button>
           @* On a phone, while the button above is out of sight. *@
           <div class="buy-bar" data-buy-bar hidden>
@@ -88,6 +103,10 @@
     else
     {
       <partial name="_ProductColors" model="Model" />
+      if (product.Price.HasTiers)
+      {
+        <partial name="_PriceTiers" model="product" />
+      }
       if (Model.Color is { IsAvailable: true })
       {
         <p>

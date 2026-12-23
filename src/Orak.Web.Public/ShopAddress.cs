@@ -21,6 +21,12 @@ internal static class ShopAddress
 
     public const string Checkout = "/checkout";
 
+    /// <summary>Goes back to the field of the code.</summary>
+    public const string CheckoutCode = Checkout + "?handler=" + CodeHandler + "#code";
+
+    /// <summary>Of the checkout: changes the code and orders nothing.</summary>
+    public const string CodeHandler = "Code";
+
     /// <summary>Of a product: the variant to show.</summary>
     public const string ColorName = "color";
 
@@ -51,6 +57,9 @@ internal static class ShopAddress
 
     public static string Page(string slug) => $"{ShopPath.Page}{Uri.EscapeDataString(slug)}";
 
+    /// <summary>What is cheaper than usual now.</summary>
+    public static string OnSale => List(All, ProductListQuery.None with { OnlyOnSale = true }, 1);
+
     /// <summary>What is for one use.</summary>
     public static string Usage(string usage) => List(All, ProductListQuery.None with { Usages = [usage] }, 1);
 
@@ -65,6 +74,7 @@ internal static class ShopAddress
             (ProductListQuery.CategoryName, query.Category),
             (ProductListQuery.MinPriceName, query.MinPrice),
             (ProductListQuery.MaxPriceName, query.MaxPrice),
+            (ProductListQuery.SaleName, query.OnlyOnSale ? "1" : null),
             (ProductListQuery.AvailableName, query.OnlyAvailable ? "1" : null),
             (ProductListQuery.SortName, Name(query.Sort)),
             (ProductListQuery.PageName, page > 1 ? page.ToString(CultureInfo.InvariantCulture) : null),

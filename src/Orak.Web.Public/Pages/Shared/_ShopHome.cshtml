@@ -30,6 +30,16 @@
     <partial name="_CategoryCards" model="Model.Categories" />
   </section>
 }
+@if (Model.OnSale.Count > 0)
+{
+  <section class="home-section">
+    <div class="home-section__head">
+      <h2>@L["Public.Sale.HomeTitle"]</h2>
+      <a href="@ShopAddress.OnSale" rel="nofollow">@L["Public.Sale.SeeAll"]</a>
+    </div>
+    <partial name="_ProductCards" model="Model.OnSale" />
+  </section>
+}
 @if (Model.Featured.Count > 0)
 {
   <section class="home-section">

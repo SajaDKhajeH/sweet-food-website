@@ -18,8 +18,9 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Courses & categories | `/cooking/courses`, `/cooking/categories` | staff | CookingTeacher |
 | Orders | `/shop/orders`, `/shop/orders/{id}`, `/shop/orders/{id}/slip`, `/shop/orders/new`, `/shop/orders/slips`, `/shop/orders/tracking` | staff | Shop |
 | Returns of an order | `/shop/orders/{id}/return` | owner | Shop |
-| Reports | `/shop/reports`, `/shop/reports/stock`, `/turn`, `/speed` (staff); `/sales`, `/payments`, `/products`, `/unfinished`, `/places`, `/buyers` (owner) | staff / owner | Shop |
+| Reports | `/shop/reports`, `/shop/reports/stock`, `/turn`, `/speed` (staff); `/sales`, `/payments`, `/products`, `/unfinished`, `/places`, `/buyers`, `/discounts` (owner) | staff / owner | Shop |
 | Buyers | `/shop/buyers`, `/shop/buyers/{orderId}` | owner | Shop |
+| Discounts ([DISCOUNTS.md](DISCOUNTS.md)) | `/shop/discounts`, `/shop/discounts/new`, `/shop/discounts/new/{kind}`, `/shop/discounts/{id}` | owner | Shop |
 | Changing many prices | `/shop/products/prices` | owner | Shop |
 | Announcement | `/announcement` | staff | all |
 | Shop products & categories | `/shop/products`, `/shop/categories` | staff | Shop |

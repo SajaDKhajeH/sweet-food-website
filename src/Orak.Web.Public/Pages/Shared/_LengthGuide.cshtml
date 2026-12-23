@@ -25,7 +25,7 @@
 }
 @* METRE-PICKER.md §5. js/length-guide.js reckons and shows the button that opens it; the choices themselves are plain. *@
 <dialog class="guide" id="@LengthGuideModel.Id" aria-labelledby="guide-title" data-guide
-        data-price="@Number(product.PriceToman)" data-min="@Number(product.MinQuantity)" data-step="@Number(product.QuantityStep)" data-available="@Number(Model.Color.Available)"
+        data-price="@Number(product.Price.Toman)" data-min="@Number(product.MinQuantity)" data-step="@Number(product.QuantityStep)" data-available="@Number(Model.Color.Available)" data-tiers="@QuantityField.TiersOf(product.Price)"
         data-width="@product.WidthCm" data-pattern="@Model.Numbers.PatternPercent" data-color="@Model.Color.Hex"
         data-about="@L["Public.Guide.About", "{0}"]" data-take="@L["Public.Guide.Take", "{0}"]" data-amount="@L["Shop.Price.Amount", "{0}"]"
         data-measures="@L["Public.Guide.Measures"]" data-estimate="@L["Public.Guide.Estimate"]"

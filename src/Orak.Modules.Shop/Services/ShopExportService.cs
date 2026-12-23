@@ -54,12 +54,14 @@ public sealed class ShopExportService(
                 o.PostalCode,
                 o.PaidAt,
                 o.ItemsTotalRial / rial,
+                o.DiscountRial / rial,
+                o.DiscountCode ?? o.CartDiscountName,
                 o.ShippingPriceRial / rial,
                 db.Set<OrderReturn>().Where(r => r.OrderId == o.Id).Sum(r => r.AmountRial) / rial,
                 o.TrackingCode,
                 o.Lines.OrderBy(l => l.LineNumber)
                     .Select(l => new OrderDetailsLine(
-                        l.VariantId, l.ProductName, l.ColorName, l.SaleUnit, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial))
+                        l.VariantId, l.ProductName, l.ColorName, l.SaleUnit, l.ListPriceRial / rial, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial))
                     .ToList()))
             .ToListAsync(ct);
         return Result.Success<IReadOnlyList<ExportedOrder>>(found);

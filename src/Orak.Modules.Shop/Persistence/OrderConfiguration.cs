@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
 using Orak.Persistence;
@@ -16,7 +17,9 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             table.HasCheckConstraint("CK_Orders_Status", "[Status] BETWEEN 1 AND 7");
             table.HasCheckConstraint("CK_Orders_Source", "[Source] BETWEEN 1 AND 3");
             table.HasCheckConstraint("CK_Orders_CancelReason", "[CancelReason] BETWEEN 1 AND 4");
-            table.HasCheckConstraint("CK_Orders_TotalRial", "[TotalRial] = [ItemsTotalRial] + [ShippingPriceRial]");
+            table.HasCheckConstraint("CK_Orders_TotalRial", "[TotalRial] = [ItemsTotalRial] - [DiscountRial] + [ShippingPriceRial]");
+            table.HasCheckConstraint(
+                "CK_Orders_DiscountRial", "[DiscountRial] >= 0 AND [DiscountRial] <= [ItemsTotalRial] AND [ShippingDiscountRial] >= 0");
         });
         builder.HasKey(o => o.Id);
         builder.HasAlternateKey(o => new { o.TenantId, o.Id });
@@ -33,6 +36,10 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.ShippingMethodName).HasMaxLength(ShippingMethodInput.NameMaxLength).IsRequired();
         builder.Property(o => o.ShippingPriceRial).HasPrecision(18, 0);
         builder.Property(o => o.ItemsTotalRial).HasPrecision(18, 0);
+        builder.Property(o => o.DiscountRial).HasPrecision(18, 0);
+        builder.Property(o => o.ShippingDiscountRial).HasPrecision(18, 0);
+        builder.Property(o => o.DiscountCode).HasMaxLength(DiscountCode.MaxLength).IsUnicode(false);
+        builder.Property(o => o.CartDiscountName).HasMaxLength(DiscountInput.NameMaxLength);
         builder.Property(o => o.TotalRial).HasPrecision(18, 0);
         builder.Property(o => o.TrackingCode).HasMaxLength(OrderService.TrackingCodeMaxLength);
         builder.Property(o => o.IpHash).HasMaxLength(64);
@@ -45,6 +52,20 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .IsRequired(false)
             .OnDelete(DeleteBehavior.NoAction);
 
+        // A discount with orders can only be ended.
+        builder.HasOne<Discount>()
+            .WithMany()
+            .HasForeignKey(o => new { o.TenantId, o.CodeDiscountId })
+            .HasPrincipalKey(d => new { d.TenantId, d.Id })
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<Discount>()
+            .WithMany()
+            .HasForeignKey(o => new { o.TenantId, o.CartDiscountId })
+            .HasPrincipalKey(d => new { d.TenantId, d.Id })
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.NoAction);
+
         builder.HasIndex(o => new { o.TenantId, o.ReferenceCode }).IsUnique();
         builder.HasIndex(o => new { o.TenantId, o.AccessToken }).IsUnique();
         builder.HasIndex(o => new { o.TenantId, o.CheckoutId }).IsUnique();
@@ -52,5 +73,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(o => new { o.TenantId, o.PaidAt }).HasFilter("[PaidAt] IS NOT NULL");
         builder.HasIndex(o => new { o.TenantId, o.Mobile });
         builder.HasIndex(o => new { o.TenantId, o.BuyerId });
+        builder.HasIndex(o => new { o.TenantId, o.CodeDiscountId }).HasFilter("[CodeDiscountId] IS NOT NULL");
+        builder.HasIndex(o => new { o.TenantId, o.CartDiscountId }).HasFilter("[CartDiscountId] IS NOT NULL");
     }
 }

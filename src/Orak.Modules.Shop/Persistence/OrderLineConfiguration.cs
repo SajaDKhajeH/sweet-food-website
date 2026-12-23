@@ -14,15 +14,21 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
         {
             table.HasCheckConstraint("CK_OrderLines_Quantity", "[Quantity] > 0");
             table.HasCheckConstraint("CK_OrderLines_SaleUnit", "[SaleUnit] IN (1, 2)");
+            table.HasCheckConstraint("CK_OrderLines_ListPriceRial", "[ListPriceRial] >= [UnitPriceRial]");
+            table.HasCheckConstraint(
+                "CK_OrderLines_OrderDiscountRial", "[OrderDiscountRial] >= 0 AND [OrderDiscountRial] <= [LineTotalRial]");
         });
         builder.HasKey(l => l.Id);
         builder.HasAlternateKey(l => new { l.TenantId, l.Id });
 
         builder.Property(l => l.ProductName).HasMaxLength(ShopProductInput.NameMaxLength).IsRequired();
         builder.Property(l => l.ColorName).HasMaxLength(ShopProductInput.NameMaxLength);
+        builder.Property(l => l.ListPriceRial).HasPrecision(18, 0);
         builder.Property(l => l.UnitPriceRial).HasPrecision(18, 0);
         builder.Property(l => l.Quantity).HasPrecision(9, 2);
         builder.Property(l => l.LineTotalRial).HasPrecision(18, 0);
+        builder.Property(l => l.OrderDiscountRial).HasPrecision(18, 0);
+        builder.Ignore(l => l.NetRial);
 
         builder.HasOne<Order>()
             .WithMany(o => o.Lines)
@@ -42,6 +48,15 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
             .HasPrincipalKey(v => new { v.TenantId, v.Id })
             .OnDelete(DeleteBehavior.NoAction);
 
+        // A discount with orders can only be ended.
+        builder.HasOne<Discount>()
+            .WithMany()
+            .HasForeignKey(l => new { l.TenantId, l.DiscountId })
+            .HasPrincipalKey(d => new { d.TenantId, d.Id })
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.NoAction);
+
         builder.HasIndex(l => new { l.TenantId, l.OrderId, l.LineNumber });
+        builder.HasIndex(l => new { l.TenantId, l.DiscountId }).HasFilter("[DiscountId] IS NOT NULL");
     }
 }

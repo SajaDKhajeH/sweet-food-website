@@ -234,7 +234,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         for (var i = 0; i < paths.Length; i++)
         {
             (await Queries(paths[i])).ShouldBe(few[i], paths[i]);
-            few[i].ShouldBeLessThanOrEqualTo(12, paths[i]);
+            few[i].ShouldBeLessThanOrEqualTo(13, paths[i]);
         }
     }
 
@@ -496,7 +496,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         response.Headers.CacheControl!.NoStore.ShouldBeTrue();
         var html = await response.Content.ReadAsStringAsync(Ct);
         html.ShouldContain("۶۴۷٬۵۰۰ تومان");
-        html.ShouldContain("<strong>۸۳۲٬۵۰۰ تومان</strong>");
+        html.ShouldContain("<dd>۸۳۲٬۵۰۰ تومان</dd>");
         html.ShouldContain("سبد خرید (۲)");
         html.ShouldContain("content=\"noindex\"");
         html.ShouldNotContain(" style=");
@@ -640,7 +640,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
     }
 
     private static string Cookie(HttpResponseMessage response) =>
-        Regex.Match(response.Headers.GetValues("Set-Cookie").Single(), "^orak\\.cart=([^;]*)").Groups[1].Value;
+        response.Headers.GetValues("Set-Cookie").Select(c => Regex.Match(c, "^orak\\.cart=([^;]*)")).Single(m => m.Success).Groups[1].Value;
 
     private async Task<HttpResponseMessage> Send(HttpRequestMessage request, string? cart)
     {

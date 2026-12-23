@@ -51,7 +51,7 @@ public sealed class OrderReturnService(
                         ProductName = l.Line.ProductName,
                         ColorName = l.Line.ColorName,
                         SaleUnit = l.Line.SaleUnit,
-                        UnitPriceToman = l.Line.UnitPriceRial / rial,
+                        UnitPriceToman = l.Line.NetRial / l.Line.Quantity / rial,
                         QuantityLeft = l.Quantity,
                         AmountLeftToman = l.AmountRial / rial,
                     }),
@@ -254,7 +254,7 @@ public sealed class OrderReturnService(
             paid - returns.Sum(r => r.AmountRial),
             [
                 .. order.Lines.OrderBy(l => l.LineNumber).Select(l => new LineLeft(
-                    l, l.Quantity - back[l.Id].Sum(b => b.Quantity), l.LineTotalRial - back[l.Id].Sum(b => b.AmountRial))),
+                    l, l.Quantity - back[l.Id].Sum(b => b.Quantity), l.NetRial - back[l.Id].Sum(b => b.AmountRial))),
             ]);
     }
 

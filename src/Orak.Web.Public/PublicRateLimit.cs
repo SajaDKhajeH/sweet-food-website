@@ -23,8 +23,9 @@ internal static class PublicRateLimit
         {
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(Partition);
 
-            // Looking at the form is an ordinary page view.
+            // Looking at the form is an ordinary page view, and so is trying a code, which CodeAttempts counts.
             options.AddPolicy(Checkout, context => HttpMethods.IsPost(context.Request.Method)
+                && !string.Equals(context.Request.Query["handler"], ShopAddress.CodeHandler, StringComparison.OrdinalIgnoreCase)
                 ? RateLimitExtensions.PerMinute(context, Checkout, limits => limits.CheckoutPerMinutePerIp)
                 : RateLimitPartition.GetNoLimiter(string.Empty));
             options.AddPolicy(Account, context => HttpMethods.IsPost(context.Request.Method)

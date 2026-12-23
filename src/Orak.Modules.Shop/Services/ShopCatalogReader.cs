@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Publishing;
@@ -11,7 +12,7 @@ namespace Orak.Modules.Shop.Services;
 /// What visitors see of the catalogue: published products in published categories (SHOP.md §3). Every method takes the
 /// same number of queries, however many products there are.
 /// </summary>
-public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
+public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, DiscountReader discounts)
 {
     public const int PageSize = 24;
     private const int HomeCount = 8;
@@ -49,23 +50,28 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
         var hero = await db.Set<ShopSettings>().AsNoTracking().SingleOrDefaultAsync(ct);
         var categories = await CategoryRowsAsync(ct);
         var available = Available(Products);
-        var featured = await HomeRowsAsync(available.Where(p => p.IsFeatured), ct);
-        var shown = featured.Select(p => p.Id).ToList();
+        var live = await discounts.LiveAsync(ct);
+        var onSale = await RowsAsync(
+            [.. (await PricedAsync(Sorted(available, ShopProductSort.Newest), live, ct)).Where(p => p.Price.IsOnSale).Take(HomeRow).Select(p => p.Id)], ct);
+        var saleIds = onSale.Select(p => p.Id).ToList();
+        var featured = await HomeRowsAsync(available.Where(p => p.IsFeatured && !saleIds.Contains(p.Id)), ct);
+        var shown = featured.Concat(onSale).Select(p => p.Id).ToList();
         var newest = await HomeRowsAsync(available.Where(p => !shown.Contains(p.Id)), ct);
-        if (featured.Count + newest.Count == 0 && !await Products.AnyAsync(ct))
+        if (shown.Count + newest.Count == 0 && !await Products.AnyAsync(ct))
         {
             return null;
         }
 
         var images = await FindImagesAsync(
-            [hero?.HeroMediaId, .. categories.Select(c => c.ImageId), .. featured.Concat(newest).Select(p => p.ImageId)], ct);
+            [hero?.HeroMediaId, .. categories.Select(c => c.ImageId), .. onSale.Concat(featured).Concat(newest).Select(p => p.ImageId)], ct);
         return new ShopHome(
             hero?.HeroTitle,
             hero?.HeroText,
             Image(images, hero?.HeroMediaId),
             Cards(categories, images),
-            Cards(featured, images),
-            Cards(newest, images),
+            Cards(onSale, images, live),
+            Cards(featured, images, live),
+            Cards(newest, images, live),
             Frequent(await TextsAsync(available, ct), r => FabricUsages.Of(r.UsageText), atLeast: 2).Take(HomeUsages).ToList());
     }
 
@@ -108,17 +114,37 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
     public async Task<ShopProductCards> ListProductsAsync(
         ShopCatalogFilter filter, ShopProductSort sort, int page, CancellationToken ct)
     {
-        var products = await FilteredAsync(filter, ct);
-        var total = await products.CountAsync(ct);
+        var live = await discounts.LiveAsync(ct);
         var skip = (Math.Max(page, 1) - 1L) * PageSize;
-        if (skip >= total)
+        var words = sort == ShopProductSort.Newest ? SearchText.Words(filter.Search) : [];
+        var isByPrice = filter.MinPriceToman is not null || filter.MaxPriceToman is not null
+            || sort is ShopProductSort.PriceAscending or ShopProductSort.PriceDescending;
+        int total;
+        List<ProductRow> rows;
+        if (filter.OnlyOnSale || (isByPrice && live.Any(r => r.Kind == DiscountKind.ProductSale)))
         {
-            return new ShopProductCards([], total);
+            // The database knows no price with a discount.
+            var products = await FilteredAsync(filter with { MinPriceToman = null, MaxPriceToman = null }, ct);
+            var priced = (await PricedAsync(Sorted(products, sort, words), live, ct))
+                .Where(p => (!filter.OnlyOnSale || p.Price.IsOnSale)
+                    && !(p.Price.Toman < filter.MinPriceToman) && !(p.Price.Toman > filter.MaxPriceToman));
+            var ids = (sort switch
+            {
+                ShopProductSort.PriceAscending => priced.OrderBy(p => p.Price.Toman),
+                ShopProductSort.PriceDescending => priced.OrderByDescending(p => p.Price.Toman),
+                _ => priced,
+            }).Select(p => p.Id).ToList();
+            total = ids.Count;
+            rows = skip >= total ? [] : await RowsAsync([.. ids.Skip((int)skip).Take(PageSize)], ct);
+        }
+        else
+        {
+            var products = await FilteredAsync(filter, ct);
+            total = await products.CountAsync(ct);
+            rows = skip >= total ? [] : await Rows(Sorted(products, sort, words).Skip((int)skip).Take(PageSize)).ToListAsync(ct);
         }
 
-        var sorted = Sorted(products, sort, sort == ShopProductSort.Newest ? SearchText.Words(filter.Search) : []);
-        var rows = await Rows(sorted.Skip((int)skip).Take(PageSize)).ToListAsync(ct);
-        return new ShopProductCards(Cards(rows, await FindImagesAsync(rows.Select(r => r.ImageId), ct)), total);
+        return new ShopProductCards(Cards(rows, await FindImagesAsync(rows.Select(r => r.ImageId), ct), live), total);
     }
 
     public async Task<ShopProductDetails?> FindProductAsync(string slug, CancellationToken ct)
@@ -140,6 +166,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
         var others = Products.Where(p => p.CategoryId == product.CategoryId && p.Id != product.Id);
         var related = await Rows(Sorted(others, ShopProductSort.Arranged).Take(RelatedCount)).ToListAsync(ct);
 
+        var live = await discounts.LiveAsync(ct);
         var images = await FindImagesAsync(
             [.. gallery, .. variants.Select(v => v.ImageMediaId), .. related.Select(r => r.ImageId)], ct);
         return new ShopProductDetails(
@@ -150,7 +177,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
             product.ShortDescription,
             product.DescriptionHtml,
             product.SaleUnit,
-            product.UnitPriceRial / ShopProductValidator.RialPerToman,
+            PriceOf(product.UnitPriceRial, product.Id, product.CategoryId, product.SaleUnit, live),
             product.MinQuantity,
             product.QuantityStep,
             product.WidthCm,
@@ -168,7 +195,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
                     SaleQuantity.Available(v.StockQuantity, product.MinQuantity, product.QuantityStep),
                     Image(images, v.ImageMediaId))),
             ],
-            Cards(related, images));
+            Cards(related, images, live));
     }
 
     internal static IQueryable<ShopCategory> PublishedCategories(OrakDbContext db) =>
@@ -237,6 +264,35 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
     {
         var rows = await Rows(Sorted(products, ShopProductSort.Newest).Take(HomeCount)).ToListAsync(ct);
         return rows.Count < HomeRow ? rows : rows[..(rows.Count - (rows.Count % HomeRow))];
+    }
+
+    /// <returns>All of them in their order, with the prices of now; none while no product can be on sale.</returns>
+    private static async Task<IReadOnlyList<(Guid Id, ProductPrice Price)>> PricedAsync(
+        IQueryable<ShopProduct> products, IReadOnlyList<DiscountRule> live, CancellationToken ct)
+    {
+        if (!live.Any(r => r.Kind == DiscountKind.ProductSale))
+        {
+            return [];
+        }
+
+        return [.. (await products.Select(p => new { p.Id, p.CategoryId, p.SaleUnit, p.UnitPriceRial }).ToListAsync(ct))
+            .Select(p => (p.Id, PriceOf(p.UnitPriceRial, p.Id, p.CategoryId, p.SaleUnit, live)))];
+    }
+
+    private static ProductPrice PriceOf(
+        decimal priceRial, Guid productId, Guid categoryId, SaleUnit unit, IReadOnlyList<DiscountRule> live) =>
+        DiscountMath.PriceOf(priceRial / ShopProductValidator.RialPerToman, productId, categoryId, unit, live);
+
+    /// <returns>In the order of the ids.</returns>
+    private async Task<List<ProductRow>> RowsAsync(IReadOnlyList<Guid> ids, CancellationToken ct)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await Rows(Products.Where(p => ids.Contains(p.Id))).ToDictionaryAsync(r => r.Id, ct);
+        return [.. ids.Select(rows.GetValueOrDefault).OfType<ProductRow>()];
     }
 
     private static decimal InRial(decimal toman) =>
@@ -346,6 +402,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
             p.Id,
             p.Name,
             p.Slug,
+            p.CategoryId,
             p.UnitPriceRial,
             p.SaleUnit,
             p.Variants.Any(v => v.IsActive && v.StockQuantity >= p.MinQuantity),
@@ -366,12 +423,13 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
     private static List<ShopCategoryCard> Cards(List<CategoryRow> rows, IReadOnlyDictionary<Guid, MediaImage> images) =>
         [.. rows.Select(r => new ShopCategoryCard(r.Name, r.Slug, Image(images, r.ImageId)))];
 
-    private static List<ShopProductCard> Cards(List<ProductRow> rows, IReadOnlyDictionary<Guid, MediaImage> images) =>
+    private static List<ShopProductCard> Cards(
+        List<ProductRow> rows, IReadOnlyDictionary<Guid, MediaImage> images, IReadOnlyList<DiscountRule> live) =>
     [
         .. rows.Select(r => new ShopProductCard(
             r.Name,
             r.Slug,
-            r.UnitPriceRial / ShopProductValidator.RialPerToman,
+            PriceOf(r.UnitPriceRial, r.Id, r.CategoryId, r.SaleUnit, live),
             r.SaleUnit,
             r.IsAvailable,
             Image(images, r.ImageId),
@@ -389,6 +447,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
         Guid Id,
         string Name,
         string Slug,
+        Guid CategoryId,
         decimal UnitPriceRial,
         SaleUnit SaleUnit,
         bool IsAvailable,

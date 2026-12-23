@@ -1,0 +1,26 @@
+@model Orak.Web.Public.Pages.Shop.CartModel
+@* The script asks for it again when a quantity changes: only the server knows the rules of the discounts. *@
+<div class="cart__summary" id="summary" data-fresh>
+  @if (Model.Code is { } code)
+  {
+    <partial name="_DiscountCode" model="code" />
+  }
+  <partial name="_PriceSums" model="@(new PriceSums(Model.Price, HasTotal: true))" />
+  @if (Model.Price.Offer is { } offer)
+  {
+    <p class="cart__free">@(offer.Percent is { } percent
+      ? L["Public.Cart.OfferPercent", PersianNumber.Format(offer.MissingToman), FaDigits.ToPersian(percent)]
+      : L["Public.Cart.OfferAmount", PersianNumber.Format(offer.MissingToman), PersianNumber.Format(offer.AmountToman)])</p>
+  }
+  <p>@(Model.ShippingToman > 0 && !Model.Price.HasFreeShipping ? L["Public.Cart.ShippingFrom", PersianNumber.Format(Model.ShippingToman.Value)] : L["Public.Cart.ShippingLater"])</p>
+  @if (Model.FreeShipping is { } free && !Model.Price.HasFreeShipping)
+  {
+    var freeName = FaDigits.ToPersian(free.Name);
+    <p class="cart__free">@(Model.FreeShippingMissingToman > 0
+      ? L["Public.Cart.FreeShippingMissing", PersianNumber.Format(Model.FreeShippingMissingToman), freeName]
+      : L["Public.Cart.FreeShippingReached", freeName])</p>
+  }
+  @* Saves what is typed as well. *@
+  <button class="button button--main" name="checkout" value="true">@L["Public.Cart.Checkout"]</button>
+  <a href="@ShopAddress.All">@L["Public.Cart.Continue"]</a>
+</div>

@@ -24,7 +24,7 @@ public sealed class UnfinishedReportService(OrakDbContext db, IPermissionGuard g
         var groups = await db.Set<Order>().AsNoTracking()
             .Where(o => o.CreatedAt >= start && o.CreatedAt < end)
             .GroupBy(o => new { o.Status, WasPaid = o.PaidAt != null, o.CancelReason })
-            .Select(g => new { g.Key.Status, g.Key.WasPaid, g.Key.CancelReason, Orders = g.Count(), Rial = g.Sum(o => o.ItemsTotalRial) })
+            .Select(g => new { g.Key.Status, g.Key.WasPaid, g.Key.CancelReason, Orders = g.Count(), Rial = g.Sum(o => o.ItemsTotalRial - o.DiscountRial) })
             .ToListAsync(ct);
         return Result.Success(new UnfinishedReport(
             range,

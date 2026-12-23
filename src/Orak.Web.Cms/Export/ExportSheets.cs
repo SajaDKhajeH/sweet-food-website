@@ -22,6 +22,7 @@ internal sealed class ExportSheets(
     UnfinishedReportService unfinished,
     PlacesReportService places,
     ShippingSpeedReportService speed,
+    DiscountsReportService discounts,
     BuyersReportService buyers,
     BuyerFileService buyerFiles,
     TimeProvider clock,
@@ -42,6 +43,7 @@ internal sealed class ExportSheets(
         ExportFile.Unfinished => UnfinishedAsync,
         ExportFile.Places => PlacesAsync,
         ExportFile.Speed => SpeedAsync,
+        ExportFile.Discounts => DiscountsAsync,
         ExportFile.Buyers => BuyersAsync,
         ExportFile.BuyerList => BuyerListAsync,
         _ => null,
@@ -59,22 +61,23 @@ internal sealed class ExportSheets(
                     L["Cms.Export.OrderCode"], L["Cms.Report.Date"], L["Cms.Export.PaidOn"], L["Cms.Orders.Status"], L["Cms.Report.Source"],
                     L["Cms.Orders.Buyer"], L["Cms.Order.Mobile"], L["Public.Checkout.Province"], L["Public.Checkout.City"], L["Cms.Settings.Address"],
                     L["Public.Checkout.PostalCode"], L["Cms.Export.Shipping"], L["Public.Order.TrackingCode"], L["Cms.Export.Goods"],
-                    L["Cms.Export.ShippingPrice"], L["Cms.Export.Total"], L["Cms.Report.Returned"],
+                    L["Cms.Export.Discount"], L["Cms.Export.DiscountName"], L["Cms.Export.ShippingPrice"], L["Cms.Export.Total"], L["Cms.Report.Returned"],
                 ],
                 Rows(found, x => [
                     x.Order.ReferenceCode, ExportText.Day(x.Order.PlacedAt), ExportText.Day(x.PaidAt), OrderStatusNames.For(L, x.Order.Status),
                     OrderTexts.For(L, x.Order.Source), x.Order.FullName, x.Mobile, x.Province, x.Order.City, x.Address, x.PostalCode,
-                    x.Order.ShippingMethodName, x.TrackingCode, x.GoodsToman, x.ShippingToman, x.Order.TotalToman, x.ReturnedToman,
+                    x.Order.ShippingMethodName, x.TrackingCode, x.GoodsToman, x.DiscountToman, x.DiscountName,
+                    x.ShippingToman, x.Order.TotalToman, x.ReturnedToman,
                 ])),
             new Sheet(
                 L["Cms.Export.Lines"],
                 [
                     L["Cms.Export.OrderCode"], L["Cms.Report.Date"], L["Cms.Orders.Status"], L["Cms.BestSellers.Product"], L["Cms.Export.Color"],
-                    L["Cms.Export.Unit"], L["Cms.Export.UnitPrice"], L["Cms.Export.Quantity"], L["Cms.Report.Amount"],
+                    L["Cms.Export.Unit"], L["Cms.Export.ListPrice"], L["Cms.Export.UnitPrice"], L["Cms.Export.Quantity"], L["Cms.Report.Amount"],
                 ],
                 Rows(found.SelectMany(x => x.Lines.Select(line => (x.Order, Line: line))), x => [
                     x.Order.ReferenceCode, ExportText.Day(x.Order.PlacedAt), OrderStatusNames.For(L, x.Order.Status), x.Line.ProductName,
-                    x.Line.ColorName, SaleUnitNames.For(L, x.Line.SaleUnit), x.Line.PriceToman, x.Line.Quantity, x.Line.TotalToman,
+                    x.Line.ColorName, SaleUnitNames.For(L, x.Line.SaleUnit), x.Line.ListPriceToman, x.Line.PriceToman, x.Line.Quantity, x.Line.TotalToman,
                 ])),
         });
     }
@@ -205,6 +208,18 @@ internal sealed class ExportSheets(
             PlaceSheet(L["Cms.Places.Provinces"], report.Provinces),
             PlaceSheet(L["Cms.Places.Cities"], report.Cities),
             PlaceSheet(L["Cms.Places.Methods"], report.Methods),
+        });
+
+    private async Task<Result<IReadOnlyList<Sheet>>> DiscountsAsync(IQueryCollection query, CancellationToken ct) =>
+        Map(await discounts.GetAsync(Range(query), ct), report => new[]
+        {
+            new Sheet(
+                L["Cms.Reports.Discounts"],
+                [
+                    L["Cms.Export.Name"], L["Cms.Export.Kind"], L["Cms.Export.Code"], L["Cms.Report.Orders"], L["Cms.DiscountsReport.Sales"],
+                    L["Cms.DiscountsReport.GivenColumn"],
+                ],
+                Rows(report.Items, x => [x.Name, DiscountNames.For(L, x.Kind), x.Code, x.Orders, x.SalesToman, x.GivenToman])),
         });
 
     private async Task<Result<IReadOnlyList<Sheet>>> SpeedAsync(IQueryCollection query, CancellationToken ct) =>

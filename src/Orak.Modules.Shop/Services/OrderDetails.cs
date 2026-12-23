@@ -3,6 +3,7 @@ using Orak.Modules.Shop.Domain;
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>An order as its buyer sees it. The mobile number is masked: the link may be forwarded.</summary>
+/// <param name="ItemsTotalToman">The lines together, before <see cref="DiscountToman"/>.</param>
 /// <param name="CanBePaid">It waits for a payment and its time is not over.</param>
 public sealed record OrderDetails(
     string ReferenceCode,
@@ -23,4 +24,21 @@ public sealed record OrderDetails(
     bool IsShippingPaidToCarrier,
     decimal ItemsTotalToman,
     decimal TotalToman,
-    IReadOnlyList<OrderDetailsLine> Lines);
+    IReadOnlyList<OrderDetailsLine> Lines)
+{
+    /// <summary>What the goods would have cost without a discount.</summary>
+    public decimal ListTotalToman { get; } = Lines.Sum(l => SaleQuantity.TotalToman(l.ListPriceToman, l.Quantity));
+
+    /// <summary>Off all goods together, by <see cref="DiscountCode"/> or else by <see cref="CartDiscountName"/>.</summary>
+    public decimal DiscountToman { get; init; }
+
+    /// <summary>The code that was used, also when it only made the shipping free.</summary>
+    public string? DiscountCode { get; init; }
+
+    public string? CartDiscountName { get; init; }
+
+    /// <summary>What the code took off the shipping.</summary>
+    public decimal ShippingDiscountToman { get; init; }
+
+    public decimal SavedToman => ListTotalToman - ItemsTotalToman + DiscountToman + ShippingDiscountToman;
+}

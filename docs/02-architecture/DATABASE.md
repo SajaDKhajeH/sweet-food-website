@@ -13,7 +13,7 @@
 - Enums stored as `tinyint`/`smallint` via EF value conversion **with a CHECK constraint**; the numeric values are fixed in code and never reordered. (String storage is avoided for index size.)
 - JSON columns: `nvarchar(max)` + `CHECK (ISJSON(col) = 1)`.
 - Soft delete (`IsDeleted bit`) only on `MediaAsset`; filtered index `WHERE IsDeleted = 0` for unique constraints.
-- FK delete behaviour: `NO ACTION` by default; `CASCADE` only for pure owned children (`PageVersion`, `MenuItem`, `ProductImage`, `BranchOpeningHours`, `CurriculumSection/Item`, `MediaVariant`, `SubmissionNote`, `ShopProductVariant`, `ShopProductImage`, `OrderLine`, `BuyerSession`, `BuyerAddress`).
+- FK delete behaviour: `NO ACTION` by default; `CASCADE` only for pure owned children (`PageVersion`, `MenuItem`, `ProductImage`, `BranchOpeningHours`, `CurriculumSection/Item`, `MediaVariant`, `SubmissionNote`, `ShopProductVariant`, `ShopProductImage`, `OrderLine`, `DiscountTier`, `DiscountTarget`, `BuyerSession`, `BuyerAddress`).
 - Max lengths: names 200, slugs 200, short text 500, URLs 2048, phone 20, mobile 11, email 256.
 
 ## 2. Tables
@@ -95,12 +95,15 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 | `ShopProductVariants` | IX `(T, ProductId, SortOrder)`; CHECK `StockQuantity >= 0` |
 | `ShopProductImages` | IX `(T, ProductId, SortOrder)`; filtered UQ `(T, ProductId) WHERE IsCover=1`; `MediaAssetId` plain Guid |
 | `ShippingMethods` | IX `(T, IsActive, SortOrder)`; CHECK `PriceRial >= 0`; CHECK `FreeFromRial` is NULL, or > 0 and not `IsPaidToCarrier` |
-| `Orders` | UQ `(T, ReferenceCode)`; UQ `(T, AccessToken)`; UQ `(T, CheckoutId)`; IX `(T, Status, CreatedAt DESC)`; IX `(T, Mobile)`; IX `(T, BuyerId)`; filtered IX `(T, PaidAt) WHERE PaidAt IS NOT NULL` for the reports; composite FK `(T, BuyerId)` `NO ACTION`; CHECK `TotalRial = ItemsTotalRial + ShippingPriceRial` |
-| `OrderLines` | IX `(T, OrderId, LineNumber)`; composite FK `(T, OrderId)`; composite FKs to product and variant `NO ACTION`; CHECK `Quantity > 0` |
+| `Orders` | UQ `(T, ReferenceCode)`; UQ `(T, AccessToken)`; UQ `(T, CheckoutId)`; IX `(T, Status, CreatedAt DESC)`; IX `(T, Mobile)`; IX `(T, BuyerId)`; filtered IX `(T, PaidAt) WHERE PaidAt IS NOT NULL` for the reports; composite FK `(T, BuyerId)` `NO ACTION`; composite FKs `(T, CodeDiscountId)` and `(T, CartDiscountId)` `NO ACTION`, each with a filtered IX; CHECK `DiscountRial` between 0 and `ItemsTotalRial`; CHECK `TotalRial = ItemsTotalRial - DiscountRial + ShippingPriceRial` |
+| `OrderLines` | IX `(T, OrderId, LineNumber)`; composite FK `(T, OrderId)`; composite FKs to product, variant and discount `NO ACTION`; filtered IX `(T, DiscountId)`; CHECK `Quantity > 0`, `ListPriceRial >= UnitPriceRial`, `OrderDiscountRial` between 0 and `LineTotalRial` |
 | `OrderPayments` | UQ `(T, GatewayReference)`; filtered UQ `(T, OrderId) WHERE Status = Succeeded AND RequiresRefund = 0`; filtered IX `(T, NextCheckAt) WHERE NextCheckAt IS NOT NULL` for the worker, which goes through each shop by itself; composite FK `(T, OrderId)` `NO ACTION` |
 | `OrderEvents` | IX `(T, OrderId)`; IX `(T, Kind, CreatedAt)`; composite FK `(T, OrderId)` |
 | `OrderReturns` | IX `(T, OrderId)`; IX `(T, CreatedAt)`; composite FK `(T, OrderId)`; CHECK `AmountRial >= 0` |
 | `OrderReturnLines` | IX `(T, OrderReturnId)`; IX `(T, OrderLineId)`; composite FKs to the return and the order line; CHECK `Quantity > 0`, `AmountRial >= 0` |
+| `Discounts` | filtered UQ `(T, Code) WHERE Code IS NOT NULL`; IX `(T, Kind, IsActive, EndsAt)`; CHECKs: a code only for `Code`, a unit only for `Quantity`, a percentage of at most 90, `EndsAt > StartsAt`, limits > 0 |
+| `DiscountTiers` | UQ `(T, DiscountId, FromQuantity)`; composite FK `(T, DiscountId)` `CASCADE`; CHECK `FromQuantity > 0`, `Percent` 1 to 90 |
+| `DiscountTargets` | IX `(T, DiscountId)`, `(T, CategoryId)`, `(T, ProductId)`; composite FKs to discount, category and product, all `CASCADE`; CHECK exactly one of category and product |
 | `Buyers` | UQ `(T, Mobile)` |
 | `BuyerSessions` | UQ `(T, TokenHash)`; IX `(T, BuyerId)`; composite FK `(T, BuyerId)` `CASCADE`. Expired rows go with the next sign-in of the buyer |
 | `BuyerAddresses` | IX `(T, BuyerId, LastUsedAt)`; composite FK `(T, BuyerId)` `CASCADE` |

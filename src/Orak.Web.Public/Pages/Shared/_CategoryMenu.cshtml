@@ -1,9 +1,15 @@
 @model IReadOnlyList<ShopCategoryLink>
+@inject DiscountReader Discounts
 @{
-  string? Current(string address) => Context.Request.Path.ToUriComponent() == address ? "page" : null;
+  var isSale = Context.Request.Query.ContainsKey(ProductListQuery.SaleName);
+  string? Current(string address) => Context.Request.Path.ToUriComponent() == address && !isSale ? "page" : null;
 }
 <ul>
   <li><a href="@ShopAddress.All" aria-current="@Current(ShopAddress.All)">@L["Public.Shop.All"]</a></li>
+  @if (await Discounts.HasSalesAsync(Context.RequestAborted))
+  {
+    <li><a class="sale-link" href="@ShopAddress.OnSale" aria-current="@(isSale ? "page" : null)" rel="nofollow"><partial name="_Icon" model="Icon.Discount" />@L["Public.Sale.Title"]</a></li>
+  }
   @foreach (var category in Model)
   {
     var address = ShopAddress.Category(category.Slug);

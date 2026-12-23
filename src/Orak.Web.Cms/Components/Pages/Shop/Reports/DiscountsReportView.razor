@@ -1,0 +1,64 @@
+@page "/shop/reports/discounts"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits ReportPage
+@inject DiscountsReportService ReportService
+
+<PageHeader Title="@L["Cms.Reports.Discounts"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]">
+  <Actions>
+    <ExportButton File="@ExportFile.Discounts" />
+  </Actions>
+</PageHeader>
+<TestSiteAlert />
+<ReportRangeFilter Value="Range" ValueChanged="ShowRange" />
+
+@if (LoadError is not null || _report is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else if (_report.Items.Count == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.LocalOffer" Text="@L["Cms.DiscountsReport.Empty", NameOf(_report.Range)]" />
+}
+else
+{
+  <p class="help">@NameOf(_report.Range)</p>
+  <ul class="figures">
+    <ReportFigure Label="@L["Cms.DiscountsReport.Given"]" Value="@ReportTexts.Money(L, _report.GivenToman)" Main="true" />
+    <ReportFigure Label="@L["Cms.DiscountsReport.Orders"]" Value="@FaDigits.ToPersian(_report.DiscountedOrders)"
+                  Help="@L["Cms.DiscountsReport.OrdersHelp", FaDigits.ToPersian(_report.Orders)]" />
+  </ul>
+  <MudPaper Class="form-section">
+    <ReportTable Items="_report.Items" Columns="@([L["Cms.Reports.Discounts"], L["Cms.Report.Orders"], L["Cms.DiscountsReport.Sales"], L["Cms.DiscountsReport.GivenColumn"]])"
+                 Cells="@(item => [FaDigits.ToPersian(item.Orders), PersianNumber.Format(item.SalesToman), PersianNumber.Format(item.GivenToman)])">
+      <Name>
+        <a class="text-link" href="/shop/discounts/@context.Id">@FaDigits.ToPersian(context.Name)</a>
+        <br />
+        <span class="help">
+          @DiscountNames.For(L, context.Kind)
+          @if (context.Code is not null)
+          {
+            @(" ")<bdi dir="ltr">@context.Code</bdi>
+          }
+        </span>
+      </Name>
+    </ReportTable>
+  </MudPaper>
+  <ReportRules Text="@L["Cms.DiscountsReport.Rules"]" />
+}
+
+@code {
+  private DiscountsReport? _report;
+
+  protected override string Path => "/shop/reports/discounts";
+
+  protected override async Task<Result> LoadAsync()
+  {
+    var report = await ReportService.GetAsync(Range, CancellationToken.None);
+    if (report.IsSuccess)
+    {
+      _report = report.Value;
+    }
+
+    return report;
+  }
+}

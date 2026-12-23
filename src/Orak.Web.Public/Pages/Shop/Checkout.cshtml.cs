@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.RateLimiting;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Results;
 
@@ -18,10 +19,13 @@ public sealed class CheckoutModel(
     CurrentBuyer currentBuyer,
     BuyerAddressService addresses,
     LoginCodeDelivery loginCodes,
+    DiscountReader discounts,
     IServiceProvider services) : PageModel
 {
-    // Internal, so it cannot be a parameter of this public constructor.
+    // Internal, so they cannot be parameters of this public constructor.
     private readonly FormTokens _tokens = services.GetRequiredService<FormTokens>();
+    private readonly CodeCookie _codes = services.GetRequiredService<CodeCookie>();
+    private readonly CodeAttempts _attempts = services.GetRequiredService<CodeAttempts>();
 
     [BindProperty]
     public CheckoutInput Input { get; set; } = new();
@@ -35,6 +39,15 @@ public sealed class CheckoutModel(
 
     /// <summary>The buyer sees other prices than before.</summary>
     public bool IsPriceChanged { get; private set; }
+
+    /// <summary>The button to pay was pressed with a code in the field: the buyer sees the new price first.</summary>
+    public bool IsCodeNew { get; private set; }
+
+    /// <summary>The code was taken away, because this buyer cannot use it.</summary>
+    public CodeProblem CodeProblem { get; private set; }
+
+    /// <summary>Null while the shop has no code that somebody could type.</summary>
+    internal TypedCode? Code { get; private set; }
 
     public IReadOnlyDictionary<string, Error> Errors { get; private set; } = new Dictionary<string, Error>();
 
@@ -65,7 +78,7 @@ public sealed class CheckoutModel(
         return await ShowAsync(CartCookie.Read(Request), ct);
     }
 
-    public async Task<IActionResult> OnPostAsync(string? token, string? seen, CancellationToken ct)
+    public async Task<IActionResult> OnPostAsync(string? token, string? seen, string? code, CancellationToken ct)
     {
         if (!await carts.IsOrderingEnabledAsync(ct))
         {
@@ -80,10 +93,18 @@ public sealed class CheckoutModel(
             return await ShowAsync(cart, ct);
         }
 
-        var outcome = await checkout.PlaceAsync(checkoutId, cart, seen, Input, await currentBuyer.GetAsync(ct), ct);
+        if (!string.IsNullOrWhiteSpace(code))
+        {
+            Token = token;
+            IsCodeNew = true;
+            return await ShowAsync(cart, ct, code);
+        }
+
+        var outcome = await checkout.PlaceAsync(checkoutId, cart, _codes.Read(Request), seen, Input, await currentBuyer.GetAsync(ct), ct);
         if (outcome.AccessToken is { } accessToken)
         {
             CartCookie.Write(Response, ShopCart.Parse(null));
+            _codes.Write(Response, null);
             await pageCache.ForgetCurrentAsync(HttpContext);
 
             // The order stays when the gateway does not answer; its page offers to pay again.
@@ -100,17 +121,47 @@ public sealed class CheckoutModel(
         Token = token;
         IsPriceChanged = outcome.IsPriceChanged;
         Errors = outcome.Errors ?? Errors;
+        CodeProblem = outcome.CodeProblem;
         return await ShowAsync(cart, ct);
     }
 
-    private async Task<IActionResult> ShowAsync(ShopCart cart, CancellationToken ct)
+    /// <summary>Puts a code on the order or takes it away; what else is typed in the form stays there.</summary>
+    public async Task<IActionResult> OnPostCodeAsync(string? token, string? code, bool dropCode, CancellationToken ct)
     {
-        if (await checkout.QuoteAsync(cart, ct) is not { } quote)
+        if (!await carts.IsOrderingEnabledAsync(ct))
+        {
+            return NotFound();
+        }
+
+        Token = _tokens.Read(FormTokens.Checkout, token) is null ? _tokens.Create(FormTokens.Checkout) : token!;
+        return await ShowAsync(CartCookie.Read(Request), ct, dropCode ? string.Empty : code);
+    }
+
+    /// <param name="cart">What to buy.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <param name="typed">A code that is to take the place of the one the cart has; empty for none.</param>
+    private async Task<IActionResult> ShowAsync(ShopCart cart, CancellationToken ct, string? typed = null)
+    {
+        var isTooOften = !string.IsNullOrWhiteSpace(typed) && !_attempts.Take(HttpContext);
+        var kept = _codes.Read(Request);
+        var code = isTooOften || CodeProblem != CodeProblem.None ? null : typed ?? kept;
+        if (await checkout.QuoteAsync(cart, code, await currentBuyer.GetAsync(ct), ct) is not { } quote)
         {
             return Redirect(ShopAddress.Cart);
         }
 
         Quote = quote;
+        if (quote.Price.Code is null && kept is not null && !isTooOften)
+        {
+            _codes.Write(Response, null);
+        }
+
+        _codes.Keep(HttpContext, quote.Price.Code);
+        IsCodeNew = IsCodeNew && quote.Price.Code is { CanStillCount: true };
+        var said = CodeProblem == CodeProblem.None ? quote.Price.Code : new CartCode(kept ?? string.Empty, CodeProblem);
+        Code = said is not null || isTooOften || await discounts.HasCodesAsync(ct)
+            ? new TypedCode(said, isTooOften, typed, ShopAddress.CheckoutCode)
+            : null;
         if (quote.ShippingMethods is [var only])
         {
             Input.ShippingMethodId ??= only.Id;

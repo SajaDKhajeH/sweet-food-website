@@ -1,0 +1,78 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* The categories or products of a discount: those that are chosen first, the rest by scrolling or searching. *@
+<div data-field="@Field" class="targets">
+  @if (Choices.Count > SearchFrom)
+  {
+    <SearchField @bind-Value="_search" Label="@L["Cms.List.Search"]" />
+  }
+  <p class="help" role="status">@L["Cms.Selection.Count", FaDigits.ToPersian(Value.Count)]</p>
+  <ul class="targets__list" aria-label="@Label">
+    @foreach (var choice in Shown)
+    {
+      <li @key="choice.Id">
+        <label class="row-check">
+          <input type="checkbox" checked="@Value.Contains(choice.Id)" @onchange="@(() => ChangeAsync(choice.Id))" />
+          @FaDigits.ToPersian(choice.Name)
+        </label>
+      </li>
+    }
+  </ul>
+  @if (Errors.Of(Field) is { } error)
+  {
+    <p class="field-error" role="alert">@error</p>
+  }
+</div>
+
+@code {
+  private const int SearchFrom = 10;
+  private string? _search;
+
+  // As it was when the list opened, so that nothing moves under the finger.
+  private HashSet<Guid> _first = [];
+
+  [CascadingParameter]
+  private FormErrors Errors { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<DiscountChoice> Choices { get; set; } = [];
+
+  /// <summary>Changed in place.</summary>
+  [Parameter, EditorRequired]
+  public List<Guid> Value { get; set; } = [];
+
+  [Parameter]
+  public EventCallback OnChanged { get; set; }
+
+  /// <inheritdoc cref="FormText.Field"/>
+  [Parameter, EditorRequired]
+  public string Field { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  private IEnumerable<DiscountChoice> Shown
+  {
+    get
+    {
+      var words = PersianText.Normalize(_search).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+      return Choices.Where(c => words.All(w => PersianText.Normalize(c.Name).Contains(w, StringComparison.CurrentCultureIgnoreCase)))
+        .OrderByDescending(c => _first.Contains(c.Id));
+    }
+  }
+
+  protected override void OnInitialized() => _first = [.. Value];
+
+  protected override void OnParametersSet() => Errors.Name(Field, Label);
+
+  private Task ChangeAsync(Guid id)
+  {
+    if (!Value.Remove(id))
+    {
+      Value.Add(id);
+    }
+
+    Errors.Clear(Field);
+    return OnChanged.InvokeAsync();
+  }
+}

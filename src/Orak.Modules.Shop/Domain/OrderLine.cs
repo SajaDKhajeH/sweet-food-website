@@ -23,12 +23,25 @@ internal sealed class OrderLine : Entity, ITenantOwned
 
     public SaleUnit SaleUnit { get; private set; }
 
+    /// <summary>What the product cost before a discount; the same as <see cref="UnitPriceRial"/> without one.</summary>
+    public decimal ListPriceRial { get; private set; }
+
+    /// <summary>The discount that made the price; null without one.</summary>
+    public Guid? DiscountId { get; private set; }
+
+    /// <summary>What it was sold for.</summary>
     public decimal UnitPriceRial { get; private set; }
 
     public decimal Quantity { get; private set; }
 
     /// <summary>Rounded to whole Toman (ADR-0015).</summary>
     public decimal LineTotalRial { get; private set; }
+
+    /// <summary>Its share of <see cref="Order.DiscountRial"/>.</summary>
+    public decimal OrderDiscountRial { get; private set; }
+
+    /// <summary>What the buyer pays for it.</summary>
+    public decimal NetRial => LineTotalRial - OrderDiscountRial;
 
     public static OrderLine Of(
         int number,
@@ -39,7 +52,10 @@ internal sealed class OrderLine : Entity, ITenantOwned
         SaleUnit saleUnit,
         decimal unitPriceRial,
         decimal quantity,
-        decimal lineTotalRial) => new()
+        decimal lineTotalRial,
+        decimal? listPriceRial = null,
+        Guid? discountId = null,
+        decimal orderDiscountRial = 0) => new()
         {
             LineNumber = number,
             ProductId = productId,
@@ -50,5 +66,8 @@ internal sealed class OrderLine : Entity, ITenantOwned
             UnitPriceRial = unitPriceRial,
             Quantity = quantity,
             LineTotalRial = lineTotalRial,
+            ListPriceRial = listPriceRial ?? unitPriceRial,
+            DiscountId = discountId,
+            OrderDiscountRial = orderDiscountRial,
         };
 }

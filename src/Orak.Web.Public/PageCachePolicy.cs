@@ -51,7 +51,9 @@ internal sealed class PageCachePolicy(Func<IQueryCollection, string?> keyOf) : I
         var asked = ProductListQuery.From(query);
         var (sort, page) = (query[ProductListQuery.SortName], query[ProductListQuery.PageName]);
         var number = 1;
-        if (asked.IsFiltered
+
+        // What is on sale is in the menu, so it is asked for as often as a category.
+        if ((asked with { OnlyOnSale = false }).IsFiltered
             || (sort.Count > 0 && asked.Sort is null)
             || (page.Count > 0 && (!int.TryParse(page, NumberStyles.None, CultureInfo.InvariantCulture, out number)
                 || page != number.ToString(CultureInfo.InvariantCulture))))

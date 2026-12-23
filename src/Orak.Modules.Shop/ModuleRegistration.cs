@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Reports;
 using Orak.Modules.Shop.Services;
@@ -23,6 +24,9 @@ public static class ShopModuleRegistration
         services.AddScoped<ShopCategoryService>();
         services.AddScoped<ShopProductService>();
         services.AddScoped<ShopCatalogReader>();
+        services.AddScoped<DiscountReader>();
+        services.AddScoped<CartPricer>();
+        services.AddScoped<DiscountService>();
         services.AddScoped<ShopCartReader>();
         services.AddScoped<CheckoutService>();
         services.AddScoped<OrderReader>();
@@ -43,6 +47,7 @@ public static class ShopModuleRegistration
         services.AddScoped<BestSellersReportService>();
         services.AddScoped<UnfinishedReportService>();
         services.AddScoped<PlacesReportService>();
+        services.AddScoped<DiscountsReportService>();
         services.AddScoped<ShippingSpeedReportService>();
         services.AddScoped<BuyersReportService>();
         services.AddScoped<BuyerFileService>();

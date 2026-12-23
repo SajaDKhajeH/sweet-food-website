@@ -71,7 +71,6 @@ public sealed partial class ManualOrder : IDisposable
         _lines.Add((product, new ManualOrderLineInput
         {
             VariantId = product.VariantId,
-            PriceToman = PersianNumber.Format(product.PriceToman),
         }));
         KeepLines();
     }
@@ -114,8 +113,12 @@ public sealed partial class ManualOrder : IDisposable
 
     private static decimal TotalOf(ManualOrderProduct product, ManualOrderLineInput line) =>
         SaleQuantity.TryParse(line.Quantity, out var quantity)
-            ? SaleQuantity.TotalToman(PersianNumber.TryParse(line.PriceToman, out var price) ? price : product.PriceToman, quantity)
+            ? SaleQuantity.TotalToman(PersianNumber.TryParse(line.PriceToman, out var price) ? price : SitePrice(product, line), quantity)
             : 0;
+
+    /// <summary>With the discounts of the site at the typed quantity.</summary>
+    private static decimal SitePrice(ManualOrderProduct product, ManualOrderLineInput line) =>
+        product.Price.At(SaleQuantity.TryParse(line.Quantity, out var quantity) ? quantity : 0).Toman;
 
     private static string NameOf(ManualOrderProduct product) =>
         FaDigits.ToPersian($"{product.ProductName} {product.ColorName}".TrimEnd());
@@ -123,7 +126,7 @@ public sealed partial class ManualOrder : IDisposable
     private string StockOf(ManualOrderProduct product)
     {
         var unit = SaleUnitNames.For(L, product.SaleUnit);
-        return L["Cms.ManualOrder.PriceAndStock", PersianNumber.Format(product.PriceToman), unit, PersianNumber.Format(product.Stock)];
+        return L["Cms.ManualOrder.PriceAndStock", PersianNumber.Format(product.Price.Toman), unit, PersianNumber.Format(product.Stock)];
     }
 
     private string? ShippingName(Guid? id) => _shipping!.FirstOrDefault(m => m.Id == id) is { } method

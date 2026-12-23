@@ -36,6 +36,9 @@
 | `ManualPaymentMethod` | `CardToCard`, `PosTerminal`, `Cash` |
 | `OrderCancelReason` | `OutOfStock`, `BuyerRequest`, `Payment`, `Other` |
 | `OrderReturnReason` | `TooShort`, `Defective`, `WrongItem`, `BuyerChangedMind`, `Other` |
+| `DiscountKind` | `ProductSale`, `Quantity`, `Cart`, `Code` |
+| `DiscountValueKind` | `Percent`, `Amount`, `FreeShipping` |
+| `DiscountScope` | `All`, `Categories`, `Products` |
 | `OrderEventKind` | `Paid`, `Preparing`, `Shipped`, `Delivered`, `Cancelled`, `Expired`, `TrackingCodeCorrected`, `RecipientChanged`, `PaymentUnclear`, `PaymentReviewed`, `Refunded`, `MessageRetried`, `Returned`, `Note` |
 
 **Roles** (ASP.NET Identity role names, exactly): `SuperAdmin`, `TenantOwner`, `TenantEditor`. (More roles: Q-14.)
@@ -134,11 +137,12 @@ Registrations: `FormSubmission` of type `CourseRegistration` (`RelatedEntityType
 **ShopProductVariant [T]** — `ProductId`, `ColorName?`, `ColorHex?`, `ImageMediaId?`, `StockQuantity` (never negative; changed only by an UPDATE that adds to the stored value, so that an edit and a sale never overwrite each other), `IsActive`, `SortOrder`. Every product has at least one; with more than one, each has its own `ColorName`.
 **ShopProductImage [T]** — `ProductId`, `MediaAssetId`, `SortOrder`, `IsCover`.
 **ShippingMethod [T]** — `Name`, `Description?`, `PriceRial`, `IsPaidToCarrier` (price is then 0 and the buyer pays the carrier), `FreeFromRial?` (goods from this amount on are sent for free; never with `IsPaidToCarrier`), `IsActive`, `SortOrder`.
-**Order [T]** — `ReferenceCode` (unique per tenant, same generator as `FormSubmission`), `AccessToken` (random, at least 128 bits; the buyer's link), `CheckoutId` (of the form it came from, unique per tenant: a form sent twice makes one order), `Source` (`OrderSource`, never changes), `Status` (`OrderStatus`), `CancelReason?` (`OrderCancelReason`; empty for one cancelled before 2026-12-23), `FullName`, `Mobile`, `Province`, `City`, `Address`, `PostalCode`, `BuyerNote?`, `ShippingMethodName`, `ShippingPriceRial`, `IsShippingPaidToCarrier`, `ItemsTotalRial`, `TotalRial`, `ReservedUntil`, `PaidAt?`, `TrackingCode?`, `BuyerId?` (who was signed in), `IpHash`, `RowVersion`.
-**OrderLine [T]** — `OrderId`, `ProductId`, `VariantId`, `LineNumber`, and the snapshot `ProductName`, `ColorName?`, `SaleUnit`, `UnitPriceRial`, `Quantity`, `LineTotalRial`. Immutable.
+**Order [T]** — `ReferenceCode` (unique per tenant, same generator as `FormSubmission`), `AccessToken` (random, at least 128 bits; the buyer's link), `CheckoutId` (of the form it came from, unique per tenant: a form sent twice makes one order), `Source` (`OrderSource`, never changes), `Status` (`OrderStatus`), `CancelReason?` (`OrderCancelReason`; empty for one cancelled before 2026-12-23), `FullName`, `Mobile`, `Province`, `City`, `Address`, `PostalCode`, `BuyerNote?`, `ShippingMethodName`, `ShippingPriceRial`, `IsShippingPaidToCarrier`, `ItemsTotalRial`, `DiscountRial` (off the goods of the whole order), `ShippingDiscountRial` (the shipping price is without it), `CodeDiscountId?`, `DiscountCode?`, `CartDiscountId?`, `CartDiscountName?`, `TotalRial` (goods − discount + shipping), `ReservedUntil`, `PaidAt?`, `TrackingCode?`, `BuyerId?` (who was signed in), `IpHash`, `RowVersion`.
+**OrderLine [T]** — `OrderId`, `ProductId`, `VariantId`, `LineNumber`, and the snapshot `ProductName`, `ColorName?`, `SaleUnit`, `ListPriceRial` (before a discount), `UnitPriceRial`, `DiscountId?`, `Quantity`, `LineTotalRial`, `OrderDiscountRial` (its share of the discount of the order). Immutable.
 **OrderPayment [T]** — `OrderId`, `Gateway`, `GatewayReference` (unique per tenant), `AmountRial`, `Status` (`OrderPaymentStatus`), `NextCheckAt?` (when the gateway is asked again; empty when that is over), `GivenUpAt?` (nobody knows whether it was paid), `ReviewedAt?` and `ReviewNote?` (what the staff found out about that), `VerifiedAt?`, `BankReference?`, `RequiresRefund`, `RefundAmountRial?` (empty: all of it), `RefundedAt?`, `RefundReference?`, `RefundNote?`. A payment by hand ([ADR-0020](adr/ADR-0020-orders-made-by-staff.md)) has a `ManualPaymentMethod` as its `Gateway`. At most one `Succeeded` without `RequiresRefund` per order.
 **OrderEvent [T]** — `OrderId`, `Kind` (`OrderEventKind`), `Note?`; when and by whom are the audit fields, and nobody means the buyer or the system. The history that the staff sees; never changed, never shown to the buyer.
 **OrderReturn [T]** — `OrderId`, `Reason` (`OrderReturnReason`), `Note?`, `AmountRial` (lines and other amounts, such as the shipping), `RefundedAt?`, `RefundReference?`. **OrderReturnLine [T]** — `OrderReturnId`, `OrderLineId`, `Quantity`, `AmountRial`, `IsRestocked`. All returns of an order together never exceed what was bought and paid.
+**Discount [T]** ([ADR-0021](adr/ADR-0021-discounts-of-the-shop.md), rules in [DISCOUNT-PRODUCT-PLAN.md](../07-project-management/DISCOUNT-PRODUCT-PLAN.md)) — `Kind` (`DiscountKind`, never changes), `Name`, `ValueKind` (`DiscountValueKind`), `Value?` (percent up to 90, or Rial), `MaxAmountRial?`, `MinGoodsRial?`, `Scope` (`DiscountScope`), `SaleUnit?` (of the steps), `StartsAt?`, `EndsAt?` (the first moment without it), `IsActive`, `Code?` (upper case, unique per tenant), `MaxUses?`, `MaxUsesPerBuyer?`, `IsFirstPurchaseOnly`, `BuyerMobile?`, `IncludesDiscounted`. The last one to save wins. With an order it can be ended, never deleted. **DiscountTier [T]** — `DiscountId`, `FromQuantity`, `Percent`; at most 5. **DiscountTarget [T]** — `DiscountId` and either `CategoryId` or `ProductId`; it goes with its category or product. Audited as `Discount.Saved`, `.Ended`, `.Deleted`, never with the number of a buyer.
 **Buyer [T]** — `Mobile` (unique per tenant, verified by a code). Made by the first sign-in; no name, because each address has one. Not a `User`.
 **BuyerSession [T]** — `BuyerId`, `TokenHash` (SHA-256 of the secret in the cookie, unique per tenant), `ExpiresAt`, `IsByShownCode` (the code stood on the page of a test site; [SECURITY.md](SECURITY.md) §2a).
 **BuyerAddress [T]** — `BuyerId`, `FullName`, `Mobile` (of the recipient), `Province`, `City`, `Address`, `PostalCode`, `LastUsedAt`. At most 10 per buyer.
@@ -183,6 +187,11 @@ erDiagram
   ShopProduct ||--o{ ShopProductImage : gallery
   Tenant ||--o{ Order : receives
   Order ||--|{ OrderLine : contains
+  Tenant ||--o{ Discount : "shop"
+  Discount ||--o{ DiscountTier : "steps"
+  Discount ||--o{ DiscountTarget : "is for"
+  Discount |o--o{ Order : "code or cart"
+  Discount |o--o{ OrderLine : "price"
   Buyer |o--o{ Order : "made while signed in"
   Buyer ||--o{ BuyerAddress : saved
   Buyer ||--o{ BuyerSession : "signed in"
@@ -199,5 +208,5 @@ Cross-module references (e.g. `Product.ImageMediaId`, `FormSubmission.RelatedEnt
 4. **Counts/limits:** plan limits (pages, media storage, products, courses, users, custom domain allowed) are checked in services, not UI only. Values TBD (Q-01).
 5. **Time:** UTC in storage; Jalali in UI ([ADR-0007](adr/ADR-0007-persian-rtl-first.md)).
 6. **Deletion:** categories with children cannot be deleted (archive instead); pages/products/courses are hard-deleted only when never published, otherwise archived/unpublished.
-7. **Personal data:** `FormSubmission` holds visitor PII (name, mobile), and `Order` and `BuyerAddress` also the postal address; retention TBD (Q-15). IP stored only as salted hash.
+7. **Personal data:** `FormSubmission` holds visitor PII (name, mobile), and `Order` and `BuyerAddress` also the postal address; a `Discount` for one buyer has a mobile; retention TBD (Q-15). IP stored only as salted hash.
 8. **Auditability:** actions listed under `AuditLog` are always logged.

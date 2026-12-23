@@ -1531,4 +1531,169 @@
   <data name="Platform.Settings.FooterCreditTextInvalid" xml:space="preserve"><value>متن را بنویسید؛ حداکثر ۸۰ نویسه.</value></data>
   <data name="Platform.Settings.FooterCreditLinkInvalid" xml:space="preserve"><value>نشانی باید کامل باشد، با https شروع شود و فاصله نداشته باشد؛ مانند https://example.ir</value></data>
   <data name="Platform.Settings.Conflict" xml:space="preserve"><value>این تنظیمات هم‌زمان در جای دیگری ذخیره شده است. صفحه را دوباره باز کنید.</value></data>
+  <data name="Shop.Discount.Badge" xml:space="preserve"><value>تخفیف</value></data>
+  <data name="Shop.Discount.BadgePercent" xml:space="preserve"><value>{0}٪ تخفیف</value></data>
+  <data name="Shop.Discount.UntilDay" xml:space="preserve"><value>تا پایان {0}</value></data>
+  <data name="Shop.Discount.UntilTime" xml:space="preserve"><value>تا {0}</value></data>
+  <data name="Shop.Discount.NotFound" xml:space="preserve"><value>این تخفیف پیدا نشد.</value></data>
+  <data name="Shop.Discount.Used" xml:space="preserve"><value>این تخفیف سفارش دارد و حذف نمی‌شود. می‌توانید آن را پایان دهید.</value></data>
+  <data name="Shop.Discount.PercentInvalid" xml:space="preserve"><value>درصد باید عددی کامل بین ۱ تا ۹۰ باشد.</value></data>
+  <data name="Shop.Discount.AmountInvalid" xml:space="preserve"><value>مبلغ را به تومان، بیشتر از صفر و بدون اعشار بنویسید.</value></data>
+  <data name="Shop.Discount.TiersInvalid" xml:space="preserve"><value>حداقل یک پله و حداکثر ۵ پله بنویسید. مقدار و درصد هر پله باید از پله قبلی بیشتر باشد.</value></data>
+  <data name="Shop.Discount.TargetsRequired" xml:space="preserve"><value>حداقل یک مورد را انتخاب کنید.</value></data>
+  <data name="Shop.Discount.TimeInvalid" xml:space="preserve"><value>تاریخ را مثل ۱۴۰۵/۱۰/۱۵ و ساعت را مثل ۱۸:۳۰ بنویسید.</value></data>
+  <data name="Shop.Discount.EndsBeforeStart" xml:space="preserve"><value>پایان باید بعد از شروع باشد.</value></data>
+  <data name="Shop.Discount.CodeInvalid" xml:space="preserve"><value>کد باید ۳ تا ۲۰ حرف انگلیسی یا عدد باشد. خط تیره بین آن‌ها مجاز است.</value></data>
+  <data name="Shop.Discount.CodeTaken" xml:space="preserve"><value>این کد قبلا برای یک تخفیف دیگر ساخته شده است.</value></data>
+  <data name="Shop.Discount.LimitInvalid" xml:space="preserve"><value>یک عدد کامل بیشتر از صفر بنویسید، یا خالی بگذارید.</value></data>
+  <data name="Public.Price.Now" xml:space="preserve"><value>قیمت با تخفیف:</value></data>
+  <data name="Public.Price.Before" xml:space="preserve"><value>قیمت قبلی:</value></data>
+  <data name="Public.Sale.Title" xml:space="preserve"><value>تخفیف‌ها</value></data>
+  <data name="Public.Sale.HomeTitle" xml:space="preserve"><value>تخفیف‌های این روزها</value></data>
+  <data name="Public.Sale.SeeAll" xml:space="preserve"><value>همه تخفیف‌ها</value></data>
+  <data name="Public.Sale.Cheaper" xml:space="preserve"><value>هر {0} {1} تومان ارزان‌تر</value></data>
+  <data name="Public.Sale.HoursLeft" xml:space="preserve"><value>{0} ساعت و {1} دقیقه مانده</value></data>
+  <data name="Public.Sale.MinutesLeft" xml:space="preserve"><value>{0} دقیقه مانده</value></data>
+  <data name="Public.Sale.Over" xml:space="preserve"><value>این تخفیف تمام شد</value></data>
+  <data name="Public.Filter.OnlyOnSale" xml:space="preserve"><value>فقط تخفیف‌دار</value></data>
+  <data name="Public.Tiers.Title" xml:space="preserve"><value>هرچه بیشتر، ارزان‌تر</value></data>
+  <data name="Public.Tiers.Card" xml:space="preserve"><value>تخفیف مقداری</value></data>
+  <data name="Public.Tiers.Below" xml:space="preserve"><value>کمتر از {0} {1}</value></data>
+  <data name="Public.Tiers.From" xml:space="preserve"><value>از {0} {1}</value></data>
+  <data name="Public.Tiers.Plain" xml:space="preserve"><value>قیمت عادی</value></data>
+  <data name="Public.Tiers.Missing" xml:space="preserve"><value>با {0} {1} دیگر، هر {1} {2} تومان می‌شود.</value></data>
+  <data name="Public.Code.Label" xml:space="preserve"><value>کد تخفیف دارید؟</value></data>
+  <data name="Public.Code.Apply" xml:space="preserve"><value>اعمال</value></data>
+  <data name="Public.Code.Applied" xml:space="preserve"><value>کد اعمال شد</value></data>
+  <data name="Public.Code.FreeShipping" xml:space="preserve"><value>ارسال رایگان شد</value></data>
+  <data name="Public.Code.FreeShippingWith" xml:space="preserve"><value>رایگان با کد {0}</value></data>
+  <data name="Public.Code.Remove" xml:space="preserve"><value>حذف کد تخفیف</value></data>
+  <data name="Public.Code.Unknown" xml:space="preserve"><value>این کد پیدا نشد. حروف و عددهایش را بررسی کنید.</value></data>
+  <data name="Public.Code.NotNow" xml:space="preserve"><value>زمان استفاده از این کد نیست.</value></data>
+  <data name="Public.Code.UsedUp" xml:space="preserve"><value>ظرفیت این کد تمام شده است.</value></data>
+  <data name="Public.Code.BelowMinimum" xml:space="preserve"><value>این کد برای خرید از {0} تومان به بالا است. {1} تومان مانده.</value></data>
+  <data name="Public.Code.NotForGoods" xml:space="preserve"><value>این کد برای کالاهای این سبد نیست.</value></data>
+  <data name="Public.Code.OnlyDiscounted" xml:space="preserve"><value>این کد روی کالای تخفیف‌دار حساب نمی‌شود.</value></data>
+  <data name="Public.Code.CartIsBetter" xml:space="preserve"><value>تخفیف سبد شما از این کد بیشتر است؛ همان حساب شد.</value></data>
+  <data name="Public.Code.NotForBuyer" xml:space="preserve"><value>این کد با این شماره موبایل قابل استفاده نیست. اگر سفارش پرداخت‌نشده‌ای با همین کد دارید، همان را پرداخت کنید.</value></data>
+  <data name="Public.Code.TooOften" xml:space="preserve"><value>چند کد را پشت سر هم امتحان کردید. یک دقیقه دیگر دوباره بنویسید.</value></data>
+  <data name="Public.Sums.Goods" xml:space="preserve"><value>قیمت کالاها</value></data>
+  <data name="Public.Sums.LineDiscounts" xml:space="preserve"><value>تخفیف کالاها</value></data>
+  <data name="Public.Sums.Code" xml:space="preserve"><value>کد تخفیف {0}</value></data>
+  <data name="Public.Sums.Saved" xml:space="preserve"><value>سود شما از این خرید: {0} تومان</value></data>
+  <data name="Public.Cart.OfferPercent" xml:space="preserve"><value>با {0} تومان خرید بیشتر، {1}٪ تخفیف می‌گیرید.</value></data>
+  <data name="Public.Cart.OfferAmount" xml:space="preserve"><value>با {0} تومان خرید بیشتر، {1} تومان تخفیف می‌گیرید.</value></data>
+  <data name="Public.Checkout.CodeApplied" xml:space="preserve"><value>کد تخفیف اعمال شد. مبلغ تازه را ببینید و دوباره دکمه پرداخت را بزنید.</value></data>
+  <data name="Public.Checkout.WithoutCode" xml:space="preserve"><value>کد را برداشتیم و مبلغ بدون آن حساب شد.</value></data>
+  <data name="Cms.Discounts.Title" xml:space="preserve"><value>تخفیف‌ها</value></data>
+  <data name="Cms.Discounts.Add" xml:space="preserve"><value>تخفیف تازه</value></data>
+  <data name="Cms.Discounts.NewTitle" xml:space="preserve"><value>تخفیف تازه</value></data>
+  <data name="Cms.Discounts.Report" xml:space="preserve"><value>گزارش تخفیف‌ها</value></data>
+  <data name="Cms.Discounts.Empty" xml:space="preserve"><value>هنوز تخفیفی نساخته‌اید. با تخفیف می‌توانید قیمت چند کالا را برای مدتی پایین بیاورید یا به مشتری‌ها کد بدهید.</value></data>
+  <data name="Cms.Discounts.Choose" xml:space="preserve"><value>چه تخفیفی می‌خواهید؟</value></data>
+  <data name="Cms.Discount.Kind.ProductSale" xml:space="preserve"><value>تخفیف روی کالا</value></data>
+  <data name="Cms.Discount.Kind.Quantity" xml:space="preserve"><value>تخفیف مقداری</value></data>
+  <data name="Cms.Discount.Kind.Cart" xml:space="preserve"><value>تخفیف مبلغ خرید</value></data>
+  <data name="Cms.Discount.Kind.Code" xml:space="preserve"><value>کد تخفیف</value></data>
+  <data name="Cms.Discount.Help.ProductSale" xml:space="preserve"><value>قیمت قبلی خط می‌خورد و قیمت تازه کنارش می‌آید. مثلا ۲۰٪ تخفیف کرپ‌ها تا آخر هفته.</value></data>
+  <data name="Cms.Discount.Help.Quantity" xml:space="preserve"><value>هرچه مشتری بیشتر بخرد، هر متر ارزان‌تر می‌شود. مثلا از ۵ متر ۱۰٪ و از ۱۰ متر ۱۵٪.</value></data>
+  <data name="Cms.Discount.Help.Cart" xml:space="preserve"><value>وقتی خرید از مبلغی بیشتر شد، خودش حساب می‌شود. مثلا ۵٪ برای خرید بالای ۲ میلیون تومان.</value></data>
+  <data name="Cms.Discount.Help.Code" xml:space="preserve"><value>مشتری کد را در سبد خرید می‌نویسد. مثلا YALDA برای ۱۰٪ تخفیف یا ارسال رایگان.</value></data>
+  <data name="Cms.Discount.Value.Percent" xml:space="preserve"><value>درصد</value></data>
+  <data name="Cms.Discount.Value.Amount" xml:space="preserve"><value>مبلغ ثابت</value></data>
+  <data name="Cms.Discount.Value.FreeShipping" xml:space="preserve"><value>ارسال رایگان</value></data>
+  <data name="Cms.Discount.Scope.All" xml:space="preserve"><value>همه کالاها</value></data>
+  <data name="Cms.Discount.Scope.Categories" xml:space="preserve"><value>چند دسته</value></data>
+  <data name="Cms.Discount.Scope.Products" xml:space="preserve"><value>چند کالا</value></data>
+  <data name="Cms.Discount.State.Live" xml:space="preserve"><value>در جریان</value></data>
+  <data name="Cms.Discount.State.Scheduled" xml:space="preserve"><value>شروع نشده</value></data>
+  <data name="Cms.Discount.State.UsedUp" xml:space="preserve"><value>ظرفیت پر</value></data>
+  <data name="Cms.Discount.State.Off" xml:space="preserve"><value>خاموش</value></data>
+  <data name="Cms.Discount.State.Ended" xml:space="preserve"><value>پایان‌یافته</value></data>
+  <data name="Cms.Discount.UpTo" xml:space="preserve"><value>تا {0}، از {1} {2}</value></data>
+  <data name="Cms.Discount.AtMost" xml:space="preserve"><value>{0}، حداکثر {1} تومان</value></data>
+  <data name="Cms.Discount.AndMore" xml:space="preserve"><value>{0} و {1} مورد دیگر</value></data>
+  <data name="Cms.Discount.FromSum" xml:space="preserve"><value>{0}، خرید از {1} تومان</value></data>
+  <data name="Cms.Discount.Since" xml:space="preserve"><value>از {0}</value></data>
+  <data name="Cms.Discount.NoEnd" xml:space="preserve"><value>بدون تاریخ پایان</value></data>
+  <data name="Cms.Discount.Orders" xml:space="preserve"><value>{0} سفارش</value></data>
+  <data name="Cms.Discount.OrdersOf" xml:space="preserve"><value>{0} سفارش از {1}</value></data>
+  <data name="Cms.Discount.Sales" xml:space="preserve"><value>فروش: {0} تومان</value></data>
+  <data name="Cms.Discount.Name" xml:space="preserve"><value>نام تخفیف</value></data>
+  <data name="Cms.Discount.NameHelp" xml:space="preserve"><value>فقط برای خودتان است و مشتری آن را نمی‌بیند.</value></data>
+  <data name="Cms.Discount.NameHelpCart" xml:space="preserve"><value>مشتری این نام را در سبد خرید می‌بیند.</value></data>
+  <data name="Cms.Discount.Code" xml:space="preserve"><value>کد</value></data>
+  <data name="Cms.Discount.CodeHelp" xml:space="preserve"><value>۳ تا ۲۰ حرف انگلیسی یا عدد. بزرگ و کوچک بودن حروف فرقی ندارد.</value></data>
+  <data name="Cms.Discount.CreateCode" xml:space="preserve"><value>ساختن کد</value></data>
+  <data name="Cms.Discount.IsActive" xml:space="preserve"><value>تخفیف روشن است</value></data>
+  <data name="Cms.Discount.HowMuch" xml:space="preserve"><value>چقدر؟</value></data>
+  <data name="Cms.Discount.SaleUnit" xml:space="preserve"><value>واحد فروش</value></data>
+  <data name="Cms.Discount.SaleUnitHelp" xml:space="preserve"><value>فقط برای کالاهایی حساب می‌شود که با همین واحد فروخته می‌شوند.</value></data>
+  <data name="Cms.Discount.Tier" xml:space="preserve"><value>پله {0}</value></data>
+  <data name="Cms.Discount.TierFrom" xml:space="preserve"><value>از این مقدار به بالا</value></data>
+  <data name="Cms.Discount.AddTier" xml:space="preserve"><value>افزودن پله</value></data>
+  <data name="Cms.Discount.RemoveTier" xml:space="preserve"><value>حذف {0}</value></data>
+  <data name="Cms.Discount.TiersHelp" xml:space="preserve"><value>مقدار هر رنگ جدا حساب می‌شود. تخفیف هر پله روی کل همان ردیف می‌آید.</value></data>
+  <data name="Cms.Discount.Tiers" xml:space="preserve"><value>پله‌ها</value></data>
+  <data name="Cms.Discount.Percent" xml:space="preserve"><value>درصد تخفیف</value></data>
+  <data name="Cms.Discount.MaxAmount" xml:space="preserve"><value>حداکثر تخفیف</value></data>
+  <data name="Cms.Discount.MaxAmountHelp" xml:space="preserve"><value>اختیاری. تخفیف هر سفارش از این بیشتر نمی‌شود.</value></data>
+  <data name="Cms.Discount.Amount" xml:space="preserve"><value>مبلغ تخفیف</value></data>
+  <data name="Cms.Discount.AmountHelpUnit" xml:space="preserve"><value>از قیمت هر متر یا هر عدد کم می‌شود. کالایی که با این مبلغ بیش از ۹۰٪ ارزان شود، تخفیف نمی‌گیرد.</value></data>
+  <data name="Cms.Discount.AmountHelpOrder" xml:space="preserve"><value>یک بار از جمع سفارش کم می‌شود.</value></data>
+  <data name="Cms.Discount.Large" xml:space="preserve"><value>این تخفیف خیلی زیاد است. درست نوشته‌اید؟</value></data>
+  <data name="Cms.Discount.MinGoods" xml:space="preserve"><value>حداقل مبلغ خرید</value></data>
+  <data name="Cms.Discount.MinGoodsHelp" xml:space="preserve"><value>اختیاری. فقط کالاهایی که این تخفیف برایشان است حساب می‌شوند.</value></data>
+  <data name="Cms.Discount.MinGoodsHelpCart" xml:space="preserve"><value>از این مبلغ به بالا، تخفیف خودش حساب می‌شود.</value></data>
+  <data name="Cms.Discount.WhichGoods" xml:space="preserve"><value>برای کدام کالاها؟</value></data>
+  <data name="Cms.Discount.IncludesDiscounted" xml:space="preserve"><value>روی کالای تخفیف‌دار هم حساب شود</value></data>
+  <data name="Cms.Discount.IncludesDiscountedHelp" xml:space="preserve"><value>اگر خاموش باشد، کالایی که خودش تخفیف دارد دو بار تخفیف نمی‌گیرد.</value></data>
+  <data name="Cms.Discount.When" xml:space="preserve"><value>چه زمانی؟</value></data>
+  <data name="Cms.Discount.StartDate" xml:space="preserve"><value>تاریخ شروع</value></data>
+  <data name="Cms.Discount.StartHelp" xml:space="preserve"><value>خالی یعنی از همین حالا.</value></data>
+  <data name="Cms.Discount.StartTime" xml:space="preserve"><value>ساعت شروع</value></data>
+  <data name="Cms.Discount.EndDate" xml:space="preserve"><value>تاریخ پایان</value></data>
+  <data name="Cms.Discount.EndHelp" xml:space="preserve"><value>تا آخر همین روز. خالی یعنی بدون پایان.</value></data>
+  <data name="Cms.Discount.EndTime" xml:space="preserve"><value>ساعت پایان</value></data>
+  <data name="Cms.Discount.Length" xml:space="preserve"><value>مدت تخفیف</value></data>
+  <data name="Cms.Discount.ThreeDays" xml:space="preserve"><value>۳ روز</value></data>
+  <data name="Cms.Discount.OneWeek" xml:space="preserve"><value>یک هفته</value></data>
+  <data name="Cms.Discount.EndOfMonth" xml:space="preserve"><value>تا آخر ماه</value></data>
+  <data name="Cms.Discount.Who" xml:space="preserve"><value>چه کسانی و چند بار؟</value></data>
+  <data name="Cms.Discount.MaxUses" xml:space="preserve"><value>ظرفیت کل</value></data>
+  <data name="Cms.Discount.MaxUsesPerBuyer" xml:space="preserve"><value>برای هر مشتری</value></data>
+  <data name="Cms.Discount.LimitHelp" xml:space="preserve"><value>تعداد سفارش. خالی یعنی بدون محدودیت.</value></data>
+  <data name="Cms.Discount.FirstPurchase" xml:space="preserve"><value>فقط برای اولین خرید</value></data>
+  <data name="Cms.Discount.BuyerMobile" xml:space="preserve"><value>فقط برای این شماره موبایل</value></data>
+  <data name="Cms.Discount.BuyerMobileHelp" xml:space="preserve"><value>اختیاری. برای وقتی که کد را به یک مشتری خاص می‌دهید.</value></data>
+  <data name="Cms.Discount.Preview" xml:space="preserve"><value>خریدار این را می‌بیند</value></data>
+  <data name="Cms.Discount.PreviewLater" xml:space="preserve"><value>مقدار تخفیف و کالاها را مشخص کنید تا نمونه را ببینید.</value></data>
+  <data name="Cms.Discount.PreviewNoGoods" xml:space="preserve"><value>این تخفیف برای هیچ کالای منتشرشده‌ای نیست.</value></data>
+  <data name="Cms.Discount.PreviewNothing" xml:space="preserve"><value>هیچ کالایی با این تخفیف ارزان‌تر نمی‌شود. مبلغ یا واحد فروش را بررسی کنید.</value></data>
+  <data name="Cms.Discount.PreviewGoods" xml:space="preserve"><value>برای {0} کالا</value></data>
+  <data name="Cms.Discount.PreviewCart" xml:space="preserve"><value>نمونه برای خرید {0} تومانی:</value></data>
+  <data name="Cms.Discount.End" xml:space="preserve"><value>پایان همین حالا</value></data>
+  <data name="Cms.Discount.EndQuestion" xml:space="preserve"><value>تخفیف «{0}» همین حالا تمام شود؟ سفارش‌هایی که با آن ثبت شده‌اند عوض نمی‌شوند.</value></data>
+  <data name="Cms.Discount.EndDone" xml:space="preserve"><value>تخفیف تمام شد.</value></data>
+  <data name="Cms.Discount.Copy" xml:space="preserve"><value>ساختن یکی مثل این</value></data>
+  <data name="Cms.Discount.DeleteTitle" xml:space="preserve"><value>حذف تخفیف</value></data>
+  <data name="Cms.Discount.DeleteQuestion" xml:space="preserve"><value>تخفیف «{0}» حذف شود؟</value></data>
+  <data name="Cms.Order.UnitPriceBefore" xml:space="preserve"><value>هر واحد {0} به جای {1} تومان</value></data>
+  <data name="Cms.ManualOrder.UnitPriceHelp" xml:space="preserve"><value>خالی یعنی قیمت سایت، با تخفیف‌هایش.</value></data>
+  <data name="Cms.Reports.Discounts" xml:space="preserve"><value>تخفیف‌ها</value></data>
+  <data name="Cms.Reports.DiscountsHelp" xml:space="preserve"><value>هر تخفیف چقدر فروش آورده و چقدر هزینه داشته است.</value></data>
+  <data name="Cms.DiscountsReport.Empty" xml:space="preserve"><value>از {0} سفارشی با تخفیف پرداخت نشده است.</value></data>
+  <data name="Cms.DiscountsReport.Given" xml:space="preserve"><value>تخفیفی که داده‌اید</value></data>
+  <data name="Cms.DiscountsReport.Orders" xml:space="preserve"><value>سفارش با تخفیف</value></data>
+  <data name="Cms.DiscountsReport.OrdersHelp" xml:space="preserve"><value>از {0} سفارش پرداخت‌شده</value></data>
+  <data name="Cms.DiscountsReport.Sales" xml:space="preserve"><value>فروش (تومان)</value></data>
+  <data name="Cms.DiscountsReport.GivenColumn" xml:space="preserve"><value>تخفیف داده‌شده (تومان)</value></data>
+  <data name="Cms.DiscountsReport.Rules" xml:space="preserve"><value>سفارش‌هایی حساب می‌شوند که در این روزها پرداخت شده و لغو نشده‌اند. کالای مرجوعی کم نمی‌شود. سفارشی که چند تخفیف دارد در هر کدام شمرده می‌شود، پس جمع ردیف‌ها می‌تواند از تعداد کل بیشتر باشد.</value></data>
+  <data name="Cms.Export.Discount" xml:space="preserve"><value>تخفیف سفارش (تومان)</value></data>
+  <data name="Cms.Export.DiscountName" xml:space="preserve"><value>کد یا نام تخفیف</value></data>
+  <data name="Cms.Export.ListPrice" xml:space="preserve"><value>قیمت واحد بدون تخفیف (تومان)</value></data>
+  <data name="Cms.Export.Code" xml:space="preserve"><value>کد</value></data>
+  <data name="Cms.Audit.Discount.Saved" xml:space="preserve"><value>تخفیف ذخیره شد</value></data>
+  <data name="Cms.Audit.Discount.Ended" xml:space="preserve"><value>تخفیف پایان یافت</value></data>
+  <data name="Cms.Audit.Discount.Deleted" xml:space="preserve"><value>تخفیف حذف شد</value></data>
 </root>

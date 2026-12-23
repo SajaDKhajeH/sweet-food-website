@@ -9,18 +9,35 @@
         <td>@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</td>
         @if (ShowPrices)
         {
-          <td>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</td>
+          <td>
+            @L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]
+            @if (line.ListPriceToman > line.PriceToman)
+            {
+              <br /><span class="help">@L["Cms.Order.UnitPriceBefore", PersianNumber.Format(line.PriceToman), PersianNumber.Format(line.ListPriceToman)]</span>
+            }
+          </td>
         }
       </tr>
     }
     @if (ShowPrices)
     {
+      @if (Order.DiscountToman > 0)
+      {
+        <tr>
+          <td colspan="2">@(Order.DiscountCode is { } code ? L["Public.Sums.Code", code] : FaDigits.ToPersian(Order.CartDiscountName))</td>
+          <td><bdi dir="ltr">&minus;@PersianNumber.Format(Order.DiscountToman)</bdi> @L["Cms.Unit.Toman"]</td>
+        </tr>
+      }
       @* None for goods that were handed over in the shop. *@
       @if (Order.ShippingMethodName.Length > 0)
       {
         <tr>
           <td colspan="2">@FaDigits.ToPersian(Order.ShippingMethodName)</td>
-          <td>@ShippingPriceNames.For(L, Order.ShippingPriceToman, Order.IsShippingPaidToCarrier)</td>
+          <td>
+            @(Order.ShippingDiscountToman > 0
+              ? L["Public.Code.FreeShippingWith", Order.DiscountCode!]
+              : ShippingPriceNames.For(L, Order.ShippingPriceToman, Order.IsShippingPaidToCarrier))
+          </td>
         </tr>
       }
       <tr>

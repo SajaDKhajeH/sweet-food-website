@@ -13,6 +13,8 @@ internal enum Icon
     Trust,
     Zoom,
     Remove,
+    Check,
+    Discount,
     Phone,
     Email,
     Place,

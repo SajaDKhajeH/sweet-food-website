@@ -1,6 +1,6 @@
 # Module: Shop
 
-> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical = Shop`. Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md), [ADR-0020](../02-architecture/adr/ADR-0020-orders-made-by-staff.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
+> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical = Shop`. Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md), [ADR-0020](../02-architecture/adr/ADR-0020-orders-made-by-staff.md), [ADR-0021](../02-architecture/adr/ADR-0021-discounts-of-the-shop.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
 
 ## 1. Scope
 
@@ -10,10 +10,11 @@
 | Sale by the metre | `SaleUnit`, `MinQuantity`, `QuantityStep`, decimal stock |
 | Cart and guest checkout | cart cookie, `Order`, `OrderLine` |
 | Buyer sign-in, own orders, saved addresses | `Buyer`, `BuyerSession`, `BuyerAddress`; optional, guests buy as before |
+| Discounts: sale, price by length, amount of the purchase, code | `Discount`, `DiscountTier`, `DiscountTarget` |
 | Online payment | `IPaymentGateway`, `OrderPayment`, reconciliation worker |
 | Shipping | `ShippingMethod` with a flat price, free from an amount if wanted, or "paid on delivery to the carrier" (Q-24) |
 | Order handling | CMS order list, statuses, tracking code, refund record, history, returns, orders made by the staff |
-| Reports | sales, payments, stock (§11) |
+| Reports | sales, payments, stock, discounts (§11) |
 | Text pages | `StorePage` (about, contact, terms, returns, privacy, buying guides) |
 
 ## 2. Public routes
@@ -22,10 +23,11 @@
 |---|---|---|
 | `/` | hero (text and image from `ShopSettings`), categories, featured products, three steps, what the shop offers, newest products, guides, contact | yes |
 | `/shop` | all products, 24 per page, sort by newest or price, search and filters | yes, without a search or filter |
+| `/shop?sale=1` | products on sale; in the menu while there is a sale | no |
 | `/shop/c/{slug}` | category text, products, paging, filters | yes, without a filter |
 | `/shop/p/{slug}` | gallery, colour choice, price per metre, quantity with step, live total, availability, fabric attributes, related products | yes |
 | `/p/{slug}` | `StorePage` | yes |
-| `/cart` | lines, quantities, subtotal; always with the price and stock of now | `noindex` |
+| `/cart` | lines, quantities, discount code, discounts, subtotal; always with the price and stock of now | `noindex` |
 | `/checkout` | name, mobile, province, city, address, postal code, shipping method, note, acceptance of terms | `noindex` |
 | `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
 | `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment` | `noindex` |
@@ -61,6 +63,14 @@ As built (F-SHP-16), the way from a product to its paid order:
 - **Checkout.** The total is there from the start, "plus shipping" until a method is chosen. The province is chosen from a list of 31 (`Public.Checkout.Provinces`); the server still takes any text up to 100 characters, as it does for the city. After an error the page goes to the first wrong field.
 - **Order page.** A paid order says so, with its code. The statuses are shown as steps; a cancelled or expired order and a sale over the counter have none. The rest is told below, with the account. SMS is mentioned only when a real provider is set and the shop has a primary domain.
 
+As built (F-SHP-45 to F-SHP-47), discounts. Rules: [DISCOUNT-PRODUCT-PLAN.md](../07-project-management/DISCOUNT-PRODUCT-PLAN.md) §4; look: [DISCOUNTS.md](../03-design/DISCOUNTS.md); how it is made: ADR-0021.
+- **Price.** `ProductPrice` has the price of the product and its steps by quantity; `_Price` shows it everywhere. `?sort=price`, `min` and `max` go by the price of now. `/shop?sale=1` alone may come from the page cache, other filters may not.
+- **Time.** The layout tells the page cache when the next discount begins or ends (`PageCachePolicy.KeepUntil`), so a page changes at that moment.
+- **Code.** The field is there only while the shop has a code that runs. One that cannot count for this cart yet stays and says what is missing; a wrong one is forgotten. The cookie `orak.code` is signed for the tenant, lasts 7 days and goes with the order. Typing one at the checkout keeps the form; one that was typed without pressing the button is applied first, and the buyer sees the new amount before the order.
+- **Buyer.** Limits for one buyer, the first purchase and a code for one number are checked with the number of the order, and earlier for somebody who is signed in.
+- **Script.** `js/cart.js` saves a changed quantity and replaces the sums by those of the server; `js/quantity.js` finds the step of the price in the list the page has; `js/sale.js` counts down the last 24 hours. Without them everything works with the buttons.
+- **Without its migration** the shop shows no discounts, but an order cannot be placed or read: apply the migration right after the release.
+
 As built (F-SHP-17), the look of the shop (tokens and components in [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md) §2):
 - **Header.** All published categories: a bar on a wide screen, a menu in `<details>` on a phone. The cart is a drawing with the number of lines.
 - **Home page.** Products that can be bought only, and none twice. Each list has at most 8 and fills whole rows of four; what the last row lacks waits until there are enough, and a featured product that found no place may appear among the newest. A list of fewer than four is shown as it is. A shop with sold-out products only shows its categories and contact; "coming soon" is for a shop without any product.
@@ -87,7 +97,7 @@ As built (F-SHP-19, F-SHP-20), the account of the buyer (security: [SECURITY.md]
 - **Leaving.** "Sign out" ends this browser; "sign out on all devices" under the orders ends every session of the buyer in this shop.
 - **Code on the page.** With the switch in the shop settings the code stands on the page of the code and no SMS is sent. The switch exists only on a test site: outside Production, with the fake gateway or the sandbox.
 
-All pages work without JavaScript; the scripts (`js/quantity.js`, `js/tape.js`, `js/length-guide.js`, `js/gallery.js`, `js/checkout.js`, `js/copy.js`, `js/install.js`, `js/login.js`) only add to them. `/cart`, `/checkout`, `/order` and `/account` are sent `Cache-Control: no-store`.
+All pages work without JavaScript; the scripts (`js/quantity.js`, `js/tape.js`, `js/length-guide.js`, `js/gallery.js`, `js/checkout.js`, `js/cart.js`, `js/sale.js`, `js/copy.js`, `js/install.js`, `js/login.js`) only add to them. `/cart`, `/checkout`, `/order` and `/account` are sent `Cache-Control: no-store`.
 
 As built (F-PUB-04): the home page, `/shop`, categories, products, `/p/{slug}` and the sitemap come from the page cache ([ARCHITECTURE.md](../02-architecture/ARCHITECTURE.md) §5).
 - A change in the panel shows within about 2 seconds, 5 at most. An order or a payment on the site itself shows at once.
@@ -101,10 +111,11 @@ As built (F-PUB-04): the home page, `/shop`, categories, products, `/p/{slug}` a
 2. The price belongs to the product (`UnitPriceRial`), the stock to the variant. Colours with different prices are separate products in this release.
 3. A quantity is valid when it is ≥ `MinQuantity` and `(quantity − MinQuantity)` is a multiple of `QuantityStep`. `Piece` always uses whole numbers. Stock is always counted in the same unit.
 4. The checkout recomputes everything from the database. If a price or availability changed, the order is not created: the buyer sees the change and confirms again.
-5. `OrderLine` keeps a snapshot (product name, colour, unit, unit price, quantity, total), so later catalogue edits never alter an order.
+5. `OrderLine` keeps a snapshot (product name, colour, unit, price before and after the discount, quantity, total, share of the discount of the order), so later catalogue edits never alter an order.
 6. A product that appears in an order can be archived, never deleted.
 7. While `IsOnlineOrderingEnabled` is false (no gateway yet), the shop is a catalogue: prices are shown, cart and checkout answer 404, and the product page shows call and messenger buttons.
    It can be switched on only with a stored merchant code, an active shipping method and the published pages `terms` and `returns` (by address), and none of them can be taken away while it is on.
+   A discount is part of this: when it ends between the page and the button, the buyer sees the new amount first.
 8. Displayed prices are final. ORAK does not calculate or list tax separately (Q-25).
 
 ## 4. Order and payment flow
@@ -174,6 +185,8 @@ Orders (F-SHP-09): the list opens with what waits for the shop: paid orders and 
 
 **Quick change** (F-SHP-28): price and stock of a product from the list, by the same rules as the form. A changed price is in the audit log.
 
+**Discounts** (F-SHP-48), owner only, `/shop/discounts`: a list with state, orders and sales; a new one starts with the choice of its kind. The form shows a real product with its new price before anything is stored, and warns from 50% on. "End now" ends one at once; one without orders can be deleted; "make one like this" opens a filled form. An order by phone starts with the price of the site, discount and steps included, and has no code (F-SHP-49).
+
 **Many at once.**
 - *Orders* (F-SHP-32): ticked orders start to be prepared together; those that cannot are named and the rest goes on. `/shop/orders/slips` prints up to 50 slips, one on each page. `/shop/orders/tracking` lists up to 100 orders that are being prepared, the oldest first; a code and Enter goes to the next one.
 - *Prices* (F-SHP-33), owner only, `/shop/products/prices`: percent or amount, up or down, for a category or ticked products, rounded (to 1,000 Toman unless changed). The list of old and new prices comes first. If one of them changed since, nothing is changed and the list is made again.
@@ -207,7 +220,7 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 
 ## 9. Out of scope in this release
 
-Ordering the same again from an old order (F-SHP-21), discount codes, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
+Ordering the same again from an old order (F-SHP-21), discounts for one colour, many single-use codes at once, links that apply a code, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
 
 ## 10. SMS texts (F-SHP-10, F-SHP-19)
 
@@ -228,7 +241,7 @@ The code of the sign-in is sent at once by the public app and tried once; a fail
 
 `/shop/reports`. Sales and payments are for the owner, the stock for all staff without its value. The rules of the numbers are in one place, `SaleEntryReader`, so that two reports never show two numbers for the same thing:
 
-1. **A sale** is an order that was paid, on the day of `PaidAt`, whatever happened to it later. Its amount is that of the goods. The shipping is counted apart.
+1. **A sale** is an order that was paid, on the day of `PaidAt`, whatever happened to it later. Its amount is that of the goods after all discounts. The shipping is counted apart.
 2. **What goes back** is counted on its own day: a return on the day it was written down, a cancelled order on the day it was cancelled, with what earlier returns left of it. So the numbers of a past month never change. Net sales are sales less what went back, and can be negative on a day.
 3. Net sales and shipping together are the money that the shop keeps. The other amount of a return (shipping, compensation) counts as returned goods, because nobody says what it was for.
 4. A second or late payment that has to go back is no sale. It is in the payments report.
@@ -247,4 +260,5 @@ More reports (F-SHP-30):
 | Unfinished orders | Orders by the day they were **placed**, and what became of them until now, with the reason of a cancellation. A cart without an order is not known | owner |
 | Places | Orders, net goods and net shipping by province, city and shipping method. Orders in the shop have no place | owner |
 | Speed | Orders shipped in the period, from payment to shipping; and all that wait for more than 2 days now | staff |
+| Discounts (F-SHP-49) | For each discount the paid orders of the period that had it, their goods after the discount, and what was given. An order with two of them stands in both rows and once in the total | owner |
 | Buyers | People who bought in the period: new, or with a purchase before it. Sales in the shop without a number are only counted | owner |

@@ -128,7 +128,7 @@
     length = found ? sold(found.length) : 0;
     const isShort = length > available;
     find("[data-result]").textContent = found ? fill(dataset.about, write(length)) : "\u2014";
-    find("[data-amount-text]").textContent = found ? fill(dataset.amount, numbers.format(Math.round((Number(dataset.price) * length) / 100))) : "";
+    find("[data-amount-text]").textContent = found ? fill(dataset.amount, numbers.format(Math.round((globalThis.priceAt(dataset, length) * length) / 100))) : "";
 
     // Never less than what is needed: with too little of it there is nothing to choose, only other ways.
     const others = find("[data-others]");

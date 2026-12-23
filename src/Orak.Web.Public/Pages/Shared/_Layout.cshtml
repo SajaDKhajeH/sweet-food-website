@@ -4,6 +4,7 @@
 @inject ShopCartReader Carts
 @inject ShopCatalogReader Catalog
 @inject LoginCodeDelivery LoginCodes
+@inject DiscountReader Discounts
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
   var siteName = site.BusinessName;
@@ -17,6 +18,10 @@
   if (announcement?.EndsAt is { } announcementEnd)
   {
     PageCachePolicy.KeepUntil(Context, announcementEnd);
+  }
+  if (isShop && await Discounts.NextChangeAsync(Context.RequestAborted) is { } discountChange)
+  {
+    PageCachePolicy.KeepUntil(Context, discountChange);
   }
   var tenantStylesheet = TenantStylesheet.AddressFor(site);
 }

@@ -36,6 +36,12 @@ internal static class TenantEntityFactory
         [typeof(OutboxMessage)] = e => SetEmptyJson(e, nameof(OutboxMessage.Body)),
         [typeof(LengthGuide)] = e => SetEmptyJson(e, nameof(LengthGuide.NumbersJson)),
         [typeof(OrderLine)] = e => typeof(OrderLine).GetProperty(nameof(OrderLine.Quantity))!.SetValue(e, 1m),
+        [typeof(Discount)] = e => typeof(Discount).GetProperty(nameof(Discount.Value))!.SetValue(e, 1m),
+        [typeof(DiscountTier)] = e =>
+        {
+            typeof(DiscountTier).GetProperty(nameof(DiscountTier.FromQuantity))!.SetValue(e, 1m);
+            typeof(DiscountTier).GetProperty(nameof(DiscountTier.Percent))!.SetValue(e, 1m);
+        },
         [typeof(OrderReturnLine)] = e => typeof(OrderReturnLine).GetProperty(nameof(OrderReturnLine.Quantity))!.SetValue(e, 1m),
     };
 
@@ -77,7 +83,9 @@ internal static class TenantEntityFactory
             }
         }
 
-        foreach (var foreignKey in type.GetForeignKeys().Where(fk => fk.IsRequired))
+        // Of a category and a product, a target has exactly one.
+        foreach (var foreignKey in type.GetForeignKeys().Where(fk =>
+            fk.IsRequired || (type.ClrType == typeof(DiscountTarget) && fk.PrincipalEntityType.ClrType == typeof(ShopProduct))))
         {
             var principal = db.Entry(Add(db, foreignKey.PrincipalEntityType));
 

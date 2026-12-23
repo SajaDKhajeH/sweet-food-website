@@ -96,6 +96,7 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Products / courses / categories / branches / instructor: create/edit; numbers of the length guide | `EditCatalog` | – | ✔ | ✔ |
 | Products / courses / categories / branches / instructor: delete | `DeleteCatalog` | – | ✔ | – |
 | Shop: settings, gateway credentials, online ordering, shipping methods | `EditShopSettings` | – | ✔ | – |
+| Shop: discounts and codes, create, change, end | `EditDiscounts` | – | ✔ | – |
 | Shop orders: view, change status | `HandleOrders` | – | ✔ | ✔ |
 | Shop orders: cancel, record a refund | `CancelOrders` | – | ✔ | – |
 | Shop reports with money: sales, payments, best sellers, places, unfinished orders, buyers, the value of the stock | `ViewSalesReports` | – | ✔ | – |
@@ -141,12 +142,13 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 | `/account/login` | 10/min per IP (CMS) |
 | `/account/forgot-password` | 10/min per IP (its own budget, with the setting of the login page); sending a code: 3 per mobile per 15 min and 10 per day, 10/hour per IP |
 | `/checkout` (POST, Shop) and payment retry | 20/min per IP (many buyers share one at their carrier) |
+| Discount code of a cart (Shop) | 20 tries/min per IP (`RateLimits:CodePerMinutePerIp`); counted where the code is looked up. The code that a cart has is in a signed cookie and is not counted again |
 | `/account/*` (POST, Shop, public host) | 20/min per IP; sending a code: 3 per mobile per 15 min and 10 per day, 60/hour per IP (many buyers share one at their carrier), 300/hour per tenant |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
 | Upload (CMS) | 30/min per user; counted in the media service, because an upload arrives through the circuit |
 | Everything else public | 300/min per IP |
 
-Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09, the codes counted in the service, in memory), the CMS upload (F-MED-02, in memory, per CMS process), `/media/*` and "everything else public" (F-PUB-06, in memory, before the tenant is looked up), the POST of `/checkout` (F-SHP-06) and of a buyer's `/account` (F-SHP-19, the codes counted in the service, in memory); the others arrive with their features. On the public host `/health` and the files shipped with the app (CSS, scripts, fonts) are not limited. Mobile carriers put many visitors behind one address: if real visitors get 429, raise `RateLimits:DefaultPerMinutePerIp`. For the login page it is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
+Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09, the codes counted in the service, in memory), the CMS upload (F-MED-02, in memory, per CMS process), `/media/*` and "everything else public" (F-PUB-06, in memory, before the tenant is looked up), the POST of `/checkout` (F-SHP-06), the discount codes (F-SHP-47, in memory) and the POST of a buyer's `/account` (F-SHP-19, the codes counted in the service, in memory); the others arrive with their features. On the public host `/health` and the files shipped with the app (CSS, scripts, fonts) are not limited. Mobile carriers put many visitors behind one address: if real visitors get 429, raise `RateLimits:DefaultPerMinutePerIp`. For the login page it is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
 
 ## 7. Third-party resources policy
 

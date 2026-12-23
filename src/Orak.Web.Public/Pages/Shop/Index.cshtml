@@ -2,7 +2,8 @@
 @model Orak.Web.Public.Pages.Shop.IndexModel
 @{
   var search = Model.List.Query.Search;
-  var title = search is null ? L["Public.Shop.Title"].Value : L["Public.Search.ResultsFor", FaDigits.ToPersian(search)].Value;
+  var title = Model.List.Query.IsSale ? L["Public.Sale.Title"].Value
+    : search is null ? L["Public.Shop.Title"].Value : L["Public.Search.ResultsFor", FaDigits.ToPersian(search)].Value;
   new SeoModel(
     Model.List.Page > 1 ? L["Public.Shop.TitleOfPage", title, FaDigits.ToPersian(Model.List.Page)] : title,
     Path: Model.List.CanonicalPath,

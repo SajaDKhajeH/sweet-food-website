@@ -1,0 +1,91 @@
+@using System.Text.Json
+@inject IStringLocalizer<SharedResource> L
+
+@* What a buyer would see of the form as it is now, with a real product of the shop. *@
+<MudPaper Class="form-section discount-preview">
+  <h2 class="section-title">@L["Cms.Discount.Preview"]</h2>
+  @if (_preview is null)
+  {
+    <p class="help">@L["Cms.Discount.PreviewLater"]</p>
+  }
+  else if (_preview.ProductCount == 0)
+  {
+    <p class="field-error">@L["Cms.Discount.PreviewNoGoods"]</p>
+  }
+  else if (_preview.Price is { } price)
+  {
+    var unit = SaleUnitNames.For(L, _preview.SaleUnit);
+    <p class="field-title">@FaDigits.ToPersian(_preview.ProductName)</p>
+    @if (price.IsOnSale)
+    {
+      <p class="discount-preview__price">
+        <ins>@L["Shop.Price.PerUnit", PersianNumber.Format(price.Toman), unit]</ins>
+        <del><span class="visually-hidden">@L["Public.Price.Before"]</span> @PersianNumber.Format(price.ListToman)</del>
+        <span class="discount-preview__badge">@DiscountTexts.Badge(L, price.Steps[0].Percent)</span>
+      </p>
+    }
+    else
+    {
+      <ul class="discount-preview__tiers">
+        @foreach (var step in price.Steps)
+        {
+          <li>
+            <span>@(step.From == 0 ? L["Public.Tiers.Plain"] : L["Public.Tiers.From", PersianNumber.Format(step.From), unit])</span>
+            <strong>@L["Shop.Price.PerUnit", PersianNumber.Format(step.Toman), unit]</strong>
+          </li>
+        }
+      </ul>
+    }
+    <p class="help">@L["Cms.Discount.PreviewGoods", FaDigits.ToPersian(_preview.ReducedCount)]</p>
+  }
+  else if (Input.Kind is DiscountKind.ProductSale or DiscountKind.Quantity)
+  {
+    <p class="field-error">@L["Cms.Discount.PreviewNothing"]</p>
+  }
+  else
+  {
+    <p>@L["Cms.Discount.PreviewCart", PersianNumber.Format(_preview.GoodsToman)]</p>
+    @if (Input.ValueKind == DiscountValueKind.FreeShipping && Input.Kind == DiscountKind.Code)
+    {
+      <p><strong>@L["Public.Code.FreeShipping"]</strong></p>
+    }
+    else
+    {
+      <p class="discount-preview__price">
+        <ins>@L["Shop.Price.Amount", PersianNumber.Format(_preview.GoodsToman - _preview.AmountToman)]</ins>
+        <del><span class="visually-hidden">@L["Public.Price.Before"]</span> @PersianNumber.Format(_preview.GoodsToman)</del>
+      </p>
+      <p>@L["Public.Sums.Saved", PersianNumber.Format(_preview.AmountToman)]</p>
+    }
+    <p class="help">@L["Cms.Discount.PreviewGoods", FaDigits.ToPersian(_preview.ProductCount)]</p>
+  }
+</MudPaper>
+
+@code {
+  private DiscountPreview? _preview;
+  private string? _shown;
+
+  [Parameter, EditorRequired]
+  public DiscountInput Input { get; set; } = null!;
+
+  /// <summary>Reads what the form would do; one after the other, because the page shares its database context.</summary>
+  [Parameter, EditorRequired]
+  public Func<Task<DiscountPreview?>> Read { get; set; } = null!;
+
+  // The page renders after each change of a field.
+  protected override async Task OnParametersSetAsync()
+  {
+    var typed = JsonSerializer.Serialize(Input);
+    if (typed == _shown)
+    {
+      return;
+    }
+
+    _shown = typed;
+    var preview = await Read();
+    if (_shown == typed)
+    {
+      _preview = preview;
+    }
+  }
+}

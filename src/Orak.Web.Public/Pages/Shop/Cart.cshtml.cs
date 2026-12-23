@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Services;
 
 namespace Orak.Web.Public.Pages.Shop;
@@ -7,8 +8,13 @@ namespace Orak.Web.Public.Pages.Shop;
 [IgnoreAntiforgeryToken]
 [SameOrigin]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class CartModel(ShopCartReader reader) : PageModel
+public sealed class CartModel(
+    ShopCartReader reader, CartPricer pricer, DiscountReader discounts, CurrentBuyer currentBuyer, IServiceProvider services) : PageModel
 {
+    // Internal, so they cannot be parameters of this public constructor.
+    private readonly CodeCookie _codes = services.GetRequiredService<CodeCookie>();
+    private readonly CodeAttempts _attempts = services.GetRequiredService<CodeAttempts>();
+
     public IReadOnlyList<ShopCartLine> Lines { get; private set; } = [];
 
     /// <summary>Something in the cart is not for sale any more and was taken out.</summary>
@@ -23,8 +29,10 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
     public bool HasProblem => Unreadable.Count > 0 || Lines.Any(l => l.Problem != SaleQuantityProblem.None);
 
     /// <summary>Of the lines that can be bought as they are.</summary>
-    public decimal SubtotalToman =>
-        Lines.Where(l => l.Problem == SaleQuantityProblem.None && !Unreadable.ContainsKey(l.VariantId)).Sum(l => l.TotalToman);
+    public CartPrice Price { get; private set; } = new([]);
+
+    /// <summary>Null while the shop has no code that somebody could type.</summary>
+    internal TypedCode? Code { get; private set; }
 
     /// <summary>The line that has just been added.</summary>
     public ShopCartLine? Added { get; private set; }
@@ -36,7 +44,7 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
     public CheckoutShipping? FreeShipping { get; private set; }
 
     /// <summary>What is missing for <see cref="FreeShipping"/>; zero when the cart has enough.</summary>
-    public decimal FreeShippingMissingToman => Math.Max(0, FreeShipping?.FreeFromToman - SubtotalToman ?? 0);
+    public decimal FreeShippingMissingToman => Math.Max(0, FreeShipping?.FreeFromToman - Price.GoodsToman ?? 0);
 
     public async Task<IActionResult> OnGetAsync(Guid? added, CancellationToken ct)
     {
@@ -74,10 +82,13 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
     }
 
     /// <summary>All quantities at once. One that breaks a rule is kept, and the page says what is wrong with it.</summary>
-    /// <param name="quantities">As typed, by variant.</param>
+    /// <param name="quantities">As typed, by variant. Null when the form has none, as with lines that are sold out.</param>
+    /// <param name="code">A discount code, as typed; empty for the one the cart has.</param>
+    /// <param name="dropCode">Takes the code of the cart away.</param>
     /// <param name="checkout">The buyer wants to go on to the checkout, which sends a cart that cannot be bought back.</param>
     /// <param name="ct">Cancels the operation.</param>
-    public async Task<IActionResult> OnPostUpdateAsync(Dictionary<Guid, string?> quantities, bool checkout, CancellationToken ct)
+    public async Task<IActionResult> OnPostUpdateAsync(
+        Dictionary<Guid, string?>? quantities, string? code, bool dropCode, bool checkout, CancellationToken ct)
     {
         if (!await reader.IsOrderingEnabledAsync(ct))
         {
@@ -86,7 +97,7 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
 
         var cart = CartCookie.Read(Request);
         var unreadable = new Dictionary<Guid, string>();
-        foreach (var (variant, text) in quantities.Where(q => cart.QuantityOf(q.Key) > 0))
+        foreach (var (variant, text) in (quantities ?? []).Where(q => cart.QuantityOf(q.Key) > 0))
         {
             if (!SaleQuantity.TryParse(text, out var quantity) || !cart.TrySet(variant, quantity))
             {
@@ -95,13 +106,23 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
         }
 
         CartCookie.Write(Response, cart);
-        if (unreadable.Count == 0)
+        Unreadable = unreadable;
+        if (dropCode)
         {
-            return Redirect(checkout ? ShopAddress.Checkout : ShopAddress.Cart);
+            _codes.Write(Response, null);
+        }
+        else if (!string.IsNullOrWhiteSpace(code))
+        {
+            var page = await ShowAsync(cart, ct, code);
+            if (Code is not { IsTooOften: false, Code.CanStillCount: true })
+            {
+                return page;
+            }
         }
 
-        Unreadable = unreadable;
-        return await ShowAsync(cart, ct);
+        return unreadable.Count == 0
+            ? Redirect(checkout ? ShopAddress.Checkout : ShopAddress.Cart)
+            : await ShowAsync(cart, ct);
     }
 
     public async Task<IActionResult> OnPostRemoveAsync(Guid variant, CancellationToken ct)
@@ -117,7 +138,10 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
         return Redirect(ShopAddress.Cart);
     }
 
-    private async Task<IActionResult> ShowAsync(ShopCart cart, CancellationToken ct)
+    /// <param name="cart">What is in it.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <param name="typed">A code that is to take the place of the one the cart has.</param>
+    private async Task<IActionResult> ShowAsync(ShopCart cart, CancellationToken ct, string? typed = null)
     {
         if (!await reader.IsOrderingEnabledAsync(ct))
         {
@@ -135,8 +159,19 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
 
         if (Lines.Count > 0)
         {
+            var isTooOften = typed is not null && !_attempts.Take(HttpContext);
+            var code = isTooOften ? null : typed ?? _codes.Read(Request);
+            Price = await pricer.PriceAsync(
+                [.. Lines.Where(l => l.Problem == SaleQuantityProblem.None && !Unreadable.ContainsKey(l.VariantId))],
+                code,
+                await currentBuyer.GetAsync(ct),
+                ct);
+            _codes.Keep(HttpContext, Price.Code);
+            Code = Price.Code is not null || isTooOften || await discounts.HasCodesAsync(ct)
+                ? new TypedCode(Price.Code, isTooOften, typed)
+                : null;
             var shipping = await reader.ListPricedShippingAsync(ct);
-            ShippingToman = shipping.Min(m => (decimal?)m.PriceFor(SubtotalToman));
+            ShippingToman = shipping.Min(m => (decimal?)m.PriceFor(Price.GoodsToman));
             FreeShipping = shipping.Where(m => m.FreeFromToman is not null && m.PriceToman > 0).MinBy(m => m.FreeFromToman);
         }
 

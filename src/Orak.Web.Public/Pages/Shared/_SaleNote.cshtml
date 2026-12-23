@@ -1,0 +1,14 @@
+@model ShopProductDetails
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@{
+  var price = Model.Price;
+}
+<p class="sale-note">
+  <span>@L["Public.Sale.Cheaper", SaleUnitNames.For(L, Model.SaleUnit), PersianNumber.Format(price.ListToman - price.Toman)]</span>
+  @if (price.Steps[0].EndsAt is { } end)
+  {
+    @* On the last day the script counts down. The page may be kept, so the server does not. *@
+    <span class="sale-note__time" data-until="@end.ToUnixTimeMilliseconds()" data-hours="@L["Public.Sale.HoursLeft", "{0}", "{1}"]" data-minutes="@L["Public.Sale.MinutesLeft", "{0}"]" data-over="@L["Public.Sale.Over"]">@DiscountTexts.Until(L, Dates, end)</span>
+    <script src="~/js/sale.js" asp-append-version="true" defer></script>
+  }
+</p>

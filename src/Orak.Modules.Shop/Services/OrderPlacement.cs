@@ -15,11 +15,11 @@ internal static class OrderPlacement
     /// <param name="db">Of the tenant.</param>
     /// <param name="cache">Tells the site about the stock.</param>
     /// <param name="create">Makes the order with a new code; called again when that is taken.</param>
-    /// <param name="alongside">Stages what belongs to the order.</param>
+    /// <param name="alongside">Stages what belongs to the order; false gives the order up.</param>
     /// <param name="ct">Cancels the operation.</param>
-    /// <returns>Null when some of the stock is gone, or when an order of the same form is stored.</returns>
+    /// <returns>Null when some of the stock is gone, when <paramref name="alongside"/> gave it up, or when an order of the same form is stored.</returns>
     public static async Task<Order?> StoreAsync(
-        OrakDbContext db, ICacheInvalidationPublisher cache, Func<Order> create, Func<Order, Task> alongside, CancellationToken ct)
+        OrakDbContext db, ICacheInvalidationPublisher cache, Func<Order> create, Func<Order, Task<bool>> alongside, CancellationToken ct)
     {
         for (var attempt = 1; ; attempt++)
         {
@@ -34,7 +34,13 @@ internal static class OrderPlacement
                 }
 
                 db.Add(order);
-                await alongside(order);
+                if (!await alongside(order))
+                {
+                    await transaction.RollbackAsync(ct);
+                    db.ChangeTracker.Clear();
+                    return null;
+                }
+
                 await db.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return order;

@@ -1,0 +1,71 @@
+@page "/shop/discounts"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inject DiscountService DiscountService
+@inject IDateFormatter Dates
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Discounts.Title"]">
+  <Actions>
+    <MudButton Href="/shop/reports/discounts" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.BarChart">@L["Cms.Discounts.Report"]</MudButton>
+    <AddButton Href="/shop/discounts/new" Text="@L["Cms.Discounts.Add"]" />
+  </Actions>
+</PageHeader>
+
+@if (_items is null)
+{
+  <LoadPanel Error="@_error" Retry="LoadAsync" />
+}
+else if (_items.Count == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.LocalOffer" Text="@L["Cms.Discounts.Empty"]"
+              ActionHref="/shop/discounts/new" ActionText="@L["Cms.Discounts.Add"]" />
+}
+else
+{
+  <ul class="item-list">
+    @foreach (var item in _items)
+    {
+      <li @key="item.Id" class="item-list__item">
+        <div class="item-list__name">
+          <a href="/shop/discounts/@item.Id">@FaDigits.ToPersian(item.Name)</a>
+          <span class="help">
+            @DiscountNames.For(L, item.Kind)
+            @if (item.Code is not null)
+            {
+              @(" ")<bdi dir="ltr"><strong>@item.Code</strong></bdi>
+            }
+          </span>
+          <span class="item-list__facts">
+            <strong>@DiscountNames.ValueOf(L, item)</strong>
+            <span>@DiscountNames.GoodsOf(L, item)</span>
+            <span>@DiscountNames.TimeOf(L, Dates, item)</span>
+          </span>
+          <span class="item-list__facts help">
+            <span>@(item.MaxUses is { } most
+              ? L["Cms.Discount.OrdersOf", FaDigits.ToPersian(item.Orders), FaDigits.ToPersian(most)]
+              : L["Cms.Discount.Orders", FaDigits.ToPersian(item.Orders)])</span>
+            @if (item.SalesToman > 0)
+            {
+              <span>@L["Cms.Discount.Sales", PersianNumber.Format(item.SalesToman)]</span>
+            }
+          </span>
+        </div>
+        <StatusChip Text="@DiscountNames.For(L, item.State)" Tone="@DiscountNames.ToneOf(item.State)" />
+        <MudIcon Icon="@Icons.Material.Filled.ChevronLeft" Class="item-list__arrow" aria-hidden="true" />
+      </li>
+    }
+  </ul>
+}
+
+@code {
+  private IReadOnlyList<DiscountItem>? _items;
+  private string? _error;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var result = await DiscountService.ListAsync(CancellationToken.None);
+    (_items, _error) = result.IsSuccess ? (result.Value, (string?)null) : (null, L[result.Error!.MessageKey].Value);
+  }
+}

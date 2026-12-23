@@ -23,9 +23,10 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Tables, indexes, migrations | [DATABASE.md](docs/02-architecture/DATABASE.md) |
 | Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
 | Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
-| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0020) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0021) |
 | Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
 | Choosing a length: tape measure and "how much do I need?" | [METRE-PICKER.md](docs/03-design/METRE-PICKER.md) |
+| Look of the discounts on the site and in the panel | [DISCOUNTS.md](docs/03-design/DISCOUNTS.md) |
 | CMS screens & flows | [CMS-UX.md](docs/03-design/CMS-UX.md) |
 | Blocks, publishing, preview | [BLOCK-SYSTEM.md](docs/03-design/BLOCK-SYSTEM.md) |
 | Bakery module | [BAKERY.md](docs/04-modules/BAKERY.md) |
@@ -43,6 +44,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Sensitive code that waits for a careful review | [REVIEW-QUEUE.md](docs/07-project-management/REVIEW-QUEUE.md) |
 | Design problems of the CMS and the state of their fixes | [CMS-UX-REVIEW.md](docs/07-project-management/CMS-UX-REVIEW.md) |
 | Features and reports proposed for the CMS, their priority and state | [CMS-PRODUCT-REVIEW.md](docs/07-project-management/CMS-PRODUCT-REVIEW.md) |
+| Kinds and rules of the discounts, and the choices behind them | [DISCOUNT-PRODUCT-PLAN.md](docs/07-project-management/DISCOUNT-PRODUCT-PLAN.md) |
 | Problems of and features proposed for the buyer's account, their priority and state | [ACCOUNT-PRODUCT-REVIEW.md](docs/07-project-management/ACCOUNT-PRODUCT-REVIEW.md) |
 | Design of those changes to the buyer's account | [ACCOUNT-UX-PLAN.md](docs/07-project-management/ACCOUNT-UX-PLAN.md) |
 

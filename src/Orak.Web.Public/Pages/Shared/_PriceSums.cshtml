@@ -1,0 +1,27 @@
+@model PriceSums
+@{
+  var price = Model.Price;
+  string Off(decimal toman) => $"\u2212{PersianNumber.Format(toman)}";
+}
+<dl class="sums">
+  @if (price.SavedToman > 0 || !Model.HasTotal)
+  {
+    <div><dt>@L["Public.Sums.Goods"]</dt> <dd>@L["Shop.Price.Amount", PersianNumber.Format(price.ListToman)]</dd></div>
+  }
+  @if (price.ListToman > price.LinesToman)
+  {
+    <div class="sums__off"><dt>@L["Public.Sums.LineDiscounts"]</dt> <dd><bdi dir="ltr">@Off(price.ListToman - price.LinesToman)</bdi> @L["Cms.Unit.Toman"]</dd></div>
+  }
+  @if (price.Discount is { } discount)
+  {
+    <div class="sums__off"><dt>@(discount.Code is { } code ? L["Public.Sums.Code", code] : FaDigits.ToPersian(discount.Name))</dt> <dd><bdi dir="ltr">@Off(discount.AmountToman)</bdi> @L["Cms.Unit.Toman"]</dd></div>
+  }
+  @if (Model.HasTotal)
+  {
+    <div class="sums__total"><dt>@L["Public.Cart.Subtotal"]</dt> <dd>@L["Shop.Price.Amount", PersianNumber.Format(price.GoodsToman)]</dd></div>
+  }
+</dl>
+@if (price.SavedToman > 0)
+{
+  <p class="saved">@L["Public.Sums.Saved", PersianNumber.Format(price.SavedToman)]</p>
+}

@@ -10,6 +10,9 @@ namespace Orak.Modules.Shop.Services;
 public sealed record CheckoutShipping(
     Guid Id, string Name, string? Description, decimal PriceToman, bool IsPaidToCarrier, decimal? FreeFromToman = null)
 {
+    /// <summary>What a code took off; <see cref="PriceToman"/> is without it.</summary>
+    public decimal DiscountToman { get; init; }
+
     /// <returns>What sending goods for this much costs.</returns>
     public decimal PriceFor(decimal goodsToman) => goodsToman >= FreeFromToman ? 0 : PriceToman;
 }

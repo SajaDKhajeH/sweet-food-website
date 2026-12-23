@@ -117,8 +117,14 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, TimeProvid
             order.TotalRial / rial,
             [
                 .. order.Lines.OrderBy(l => l.LineNumber).Select(l => new OrderDetailsLine(
-                    l.VariantId, l.ProductName, l.ColorName, l.SaleUnit, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial)),
-            ]);
+                    l.VariantId, l.ProductName, l.ColorName, l.SaleUnit, l.ListPriceRial / rial, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial)),
+            ])
+        {
+            DiscountToman = order.DiscountRial / rial,
+            DiscountCode = order.DiscountCode,
+            CartDiscountName = order.CartDiscountName,
+            ShippingDiscountToman = order.ShippingDiscountRial / rial,
+        };
     }
 
     private IQueryable<Order> Filtered(IQueryable<Order> orders, BuyerOrderFilter filter) => filter switch

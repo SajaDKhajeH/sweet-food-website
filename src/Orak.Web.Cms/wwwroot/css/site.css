@@ -656,6 +656,71 @@ body:has(.save-bar) .mud-snackbar-location-bottom-center {
   gap: 1.5rem;
 }
 
+/* What the form would do stands beside it, and on a small screen after it. */
+.form-layout--preview {
+  grid-template-columns: minmax(0, 48rem) minmax(16rem, 22rem);
+}
+
+.discount-preview {
+  align-self: start;
+  position: sticky;
+  inset-block-start: 5rem;
+}
+
+.discount-preview p {
+  margin: 0 0 0.5rem;
+}
+
+.discount-preview__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+
+.discount-preview__price ins {
+  color: #b3123f;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.discount-preview__price del {
+  color: var(--mud-palette-text-secondary);
+  text-decoration-color: #b3123f;
+}
+
+.discount-preview__badge {
+  padding-inline: 0.5rem;
+  color: #fff;
+  background: #b3123f;
+  border-radius: 99px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.discount-preview__tiers {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.discount-preview__tiers li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  padding-block: 0.25rem;
+}
+
+.targets__list {
+  max-block-size: 16rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
 .section-nav {
   position: sticky;
   inset-block-start: 5rem;

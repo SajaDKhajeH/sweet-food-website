@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
@@ -40,7 +41,6 @@ internal sealed class StructuredData(string origin)
     /// <summary>The price is that of the page, in Rial, because the Toman has no currency code.</summary>
     public JsonObject Product(ShopProductDetails product)
     {
-        var price = product.PriceToman * RialPerToman;
         return Page("Product", new()
         {
             ["name"] = product.Name,
@@ -52,22 +52,35 @@ internal sealed class StructuredData(string origin)
             ["offers"] = Node("Offer", new()
             {
                 ["url"] = origin + ShopAddress.Product(product.Slug),
-                ["price"] = price,
+                ["price"] = product.Price.Toman * RialPerToman,
                 ["priceCurrency"] = "IRR",
+                ["priceValidUntil"] = product.Price.Steps[0].EndsAt?.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
                 ["availability"] = $"https://schema.org/{(product.Variants.Any(v => v.IsAvailable) ? "InStock" : "OutOfStock")}",
                 ["itemCondition"] = "https://schema.org/NewCondition",
-                ["priceSpecification"] = product.SaleUnit != SaleUnit.Metre ? null : Node("UnitPriceSpecification", new()
-                {
-                    ["price"] = price,
-                    ["priceCurrency"] = "IRR",
-                    ["referenceQuantity"] = Node("QuantitativeValue", new()
-                    {
-                        ["value"] = 1,
-                        ["unitCode"] = Metre,
-                    }),
-                }),
+                ["priceSpecification"] = Prices(product),
             }),
         });
+    }
+
+    /// <returns>The price of one metre and the one that is crossed out; null when the price of the offer says it all.</returns>
+    private static JsonNode? Prices(ShopProductDetails product)
+    {
+        JsonObject Price(decimal toman, string? type) => Node("UnitPriceSpecification", new()
+        {
+            ["priceType"] = type,
+            ["price"] = toman * RialPerToman,
+            ["priceCurrency"] = "IRR",
+            ["referenceQuantity"] = product.SaleUnit != SaleUnit.Metre ? null : Node("QuantitativeValue", new()
+            {
+                ["value"] = 1,
+                ["unitCode"] = Metre,
+            }),
+        });
+
+        var now = Price(product.Price.Toman, null);
+        return product.Price.IsOnSale ? new JsonArray(now, Price(product.Price.ListToman, "https://schema.org/StrikethroughPrice"))
+            : product.SaleUnit == SaleUnit.Metre ? now
+            : null;
     }
 
     /// <param name="steps">The names and paths of the way to the page, itself included.</param>

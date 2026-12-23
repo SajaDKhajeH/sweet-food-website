@@ -12,6 +12,7 @@ internal static class ExportFile
     public const string StockTurn = "stock-turn";
     public const string Unfinished = "unfinished";
     public const string Places = "places";
+    public const string Discounts = "discounts";
     public const string Speed = "speed";
     public const string Buyers = "buyers";
     public const string BuyerList = "buyer-list";

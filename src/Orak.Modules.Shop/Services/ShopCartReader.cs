@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>Reads prices, stock and names for a cart; nothing in the cart itself is trusted.</summary>
-public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
+public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, DiscountReader discounts)
 {
     private bool? _isOrderingEnabled;
     private IReadOnlyList<string>? _shippingNames;
@@ -60,6 +61,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
                     v.ProductId,
                     v.ColorName,
                     v.StockQuantity,
+                    p.CategoryId,
                     p.Name,
                     p.Slug,
                     p.SaleUnit,
@@ -70,6 +72,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
                         ?? p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault(),
                 })
             .ToDictionaryAsync(r => r.Id, ct);
+        var live = await discounts.LiveAsync(ct);
         var images = await media.FindAsync([.. rows.Values.Select(r => r.ImageId).OfType<Guid>().Distinct()], ct);
 
         return
@@ -80,12 +83,14 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
                select new ShopCartLine(
                    row.ProductId,
                    row.Id,
+                   row.CategoryId,
                    row.Name,
                    row.Slug,
                    row.ColorName,
                    row.ImageId is { } image ? images.GetValueOrDefault(image) : null,
                    row.SaleUnit,
-                   row.UnitPriceRial / ShopProductValidator.RialPerToman,
+                   DiscountMath.PriceOf(
+                       row.UnitPriceRial / ShopProductValidator.RialPerToman, row.ProductId, row.CategoryId, row.SaleUnit, live),
                    row.MinQuantity,
                    row.QuantityStep,
                    SaleQuantity.Available(row.StockQuantity, row.MinQuantity, row.QuantityStep),

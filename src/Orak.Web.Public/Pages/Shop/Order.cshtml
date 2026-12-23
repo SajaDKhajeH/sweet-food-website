@@ -126,20 +126,44 @@
             {
               <span>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName)</span>
             }
-            <span class="order-lines__quantity">@L["Public.Order.LineQuantity", PersianNumber.Format(line.Quantity), SaleUnitNames.For(L, line.SaleUnit), PersianNumber.Format(line.PriceToman)]</span>
+            <span class="order-lines__quantity">@L["Public.Order.LineQuantity", PersianNumber.Format(line.Quantity), SaleUnitNames.For(L, line.SaleUnit), PersianNumber.Format(line.PriceToman)]@if (line.ListPriceToman > line.PriceToman)
+              {
+                <text> </text><del class="price__before"><span class="visually-hidden">@L["Public.Price.Before"]</span> @PersianNumber.Format(line.ListPriceToman)</del>
+              }</span>
           </span>
           <span>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</span>
+        </li>
+      }
+      @if (order.DiscountToman > 0)
+      {
+        <li class="order-lines__off">
+          <span>@(order.DiscountCode is { } code ? L["Public.Sums.Code", code] : FaDigits.ToPersian(order.CartDiscountName))</span>
+          <span><bdi dir="ltr">&minus;@PersianNumber.Format(order.DiscountToman)</bdi> @L["Cms.Unit.Toman"]</span>
         </li>
       }
       @if (order.ShippingMethodName.Length > 0)
       {
         <li>
           <span>@FaDigits.ToPersian(order.ShippingMethodName)</span>
-          <span>@ShippingPriceNames.For(L, order.ShippingPriceToman, order.IsShippingPaidToCarrier)</span>
+          <span>
+            @if (order.ShippingDiscountToman > 0)
+            {
+              @L["Public.Code.FreeShippingWith", order.DiscountCode!]
+              <del class="price__before"><span class="visually-hidden">@L["Public.Price.Before"]</span> @L["Shop.Price.Amount", PersianNumber.Format(order.ShippingDiscountToman)]</del>
+            }
+            else
+            {
+              @ShippingPriceNames.For(L, order.ShippingPriceToman, order.IsShippingPaidToCarrier)
+            }
+          </span>
         </li>
       }
       <li><strong>@L["Public.Checkout.Total"]</strong> <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong></li>
     </ul>
+    @if (order.SavedToman > 0)
+    {
+      <p class="saved">@L["Public.Sums.Saved", PersianNumber.Format(order.SavedToman)]</p>
+    }
   </section>
   @if (state.IsSent)
   {

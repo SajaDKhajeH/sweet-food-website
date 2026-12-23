@@ -21,7 +21,7 @@ internal static class PurchaseReader
             OrderId = o.Id,
             Mobile = o.Mobile,
             PaidAt = o.PaidAt!.Value,
-            NetRial = o.ItemsTotalRial - ((decimal?)r.Rial ?? 0),
+            NetRial = o.ItemsTotalRial - o.DiscountRial - ((decimal?)r.Rial ?? 0),
         };
 
     /// <summary>Of each number, the order it bought last: its name is the one to show.</summary>

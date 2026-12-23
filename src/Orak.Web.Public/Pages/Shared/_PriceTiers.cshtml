@@ -1,0 +1,20 @@
+@model ShopProductDetails
+@{
+  var unit = SaleUnitNames.For(L, Model.SaleUnit);
+  var steps = Model.Price.Steps;
+}
+<section class="tiers">
+  <h2>@L["Public.Tiers.Title"]</h2>
+  <ol>
+    @foreach (var (i, step) in steps.Index())
+    {
+      <li data-from="@step.From.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" aria-current="@(i == 0 ? "true" : null)">
+        <span>@(i == 0 ? L["Public.Tiers.Below", PersianNumber.Format(steps[1].From), unit] : L["Public.Tiers.From", PersianNumber.Format(step.From), unit])</span>
+        <strong>@PersianNumber.Format(step.Toman)</strong>
+        <span class="@(step.DiscountId is null ? "tiers__plain" : null)">@(step.DiscountId is null ? L["Public.Tiers.Plain"] : DiscountTexts.Badge(L, step.Percent))</span>
+      </li>
+    }
+  </ol>
+  @* The script says how much is missing for the next one. *@
+  <p class="tiers__hint" data-tier-hint="@L["Public.Tiers.Missing", "{0}", unit, "{1}"]" hidden></p>
+</section>

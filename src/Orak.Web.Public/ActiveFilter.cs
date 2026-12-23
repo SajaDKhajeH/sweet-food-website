@@ -52,6 +52,11 @@ internal sealed record ActiveFilter(string Text, string Without)
                 query with { MinPrice = null, MaxPrice = null });
         }
 
+        if (query.OnlyOnSale)
+        {
+            Add(localizer["Public.Filter.OnlyOnSale"], query with { OnlyOnSale = false });
+        }
+
         if (query.OnlyAvailable)
         {
             Add(localizer["Public.Filter.OnlyAvailable"], query with { OnlyAvailable = false });

@@ -228,6 +228,40 @@ internal static class ShopErrors
     public static readonly Error LoginOver =
         new Error("shop.login.over", "Shop.Login.Over");
 
+    public static readonly Error DiscountNotFound =
+        new Error("shop.discount.not_found", "Shop.Discount.NotFound");
+
+    /// <summary>It can be ended instead.</summary>
+    public static readonly Error DiscountUsed =
+        new Error("shop.discount.used", "Shop.Discount.Used");
+
+    public static readonly Error DiscountPercentInvalid =
+        new Error("shop.discount.percent_invalid", "Shop.Discount.PercentInvalid");
+
+    public static readonly Error DiscountAmountInvalid =
+        new Error("shop.discount.amount_invalid", "Shop.Discount.AmountInvalid");
+
+    public static readonly Error DiscountTiersInvalid =
+        new Error("shop.discount.tiers_invalid", "Shop.Discount.TiersInvalid");
+
+    public static readonly Error DiscountTargetsRequired =
+        new Error("shop.discount.targets_required", "Shop.Discount.TargetsRequired");
+
+    public static readonly Error DiscountTimeInvalid =
+        new Error("shop.discount.time_invalid", "Shop.Discount.TimeInvalid");
+
+    public static readonly Error DiscountEndsBeforeStart =
+        new Error("shop.discount.ends_before_start", "Shop.Discount.EndsBeforeStart");
+
+    public static readonly Error DiscountCodeInvalid =
+        new Error("shop.discount.code_invalid", "Shop.Discount.CodeInvalid");
+
+    public static readonly Error DiscountCodeTaken =
+        new Error("shop.discount.code_taken", "Shop.Discount.CodeTaken");
+
+    public static readonly Error DiscountLimitInvalid =
+        new Error("shop.discount.limit_invalid", "Shop.Discount.LimitInvalid");
+
     public static readonly Error AddressNotFound =
         new Error("shop.address.not_found", "Shop.Address.NotFound");
 

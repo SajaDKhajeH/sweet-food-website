@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
@@ -53,17 +54,32 @@ public sealed class ManualOrderService(
             found = found.Where(x => x.Product.Name.Contains(word) || (x.Variant.ColorName != null && x.Variant.ColorName.Contains(word)));
         }
 
-        return Result.Success<IReadOnlyList<ManualOrderProduct>>(await found
+        var live = await LiveDiscountsAsync(ct);
+        var rows = await found
             .OrderBy(x => x.Product.Name).ThenBy(x => x.Product.Id).ThenBy(x => x.Variant.SortOrder)
             .Take(ShownProducts)
-            .Select(x => new ManualOrderProduct(
+            .Select(x => new
+            {
                 x.Variant.Id,
-                x.Product.Name,
                 x.Variant.ColorName,
+                x.Variant.StockQuantity,
+                x.Product.Name,
                 x.Product.SaleUnit,
-                x.Product.UnitPriceRial / ShopProductValidator.RialPerToman,
-                x.Variant.StockQuantity))
-            .ToListAsync(ct));
+                x.Product.UnitPriceRial,
+                x.Product.CategoryId,
+                ProductId = x.Product.Id,
+            })
+            .ToListAsync(ct);
+        return Result.Success<IReadOnlyList<ManualOrderProduct>>(
+        [
+            .. rows.Select(r => new ManualOrderProduct(
+                r.Id,
+                r.Name,
+                r.ColorName,
+                r.SaleUnit,
+                DiscountMath.PriceOf(r.UnitPriceRial / ShopProductValidator.RialPerToman, r.ProductId, r.CategoryId, r.SaleUnit, live),
+                r.StockQuantity)),
+        ]);
     }
 
     public async Task<Result<IReadOnlyList<CheckoutShipping>>> ListShippingAsync(CancellationToken ct)
@@ -144,7 +160,7 @@ public sealed class ManualOrderService(
                     new Dictionary<string, string> { ["code"] = order.ReferenceCode, ["source"] = order.Source.ToString() }));
                 if (!isPaid)
                 {
-                    return;
+                    return true;
                 }
 
                 db.Add(OrderPayment.ByHand(order.Id, input.PaymentMethod!.Value, reference, order.TotalRial, now));
@@ -152,11 +168,12 @@ public sealed class ManualOrderService(
                 if (isInStore)
                 {
                     db.Add(new OrderEvent(order.Id, OrderEventKind.Delivered));
-                    return;
+                    return true;
                 }
 
                 await db.SaveChangesAsync(ct);
                 await messages.AddPaidAsync(order.Id, notifiesOwner: false, ct);
+                return true;
             },
             ct);
         return order is not null ? Result.Success(order.Id)
@@ -220,7 +237,9 @@ public sealed class ManualOrderService(
                 l.SaleUnit,
                 l.PriceToman * ShopProductValidator.RialPerToman,
                 l.Quantity,
-                SaleQuantity.TotalToman(l.PriceToman, l.Quantity) * ShopProductValidator.RialPerToman)),
+                SaleQuantity.TotalToman(l.PriceToman, l.Quantity) * ShopProductValidator.RialPerToman,
+                l.ListPriceToman * ShopProductValidator.RialPerToman,
+                l.DiscountId)),
             isPaid ? now : now.AddDays(Math.Clamp(input.ReservedDays, 1, MaxReservedDays)),
             ipHash: null,
             buyerId: null,
@@ -288,11 +307,14 @@ public sealed class ManualOrderService(
                 x.Variant.ColorName,
                 x.Variant.StockQuantity,
                 ProductId = x.Product.Id,
+                x.Product.CategoryId,
                 x.Product.Name,
                 x.Product.SaleUnit,
                 x.Product.UnitPriceRial,
             })
             .ToDictionaryAsync(v => v.Id, ct);
+        var live = await LiveDiscountsAsync(ct);
+
         // Another price is money given away, like a refund.
         var mayChangePrice = guard.IsAllowed(Permission.CancelOrders);
         var left = variants.ToDictionary(v => v.Key, v => v.Value.StockQuantity);
@@ -320,7 +342,10 @@ public sealed class ManualOrderService(
                 errors[quantityField] = ShopErrors.OrderStockGone;
             }
 
-            var price = variant.UnitPriceRial / ShopProductValidator.RialPerToman;
+            var ofSite = DiscountMath.PriceOf(
+                variant.UnitPriceRial / ShopProductValidator.RialPerToman, variant.ProductId, variant.CategoryId, variant.SaleUnit, live);
+            var step = ofSite.At(quantity);
+            var price = step.Toman;
             if (mayChangePrice && !string.IsNullOrWhiteSpace(typed.PriceToman)
                 && (!PersianNumber.TryParse(typed.PriceToman, out price)
                     || price is <= 0 or > ShopProductValidator.MaxPriceToman
@@ -329,7 +354,18 @@ public sealed class ManualOrderService(
                 errors[LineField(i, nameof(typed.PriceToman))] = ShopErrors.PriceInvalid;
             }
 
-            lines.Add(new Line(variant.ProductId, variant.Id, variant.Name, variant.ColorName, variant.SaleUnit, price, quantity));
+            // A price that was agreed on is no discount of the shop: there is nothing to cross out.
+            var isOfSite = price == step.Toman;
+            lines.Add(new Line(
+                variant.ProductId,
+                variant.Id,
+                variant.Name,
+                variant.ColorName,
+                variant.SaleUnit,
+                isOfSite ? ofSite.ListToman : price,
+                price,
+                quantity,
+                isOfSite ? step.DiscountId : null));
         }
 
         return lines;
@@ -349,6 +385,13 @@ public sealed class ManualOrderService(
                 true)
             : null;
 
+    /// <summary>Read each time: the context lives as long as the page of the staff.</summary>
+    private async Task<IReadOnlyList<DiscountRule>> LiveDiscountsAsync(CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        return [.. (await DiscountReader.ReadAsync(db, now, ct)).Where(r => r.IsLive(now))];
+    }
+
     private IQueryable<SellableVariant> Sellable() =>
         from variant in db.Set<ShopProductVariant>().AsNoTracking()
         join product in db.Set<ShopProduct>().AsNoTracking() on variant.ProductId equals product.Id
@@ -359,7 +402,15 @@ public sealed class ManualOrderService(
         await db.Set<Order>().Where(o => o.CheckoutId == formId).Select(o => (Guid?)o.Id).SingleOrDefaultAsync(ct);
 
     private sealed record Line(
-        Guid ProductId, Guid VariantId, string ProductName, string? ColorName, SaleUnit SaleUnit, decimal PriceToman, decimal Quantity);
+        Guid ProductId,
+        Guid VariantId,
+        string ProductName,
+        string? ColorName,
+        SaleUnit SaleUnit,
+        decimal ListPriceToman,
+        decimal PriceToman,
+        decimal Quantity,
+        Guid? DiscountId);
 
     private sealed class SellableVariant
     {

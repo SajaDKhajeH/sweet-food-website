@@ -7,7 +7,9 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="Address">Of the recipient.</param>
 /// <param name="PostalCode">Of the recipient.</param>
 /// <param name="PaidAt">Null when it was not paid.</param>
-/// <param name="GoodsToman">For the goods.</param>
+/// <param name="GoodsToman">For the goods, before <paramref name="DiscountToman"/>.</param>
+/// <param name="DiscountToman">Off the whole order.</param>
+/// <param name="DiscountName">The code or the name of the discount of the cart; null without one.</param>
 /// <param name="ShippingToman">For the shipping.</param>
 /// <param name="ReturnedToman">What goes back to the buyer for returned goods.</param>
 /// <param name="TrackingCode">Of the parcel.</param>
@@ -20,6 +22,8 @@ public sealed record ExportedOrder(
     string PostalCode,
     DateTimeOffset? PaidAt,
     decimal GoodsToman,
+    decimal DiscountToman,
+    string? DiscountName,
     decimal ShippingToman,
     decimal ReturnedToman,
     string? TrackingCode,

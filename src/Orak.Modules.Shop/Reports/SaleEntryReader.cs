@@ -18,7 +18,7 @@ internal static class SaleEntryReader
             .ToListAsync(ct);
         var entries = paid
             .Select(o => new SaleEntry(
-                o.PaidAt!.Value, o, IsReturn: false, o.ItemsTotalRial, o.ShippingPriceRial, [.. o.Lines.Select(Whole)]))
+                o.PaidAt!.Value, o, IsReturn: false, o.ItemsTotalRial - o.DiscountRial, o.ShippingPriceRial, [.. o.Lines.Select(Whole)]))
             .ToList();
 
         var returns = await db.Set<OrderReturn>().AsNoTracking().AsSplitQuery().Include(r => r.Lines)
@@ -71,7 +71,7 @@ internal static class SaleEntryReader
                 shipping,
                 [
                     .. order.Lines.Select(l => Part(
-                        l, l.Quantity - gone[l.Id].Sum(b => b.Quantity), l.LineTotalRial - gone[l.Id].Sum(b => b.AmountRial))),
+                        l, l.Quantity - gone[l.Id].Sum(b => b.Quantity), l.NetRial - gone[l.Id].Sum(b => b.AmountRial))),
                 ]);
         });
     }
@@ -81,7 +81,7 @@ internal static class SaleEntryReader
             .Where(o => ids.Contains(o.Id))
             .ToDictionaryAsync(o => o.Id, ct);
 
-    private static SaleEntryLine Whole(OrderLine line) => Part(line, line.Quantity, line.LineTotalRial);
+    private static SaleEntryLine Whole(OrderLine line) => Part(line, line.Quantity, line.NetRial);
 
     private static SaleEntryLine Part(OrderLine line, decimal quantity, decimal amountRial) =>
         new(line.ProductId, line.VariantId, line.ProductName, line.ColorName, line.SaleUnit, quantity, amountRial);

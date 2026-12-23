@@ -34,7 +34,7 @@
 @{
   var hasFocus = false;
 }
-<form class="cart-form" method="post" action="@ShopAddress.CartUpdate" asp-antiforgery="false">
+<form class="cart-form" data-cart method="post" action="@ShopAddress.CartUpdate" asp-antiforgery="false">
   <ul class="cart">
     @foreach (var line in Model.Lines)
     {
@@ -43,7 +43,7 @@
       var color = FaDigits.ToPersian(line.ColorName);
       var isUnreadable = Model.Unreadable.TryGetValue(line.VariantId, out var typed);
       var isWrong = isUnreadable || line.Problem != SaleQuantityProblem.None;
-      var field = new QuantityField($"q-{id}", $"quantities[{id}]", isUnreadable ? typed! : PersianNumber.Format(line.Quantity), line.SaleUnit, line.PriceToman, line.MinQuantity, line.QuantityStep, line.Available)
+      var field = new QuantityField($"q-{id}", $"quantities[{id}]", isUnreadable ? typed! : PersianNumber.Format(line.Quantity), line.SaleUnit, line.Price, line.MinQuantity, line.QuantityStep, line.Available)
       {
         // The first of them.
         TakesFocus = isWrong && !hasFocus,
@@ -63,7 +63,14 @@
           {
             <span>@color</span>
           }
-          <span class="cart__price">@L["Shop.Price.PerUnit", PersianNumber.Format(line.PriceToman), SaleUnitNames.For(L, line.SaleUnit)]</span>
+          <span id="price-@id" data-fresh>
+            <span class="cart__price price @(line.IsDiscounted ? "price--sale" : null)"><partial name="_Price" model="@(new PriceText(line.PriceToman, line.Price.ListToman, line.SaleUnit))" /></span>
+            @if (line.NextStep is { } step && !isWrong)
+            {
+              var unit = SaleUnitNames.For(L, line.SaleUnit);
+              <span class="cart__hint">@L["Public.Tiers.Missing", PersianNumber.Format(step.From - line.Quantity), unit, PersianNumber.Format(step.Toman)]</span>
+            }
+          </span>
         </div>
         <partial name="_QuantityField" model="field" />
         <p class="cart__total" data-total="@L["Shop.Price.Amount", "{0}"]" hidden="@isWrong"><strong>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</strong></p>
@@ -72,20 +79,8 @@
     }
   </ul>
   <button class="button button--quiet">@L["Public.Cart.Update"]</button>
-  <div class="cart__summary">
-    <p class="cart__subtotal" aria-live="polite" data-subtotal="@L["Shop.Price.Amount", "{0}"]">@L["Public.Cart.Subtotal"] <strong>@L["Shop.Price.Amount", PersianNumber.Format(Model.SubtotalToman)]</strong></p>
-    <p>@(Model.ShippingToman > 0 ? L["Public.Cart.ShippingFrom", PersianNumber.Format(Model.ShippingToman.Value)] : L["Public.Cart.ShippingLater"])</p>
-    @if (Model.FreeShipping is { } free)
-    {
-      var freeName = FaDigits.ToPersian(free.Name);
-      <p class="cart__free" data-free-from="@free.FreeFromToman!.Value.ToString("0", CultureInfo.InvariantCulture)"
-         data-missing="@L["Public.Cart.FreeShippingMissing", "{0}", freeName]" data-reached="@L["Public.Cart.FreeShippingReached", freeName]">@(Model.FreeShippingMissingToman > 0
-        ? L["Public.Cart.FreeShippingMissing", PersianNumber.Format(Model.FreeShippingMissingToman), freeName]
-        : L["Public.Cart.FreeShippingReached", freeName])</p>
-    }
-    @* Saves what is typed as well. *@
-    <button class="button button--main" name="checkout" value="true">@L["Public.Cart.Checkout"]</button>
-    <a href="@ShopAddress.All">@L["Public.Cart.Continue"]</a>
-  </div>
+  <partial name="_CartSummary" model="Model" />
+  <p class="visually-hidden" role="status" data-cart-status></p>
 </form>
 <script src="~/js/quantity.js" asp-append-version="true" defer></script>
+<script src="~/js/cart.js" asp-append-version="true" defer></script>

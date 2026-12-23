@@ -1,0 +1,20 @@
+@page "/shop/discounts/new"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inject IStringLocalizer<SharedResource> L
+
+@* The first step of a new discount: which kind. Each has a form of its own. *@
+<PageHeader Title="@L["Cms.Discounts.NewTitle"]" Back="/shop/discounts" BackText="@L["Cms.Discounts.Title"]" Narrow="true" />
+<p>@L["Cms.Discounts.Choose"]</p>
+<ul class="item-list">
+  @foreach (var (kind, word, icon) in DiscountNames.Kinds)
+  {
+    <li class="item-list__item">
+      <MudIcon Icon="@icon" Color="Color.Primary" aria-hidden="true" />
+      <div class="item-list__name">
+        <a href="/shop/discounts/new/@word">@DiscountNames.For(L, kind)</a>
+        <span class="help">@DiscountNames.HelpFor(L, kind)</span>
+      </div>
+      <MudIcon Icon="@Icons.Material.Filled.ChevronLeft" Class="item-list__arrow" aria-hidden="true" />
+    </li>
+  }
+</ul>
