@@ -35,6 +35,7 @@ internal static class TenantEntityFactory
         },
         [typeof(OutboxMessage)] = e => SetEmptyJson(e, nameof(OutboxMessage.Body)),
         [typeof(OrderLine)] = e => typeof(OrderLine).GetProperty(nameof(OrderLine.Quantity))!.SetValue(e, 1m),
+        [typeof(OrderReturnLine)] = e => typeof(OrderReturnLine).GetProperty(nameof(OrderReturnLine.Quantity))!.SetValue(e, 1m),
     };
 
     private static void SetEmptyJson(object entity, params string[] properties)

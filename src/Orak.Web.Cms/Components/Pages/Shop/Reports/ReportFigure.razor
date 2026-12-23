@@ -1,0 +1,53 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* One number of a report and how it differs from the days before. *@
+<li class="@($"figure {(Main ? "figure--main" : null)}")">
+  <span class="figure__label">@Label</span>
+  <strong>@Value</strong>
+  @if (Change is not null)
+  {
+    <span class="help">@Change</span>
+  }
+  @if (Help is not null)
+  {
+    <span class="help">@Help</span>
+  }
+</li>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Value { get; set; } = string.Empty;
+
+  /// <summary>Of now and before, to compare. Without a number before there is nothing to say.</summary>
+  [Parameter]
+  public (decimal Now, decimal Before)? Compare { get; set; }
+
+  [Parameter]
+  public string? Help { get; set; }
+
+  /// <summary>The one that answers the question of the report.</summary>
+  [Parameter]
+  public bool Main { get; set; }
+
+  private string? Change
+  {
+    get
+    {
+      if (Compare is not var (now, before) || before <= 0)
+      {
+        return null;
+      }
+
+      var percent = (int)Math.Round((now - before) / before * 100);
+      return percent switch
+      {
+        0 => L["Cms.Report.Same"],
+        > 0 => L["Cms.Report.More", FaDigits.ToPersian(percent)],
+        _ => L["Cms.Report.Less", FaDigits.ToPersian(-percent)],
+      };
+    }
+  }
+}

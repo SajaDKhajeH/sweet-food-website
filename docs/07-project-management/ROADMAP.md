@@ -127,6 +127,8 @@ Phase 1, as of 2026-12-14:
 | F-SHP-09 Order management (CMS) | Implemented | No editing of an order and no partial refunds. The date filter has fixed periods, no date picker. Checked in headless Chromium only; the slip was not printed on paper |
 | F-FRM-06 Outbox | Implemented (Shop pilot slice) | SMS only, no email. Failed messages are in the log and the table, not yet visible in the CMS. SMS are not counted per month (`maxSmsPerMonth`) |
 | F-SHP-10 Order SMS | Implemented | Needs the templates in the Kavenegar panel (SHOP.md §10) |
+| F-SHP-22 to F-SHP-28 Order file, orders of the staff, returns, quick change | Implemented | Migration `OrderHistoryAndReturns`, which also fills the history of older orders from the audit log. The names in the history are those of today. Asking the gateway again about a payment was tried with the fake gateway only. Checked in headless Chromium only |
+| F-SHP-29 Reports: sales, payments, stock | Implemented | Each report reads the orders of its days into memory, which is fine for some ten thousand a year. More reports and Excel files follow (F-SHP-30, F-SHP-31) |
 | F-PUB-06 Rate limiting & hardening | Implemented | The limits of forms and checkout come with them (F-FRM-02). `ForwardedHeaders` was done in F-IDN-03. Limits are per process |
 | F-PUB-05 Error pages & status pages | Implemented | The 500 page stays the plain one without the layout, because the cause may be in the layout or the database. While a tenant is `PendingSetup` nobody can see the site, its owner included (no preview yet): run `activate-tenant` to look at it. |
 | F-SEO-01 Head metadata | Implemented (Shop pilot slice) | Preview images use the `lg` size, no 1200×630 variant. No `CanonicalUrl` or `NoIndex` fields to edit |

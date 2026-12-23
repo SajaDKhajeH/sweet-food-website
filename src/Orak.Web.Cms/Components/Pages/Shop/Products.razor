@@ -3,6 +3,8 @@
 @inherits ListPage
 @inject ShopProductService ProductService
 @inject ShopCategoryService CategoryService
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
 
 <PageHeader Title="@L["Cms.Products.Title"]">
   <Actions>
@@ -81,6 +83,10 @@ else
             </span>
           </div>
           <PublishStatusChip Status="product.Status" />
+          <span class="item-list__tools">
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Disabled="_isEditing"
+                       aria-label="@L["Cms.QuickEdit.Label", FaDigits.ToPersian(product.Name)]" OnClick="@(() => EditAsync(product))">@L["Cms.QuickEdit.Title"]</MudButton>
+          </span>
           <MudIcon Icon="@Icons.Material.Filled.ChevronLeft" Class="item-list__arrow" aria-hidden="true" />
         </li>
       }

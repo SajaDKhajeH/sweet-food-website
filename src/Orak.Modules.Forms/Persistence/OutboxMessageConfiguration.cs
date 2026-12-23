@@ -23,6 +23,8 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         // What was not delivered for one tenant.
         builder.HasIndex(m => new { m.TenantId, m.Status });
 
+        builder.HasIndex(m => new { m.TenantId, m.RelatedEntityId }).HasFilter("[RelatedEntityId] IS NOT NULL");
+
         // For the dispatcher, which looks for work in all tenants at once.
         builder.HasIndex(m => new { m.Status, m.NextAttemptAt });
     }

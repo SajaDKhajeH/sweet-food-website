@@ -39,6 +39,10 @@ else if (order.IsRefunded)
 {
   <p class="notice" role="status">@L["Public.Order.Refunded"]</p>
 }
+@if (order.ReturnedToman > 0)
+{
+  <p class="notice" role="status">@(order.IsReturnRefunded ? L["Public.Order.ReturnRefunded", PersianNumber.Format(order.ReturnedToman)] : L["Public.Order.ReturnDue", PersianNumber.Format(order.ReturnedToman)])</p>
+}
 @switch (Model.Notice)
 {
   case PaymentNotice.NotPaid:
@@ -100,10 +104,13 @@ else if (order.IsRefunded)
         <span>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</span>
       </li>
     }
-    <li>
-      <span>@FaDigits.ToPersian(order.ShippingMethodName)</span>
-      <span>@ShippingPriceNames.For(L, order.ShippingPriceToman, order.IsShippingPaidToCarrier)</span>
-    </li>
+    @if (order.ShippingMethodName.Length > 0)
+    {
+      <li>
+        <span>@FaDigits.ToPersian(order.ShippingMethodName)</span>
+        <span>@ShippingPriceNames.For(L, order.ShippingPriceToman, order.IsShippingPaidToCarrier)</span>
+      </li>
+    }
     <li><strong>@L["Public.Checkout.Total"]</strong> <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong></li>
   </ul>
 </section>

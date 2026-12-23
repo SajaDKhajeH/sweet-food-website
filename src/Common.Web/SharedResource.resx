@@ -963,4 +963,215 @@
   <data name="Cms.Users.ReadyMessage" xml:space="preserve"><value>ورود به پنل: {0}، شماره موبایل: {1}، گذرواژه موقت: {2}، در اولین ورود یک گذرواژه تازه از شما خواسته می‌شود.</value></data>
   <data name="Cms.Access.Denied" xml:space="preserve"><value>به این بخش دسترسی ندارید.</value></data>
   <data name="Cms.Orders.Amount" xml:space="preserve"><value>مبلغ کل</value></data>
+  <data name="Shop.Order.MessageNotRetried" xml:space="preserve"><value>این پیامک دوباره فرستاده نشد: یا رسیده است، یا بیشتر از حد مجاز تلاش شده.</value></data>
+  <data name="Shop.Order.NoteRequired" xml:space="preserve"><value>یادداشت را بنویسید.</value></data>
+  <data name="Shop.Order.CancelReasonRequired" xml:space="preserve"><value>دلیل لغو را انتخاب کنید.</value></data>
+  <data name="Shop.Payment.StillUnclear" xml:space="preserve"><value>درگاه هنوز جواب روشن نمی‌دهد. پنل درگاه را با همین کد نگاه کنید و نتیجه را بنویسید.</value></data>
+  <data name="Shop.Return.QuantityInvalid" xml:space="preserve"><value>مقدار باید بیشتر از صفر باشد و از مقدار باقی‌مانده بیشتر نشود. اگر فقط پول برمی‌گردد، آن را در «مبلغ دیگر» بنویسید.</value></data>
+  <data name="Shop.Return.AmountInvalid" xml:space="preserve"><value>مبلغ باید عدد صحیح باشد و از مبلغ باقی‌مانده همین محصول بیشتر نشود.</value></data>
+  <data name="Shop.Return.TooMuch" xml:space="preserve"><value>جمع این مبلغ‌ها از پولی که خریدار داده و هنوز پس نگرفته بیشتر است.</value></data>
+  <data name="Shop.Return.Empty" xml:space="preserve"><value>مقدار یا مبلغی که برمی‌گردد را بنویسید.</value></data>
+  <data name="Shop.Return.ReasonRequired" xml:space="preserve"><value>دلیل را انتخاب کنید.</value></data>
+  <data name="Shop.Order.Empty" xml:space="preserve"><value>دست‌کم یک محصول به سفارش اضافه کنید.</value></data>
+  <data name="Shop.Order.StockGone" xml:space="preserve"><value>این مقدار دیگر موجود نیست.</value></data>
+  <data name="Shop.Order.PaymentMethodRequired" xml:space="preserve"><value>روش پرداخت را انتخاب کنید.</value></data>
+  <data name="Cms.Order.Source.Site" xml:space="preserve"><value>سایت</value></data>
+  <data name="Cms.Order.Source.Phone" xml:space="preserve"><value>تلفنی</value></data>
+  <data name="Cms.Order.Source.InStore" xml:space="preserve"><value>حضوری</value></data>
+  <data name="Cms.Order.CancelReason.OutOfStock" xml:space="preserve"><value>نبود کالا</value></data>
+  <data name="Cms.Order.CancelReason.BuyerRequest" xml:space="preserve"><value>درخواست خریدار</value></data>
+  <data name="Cms.Order.CancelReason.Payment" xml:space="preserve"><value>مشکل پرداخت</value></data>
+  <data name="Cms.Order.CancelReason.Other" xml:space="preserve"><value>دلیل دیگر</value></data>
+  <data name="Cms.Return.Reason.TooShort" xml:space="preserve"><value>کمتر از مقدار خریده‌شده</value></data>
+  <data name="Cms.Return.Reason.Defective" xml:space="preserve"><value>ایراد کالا</value></data>
+  <data name="Cms.Return.Reason.WrongItem" xml:space="preserve"><value>کالای اشتباه</value></data>
+  <data name="Cms.Return.Reason.BuyerChangedMind" xml:space="preserve"><value>انصراف خریدار</value></data>
+  <data name="Cms.Return.Reason.Other" xml:space="preserve"><value>دلیل دیگر</value></data>
+  <data name="Cms.Order.PaidBy.CardToCard" xml:space="preserve"><value>کارت به کارت</value></data>
+  <data name="Cms.Order.PaidBy.PosTerminal" xml:space="preserve"><value>کارتخوان</value></data>
+  <data name="Cms.Order.PaidBy.Cash" xml:space="preserve"><value>نقدی</value></data>
+  <data name="Cms.Order.PaidBy.Gateway" xml:space="preserve"><value>درگاه پرداخت</value></data>
+  <data name="Cms.Order.Message.New" xml:space="preserve"><value>خبر سفارش تازه به فروشگاه</value></data>
+  <data name="Cms.Order.Message.Paid" xml:space="preserve"><value>تأیید پرداخت و لینک سفارش به خریدار</value></data>
+  <data name="Cms.Order.Message.Shipped" xml:space="preserve"><value>کد رهگیری به خریدار</value></data>
+  <data name="Cms.Order.Message.Queued" xml:space="preserve"><value>در صف ارسال</value></data>
+  <data name="Cms.Order.Message.Sent" xml:space="preserve"><value>فرستاده شد</value></data>
+  <data name="Cms.Order.Message.Failed" xml:space="preserve"><value>نرسید</value></data>
+  <data name="Cms.Order.Message.Retry" xml:space="preserve"><value>دوباره بفرست</value></data>
+  <data name="Cms.Order.Message.Retried" xml:space="preserve"><value>پیامک دوباره در صف ارسال قرار گرفت.</value></data>
+  <data name="Cms.Order.Messages" xml:space="preserve"><value>پیامک‌ها</value></data>
+  <data name="Cms.Order.Event.Paid" xml:space="preserve"><value>پرداخت شد</value></data>
+  <data name="Cms.Order.Event.Preparing" xml:space="preserve"><value>آماده‌سازی شروع شد</value></data>
+  <data name="Cms.Order.Event.Shipped" xml:space="preserve"><value>ارسال شد</value></data>
+  <data name="Cms.Order.Event.Delivered" xml:space="preserve"><value>تحویل شد</value></data>
+  <data name="Cms.Order.Event.Cancelled" xml:space="preserve"><value>لغو شد</value></data>
+  <data name="Cms.Order.Event.Expired" xml:space="preserve"><value>مهلت پرداخت تمام شد</value></data>
+  <data name="Cms.Order.Event.TrackingCodeCorrected" xml:space="preserve"><value>کد رهگیری اصلاح شد</value></data>
+  <data name="Cms.Order.Event.RecipientChanged" xml:space="preserve"><value>مشخصات گیرنده عوض شد</value></data>
+  <data name="Cms.Order.Event.PaymentUnclear" xml:space="preserve"><value>نتیجه یک پرداخت از درگاه معلوم نشد</value></data>
+  <data name="Cms.Order.Event.PaymentReviewed" xml:space="preserve"><value>پرداخت نامشخص بررسی شد</value></data>
+  <data name="Cms.Order.Event.Refunded" xml:space="preserve"><value>پول به خریدار برگشت</value></data>
+  <data name="Cms.Order.Event.MessageRetried" xml:space="preserve"><value>پیامک دوباره فرستاده شد</value></data>
+  <data name="Cms.Order.Event.Returned" xml:space="preserve"><value>مرجوعی ثبت شد</value></data>
+  <data name="Cms.Order.Event.Note" xml:space="preserve"><value>یادداشت</value></data>
+  <data name="Cms.Order.NoName" xml:space="preserve"><value>خریدار حضوری</value></data>
+  <data name="Cms.Order.EventBy" xml:space="preserve"><value>، {0}</value></data>
+  <data name="Cms.Order.History" xml:space="preserve"><value>تاریخچه و یادداشت‌ها</value></data>
+  <data name="Cms.Order.Note" xml:space="preserve"><value>یادداشت</value></data>
+  <data name="Cms.Order.NoteAdd" xml:space="preserve"><value>نوشتن یادداشت</value></data>
+  <data name="Cms.Order.NoteHelp" xml:space="preserve"><value>فقط کارکنان فروشگاه آن را می‌بینند.</value></data>
+  <data name="Cms.Order.CancelReasonLabel" xml:space="preserve"><value>دلیل لغو</value></data>
+  <data name="Cms.Order.CancelledBecause" xml:space="preserve"><value>دلیل: {0}.</value></data>
+  <data name="Cms.Order.ChangeRecipient" xml:space="preserve"><value>اصلاح گیرنده و نشانی</value></data>
+  <data name="Cms.Order.RecipientChanged" xml:space="preserve"><value>مشخصات گیرنده ذخیره شد.</value></data>
+  <data name="Cms.Order.MobileChangeHelp" xml:space="preserve"><value>اگر شماره را عوض کنید، پیامک‌های بعدی به شماره تازه می‌رود و صاحب آن شماره این سفارش را در حساب خود می‌بیند.</value></data>
+  <data name="Cms.Order.PaymentMethod" xml:space="preserve"><value>روش پرداخت</value></data>
+  <data name="Cms.Order.PaymentReference" xml:space="preserve"><value>شماره پیگیری (اگر دارد)</value></data>
+  <data name="Cms.Order.RecordPayment" xml:space="preserve"><value>ثبت پرداخت</value></data>
+  <data name="Cms.Order.RecordPaymentQuestion" xml:space="preserve"><value>خریدار مبلغ {0} تومان را مستقیم به شما داده است؟</value></data>
+  <data name="Cms.Order.PaymentRecorded" xml:space="preserve"><value>پرداخت ثبت شد.</value></data>
+  <data name="Cms.Order.BuyerLinkHelp" xml:space="preserve"><value>خریدار می‌تواند با لینک سفارش، آنلاین هم پرداخت کند.</value></data>
+  <data name="Cms.Order.BuyerLinkCopy" xml:space="preserve"><value>کپی لینک پرداخت</value></data>
+  <data name="Cms.Order.UnclearHelp" xml:space="preserve"><value>درگاه نگفته است که پرداخت {0} تومانی {1} انجام شده یا نه. شاید پول خریدار رفته باشد. پنل درگاه را با کد زیر نگاه کنید.</value></data>
+  <data name="Cms.Order.GatewayReference" xml:space="preserve"><value>کد پرداخت در درگاه</value></data>
+  <data name="Cms.Order.UnclearAsk" xml:space="preserve"><value>دوباره از درگاه بپرس</value></data>
+  <data name="Cms.Order.UnclearReviewed" xml:space="preserve"><value>بررسی شد</value></data>
+  <data name="Cms.Order.UnclearReviewHelp" xml:space="preserve"><value>این یادداشت سفارش را «پرداخت شده» نمی‌کند. اگر پول به حساب شما رسیده است، آن را به خریدار برگردانید یا یک سفارش تلفنی تازه ثبت کنید.</value></data>
+  <data name="Cms.Order.UnclearResult" xml:space="preserve"><value>نتیجه بررسی</value></data>
+  <data name="Cms.Order.UnclearOwnerOnly" xml:space="preserve"><value>بررسی این پرداخت با صاحب سایت است.</value></data>
+  <data name="Cms.Order.UnclearWasPaid" xml:space="preserve"><value>درگاه پرداخت را تأیید کرد.</value></data>
+  <data name="Cms.Order.UnclearWasNotPaid" xml:space="preserve"><value>درگاه می‌گوید این پرداخت انجام نشده است.</value></data>
+  <data name="Cms.Order.AttemptOpen" xml:space="preserve"><value>منتظر جواب درگاه</value></data>
+  <data name="Cms.Order.AttemptFailed" xml:space="preserve"><value>پرداخت نشد</value></data>
+  <data name="Cms.Order.AttemptReviewed" xml:space="preserve"><value>بررسی شد</value></data>
+  <data name="Cms.Orders.PaymentUnclear" xml:space="preserve"><value>پرداخت نامشخص</value></data>
+  <data name="Cms.Orders.MessageFailed" xml:space="preserve"><value>پیامک نرسیده</value></data>
+  <data name="Cms.Return.Title" xml:space="preserve"><value>ثبت مرجوعی</value></data>
+  <data name="Cms.Return.List" xml:space="preserve"><value>مرجوعی‌ها</value></data>
+  <data name="Cms.Return.ReasonLabel" xml:space="preserve"><value>دلیل</value></data>
+  <data name="Cms.Return.Lines" xml:space="preserve"><value>محصولات برگشتی</value></data>
+  <data name="Cms.Return.LinesHelp" xml:space="preserve"><value>فقط برای محصولی که برمی‌گردد یا کم بوده عدد بنویسید. بقیه را خالی بگذارید.</value></data>
+  <data name="Cms.Return.Left" xml:space="preserve"><value>باقی‌مانده: {0} {1}، {2} تومان</value></data>
+  <data name="Cms.Return.Quantity" xml:space="preserve"><value>مقدار</value></data>
+  <data name="Cms.Return.Amount" xml:space="preserve"><value>مبلغی که برمی‌گردد</value></data>
+  <data name="Cms.Return.Restock" xml:space="preserve"><value>به موجودی فروشگاه برگردد</value></data>
+  <data name="Cms.Return.Money" xml:space="preserve"><value>پول خریدار</value></data>
+  <data name="Cms.Return.Other" xml:space="preserve"><value>مبلغ دیگر</value></data>
+  <data name="Cms.Return.OtherHelp" xml:space="preserve"><value>مثلاً هزینه ارسال یا جبران خسارت.</value></data>
+  <data name="Cms.Return.Total" xml:space="preserve"><value>جمع برگشتی: {0} تومان</value></data>
+  <data name="Cms.Return.TotalLeft" xml:space="preserve"><value>(حداکثر {0} تومان)</value></data>
+  <data name="Cms.Return.ReferenceHelp" xml:space="preserve"><value>اگر پول را هنوز نداده‌اید خالی بگذارید. سفارش در «نیاز به اقدام» می‌ماند تا آن را ثبت کنید.</value></data>
+  <data name="Cms.Return.Save" xml:space="preserve"><value>ثبت مرجوعی</value></data>
+  <data name="Cms.Return.Saved" xml:space="preserve"><value>مرجوعی ثبت شد.</value></data>
+  <data name="Cms.Return.Restocked" xml:space="preserve"><value>به موجودی برگشت</value></data>
+  <data name="Cms.Return.NotRestocked" xml:space="preserve"><value>به موجودی برنگشت</value></data>
+  <data name="Cms.ManualOrder.Title" xml:space="preserve"><value>سفارش جدید</value></data>
+  <data name="Cms.ManualOrder.Kind" xml:space="preserve"><value>نوع سفارش</value></data>
+  <data name="Cms.ManualOrder.Phone" xml:space="preserve"><value>تلفنی (ارسال می‌شود)</value></data>
+  <data name="Cms.ManualOrder.InStore" xml:space="preserve"><value>حضوری (همین حالا تحویل شد)</value></data>
+  <data name="Cms.ManualOrder.Search" xml:space="preserve"><value>جستجوی محصول یا رنگ</value></data>
+  <data name="Cms.ManualOrder.Add" xml:space="preserve"><value>افزودن</value></data>
+  <data name="Cms.ManualOrder.AddThis" xml:space="preserve"><value>افزودن {0}</value></data>
+  <data name="Cms.ManualOrder.Remove" xml:space="preserve"><value>برداشتن {0}</value></data>
+  <data name="Cms.ManualOrder.UnitPrice" xml:space="preserve"><value>قیمت هر واحد برای این سفارش</value></data>
+  <data name="Cms.ManualOrder.PriceAndStock" xml:space="preserve"><value>{0} تومان / {1}، موجودی: {2}</value></data>
+  <data name="Cms.ManualOrder.BuyerHelp" xml:space="preserve"><value>اختیاری است. اگر شماره را بنویسید، خریدار این خرید را در حساب خودش می‌بیند.</value></data>
+  <data name="Cms.ManualOrder.IsPaid" xml:space="preserve"><value>پول این سفارش را گرفته‌ام</value></data>
+  <data name="Cms.ManualOrder.Reserve" xml:space="preserve"><value>نگه داشتن کالا</value></data>
+  <data name="Cms.ManualOrder.ReserveHelp" xml:space="preserve"><value>تا این مدت موجودی برای خریدار کنار گذاشته می‌شود. لینک پرداخت را از صفحه سفارش برایش بفرستید، یا بعداً پرداخت را خودتان ثبت کنید.</value></data>
+  <data name="Cms.ManualOrder.Days" xml:space="preserve"><value>{0} روز</value></data>
+  <data name="Cms.ManualOrder.Save" xml:space="preserve"><value>ثبت سفارش</value></data>
+  <data name="Cms.ManualOrder.Saved" xml:space="preserve"><value>سفارش ثبت شد.</value></data>
+  <data name="Cms.QuickEdit.Title" xml:space="preserve"><value>قیمت و موجودی</value></data>
+  <data name="Cms.QuickEdit.Label" xml:space="preserve"><value>تغییر قیمت و موجودی {0}</value></data>
+  <data name="Cms.QuickEdit.StockOf" xml:space="preserve"><value>موجودی {0}</value></data>
+  <data name="Cms.Audit.ShopProduct.PriceChanged" xml:space="preserve"><value>تغییر قیمت محصول</value></data>
+  <data name="Cms.Audit.Order.Placed" xml:space="preserve"><value>ثبت سفارش در پنل</value></data>
+  <data name="Cms.Audit.Order.RecipientChanged" xml:space="preserve"><value>اصلاح گیرنده سفارش</value></data>
+  <data name="Cms.Audit.Order.Returned" xml:space="preserve"><value>ثبت مرجوعی</value></data>
+  <data name="Cms.Audit.OrderReturn.Refunded" xml:space="preserve"><value>ثبت برگشت وجه مرجوعی</value></data>
+  <data name="Cms.Audit.OrderPayment.Reviewed" xml:space="preserve"><value>بررسی پرداخت نامشخص</value></data>
+  <data name="Cms.Audit.FromRial" xml:space="preserve"><value>قیمت قبلی (ریال)</value></data>
+  <data name="Cms.Audit.ToRial" xml:space="preserve"><value>قیمت تازه (ریال)</value></data>
+  <data name="Cms.Audit.AmountRial" xml:space="preserve"><value>مبلغ (ریال)</value></data>
+  <data name="Cms.Audit.Source" xml:space="preserve"><value>نوع سفارش</value></data>
+  <data name="Cms.Audit.MobileChanged" xml:space="preserve"><value>شماره موبایل هم عوض شد</value></data>
+  <data name="Public.Order.ReturnDue" xml:space="preserve"><value>مبلغ {0} تومان از این سفارش باید به شما برگردد. فروشگاه برای برگشت آن اقدام می‌کند.</value></data>
+  <data name="Public.Order.ReturnRefunded" xml:space="preserve"><value>مبلغ {0} تومان از این سفارش به شما برگردانده شده است.</value></data>
+  <data name="Cms.Reports.Title" xml:space="preserve"><value>گزارش‌ها</value></data>
+  <data name="Cms.Reports.Sales" xml:space="preserve"><value>خلاصه فروش</value></data>
+  <data name="Cms.Reports.SalesHelp" xml:space="preserve"><value>چقدر فروختم و از دوره قبل بهتر بود؟</value></data>
+  <data name="Cms.Reports.Payments" xml:space="preserve"><value>پرداخت‌ها و برگشت پول</value></data>
+  <data name="Cms.Reports.PaymentsHelp" xml:space="preserve"><value>چه پولی آمده و به چه کسی باید پول برگردانم؟</value></data>
+  <data name="Cms.Reports.Stock" xml:space="preserve"><value>موجودی</value></data>
+  <data name="Cms.Reports.StockHelp" xml:space="preserve"><value>چه چیزی تمام شده یا رو به تمام شدن است؟</value></data>
+  <data name="Cms.Report.Day" xml:space="preserve"><value>{0}</value></data>
+  <data name="Cms.Report.Days" xml:space="preserve"><value>{0} تا {1}</value></data>
+  <data name="Cms.Report.From" xml:space="preserve"><value>از تاریخ</value></data>
+  <data name="Cms.Report.To" xml:space="preserve"><value>تا تاریخ</value></data>
+  <data name="Cms.Report.Show" xml:space="preserve"><value>نمایش</value></data>
+  <data name="Cms.Report.ThisMonth" xml:space="preserve"><value>این ماه</value></data>
+  <data name="Cms.Report.LastMonth" xml:space="preserve"><value>ماه قبل</value></data>
+  <data name="Cms.Report.Custom" xml:space="preserve"><value>تاریخ دلخواه</value></data>
+  <data name="Cms.Report.DateInvalid" xml:space="preserve"><value>تاریخ را به این شکل بنویسید: {0}</value></data>
+  <data name="Cms.Report.DatesReversed" xml:space="preserve"><value>تاریخ پایان باید بعد از تاریخ شروع باشد.</value></data>
+  <data name="Cms.Report.TooLong" xml:space="preserve"><value>گزارش حداکثر برای یک سال است. بازه کوتاه‌تری انتخاب کنید.</value></data>
+  <data name="Cms.Report.Same" xml:space="preserve"><value>بدون تغییر نسبت به قبل</value></data>
+  <data name="Cms.Report.More" xml:space="preserve"><value>{0}٪ بیشتر از قبل</value></data>
+  <data name="Cms.Report.Less" xml:space="preserve"><value>{0}٪ کمتر از قبل</value></data>
+  <data name="Cms.Report.Million" xml:space="preserve"><value>{0} میلیون</value></data>
+  <data name="Cms.Report.Thousand" xml:space="preserve"><value>{0} هزار</value></data>
+  <data name="Cms.Report.Quantity" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Cms.Report.SalesEmpty" xml:space="preserve"><value>از {0} فروشی ثبت نشده است.</value></data>
+  <data name="Cms.Report.ComparedWith" xml:space="preserve"><value>{0}، در مقایسه با {1}</value></data>
+  <data name="Cms.Report.Net" xml:space="preserve"><value>فروش خالص</value></data>
+  <data name="Cms.Report.Sales" xml:space="preserve"><value>فروش</value></data>
+  <data name="Cms.Report.Returned" xml:space="preserve"><value>برگشت و لغو</value></data>
+  <data name="Cms.Report.Orders" xml:space="preserve"><value>تعداد سفارش</value></data>
+  <data name="Cms.Report.Average" xml:space="preserve"><value>میانگین هر سفارش</value></data>
+  <data name="Cms.Report.Metres" xml:space="preserve"><value>پارچه فروخته‌شده</value></data>
+  <data name="Cms.Report.Pieces" xml:space="preserve"><value>تعداد فروخته‌شده</value></data>
+  <data name="Cms.Report.Shipping" xml:space="preserve"><value>هزینه ارسال دریافتی</value></data>
+  <data name="Cms.Report.SalesByDay" xml:space="preserve"><value>فروش هر روز</value></data>
+  <data name="Cms.Report.SalesByMonth" xml:space="preserve"><value>فروش هر ماه</value></data>
+  <data name="Cms.Report.ChartLabel" xml:space="preserve"><value>نمودار فروش از {0}. همین عددها در جدول زیر آن هم هست.</value></data>
+  <data name="Cms.Report.AsTable" xml:space="preserve"><value>دیدن عددها در جدول</value></data>
+  <data name="Cms.Report.Date" xml:space="preserve"><value>تاریخ</value></data>
+  <data name="Cms.Report.Month" xml:space="preserve"><value>ماه</value></data>
+  <data name="Cms.Report.Sources" xml:space="preserve"><value>سفارش‌ها از کجا آمدند</value></data>
+  <data name="Cms.Report.Source" xml:space="preserve"><value>راه خرید</value></data>
+  <data name="Cms.Report.SalesRules" xml:space="preserve"><value>فروش یعنی مبلغ کالای سفارش‌هایی که پول آن‌ها رسیده، در روز پرداخت و بدون هزینه ارسال. برگشت و لغو در روز خودش کم می‌شود، پس عدد ماه‌های گذشته تغییر نمی‌کند.</value></data>
+  <data name="Cms.Report.Rules" xml:space="preserve"><value>مبلغ‌ها به تومان و بدون محاسبه مالیات است و جای دفتر حسابداری را نمی‌گیرد.</value></data>
+  <data name="Cms.Report.Due" xml:space="preserve"><value>باید برگردانید: {0} تومان</value></data>
+  <data name="Cms.Report.DueHelp" xml:space="preserve"><value>هر بدهی امروز، از هر تاریخی. بعد از واریز، شماره پیگیری را در صفحه سفارش ثبت کنید.</value></data>
+  <data name="Cms.Report.Order" xml:space="preserve"><value>سفارش</value></data>
+  <data name="Cms.Report.Since" xml:space="preserve"><value>از تاریخ</value></data>
+  <data name="Cms.Report.PaymentsEmpty" xml:space="preserve"><value>از {0} پولی دریافت یا برگردانده نشده است.</value></data>
+  <data name="Cms.Report.Received" xml:space="preserve"><value>دریافت‌شده</value></data>
+  <data name="Cms.Report.Refunded" xml:space="preserve"><value>برگردانده‌شده</value></data>
+  <data name="Cms.Report.PaymentCount" xml:space="preserve"><value>{0} پرداخت</value></data>
+  <data name="Cms.Report.PaymentsNumber" xml:space="preserve"><value>تعداد پرداخت</value></data>
+  <data name="Cms.Report.ByDay" xml:space="preserve"><value>جمع هر روز</value></data>
+  <data name="Cms.Report.Items" xml:space="preserve"><value>همه پرداخت‌ها</value></data>
+  <data name="Cms.Report.Time" xml:space="preserve"><value>زمان</value></data>
+  <data name="Cms.Report.Method" xml:space="preserve"><value>روش</value></data>
+  <data name="Cms.Report.Reference" xml:space="preserve"><value>کد پیگیری</value></data>
+  <data name="Cms.Report.Refund" xml:space="preserve"><value>برگشت پول</value></data>
+  <data name="Cms.Report.PaymentsRules" xml:space="preserve"><value>کارمزد درگاه و روز واریز آن به حساب شما را ما نمی‌دانیم؛ آن‌ها را در پنل زرین‌پال ببینید.</value></data>
+  <data name="Cms.Report.StockState" xml:space="preserve"><value>وضعیت موجودی</value></data>
+  <data name="Cms.Report.InStock" xml:space="preserve"><value>موجود</value></data>
+  <data name="Cms.Report.StockValue" xml:space="preserve"><value>ارزش موجودی</value></data>
+  <data name="Cms.Report.StockValueHelp" xml:space="preserve"><value>به قیمت فروش امروز</value></data>
+  <data name="Cms.Report.StockSoldOut" xml:space="preserve"><value>تمام‌شده</value></data>
+  <data name="Cms.Report.Colours" xml:space="preserve"><value>{0} مورد</value></data>
+  <data name="Cms.Report.StockMetres" xml:space="preserve"><value>جمع متراژ</value></data>
+  <data name="Cms.Report.StockPieces" xml:space="preserve"><value>جمع تعداد</value></data>
+  <data name="Cms.Report.Product" xml:space="preserve"><value>محصول و رنگ</value></data>
+  <data name="Cms.Report.Stock" xml:space="preserve"><value>موجودی</value></data>
+  <data name="Cms.Report.Value" xml:space="preserve"><value>ارزش (تومان)</value></data>
+  <data name="Cms.Report.StockRules" xml:space="preserve"><value>فقط محصول‌های منتشرشده و رنگ‌های فعال. مقداری که برای سفارش‌های در انتظار پرداخت نگه داشته شده، در این عدد نیست.</value></data>
+  <data name="Cms.Home.SalesToday" xml:space="preserve"><value>فروش امروز</value></data>
+  <data name="Cms.Home.SalesMonth" xml:space="preserve"><value>فروش این ماه</value></data>
+  <data name="Cms.Report.Period" xml:space="preserve"><value>بازه زمانی</value></data>
+  <data name="Cms.Report.Amount" xml:space="preserve"><value>مبلغ (تومان)</value></data>
 </root>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
@@ -168,6 +169,7 @@ public sealed class ShopProductService(
         }
 
         var before = id is null ? "-" : product.Status.ToString();
+        var priceBefore = product.UnitPriceRial;
         if (id is not null && product.Status != PublishStatus.Draft && product.Slug != values.Slug)
         {
             // Visitors and search engines may know it.
@@ -195,6 +197,20 @@ public sealed class ShopProductService(
                 nameof(ShopProduct),
                 product.Id,
                 new Dictionary<string, string> { ["name"] = product.Name, ["from"] = before, ["to"] = product.Status.ToString() }));
+        }
+
+        if (id is not null && priceBefore != product.UnitPriceRial)
+        {
+            audit.Record(new AuditEntry(
+                "ShopProduct.PriceChanged",
+                nameof(ShopProduct),
+                product.Id,
+                new Dictionary<string, string>
+                {
+                    ["name"] = product.Name,
+                    ["fromRial"] = priceBefore.ToString("0", CultureInfo.InvariantCulture),
+                    ["toRial"] = product.UnitPriceRial.ToString("0", CultureInfo.InvariantCulture),
+                }));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);

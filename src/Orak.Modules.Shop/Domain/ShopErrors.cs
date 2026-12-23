@@ -149,6 +149,47 @@ internal static class ShopErrors
     public static readonly Error RefundReferenceInvalid =
         new Error("shop.order.refund_reference_invalid", "Shop.Order.RefundReferenceInvalid");
 
+    /// <summary>It was sent, or tried too often.</summary>
+    public static readonly Error MessageNotRetried =
+        new Error("shop.order.message_not_retried", "Shop.Order.MessageNotRetried");
+
+    public static readonly Error NoteRequired =
+        new Error("shop.order.note_required", "Shop.Order.NoteRequired");
+
+    public static readonly Error CancelReasonRequired =
+        new Error("shop.order.cancel_reason_required", "Shop.Order.CancelReasonRequired");
+
+    /// <summary>The gateway was asked again and still does not say whether the buyer paid.</summary>
+    public static readonly Error PaymentStillUnclear =
+        new Error("shop.payment.still_unclear", "Shop.Payment.StillUnclear");
+
+    /// <summary>More than is left of what was sold or paid.</summary>
+    public static readonly Error ReturnQuantityInvalid =
+        new Error("shop.return.quantity_invalid", "Shop.Return.QuantityInvalid");
+
+    public static readonly Error ReturnAmountInvalid =
+        new Error("shop.return.amount_invalid", "Shop.Return.AmountInvalid");
+
+    /// <summary>All of it together is more than the buyer paid.</summary>
+    public static readonly Error ReturnTooMuch =
+        new Error("shop.return.too_much", "Shop.Return.TooMuch");
+
+    public static readonly Error ReturnEmpty =
+        new Error("shop.return.empty", "Shop.Return.Empty");
+
+    public static readonly Error ReturnReasonRequired =
+        new Error("shop.return.reason_required", "Shop.Return.ReasonRequired");
+
+    public static readonly Error OrderEmpty =
+        new Error("shop.order.empty", "Shop.Order.Empty");
+
+    /// <summary>Somebody bought it meanwhile, or it is not sold any more.</summary>
+    public static readonly Error OrderStockGone =
+        new Error("shop.order.stock_gone", "Shop.Order.StockGone");
+
+    public static readonly Error PaymentMethodRequired =
+        new Error("shop.order.payment_method_required", "Shop.Order.PaymentMethodRequired");
+
     /// <summary>The number, the address or the shop has had enough codes for now.</summary>
     public static readonly Error LoginTooOften =
         new Error("shop.login.too_often", "Shop.Login.TooOften");

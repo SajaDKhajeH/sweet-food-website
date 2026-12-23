@@ -1,7 +1,7 @@
 namespace Orak.Modules.Forms.Domain;
 
 /// <summary>Numeric values are stored in the database.</summary>
-internal enum OutboxStatus
+public enum OutboxStatus
 {
     Pending = 1,
     Sent = 2,

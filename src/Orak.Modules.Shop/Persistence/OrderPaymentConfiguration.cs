@@ -20,6 +20,8 @@ internal sealed class OrderPaymentConfiguration : IEntityTypeConfiguration<Order
         builder.Property(p => p.AmountRial).HasPrecision(18, 0);
         builder.Property(p => p.BankReference).HasMaxLength(PaymentVerification.MaxBankReferenceLength);
 
+        builder.Property(p => p.ReviewNote).HasMaxLength(OrderService.TextMaxLength);
+        builder.Property(p => p.RefundAmountRial).HasPrecision(18, 0);
         builder.Property(p => p.RefundReference).HasMaxLength(OrderService.TrackingCodeMaxLength);
         builder.Property(p => p.RefundNote).HasMaxLength(OrderService.TextMaxLength);
 

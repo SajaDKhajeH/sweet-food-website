@@ -1,0 +1,23 @@
+@using Orak.SharedKernel.Results
+@inject ManualOrderService ManualOrders
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Order.RecordPayment"]" Save="SaveAsync">
+  <p class="dialog-text">@L["Cms.Order.RecordPaymentQuestion", PersianNumber.Format(AmountToman)]</p>
+  <ManualPaymentFields @bind-Method="_method" @bind-Reference="_reference" />
+</ActionDialog>
+
+@code {
+  private ManualPaymentMethod? _method;
+  private string? _reference;
+
+  /// <summary>Of the order.</summary>
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  [Parameter, EditorRequired]
+  public decimal AmountToman { get; set; }
+
+  // Finished even if the page is closed meanwhile: the user has pressed the button.
+  private Task<Result> SaveAsync() => ManualOrders.RecordPaymentAsync(Id, _method, _reference, CancellationToken.None);
+}

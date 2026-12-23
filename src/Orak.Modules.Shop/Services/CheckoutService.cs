@@ -26,9 +26,6 @@ public sealed class CheckoutService(
     /// <summary>How long an order keeps its stock without a payment.</summary>
     public static readonly TimeSpan ReservationTime = TimeSpan.FromMinutes(30);
 
-    private const string CodePrefix = "SH";
-    private const int MaxAttempts = 5;
-
     /// <returns>Null when the cart is empty or something in it cannot be bought; the cart page says what.</returns>
     public async Task<CheckoutQuote?> QuoteAsync(ShopCart cart, CancellationToken ct)
     {
@@ -92,19 +89,12 @@ public sealed class CheckoutService(
             return new CheckoutOutcome(IsPriceChanged: isPriceChanged, Errors: errors);
         }
 
-        for (var attempt = 1; ; attempt++)
-        {
-            var order = Create(checkoutId, quote, recipient, shipping, buyer);
-            await using var transaction = await db.Database.BeginTransactionAsync(ct);
-            try
+        var order = await OrderPlacement.StoreAsync(
+            db,
+            cache,
+            () => Create(checkoutId, quote, recipient, shipping, buyer),
+            async _ =>
             {
-                if (!await StockReservation.TakeAsync(db, cache, order.Lines, ct))
-                {
-                    await transaction.RollbackAsync(ct);
-                    return await FindPlacedAsync(checkoutId, ct) ?? new CheckoutOutcome(IsCartChanged: true);
-                }
-
-                db.Add(order);
                 if (saved is not null)
                 {
                     await addresses.UseAsync(buyer!, saved.Id, ct);
@@ -113,37 +103,11 @@ public sealed class CheckoutService(
                 {
                     await addresses.RememberAsync(buyer, recipient, ct);
                 }
-
-                await db.SaveChangesAsync(ct);
-                await transaction.CommitAsync(ct);
-                return new CheckoutOutcome(order.AccessToken);
-            }
-            catch (Exception e) when (DatabaseErrors.IsDeadlock(e))
-            {
-                // Nothing of it is stored, and the other side is through by now.
-                db.ChangeTracker.Clear();
-                if (attempt == MaxAttempts)
-                {
-                    throw;
-                }
-            }
-            catch (DbUpdateException)
-            {
-                await transaction.RollbackAsync(ct);
-                db.ChangeTracker.Clear();
-                if (await FindPlacedAsync(checkoutId, ct) is { } same)
-                {
-                    return same;
-                }
-
-                // Another order has this code; draw a new one.
-                if (attempt == MaxAttempts
-                    || !await db.Set<Order>().AnyAsync(o => o.ReferenceCode == order.ReferenceCode, ct))
-                {
-                    throw;
-                }
-            }
-        }
+            },
+            ct);
+        return order is not null
+            ? new CheckoutOutcome(order.AccessToken)
+            : await FindPlacedAsync(checkoutId, ct) ?? new CheckoutOutcome(IsCartChanged: true);
     }
 
     private Order Create(
@@ -153,7 +117,7 @@ public sealed class CheckoutService(
         var now = clock.GetUtcNow();
         return Order.Place(
             checkoutId,
-            ReferenceCode.Create(CodePrefix, TehranTime.DayOf(now)),
+            ReferenceCode.Create(OrderPlacement.CodePrefix, TehranTime.DayOf(now)),
             RandomNumberGenerator.GetHexString(AccessTokenLength, lowercase: true),
             recipient,
             new ShippingMethodValues(

@@ -102,6 +102,9 @@ public sealed class PaymentReconciliation(
         if (updated == 1 && isGivenUp && payment.Status == OrderPaymentStatus.Pending)
         {
             // Somebody has to look at the gateway: the buyer may have paid.
+            await db.Set<OrderPayment>().Where(p => p.Id == payment.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.GivenUpAt, now), ct);
+            db.Add(new OrderEvent(payment.OrderId, OrderEventKind.PaymentUnclear));
             logger.LogError("Payment {PaymentId} is given up: its gateway never said whether it was made", payment.Id);
             services.GetRequiredService<IAuditService>()
                 .Record(new AuditEntry("OrderPayment.GivenUp", nameof(OrderPayment), payment.Id, await OrderCode.ForAuditAsync(db, payment.OrderId, ct)));
@@ -125,6 +128,7 @@ public sealed class PaymentReconciliation(
 
         var lines = await db.Set<OrderLine>().AsNoTracking().Where(l => l.OrderId == orderId).ToListAsync(ct);
         await StockReservation.ReturnAsync(db, services.GetRequiredService<ICacheInvalidationPublisher>(), lines, ct);
+        db.Add(new OrderEvent(orderId, OrderEventKind.Expired));
         services.GetRequiredService<IAuditService>().Record(new AuditEntry(
             "Order.Expired", nameof(Order), orderId, await OrderCode.ForAuditAsync(db, orderId, ct)));
         await db.SaveChangesAsync(ct);

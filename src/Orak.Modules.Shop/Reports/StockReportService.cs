@@ -1,0 +1,73 @@
+using Microsoft.EntityFrameworkCore;
+using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Services;
+using Orak.Persistence;
+using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Publishing;
+using Orak.SharedKernel.Results;
+
+namespace Orak.Modules.Shop.Reports;
+
+/// <summary>What is left of every colour (CR-03). For the staff; its value in money only for the owner.</summary>
+public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
+{
+    public const int PageSize = 50;
+
+    /// <param name="filter">What to show.</param>
+    /// <param name="page">Counted from 1.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    public async Task<Result<StockReport>> GetAsync(StockReportFilter filter, int page, CancellationToken ct)
+    {
+        if (guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied)
+        {
+            return Result.Failure<StockReport>(denied.Error!);
+        }
+
+        var seesMoney = guard.IsAllowed(Permission.ViewSalesReports);
+        var rows =
+            from v in db.Set<ShopProductVariant>().AsNoTracking()
+            join p in db.Set<ShopProduct>() on v.ProductId equals p.Id
+            join c in db.Set<ShopCategory>() on p.CategoryId equals c.Id
+            where v.IsActive && p.Status == PublishStatus.Published && (filter.CategoryId == null || c.Id == filter.CategoryId)
+            select new { Variant = v, Product = p, CategoryName = c.Name };
+
+        var totals = await rows.GroupBy(r => r.Product.SaleUnit)
+            .Select(g => new
+            {
+                Unit = g.Key,
+                Count = g.Count(),
+                SoldOut = g.Count(r => r.Variant.StockQuantity == 0),
+                Stock = g.Sum(r => r.Variant.StockQuantity),
+                ValueRial = g.Sum(r => r.Variant.StockQuantity * r.Product.UnitPriceRial),
+            })
+            .ToListAsync(ct);
+
+        var shown = filter.State switch
+        {
+            StockState.SoldOut => rows.Where(r => r.Variant.StockQuantity == 0),
+            StockState.Available => rows.Where(r => r.Variant.StockQuantity > 0),
+            _ => rows,
+        };
+        var skip = (Math.Max(page, 1) - 1) * PageSize;
+        var items = await shown
+            .OrderBy(r => r.Variant.StockQuantity).ThenBy(r => r.Product.Name).ThenBy(r => r.Variant.SortOrder).ThenBy(r => r.Variant.Id)
+            .Skip(skip).Take(PageSize)
+            .Select(r => new StockReportItem(
+                r.Product.Id,
+                r.Product.Name,
+                r.Variant.ColorName,
+                r.CategoryName,
+                r.Product.SaleUnit,
+                r.Variant.StockQuantity,
+                r.Variant.StockQuantity == 0 ? StockState.SoldOut : StockState.Available,
+                seesMoney ? r.Variant.StockQuantity * r.Product.UnitPriceRial / ShopProductValidator.RialPerToman : null))
+            .ToListAsync(ct);
+        return Result.Success(new StockReport(
+            items,
+            await shown.CountAsync(ct),
+            totals.Sum(t => t.SoldOut),
+            totals.Where(t => t.Unit == SaleUnit.Metre).Sum(t => t.Stock),
+            totals.Where(t => t.Unit == SaleUnit.Piece).Sum(t => t.Stock),
+            seesMoney ? totals.Sum(t => t.ValueRial) / ShopProductValidator.RialPerToman : null));
+    }
+}

@@ -1,0 +1,109 @@
+@page "/shop/orders/{Id:guid}/return"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits FormPage
+@inject OrderReturnService ReturnService
+
+<PageHeader Title="@L["Cms.Return.Title"]" Back="@Order" BackText="@L["Public.Order.Heading"]" Narrow="true" />
+
+@if (_form is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  var input = _form.Input;
+  <CmsForm @ref="Form" Model="input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormSelect T="OrderReturnReason?" @bind-Value="input.Reason" Field="@nameof(input.Reason)" Label="@L["Cms.Return.ReasonLabel"]" Required="true"
+                  Options="@(Enum.GetValues<OrderReturnReason>().Cast<OrderReturnReason?>())"
+                  NameOf="@(reason => reason is { } value ? OrderTexts.For(L, value) : null)" />
+      <FormText @bind-Value="input.Note" Field="@nameof(input.Note)" Label="@L["Cms.Order.RefundNote"]" Lines="2" MaxLength="OrderService.TextMaxLength" />
+    </MudPaper>
+
+    @if (input.Lines.Count > 0)
+    {
+      <MudPaper Class="form-section">
+        <h2 class="section-title">@L["Cms.Return.Lines"]</h2>
+        <p class="help">@L["Cms.Return.LinesHelp"]</p>
+        @for (var i = 0; i < input.Lines.Count; i++)
+        {
+          var line = input.Lines[i];
+          var index = i;
+          var name = FaDigits.ToPersian($"{line.ProductName} {line.ColorName}".TrimEnd());
+          <div @key="line.LineId" class="form-line">
+            <p class="field-title">@name</p>
+            <p class="help">@L["Cms.Return.Left", PersianNumber.Format(line.QuantityLeft), SaleUnitNames.For(L, line.SaleUnit), PersianNumber.Format(line.AmountLeftToman)]</p>
+            <div class="field-row">
+              <FormText Value="@line.Quantity" ValueChanged="@(value => ChangeQuantity(line, value))" Field="@OrderReturnService.LineField(index, nameof(line.Quantity))"
+                        Label="@L["Cms.Return.Quantity"]" Group="@name" Unit="@SaleUnitNames.For(L, line.SaleUnit)" InputMode="@(InputMode.@decimal)" MaxLength="20" />
+              <FormText @bind-Value="line.AmountToman" Field="@OrderReturnService.LineField(index, nameof(line.AmountToman))"
+                        Label="@L["Cms.Return.Amount"]" Group="@name" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
+            </div>
+            <MudCheckBox T="bool" @bind-Value="line.Restock" Label="@L["Cms.Return.Restock"]" Color="Color.Primary" />
+          </div>
+        }
+      </MudPaper>
+    }
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Return.Money"]</h2>
+      <FormText @bind-Value="input.OtherToman" Field="@nameof(input.OtherToman)" Label="@L["Cms.Return.Other"]" Help="@L["Cms.Return.OtherHelp"]"
+                Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
+      <p><strong>@L["Cms.Return.Total", PersianNumber.Format(Total)]</strong> <span class="help">@L["Cms.Return.TotalLeft", PersianNumber.Format(_form.LeftToman)]</span></p>
+      <FormText @bind-Value="input.RefundReference" Field="@nameof(input.RefundReference)" Label="@L["Cms.Order.RefundReference"]" Direction="ltr"
+                Help="@L["Cms.Return.ReferenceHelp"]" MaxLength="OrderService.TrackingCodeMaxLength" />
+    </MudPaper>
+    <SaveBar Back="@Order" SaveText="@L["Cms.Return.Save"]" IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
+}
+
+@code {
+  private OrderReturnForm? _form;
+
+  [Parameter]
+  public Guid Id { get; set; }
+
+  private string Order => $"/shop/orders/{Id}";
+
+  private decimal Total => _form!.Input.Lines.Select(l => l.AmountToman).Append(_form.Input.OtherToman)
+    .Sum(text => PersianNumber.TryParse(text, out var amount) ? amount : 0);
+
+  protected override async Task OnInitializedAsync()
+  {
+    OnInitialized();
+    await LoadAsync();
+  }
+
+  private async Task LoadAsync()
+  {
+    var result = await ReturnService.StartAsync(Id, CancellationToken.None);
+    _form = result.IsSuccess ? result.Value : null;
+    LoadError = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
+  }
+
+  // The amount follows the quantity until somebody types another one.
+  private static void ChangeQuantity(OrderReturnLineInput line, string? value)
+  {
+    var follows = string.IsNullOrWhiteSpace(line.AmountToman) || line.AmountToman == Suggest(line);
+    line.Quantity = value;
+    if (follows)
+    {
+      line.AmountToman = Suggest(line);
+    }
+  }
+
+  private static string? Suggest(OrderReturnLineInput line) => SaleQuantity.TryParse(line.Quantity, out var quantity) && quantity > 0
+    ? PersianNumber.Format(Math.Min(line.AmountLeftToman, SaleQuantity.TotalToman(line.UnitPriceToman, quantity)))
+    : null;
+
+  // Finished even if the page is closed meanwhile: the user has pressed the button.
+  private async Task SaveAsync()
+  {
+    if (await RunAsync(() => ReturnService.CreateAsync(Id, _form!.Input, CancellationToken.None)))
+    {
+      Snackbar.Add(L["Cms.Return.Saved"], Severity.Success);
+      Form?.Release();
+      Navigation.NavigateTo(Order);
+    }
+  }
+}

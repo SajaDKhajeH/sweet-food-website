@@ -14,6 +14,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.ToTable("Orders", Schemas.Shop, table =>
         {
             table.HasCheckConstraint("CK_Orders_Status", "[Status] BETWEEN 1 AND 7");
+            table.HasCheckConstraint("CK_Orders_Source", "[Source] BETWEEN 1 AND 3");
+            table.HasCheckConstraint("CK_Orders_CancelReason", "[CancelReason] BETWEEN 1 AND 4");
             table.HasCheckConstraint("CK_Orders_TotalRial", "[TotalRial] = [ItemsTotalRial] + [ShippingPriceRial]");
         });
         builder.HasKey(o => o.Id);
@@ -47,6 +49,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(o => new { o.TenantId, o.AccessToken }).IsUnique();
         builder.HasIndex(o => new { o.TenantId, o.CheckoutId }).IsUnique();
         builder.HasIndex(o => new { o.TenantId, o.Status, o.CreatedAt }).IsDescending(false, false, true);
+        builder.HasIndex(o => new { o.TenantId, o.PaidAt }).HasFilter("[PaidAt] IS NOT NULL");
         builder.HasIndex(o => new { o.TenantId, o.Mobile });
         builder.HasIndex(o => new { o.TenantId, o.BuyerId });
     }

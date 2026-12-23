@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Text;
+using Orak.Web.Cms.Components.Shared;
 
 namespace Orak.Web.Cms.Components.Pages.Shop;
 
@@ -10,6 +12,7 @@ public sealed partial class Products
 {
     private IReadOnlyList<ShopCategoryItem>? _categories;
     private ShopProductPage? _products;
+    private bool _isEditing;
 
     [SupplyParameterFromQuery(Name = "q")]
     public string? Search { get; set; }
@@ -68,6 +71,46 @@ public sealed partial class Products
         ["soldout"] = isSoldOut ? true : null,
         ["page"] = null,
     });
+
+    private async Task EditAsync(ShopProductItem product)
+    {
+        if (_isEditing)
+        {
+            return;
+        }
+
+        _isEditing = true;
+        try
+        {
+            Result<ShopProductInput>? input = null;
+            if (!await TryUseDatabaseAsync(async () => input = await ProductService.GetAsync(product.Id, CancellationToken.None)))
+            {
+                return;
+            }
+
+            if (!input!.IsSuccess)
+            {
+                Snackbar.Add(L[input.Error!.MessageKey], Severity.Error);
+                return;
+            }
+
+            var dialog = await Dialogs.ShowAsync<QuickEditDialog>(
+                FaDigits.ToPersian(product.Name),
+                new DialogParameters<QuickEditDialog> { { d => d.Id, product.Id }, { d => d.Input, input.Value } },
+                ActionDialog.Options);
+            if (await dialog.Result is { Canceled: false })
+            {
+                Snackbar.Add(L["Cms.Form.Saved"], Severity.Success);
+            }
+
+            // Also after "cancel": it may be the answer to a message that the product has changed meanwhile.
+            await ReloadAsync();
+        }
+        finally
+        {
+            _isEditing = false;
+        }
+    }
 
     private string CategoryName(Guid? id) =>
         FaDigits.ToPersian(_categories!.FirstOrDefault(c => c.Id == id)?.Name ?? L["Cms.List.All"]);

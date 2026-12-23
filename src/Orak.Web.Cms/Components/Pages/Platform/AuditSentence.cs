@@ -5,6 +5,7 @@ using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
 using Orak.SharedKernel.Text;
+using Orak.Web.Cms.Components.Pages.Shop;
 using Orak.Web.Common;
 
 namespace Orak.Web.Cms.Components.Pages.Platform;
@@ -57,6 +58,12 @@ internal static class AuditSentence
         "vertical" => localizer["Cms.Tenants.Vertical"],
         "wasPaid" => localizer["Cms.Audit.WasPaid"],
         "priceRial" => localizer["Cms.Audit.PriceRial"],
+        "fromRial" => localizer["Cms.Audit.FromRial"],
+        "toRial" => localizer["Cms.Audit.ToRial"],
+        "amountRial" => localizer["Cms.Audit.AmountRial"],
+        "source" => localizer["Cms.Audit.Source"],
+        "method" => localizer["Cms.Order.PaymentMethod"],
+        "mobileChanged" => localizer["Cms.Audit.MobileChanged"],
         "active" => localizer["Cms.Shipping.Active"],
         "hostname" => localizer["Cms.Audit.Hostname"],
         "notified" => localizer["Cms.Audit.Notified"],
@@ -71,6 +78,10 @@ internal static class AuditSentence
         Roles.TenantOwner => localizer["Cms.Tenant.Owner"],
         Roles.TenantEditor => localizer["Cms.Users.Editor"],
         Roles.SuperAdmin => localizer["Cms.Users.SuperAdmin"],
+        _ when action == "Order.Placed" && Enum.TryParse<OrderSource>(value, out var source) && Enum.IsDefined(source) =>
+            OrderTexts.For(localizer, source),
+        _ when action == "Order.Paid" && Enum.TryParse<ManualPaymentMethod>(value, out var method) && Enum.IsDefined(method) =>
+            OrderTexts.For(localizer, method),
         _ when action.StartsWith("Order.", StringComparison.Ordinal) && Enum.TryParse<OrderStatus>(value, out var order) && Enum.IsDefined(order) =>
             OrderStatusNames.For(localizer, order),
         _ when action.EndsWith(".StatusChanged", StringComparison.Ordinal) && Enum.TryParse<PublishStatus>(value, out var publish)

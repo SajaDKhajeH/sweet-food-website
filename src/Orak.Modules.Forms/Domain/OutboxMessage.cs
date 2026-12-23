@@ -20,6 +20,9 @@ internal sealed class OutboxMessage : Entity, ITenantOwned
     /// <summary>For an SMS the values of the template, as JSON.</summary>
     public string Body { get; private set; } = string.Empty;
 
+    /// <summary>What it is about, such as an order.</summary>
+    public Guid? RelatedEntityId { get; private set; }
+
     public OutboxStatus Status { get; private set; }
 
     /// <summary>Counted when one begins, so that one that never ends counts too.</summary>
@@ -29,12 +32,13 @@ internal sealed class OutboxMessage : Entity, ITenantOwned
 
     public DateTimeOffset? SentAt { get; private set; }
 
-    public static OutboxMessage For(SmsMessage message, DateTimeOffset now) => new()
+    public static OutboxMessage For(SmsMessage message, DateTimeOffset now, Guid? relatedEntityId = null) => new()
     {
         Channel = OutboxChannel.Sms,
         To = message.To,
         Subject = message.Template,
         Body = JsonSerializer.Serialize(new SmsValues(message.Code, message.Value, message.Name)),
+        RelatedEntityId = relatedEntityId,
         Status = OutboxStatus.Pending,
         NextAttemptAt = now,
     };

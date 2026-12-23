@@ -24,4 +24,5 @@ public enum Permission
     DeleteSubmissions,
     ReopenSubmissions,
     ViewTenantAuditLog,
+    ViewSalesReports,
 }

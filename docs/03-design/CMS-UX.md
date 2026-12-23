@@ -16,7 +16,9 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Branches & hours | `/bakery/branches` | staff | Bakery |
 | Instructor profile | `/cooking/instructor` | staff | CookingTeacher |
 | Courses & categories | `/cooking/courses`, `/cooking/categories` | staff | CookingTeacher |
-| Orders | `/shop/orders`, `/shop/orders/{id}`, `/shop/orders/{id}/slip` | staff | Shop |
+| Orders | `/shop/orders`, `/shop/orders/{id}`, `/shop/orders/{id}/slip`, `/shop/orders/new` | staff | Shop |
+| Returns of an order | `/shop/orders/{id}/return` | owner | Shop |
+| Reports | `/shop/reports`, `/shop/reports/stock` (staff); `/shop/reports/sales`, `/shop/reports/payments` (owner) | staff / owner | Shop |
 | Shop products & categories | `/shop/products`, `/shop/categories` | staff | Shop |
 | Shop pages | `/shop/pages` | staff | Shop |
 | Shipping, shop settings | `/shop/shipping`, `/shop/settings` | owner | Shop |

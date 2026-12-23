@@ -29,24 +29,30 @@ public sealed class OrderMessages(
     public const string PaidTemplate = "orak-order-paid";
     public const string ShippedTemplate = "orak-order-shipped";
 
+    /// <summary>Later nobody waits for the message any more.</summary>
+    private static readonly TimeSpan FailedShownFor = TimeSpan.FromDays(14);
+
     /// <summary>Whether a buyer who paid gets the address of the order by SMS, so that the page may say so.</summary>
     public bool ReachesBuyer =>
         sms.Value.Provider != SmsOptions.FakeProvider && tenantContext.Tenant?.PrimaryHost is not null;
 
-    internal async Task AddPaidAsync(Guid orderId, CancellationToken ct)
+    /// <param name="orderId">Of the order.</param>
+    /// <param name="notifiesOwner">Not when the shop wrote the payment down itself.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    internal async Task AddPaidAsync(Guid orderId, bool notifiesOwner, CancellationToken ct)
     {
         var order = await db.Set<Order>().AsNoTracking().SingleAsync(o => o.Id == orderId, ct);
         var (business, ownerMobile, host) = await DescribeShopAsync(ct);
-        if (ownerMobile is not null)
+        if (notifiesOwner && ownerMobile is not null)
         {
             // Without anything about the buyer.
             var amount = (order.TotalRial / ShopProductValidator.RialPerToman).ToString("#,0", CultureInfo.InvariantCulture);
-            outbox.Add(new SmsMessage(ownerMobile, NewTemplate, order.ReferenceCode, amount, business));
+            outbox.Add(new SmsMessage(ownerMobile, NewTemplate, order.ReferenceCode, amount, business), orderId);
         }
 
         if (host is not null)
         {
-            outbox.Add(new SmsMessage(order.Mobile, PaidTemplate, order.ReferenceCode, $"https://{host}/order/{order.AccessToken}", business));
+            outbox.Add(new SmsMessage(order.Mobile, PaidTemplate, order.ReferenceCode, $"https://{host}/order/{order.AccessToken}", business), orderId);
         }
         else
         {
@@ -57,7 +63,41 @@ public sealed class OrderMessages(
     internal async Task AddShippedAsync(Order order, CancellationToken ct)
     {
         var (business, _, _) = await DescribeShopAsync(ct);
-        outbox.Add(new SmsMessage(order.Mobile, ShippedTemplate, order.ReferenceCode, order.TrackingCode, business));
+        outbox.Add(new SmsMessage(order.Mobile, ShippedTemplate, order.ReferenceCode, order.TrackingCode, business), order.Id);
+    }
+
+    /// <summary>What became of the messages about an order.</summary>
+    internal async Task<IReadOnlyList<OrderFileMessage>> ListAsync(Guid orderId, CancellationToken ct) =>
+    [
+        .. (await outbox.ListAsync(orderId, ct)).Select(m => new OrderFileMessage(
+            m.Id,
+            m.Template switch
+            {
+                NewTemplate => OrderMessageKind.NewToOwner,
+                PaidTemplate => OrderMessageKind.Paid,
+                _ => OrderMessageKind.Shipped,
+            },
+            m.To,
+            m.Status,
+            m.CreatedAt,
+            m.SentAt,
+            m.CanBeRetried)),
+    ];
+
+    internal Task<bool> TryRetryAsync(Guid messageId, Guid orderId, CancellationToken ct) =>
+        outbox.TryRetryAsync(messageId, orderId, ct);
+
+    /// <returns>The orders with a message that did not arrive lately.</returns>
+    internal Task<IReadOnlyList<Guid>> ListOrdersWithFailedAsync(DateTimeOffset now, CancellationToken ct) =>
+        outbox.ListFailedAsync(now - FailedShownFor, ct);
+
+    /// <summary>Sends what the buyer did not get yet to the corrected number.</summary>
+    internal async Task RedirectAsync(Guid orderId, string mobile, CancellationToken ct)
+    {
+        foreach (var template in new[] { PaidTemplate, ShippedTemplate })
+        {
+            await outbox.RedirectAsync(orderId, template, mobile, ct);
+        }
     }
 
     private async Task<(string Business, string? OwnerMobile, string? Host)> DescribeShopAsync(CancellationToken ct)

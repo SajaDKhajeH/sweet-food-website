@@ -10,7 +10,7 @@ internal sealed class PermissionGuard(ICurrentUser currentUser, ILogger<Permissi
 {
     public Result Require(Permission permission)
     {
-        if (Permissions.RolesFor(permission).Any(currentUser.IsInRole))
+        if (IsAllowed(permission))
         {
             return Result.Success();
         }
@@ -19,4 +19,6 @@ internal sealed class PermissionGuard(ICurrentUser currentUser, ILogger<Permissi
         logger.LogWarning("Permission {Permission} refused for user {UserId}", permission, currentUser.UserId);
         return Result.Failure(IdentityErrors.AccessDenied);
     }
+
+    public bool IsAllowed(Permission permission) => Permissions.RolesFor(permission).Any(currentUser.IsInRole);
 }

@@ -4,7 +4,11 @@
 @inject OrderService OrderService
 @inject OpenWork Work
 
-<PageHeader Title="@L["Cms.Orders.Title"]" />
+<PageHeader Title="@L["Cms.Orders.Title"]">
+  <Actions>
+    <AddButton Href="/shop/orders/new" Text="@L["Cms.ManualOrder.Title"]" />
+  </Actions>
+</PageHeader>
 <TestSiteAlert />
 
 @if (LoadError is not null || _orders is null || _counts is null)
@@ -22,6 +26,10 @@ else
     @Tab(OrderQueue.NeedsAction, L["Cms.Orders.NeedsAction"], _counts.NeedsAction)
     @Tab(OrderQueue.Preparing, L["Shop.Order.Preparing"], _counts.Preparing)
     @Tab(OrderQueue.Shipped, L["Shop.Order.Shipped"], _counts.Shipped)
+    @if (_counts.MessageFailed > 0 || ChosenQueue == OrderQueue.MessageFailed)
+    {
+      @Tab(OrderQueue.MessageFailed, L["Cms.Orders.MessageFailed"], _counts.MessageFailed)
+    }
     @Tab(OrderQueue.All, L["Cms.List.All"], _counts.Total)
   </nav>
 

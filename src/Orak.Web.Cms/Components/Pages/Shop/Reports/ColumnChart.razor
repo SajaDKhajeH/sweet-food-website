@@ -1,0 +1,70 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* Columns of one measure over time, from the right to the left like the text. What it shows is also in a table on the
+   page, so it is one picture for a screen reader. *@
+<div class="chart" role="img" aria-label="@Label">
+  <div class="chart__axis" aria-hidden="true">
+    @for (var i = Ticks; i >= 0; i--)
+    {
+      <span>@Short(_step * i)</span>
+    }
+  </div>
+  <ol class="chart__plot" aria-hidden="true">
+    @for (var i = 0; i < Items.Count; i++)
+    {
+      var item = Items[i];
+      <li class="@(i >= Items.Count / 2 ? "chart__slot chart__slot--late" : "chart__slot")">
+        <span class="chart__column" style="@HeightOf(item.Value)"></span>
+        @if (i % LabelEvery == 0)
+        {
+          <span class="chart__name">@item.Name</span>
+        }
+        <span class="chart__tip"><strong>@item.Text</strong>@item.Title</span>
+      </li>
+    }
+  </ol>
+</div>
+
+@code {
+  private const int Ticks = 4;
+  private const int MaxLabels = 8;
+
+  private decimal _step = 1;
+
+  /// <summary>What the picture says, in a sentence.</summary>
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  /// <summary>The earliest first; no value is negative.</summary>
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ColumnChartItem> Items { get; set; } = [];
+
+  private int LabelEvery => (Items.Count + MaxLabels - 1) / MaxLabels;
+
+  protected override void OnParametersSet() => _step = Step(Items.Count == 0 ? 0 : Items.Max(i => i.Value));
+
+  /// <returns>The smallest round number of which <see cref="Ticks"/> reach the highest column.</returns>
+  private static decimal Step(decimal highest)
+  {
+    for (var power = 1m; ; power *= 10)
+    {
+      foreach (var round in (decimal[])[1, 2, 2.5m, 5])
+      {
+        if (round * power * Ticks >= highest && decimal.IsInteger(round * power))
+        {
+          return round * power;
+        }
+      }
+    }
+  }
+
+  private string HeightOf(decimal value) =>
+    string.Create(System.Globalization.CultureInfo.InvariantCulture, $"block-size: {value / (_step * Ticks) * 100:0.##}%");
+
+  private string Short(decimal value) => value switch
+  {
+    >= 1_000_000 => L["Cms.Report.Million", PersianNumber.Format(value / 1_000_000)],
+    >= 1_000 => L["Cms.Report.Thousand", PersianNumber.Format(value / 1_000)],
+    _ => PersianNumber.Format(value),
+  };
+}

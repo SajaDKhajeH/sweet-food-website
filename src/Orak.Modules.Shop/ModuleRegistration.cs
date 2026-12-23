@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Payments;
+using Orak.Modules.Shop.Reports;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Verticals;
@@ -32,6 +33,12 @@ public static class ShopModuleRegistration
         services.AddScoped<BuyerAddressService>();
         services.AddScoped<OrderService>();
         services.AddScoped<OrderMessages>();
+        services.AddScoped<OrderReturnService>();
+        services.AddScoped<ManualOrderService>();
+        services.AddScoped<PaymentReviewService>();
+        services.AddScoped<SalesReportService>();
+        services.AddScoped<PaymentsReportService>();
+        services.AddScoped<StockReportService>();
         services.AddScoped<PaymentService>();
         services.AddSingleton<PaymentReconciliation>();
         services.AddSingleton<IPaymentGateway>(sp =>

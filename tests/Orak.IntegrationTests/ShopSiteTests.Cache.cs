@@ -12,6 +12,7 @@ using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Platform.Domain;
 using Orak.Modules.Platform.Services;
+using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
 using Orak.Persistence;
 using Orak.Persistence.Caching;
@@ -147,7 +148,7 @@ public sealed partial class ShopSiteTests
 
         await NextPoll();
         (await Html("/shop")).ShouldContain("ناموجود");
-        (await Handle(async s => await s.CancelAsync((await Orders()).Single().Id, Ct))).Error.ShouldBeNull();
+        (await Handle(async s => await s.CancelAsync((await Orders()).Single().Id, OrderCancelReason.Other, Ct))).Error.ShouldBeNull();
         await Eventually(async () => !(await Html("/shop")).Contains("ناموجود", StringComparison.Ordinal));
     }
 
@@ -446,5 +447,7 @@ public sealed partial class ShopSiteTests
     private sealed class Everything : IPermissionGuard
     {
         public Result Require(Permission permission) => Result.Success();
+
+        public bool IsAllowed(Permission permission) => true;
     }
 }

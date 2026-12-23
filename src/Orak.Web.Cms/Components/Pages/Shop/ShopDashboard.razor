@@ -1,10 +1,12 @@
+@using Orak.Web.Cms.Components.Pages.Shop.Reports
 @inject ShopSetupReader Setup
 @inject OrderService OrderService
 @inject ShopProductService ProductService
+@inject SalesReportService ReportService
 @inject OpenWork Work
 @inject IStringLocalizer<SharedResource> L
 
-@* What waits for the staff today, each with the way to it. Reports are another matter (CMS-PRODUCT-REVIEW.md). *@
+@* What waits for the staff today, each with the way to it, and for the owner what was sold. *@
 <TestSiteAlert />
 @if (_counts is null)
 {
@@ -21,9 +23,25 @@ else
     @Tile("/shop/orders?queue=0&status=2", L["Cms.Home.ToPrepare"], _counts.ToPrepare, isUrgent: true)
     @Tile("/shop/orders?queue=2", L["Shop.Order.Preparing"], _counts.Preparing)
     @Tile("/shop/orders", L["Cms.Orders.RefundDue"], _counts.RefundDue, isUrgent: true)
+    @if (_counts.PaymentUnclear > 0)
+    {
+      @Tile("/shop/orders", L["Cms.Orders.PaymentUnclear"], _counts.PaymentUnclear, isUrgent: true)
+    }
+    @if (_counts.MessageFailed > 0)
+    {
+      @Tile("/shop/orders?queue=4", L["Cms.Orders.MessageFailed"], _counts.MessageFailed, isUrgent: true)
+    }
     @Tile("/shop/products?status=2&soldout=true", L["Cms.Home.SoldOut"], _soldOut)
   </ul>
+  @if (_sales is var (today, month))
+  {
+    <ul class="tiles tiles--money">
+      @Money("/shop/reports/sales?period=1", L["Cms.Home.SalesToday"], today)
+      @Money("/shop/reports/sales", L["Cms.Home.SalesMonth"], month)
+    </ul>
+  }
   <div class="button-row">
+    <MudButton Href="/shop/orders/new" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.AddShoppingCart">@L["Cms.ManualOrder.Title"]</MudButton>
     <MudButton Href="/shop/products/new" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add">@L["Cms.Products.Add"]</MudButton>
     <SiteLink Path="/" />
   </div>
@@ -42,6 +60,7 @@ else
   private OrderCounts? _counts;
   private IReadOnlyList<OrderItem> _orders = [];
   private int _soldOut;
+  private (decimal Today, decimal Month)? _sales;
   private string? _error;
 
   [CascadingParameter]
@@ -57,6 +76,12 @@ else
       && await Setup.GetAsync(CancellationToken.None) is { IsSuccess: true } setup)
     {
       _setup = setup.Value;
+    }
+
+    if (Permissions.RolesFor(Permission.ViewSalesReports).Any(user.IsInRole)
+      && await ReportService.GetTotalsAsync(CancellationToken.None) is { IsSuccess: true } sales)
+    {
+      _sales = sales.Value;
     }
 
     var counts = await OrderService.CountAsync(CancellationToken.None);
@@ -78,6 +103,14 @@ else
     _counts = counts.Value;
     Work.Report(_counts.NeedsAction);
   }
+
+  private RenderFragment Money(string address, string text, decimal toman) =>
+    @<li>
+      <a class="tile" href="@address">
+        <strong>@ReportTexts.Money(L, toman)</strong>
+        <span>@text</span>
+      </a>
+    </li>;
 
   private static RenderFragment Tile(string address, string text, int count, bool isUrgent = false) =>
     @<li>

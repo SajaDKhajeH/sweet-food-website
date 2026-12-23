@@ -20,6 +20,21 @@ internal sealed class OrderPayment : Entity, ITenantOwned
         NextCheckAt = nextCheckAt;
     }
 
+    /// <summary>
+    /// Money the staff got outside the gateway, for an order it made itself (ADR-0020). Nobody can be asked about it.
+    /// </summary>
+    public static OrderPayment ByHand(
+        Guid orderId, ManualPaymentMethod method, string? reference, decimal amountRial, DateTimeOffset at) => new()
+        {
+            OrderId = orderId,
+            Gateway = method.ToString(),
+            GatewayReference = $"manual-{Guid.NewGuid():N}",
+            AmountRial = amountRial,
+            Status = OrderPaymentStatus.Succeeded,
+            VerifiedAt = at,
+            BankReference = reference,
+        };
+
     public Guid TenantId { get; private set; }
 
     public Guid OrderId { get; private set; }
@@ -37,12 +52,23 @@ internal sealed class OrderPayment : Entity, ITenantOwned
     /// <summary>When the reconciliation asks the gateway about it (again); null when there is nothing left to ask.</summary>
     public DateTimeOffset? NextCheckAt { get; private set; }
 
+    /// <summary>When the reconciliation stopped waiting for a clear answer: the buyer may have paid.</summary>
+    public DateTimeOffset? GivenUpAt { get; private set; }
+
+    /// <summary>When somebody noted what the panel of the gateway says about such a payment.</summary>
+    public DateTimeOffset? ReviewedAt { get; private set; }
+
+    public string? ReviewNote { get; private set; }
+
     public DateTimeOffset? VerifiedAt { get; private set; }
 
     public string? BankReference { get; private set; }
 
     /// <summary>The money arrived, but the order was already paid, could not be kept or was cancelled.</summary>
     public bool RequiresRefund { get; private set; }
+
+    /// <summary>How much of it has to go back; null means all of it.</summary>
+    public decimal? RefundAmountRial { get; private set; }
 
     /// <summary>When the owner noted that the money went back.</summary>
     public DateTimeOffset? RefundedAt { get; private set; }

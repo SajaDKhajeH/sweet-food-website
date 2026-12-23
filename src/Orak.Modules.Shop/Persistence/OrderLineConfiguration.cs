@@ -16,6 +16,7 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
             table.HasCheckConstraint("CK_OrderLines_SaleUnit", "[SaleUnit] IN (1, 2)");
         });
         builder.HasKey(l => l.Id);
+        builder.HasAlternateKey(l => new { l.TenantId, l.Id });
 
         builder.Property(l => l.ProductName).HasMaxLength(ShopProductInput.NameMaxLength).IsRequired();
         builder.Property(l => l.ColorName).HasMaxLength(ShopProductInput.NameMaxLength);

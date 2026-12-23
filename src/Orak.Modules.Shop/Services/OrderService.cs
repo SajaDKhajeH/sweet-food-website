@@ -6,6 +6,7 @@ using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
+using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Text;
 using Orak.SharedKernel.Time;
 
@@ -16,6 +17,7 @@ public sealed class OrderService(
     OrakDbContext db,
     OrderReader reader,
     OrderMessages messages,
+    IStaffNames staff,
     IPermissionGuard guard,
     IAuditService audit,
     ICacheInvalidationPublisher cache,
@@ -28,8 +30,12 @@ public sealed class OrderService(
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = ShopErrors.Field;
 
-    private IQueryable<OrderPayment> RefundsDue =>
-        db.Set<OrderPayment>().Where(p => p.RequiresRefund && p.RefundedAt == null);
+    private IQueryable<Guid> RefundsDue => db.Set<OrderPayment>()
+        .Where(p => p.RequiresRefund && p.RefundedAt == null).Select(p => p.OrderId)
+        .Concat(db.Set<OrderReturn>().Where(r => r.AmountRial > 0 && r.RefundedAt == null).Select(r => r.OrderId));
+
+    private IQueryable<Guid> UnclearPayments => db.Set<OrderPayment>()
+        .Where(p => p.Status == OrderPaymentStatus.Failed && p.GivenUpAt != null && p.ReviewedAt == null).Select(p => p.OrderId);
 
     /// <param name="filter">What to show.</param>
     /// <param name="page">Counted from 1.</param>
@@ -48,9 +54,12 @@ public sealed class OrderService(
             orders = orders.Where(o => o.Status == status);
         }
 
+        var failed = filter.Queue == OrderQueue.MessageFailed ? await messages.ListOrdersWithFailedAsync(clock.GetUtcNow(), ct) : [];
         orders = filter.Queue switch
         {
-            OrderQueue.NeedsAction => orders.Where(o => o.Status == OrderStatus.Paid || RefundsDue.Any(p => p.OrderId == o.Id)),
+            OrderQueue.NeedsAction => orders.Where(
+                o => o.Status == OrderStatus.Paid || RefundsDue.Contains(o.Id) || UnclearPayments.Contains(o.Id)),
+            OrderQueue.MessageFailed => orders.Where(o => failed.Contains(o.Id)),
             OrderQueue.Preparing => orders.Where(o => o.Status == OrderStatus.Preparing),
             OrderQueue.Shipped => orders.Where(o => o.Status == OrderStatus.Shipped),
             _ => orders,
@@ -84,7 +93,8 @@ public sealed class OrderService(
             .Select(o => new
             {
                 Order = o,
-                IsRefundDue = RefundsDue.Any(p => p.OrderId == o.Id),
+                IsRefundDue = RefundsDue.Contains(o.Id),
+                IsPaymentUnclear = UnclearPayments.Contains(o.Id),
                 LineCount = o.Lines.Count,
             })
             .OrderByDescending(x => x.IsRefundDue).ThenByDescending(x => x.Order.CreatedAt).ThenBy(x => x.Order.Id)
@@ -94,6 +104,8 @@ public sealed class OrderService(
                 x.Order.ReferenceCode,
                 x.Order.Status,
                 x.IsRefundDue,
+                x.IsPaymentUnclear,
+                x.Order.Source,
                 x.Order.FullName,
                 x.Order.City,
                 x.Order.ShippingMethodName,
@@ -112,16 +124,18 @@ public sealed class OrderService(
         }
 
         var groups = await db.Set<Order>().AsNoTracking()
-            .Select(o => new { o.Status, IsRefundDue = RefundsDue.Any(p => p.OrderId == o.Id) })
+            .Select(o => new { o.Status, IsRefundDue = RefundsDue.Contains(o.Id), IsUnclear = UnclearPayments.Contains(o.Id) })
             .GroupBy(o => o)
-            .Select(g => new { g.Key.Status, g.Key.IsRefundDue, Count = g.Count() })
+            .Select(g => new { g.Key.Status, g.Key.IsRefundDue, g.Key.IsUnclear, Count = g.Count() })
             .ToListAsync(ct);
         return Result.Success(new OrderCounts(
-            groups.Where(g => g.IsRefundDue || g.Status == OrderStatus.Paid).Sum(g => g.Count),
+            groups.Where(g => g.IsRefundDue || g.IsUnclear || g.Status == OrderStatus.Paid).Sum(g => g.Count),
             Of(OrderStatus.Paid),
             Of(OrderStatus.Preparing),
             Of(OrderStatus.Shipped),
             groups.Where(g => g.IsRefundDue).Sum(g => g.Count),
+            groups.Where(g => g.IsUnclear).Sum(g => g.Count),
+            (await messages.ListOrdersWithFailedAsync(clock.GetUtcNow(), ct)).Count,
             groups.Sum(g => g.Count)));
 
         int Of(OrderStatus status) => groups.Where(g => g.Status == status).Sum(g => g.Count);
@@ -154,7 +168,22 @@ public sealed class OrderService(
                 p.RequiresRefund,
                 p.RefundedAt,
                 p.RefundReference,
-                p.RefundNote))
+                p.RefundNote,
+                (p.RefundAmountRial ?? p.AmountRial) / ShopProductValidator.RialPerToman))
+            .ToListAsync(ct);
+        var attempts = await db.Set<OrderPayment>().AsNoTracking()
+            .Where(p => p.OrderId == id && p.Status != OrderPaymentStatus.Succeeded)
+            .OrderBy(p => p.CreatedAt).ThenBy(p => p.Id)
+            .Select(p => new OrderFileAttempt(
+                p.Id,
+                p.Gateway,
+                p.GatewayReference,
+                p.AmountRial / ShopProductValidator.RialPerToman,
+                p.CreatedAt,
+                p.Status == OrderPaymentStatus.Pending,
+                p.Status == OrderPaymentStatus.Failed && p.GivenUpAt != null && p.ReviewedAt == null,
+                p.ReviewedAt,
+                p.ReviewNote))
             .ToListAsync(ct);
         return Result.Success(new OrderFile(
             order.Id,
@@ -163,7 +192,18 @@ public sealed class OrderService(
             await reader.DescribeAsync(order, ct),
             payments,
             order.NextStatus,
-            order.CanBeCancelled));
+            order.CanBeCancelled,
+            order.CanChangeRecipient,
+            order.CanBeReturned,
+            order.CanBePaidByHand,
+            order.Source,
+            order.CancelReason,
+            order.CreatedBy is { } maker ? (await staff.FindAsync([maker], ct)).GetValueOrDefault(maker) : null,
+            attempts,
+            await ListReturnsAsync(id, ct),
+            await messages.ListAsync(id, ct),
+            await ListHistoryAsync(id, ct),
+            order.AccessToken));
     }
 
     /// <summary>Moves a paid order on by one step.</summary>
@@ -190,6 +230,11 @@ public sealed class OrderService(
             return Result.Failure(ShopErrors.TrackingCodeInvalid.For(nameof(OrderDetails.TrackingCode)));
         }
 
+        if (to is not (OrderStatus.Preparing or OrderStatus.Shipped or OrderStatus.Delivered))
+        {
+            return Result.Failure(ShopErrors.OrderConflict);
+        }
+
         return await ChangeAsync(
             id,
             order => order.TryAdvance(to, tracking),
@@ -198,6 +243,7 @@ public sealed class OrderService(
                 nameof(Order),
                 id,
                 new Dictionary<string, string> { ["code"] = order.ReferenceCode, ["status"] = to.ToString() }),
+            new OrderEvent(id, OrderEvent.KindOf(to), tracking),
             sendsTrackingCode: tracking is not null,
             ct);
     }
@@ -232,6 +278,7 @@ public sealed class OrderService(
                     ["code"] = order.ReferenceCode,
                     ["notified"] = notifyBuyer.ToString(CultureInfo.InvariantCulture),
                 }),
+            new OrderEvent(id, OrderEventKind.TrackingCodeCorrected, tracking),
             sendsTrackingCode: notifyBuyer,
             ct);
     }
@@ -239,11 +286,19 @@ public sealed class OrderService(
     /// <summary>
     /// Cancels an order that was not shipped and returns its stock. Money that arrived has to be refunded afterwards.
     /// </summary>
-    public async Task<Result> CancelAsync(Guid id, CancellationToken ct)
+    /// <param name="id">Of the order.</param>
+    /// <param name="reason">Counted in the reports.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    public async Task<Result> CancelAsync(Guid id, OrderCancelReason? reason, CancellationToken ct)
     {
         if (guard.Require(Permission.CancelOrders) is { IsSuccess: false } denied)
         {
             return denied;
+        }
+
+        if (reason is not { } why || !Enum.IsDefined(why))
+        {
+            return Result.Failure(ShopErrors.CancelReasonRequired.For(nameof(OrderFile.CancelReason)));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -253,7 +308,7 @@ public sealed class OrderService(
             order =>
             {
                 wasPaid = order.PaidAt is not null;
-                return order.TryCancel();
+                return order.TryCancel(why);
             },
             order => new AuditEntry(
                 "Order.Cancelled",
@@ -264,6 +319,7 @@ public sealed class OrderService(
                     ["code"] = order.ReferenceCode,
                     ["wasPaid"] = wasPaid.ToString(CultureInfo.InvariantCulture),
                 }),
+            new OrderEvent(id, OrderEventKind.Cancelled),
             sendsTrackingCode: false,
             ct);
         if (!changed.IsSuccess)
@@ -272,16 +328,29 @@ public sealed class OrderService(
         }
 
         // The order is ours from here on: a payment that arrives now finds it cancelled.
-        var lines = await db.Set<OrderLine>().AsNoTracking().Where(l => l.OrderId == id).ToListAsync(ct);
-        await StockReservation.ReturnAsync(db, cache, lines, ct);
+        // What came back before was dealt with then.
+        var lines = await db.Set<OrderLine>()
+            .Where(l => l.OrderId == id)
+            .Select(l => new
+            {
+                l.VariantId,
+                Quantity = l.Quantity - (db.Set<OrderReturnLine>().Where(b => b.OrderLineId == l.Id).Sum(b => (decimal?)b.Quantity) ?? 0),
+            })
+            .ToListAsync(ct);
+        await StockReservation.ReturnAsync(db, cache, lines.Where(l => l.Quantity > 0).Select(l => (l.VariantId, l.Quantity)), ct);
         if (wasPaid)
         {
             var paid = await db.Set<OrderPayment>()
                 .Where(p => p.OrderId == id && p.Status == OrderPaymentStatus.Succeeded && !p.RequiresRefund)
-                .Select(p => p.Id)
+                .Select(p => new { p.Id, p.AmountRial })
                 .SingleAsync(ct);
-            await db.Set<OrderPayment>().Where(p => p.Id == paid)
-                .ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, true), ct);
+            var returned = await db.Set<OrderReturn>().Where(r => r.OrderId == id).SumAsync(r => r.AmountRial, ct);
+            if (paid.AmountRial > returned)
+            {
+                decimal? rest = returned == 0 ? null : paid.AmountRial - returned;
+                await db.Set<OrderPayment>().Where(p => p.Id == paid.Id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, true).SetProperty(p => p.RefundAmountRial, rest), ct);
+            }
         }
 
         await db.SaveChangesAsync(ct);
@@ -327,6 +396,7 @@ public sealed class OrderService(
 
         db.ChangeTracker.Clear();
         var orderId = await db.Set<OrderPayment>().Where(p => p.Id == paymentId).Select(p => p.OrderId).SingleAsync(ct);
+        db.Add(new OrderEvent(orderId, OrderEventKind.Refunded, number));
         audit.Record(new AuditEntry(
             "OrderPayment.Refunded", nameof(OrderPayment), paymentId, await OrderCode.ForAuditAsync(db, orderId, ct)));
         await db.SaveChangesAsync(ct);
@@ -334,10 +404,154 @@ public sealed class OrderService(
         return Result.Success();
     }
 
+    /// <summary>Corrects who gets the parcel and where. What the buyer has not been told yet goes to the new number.</summary>
+    /// <param name="id">Of the order.</param>
+    /// <param name="input">The whole recipient.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>Every problem, each with its <see cref="ErrorField"/>.</returns>
+    public async Task<Result> ChangeRecipientAsync(Guid id, RecipientInput input, CancellationToken ct)
+    {
+        if (guard.Require(Permission.HandleOrders) is { IsSuccess: false } denied)
+        {
+            return denied;
+        }
+
+        var (recipient, errors) = CheckoutValidator.Validate(input);
+        if (errors.Count > 0)
+        {
+            return Result.Failure(CheckoutValidator.Join(errors));
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var before = string.Empty;
+        var changed = await ChangeAsync(
+            id,
+            order =>
+            {
+                before = order.Mobile;
+                return order.TryChangeRecipient(recipient);
+            },
+            order => new AuditEntry(
+                "Order.RecipientChanged",
+                nameof(Order),
+                id,
+                new Dictionary<string, string>
+                {
+                    ["code"] = order.ReferenceCode,
+                    ["mobileChanged"] = (before != recipient.Mobile).ToString(CultureInfo.InvariantCulture),
+                }),
+            new OrderEvent(id, OrderEventKind.RecipientChanged),
+            sendsTrackingCode: false,
+            ct);
+        if (!changed.IsSuccess)
+        {
+            return changed;
+        }
+
+        if (before != recipient.Mobile)
+        {
+            await messages.RedirectAsync(id, recipient.Mobile, ct);
+        }
+
+        await transaction.CommitAsync(ct);
+        return Result.Success();
+    }
+
+    /// <summary>Writes something down about an order, for the staff only.</summary>
+    public async Task<Result> AddNoteAsync(Guid id, string? note, CancellationToken ct)
+    {
+        if (guard.Require(Permission.HandleOrders) is { IsSuccess: false } denied)
+        {
+            return denied;
+        }
+
+        var text = PersianText.Normalize(note);
+        if (!CatalogFields.IsVisible(text) || text.Length > TextMaxLength)
+        {
+            return Result.Failure((text.Length > TextMaxLength ? ShopErrors.TextTooLong : ShopErrors.NoteRequired).For(nameof(OrderFileEvent.Note)));
+        }
+
+        db.ChangeTracker.Clear();
+        if (!await db.Set<Order>().AnyAsync(o => o.Id == id, ct))
+        {
+            return Result.Failure(ShopErrors.OrderNotFound);
+        }
+
+        db.Add(new OrderEvent(id, OrderEventKind.Note, text));
+        await db.SaveChangesAsync(ct);
+        return Result.Success();
+    }
+
+    /// <summary>Sends a message about an order again that did not arrive.</summary>
+    public async Task<Result> RetryMessageAsync(Guid id, Guid messageId, CancellationToken ct)
+    {
+        if (guard.Require(Permission.HandleOrders) is { IsSuccess: false } denied)
+        {
+            return denied;
+        }
+
+        db.ChangeTracker.Clear();
+        if (!await db.Set<Order>().AnyAsync(o => o.Id == id, ct))
+        {
+            return Result.Failure(ShopErrors.OrderNotFound);
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        if (!await messages.TryRetryAsync(messageId, id, ct))
+        {
+            return Result.Failure(ShopErrors.MessageNotRetried);
+        }
+
+        db.Add(new OrderEvent(id, OrderEventKind.MessageRetried));
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return Result.Success();
+    }
+
+    private async Task<IReadOnlyList<OrderFileReturn>> ListReturnsAsync(Guid id, CancellationToken ct) =>
+        await db.Set<OrderReturn>().AsNoTracking()
+            .Where(r => r.OrderId == id)
+            .OrderBy(r => r.CreatedAt).ThenBy(r => r.Id)
+            .Select(r => new OrderFileReturn(
+                r.Id,
+                r.Reason,
+                r.Note,
+                r.AmountRial / ShopProductValidator.RialPerToman,
+                r.CreatedAt,
+                r.RefundedAt,
+                r.RefundReference,
+                r.Lines.Join(db.Set<OrderLine>(), l => l.OrderLineId, l => l.Id, (back, line) => new { back, line })
+                    .OrderBy(x => x.line.LineNumber)
+                    .Select(x => new OrderFileReturnLine(
+                        x.line.ProductName,
+                        x.line.ColorName,
+                        x.line.SaleUnit,
+                        x.back.Quantity,
+                        x.back.AmountRial / ShopProductValidator.RialPerToman,
+                        x.back.IsRestocked))
+                    .ToList()))
+            .ToListAsync(ct);
+
+    private async Task<IReadOnlyList<OrderFileEvent>> ListHistoryAsync(Guid id, CancellationToken ct)
+    {
+        var events = await db.Set<OrderEvent>().AsNoTracking()
+            .Where(e => e.OrderId == id)
+            .OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Kind)
+            .ToListAsync(ct);
+        var names = await staff.FindAsync([.. events.Select(e => e.CreatedBy).OfType<Guid>().Distinct()], ct);
+        return [.. events.Select(e => new OrderFileEvent(
+            e.Kind, e.CreatedAt, e.CreatedBy is { } actor ? names.GetValueOrDefault(actor) : null, e.Note))];
+    }
+
     private static bool IsTrackingCode(string text) => CatalogFields.IsVisible(text) && text.Length <= TrackingCodeMaxLength;
 
     private async Task<Result> ChangeAsync(
-        Guid id, Func<Order, bool> change, Func<Order, AuditEntry> describe, bool sendsTrackingCode, CancellationToken ct)
+        Guid id,
+        Func<Order, bool> change,
+        Func<Order, AuditEntry> describe,
+        OrderEvent history,
+        bool sendsTrackingCode,
+        CancellationToken ct)
     {
         // The context may be as old as the circuit.
         db.ChangeTracker.Clear();
@@ -352,6 +566,7 @@ public sealed class OrderService(
         }
 
         audit.Record(describe(order));
+        db.Add(history);
         if (sendsTrackingCode)
         {
             await messages.AddShippedAsync(order, ct);

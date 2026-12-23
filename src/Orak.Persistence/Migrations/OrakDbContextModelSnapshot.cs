@@ -312,6 +312,9 @@ namespace Orak.Persistence.Migrations
                     b.Property<DateTime>("NextAttemptAt")
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<Guid?>("RelatedEntityId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("SentAt")
                         .HasColumnType("datetime2(3)");
 
@@ -341,6 +344,9 @@ namespace Orak.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Status", "NextAttemptAt");
+
+                    b.HasIndex("TenantId", "RelatedEntityId")
+                        .HasFilter("[RelatedEntityId] IS NOT NULL");
 
                     b.HasIndex("TenantId", "Status");
 
@@ -1132,6 +1138,9 @@ namespace Orak.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("CancelReason")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("CheckoutId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1203,6 +1212,9 @@ namespace Orak.Persistence.Migrations
                         .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
+                    b.Property<int>("Source")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -1236,6 +1248,9 @@ namespace Orak.Persistence.Migrations
 
                     b.HasIndex("TenantId", "Mobile");
 
+                    b.HasIndex("TenantId", "PaidAt")
+                        .HasFilter("[PaidAt] IS NOT NULL");
+
                     b.HasIndex("TenantId", "ReferenceCode")
                         .IsUnique();
 
@@ -1244,9 +1259,57 @@ namespace Orak.Persistence.Migrations
 
                     b.ToTable("Orders", "shop", t =>
                         {
+                            t.HasCheckConstraint("CK_Orders_CancelReason", "[CancelReason] BETWEEN 1 AND 4");
+
+                            t.HasCheckConstraint("CK_Orders_Source", "[Source] BETWEEN 1 AND 3");
+
                             t.HasCheckConstraint("CK_Orders_Status", "[Status] BETWEEN 1 AND 7");
 
                             t.HasCheckConstraint("CK_Orders_TotalRial", "[TotalRial] = [ItemsTotalRial] + [ShippingPriceRial]");
+                        });
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OrderId");
+
+                    b.HasIndex("TenantId", "Kind", "CreatedAt");
+
+                    b.ToTable("OrderEvents", "shop", t =>
+                        {
+                            t.HasCheckConstraint("CK_OrderEvents_Kind", "[Kind] BETWEEN 1 AND 14");
                         });
                 });
 
@@ -1354,11 +1417,18 @@ namespace Orak.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<DateTime?>("GivenUpAt")
+                        .HasColumnType("datetime2(3)");
+
                     b.Property<DateTime?>("NextCheckAt")
                         .HasColumnType("datetime2(3)");
 
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("RefundAmountRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
 
                     b.Property<string>("RefundNote")
                         .HasMaxLength(500)
@@ -1373,6 +1443,13 @@ namespace Orak.Persistence.Migrations
 
                     b.Property<bool>("RequiresRefund")
                         .HasColumnType("bit");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2(3)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -1407,6 +1484,116 @@ namespace Orak.Persistence.Migrations
                     b.ToTable("OrderPayments", "shop", t =>
                         {
                             t.HasCheckConstraint("CK_OrderPayments_Status", "[Status] BETWEEN 1 AND 3");
+                        });
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderReturn", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("AmountRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RefundReference")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("RefundedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "CreatedAt");
+
+                    b.HasIndex("TenantId", "OrderId");
+
+                    b.ToTable("OrderReturns", "shop", t =>
+                        {
+                            t.HasCheckConstraint("CK_OrderReturns_AmountRial", "[AmountRial] >= 0");
+
+                            t.HasCheckConstraint("CK_OrderReturns_Reason", "[Reason] BETWEEN 1 AND 5");
+                        });
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderReturnLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("AmountRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsRestocked")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("OrderLineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OrderReturnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OrderLineId");
+
+                    b.HasIndex("TenantId", "OrderReturnId");
+
+                    b.ToTable("OrderReturnLines", "shop", t =>
+                        {
+                            t.HasCheckConstraint("CK_OrderReturnLines_AmountRial", "[AmountRial] >= 0");
+
+                            t.HasCheckConstraint("CK_OrderReturnLines_Quantity", "[Quantity] > 0");
                         });
                 });
 
@@ -2031,6 +2218,16 @@ namespace Orak.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction);
                 });
 
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderEvent", b =>
+                {
+                    b.HasOne("Orak.Modules.Shop.Domain.Order", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderLine", b =>
                 {
                     b.HasOne("Orak.Modules.Shop.Domain.Order", null)
@@ -2062,6 +2259,33 @@ namespace Orak.Persistence.Migrations
                         .HasForeignKey("TenantId", "OrderId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderReturn", b =>
+                {
+                    b.HasOne("Orak.Modules.Shop.Domain.Order", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderReturnLine", b =>
+                {
+                    b.HasOne("Orak.Modules.Shop.Domain.OrderLine", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OrderLineId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orak.Modules.Shop.Domain.OrderReturn", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("TenantId", "OrderReturnId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -2101,6 +2325,11 @@ namespace Orak.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Orak.Modules.Shop.Domain.Order", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderReturn", b =>
                 {
                     b.Navigation("Lines");
                 });

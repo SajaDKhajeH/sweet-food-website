@@ -1,0 +1,20 @@
+@using Orak.SharedKernel.Results
+@inject PaymentReviewService ReviewService
+@inject IStringLocalizer<SharedResource> L
+
+@* Only a note: an order of the site is paid by the answer of the gateway and nothing else. *@
+<ActionDialog ConfirmText="@L["Cms.Order.UnclearReviewed"]" Save="SaveAsync">
+  <p class="dialog-text">@L["Cms.Order.UnclearReviewHelp"]</p>
+  <FormText @bind-Value="_note" Field="@nameof(OrderFileAttempt.ReviewNote)" Label="@L["Cms.Order.UnclearResult"]" Lines="3" Required="true"
+            MaxLength="OrderService.TextMaxLength" />
+</ActionDialog>
+
+@code {
+  private string? _note;
+
+  /// <summary>Of the payment.</summary>
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  private Task<Result> SaveAsync() => ReviewService.ReviewAsync(Id, _note, CancellationToken.None);
+}

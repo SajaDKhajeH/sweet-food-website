@@ -1,0 +1,32 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormText @bind-Value="Input.FullName" Field="@nameof(Input.FullName)" Label="@L["Public.Checkout.FullName"]" Required="!IsShort"
+          MaxLength="RecipientInput.NameMaxLength" />
+<FormText @bind-Value="Input.Mobile" Field="@nameof(Input.Mobile)" Label="@L["Cms.Order.Mobile"]" Required="!IsShort" Direction="ltr"
+          InputMode="InputMode.tel" MaxLength="20" Help="@MobileHelp" />
+@if (!IsShort)
+{
+  <div class="field-row">
+    <FormSelect T="string" @bind-Value="Input.Province" Field="@nameof(Input.Province)" Label="@L["Public.Checkout.Province"]" Required="true"
+                Options="@L["Public.Checkout.Provinces"].Value.Split('|')" NameOf="@(province => province)" />
+    <FormText @bind-Value="Input.City" Field="@nameof(Input.City)" Label="@L["Public.Checkout.City"]" Required="true"
+              MaxLength="RecipientInput.NameMaxLength" />
+  </div>
+  <FormText @bind-Value="Input.Address" Field="@nameof(Input.Address)" Label="@L["Public.Checkout.Address"]" Required="true" Lines="2"
+            MaxLength="RecipientInput.TextMaxLength" />
+  <FormText @bind-Value="Input.PostalCode" Field="@nameof(Input.PostalCode)" Label="@L["Public.Checkout.PostalCode"]" Required="true" Direction="ltr"
+            InputMode="InputMode.numeric" MaxLength="20" />
+}
+
+@code {
+  /// <summary>Changed in place.</summary>
+  [Parameter, EditorRequired]
+  public RecipientInput Input { get; set; } = null!;
+
+  /// <summary>Nothing is sent: only a name and a number, if the buyer wants.</summary>
+  [Parameter]
+  public bool IsShort { get; set; }
+
+  [Parameter]
+  public string? MobileHelp { get; set; }
+}

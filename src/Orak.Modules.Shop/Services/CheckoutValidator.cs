@@ -45,6 +45,13 @@ internal static class CheckoutValidator
         return (new OrderRecipient(name, mobile, province, city, address, postalCode, Note: null), errors);
     }
 
+    /// <returns>All of them as one, for a form of the CMS.</returns>
+    public static Error Join(IReadOnlyDictionary<string, Error> errors)
+    {
+        var all = errors.Select(e => e.Value.For(e.Key)).ToList();
+        return all[0] with { Others = [.. all.Skip(1)] };
+    }
+
     private static string Text(
         string? value, int maxLength, string field, Dictionary<string, Error> errors, bool isRequired = true)
     {

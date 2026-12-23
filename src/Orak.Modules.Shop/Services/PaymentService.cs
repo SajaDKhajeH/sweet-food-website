@@ -123,8 +123,7 @@ public sealed class PaymentService(
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
         // First the order, then the payment, as a cancellation does: two that lock the other way round block each other.
-        await db.Set<Order>().Where(o => o.Id == payment.OrderId)
-            .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, o => o.Status), ct);
+        await OrderPlacement.LockAsync(db, payment.OrderId, ct);
 
         // The first of several answers at once gets here, the others wait above and then find it done.
         var payments = db.Set<OrderPayment>().Where(p => p.Id == payment.Id);
@@ -144,8 +143,9 @@ public sealed class PaymentService(
         if (await PayAsync(payment.OrderId, now, ct))
         {
             await payments.ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, false), ct);
+            db.Add(new OrderEvent(payment.OrderId, OrderEventKind.Paid));
             audit.Record(new AuditEntry("Order.Paid", nameof(Order), payment.OrderId, code));
-            await messages.AddPaidAsync(payment.OrderId, ct);
+            await messages.AddPaidAsync(payment.OrderId, notifiesOwner: true, ct);
         }
         else
         {
@@ -155,6 +155,36 @@ public sealed class PaymentService(
 
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+    }
+
+    /// <summary>Pays an order of the staff with money that did not come through the gateway (ADR-0020).</summary>
+    /// <returns>False when it is an order of the site or cannot be paid (any more).</returns>
+    internal async Task<bool> TryPayByHandAsync(Guid orderId, ManualPaymentMethod method, string? reference, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        db.ChangeTracker.Clear();
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await OrderPlacement.LockAsync(db, orderId, ct);
+        var amount = await db.Set<Order>()
+            .Where(o => o.Id == orderId && o.Source != OrderSource.Site)
+            .Select(o => (decimal?)o.TotalRial)
+            .SingleOrDefaultAsync(ct);
+        if (amount is null || !await PayAsync(orderId, now, ct))
+        {
+            return false;
+        }
+
+        db.Add(OrderPayment.ByHand(orderId, method, reference, amount.Value, now));
+        db.Add(new OrderEvent(orderId, OrderEventKind.Paid));
+        audit.Record(new AuditEntry(
+            "Order.Paid",
+            nameof(Order),
+            orderId,
+            new Dictionary<string, string>(await OrderCode.ForAuditAsync(db, orderId, ct)) { ["method"] = method.ToString() }));
+        await messages.AddPaidAsync(orderId, notifiesOwner: false, ct);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return true;
     }
 
     /// <returns>False when the order was paid or cancelled before, or expired and its stock is gone.</returns>

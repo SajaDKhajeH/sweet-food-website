@@ -1,0 +1,29 @@
+@using Orak.SharedKernel.Results
+@inject ShopProductService ProductService
+@inject IStringLocalizer<SharedResource> L
+
+@* The two numbers that change most, without the whole form of the product. It is saved like that form. *@
+<ActionDialog ConfirmText="@L["Cms.Form.Save"]" Save="SaveAsync">
+  <FormText @bind-Value="Input.PriceToman" Field="@nameof(Input.PriceToman)" Label="@L["Cms.Product.Price"]" Unit="@L["Cms.Unit.Toman"]"
+            InputMode="InputMode.numeric" MaxLength="ProductEdit.NumberMaxLength" Required="true" />
+  @for (var i = 0; i < Input.Variants.Count; i++)
+  {
+    var variant = Input.Variants[i];
+    <FormText @key="variant.Id" @bind-Value="variant.Stock" Field="@ShopProductService.VariantField(i, nameof(variant.Stock))"
+              Label="@(variant.ColorName is { } color ? L["Cms.QuickEdit.StockOf", FaDigits.ToPersian(color)] : L["Cms.Product.Stock"])"
+              Unit="@SaleUnitNames.For(L, Input.SaleUnit)" InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
+  }
+</ActionDialog>
+
+@code {
+  /// <summary>Of the product.</summary>
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  /// <summary>The whole product; changed in place.</summary>
+  [Parameter, EditorRequired]
+  public ShopProductInput Input { get; set; } = null!;
+
+  // Finished even if the page is closed meanwhile: the user has pressed the button.
+  private async Task<Result> SaveAsync() => await ProductService.SaveAsync(Id, Input, CancellationToken.None);
+}

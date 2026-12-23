@@ -1,0 +1,22 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* How somebody paid the shop directly. *@
+<FormSelect T="ManualPaymentMethod?" Value="Method" ValueChanged="MethodChanged" Field="@nameof(ManualOrderInput.PaymentMethod)"
+            Label="@L["Cms.Order.PaymentMethod"]" Required="true" Options="@(Enum.GetValues<ManualPaymentMethod>().Cast<ManualPaymentMethod?>())"
+            NameOf="@(method => method is { } value ? OrderTexts.For(L, value) : null)" />
+<FormText Value="@Reference" ValueChanged="ReferenceChanged" Field="@nameof(ManualOrderInput.PaymentReference)" Label="@L["Cms.Order.PaymentReference"]"
+          Direction="ltr" MaxLength="OrderService.TrackingCodeMaxLength" />
+
+@code {
+  [Parameter]
+  public ManualPaymentMethod? Method { get; set; }
+
+  [Parameter]
+  public EventCallback<ManualPaymentMethod?> MethodChanged { get; set; }
+
+  [Parameter]
+  public string? Reference { get; set; }
+
+  [Parameter]
+  public EventCallback<string?> ReferenceChanged { get; set; }
+}

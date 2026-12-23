@@ -1,7 +1,7 @@
 @inject Orak.SharedKernel.Time.IDateFormatter Dates
 @inject IStringLocalizer<SharedResource> L
 
-@* The way of an order. The times of preparing, shipping and delivery are not stored yet (CMS-PRODUCT-REVIEW.md, CF-01). *@
+@* The way of an order. Orders from before the history began may lack a time. *@
 <ol class="steps" aria-label="@L["Cms.Order.Steps"]">
   @foreach (var (status, text, time) in Steps)
   {
@@ -27,13 +27,18 @@
   [Parameter, EditorRequired]
   public OrderFile File { get; set; } = null!;
 
-  private IEnumerable<(OrderStatus Status, string Text, DateTimeOffset? Time)> Steps =>
+  // Over the counter there is nothing to prepare or send.
+  private IEnumerable<(OrderStatus Status, string Text, DateTimeOffset? Time)> Steps => File.Source == OrderSource.InStore
+    ? AllSteps.Where(s => s.Status is not (OrderStatus.Preparing or OrderStatus.Shipped))
+    : AllSteps;
+
+  private IEnumerable<(OrderStatus Status, string Text, DateTimeOffset? Time)> AllSteps =>
   [
     (OrderStatus.PendingPayment, L["Cms.Order.StepPlaced"], File.Details.PlacedAt),
     (OrderStatus.Paid, L["Cms.Order.StepPaid"], File.PaidAt),
-    (OrderStatus.Preparing, L["Cms.Order.StepPreparing"], null),
-    (OrderStatus.Shipped, L["Cms.Order.StepShipped"], null),
-    (OrderStatus.Delivered, L["Cms.Order.StepDelivered"], null),
+    (OrderStatus.Preparing, L["Cms.Order.StepPreparing"], File.TimeOf(OrderEventKind.Preparing)),
+    (OrderStatus.Shipped, L["Cms.Order.StepShipped"], File.TimeOf(OrderEventKind.Shipped)),
+    (OrderStatus.Delivered, L["Cms.Order.StepDelivered"], File.TimeOf(OrderEventKind.Delivered)),
   ];
 
   // The steps have the order of the values.

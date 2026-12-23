@@ -1,6 +1,6 @@
 # Module: Shop
 
-> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical = Shop`. Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
+> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical = Shop`. Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md), [ADR-0020](../02-architecture/adr/ADR-0020-orders-made-by-staff.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
 
 ## 1. Scope
 
@@ -12,7 +12,8 @@
 | Buyer sign-in, own orders, saved addresses | `Buyer`, `BuyerSession`, `BuyerAddress`; optional, guests buy as before |
 | Online payment | `IPaymentGateway`, `OrderPayment`, reconciliation worker |
 | Shipping | `ShippingMethod` with a flat price, or "paid on delivery to the carrier" (Q-24) |
-| Order handling | CMS order list, statuses, tracking code, refund record |
+| Order handling | CMS order list, statuses, tracking code, refund record, history, returns, orders made by the staff |
+| Reports | sales, payments, stock (§11) |
 | Text pages | `StorePage` (about, contact, terms, returns, privacy, buying guides) |
 
 ## 2. Public routes
@@ -109,6 +110,8 @@ stateDiagram-v2
   PendingPayment --> Expired: 30 min, payment verified as not made
   PendingPayment --> Cancelled: owner
   Expired --> Paid: late payment verified and stock still available
+  [*] --> Paid: order on the phone, already paid
+  [*] --> Delivered: sale in the shop
   Paid --> Preparing
   Preparing --> Shipped: tracking code, or said to have none
   Shipped --> Delivered
@@ -122,7 +125,7 @@ stateDiagram-v2
 4. `PaymentReconciliationWorker` (CMS app, every minute) asks about the payments that are due (`OrderPayment.NextCheckAt`), then expires orders past `ReservedUntil` and returns their stock. An order with a `Pending` payment does not expire, so a second try shortly before the end keeps the stock a little longer.
    - The first question comes 2 minutes after the start, then less and less often: after a fifth of the age of the payment, at least 1 minute and at most 1 hour, and in any case at 30 minutes.
    - Not paid after 30 minutes is `Failed`. It is asked about about six times more, at 1, 2, 4, 8, 16 and 32 hours, because a buyer can pay late and never come back. A `Failed` payment that turns out to be paid is accepted: the order is paid when its stock is still there, else the money is marked `RequiresRefund`.
-   - A gateway without a clear answer keeps the stock for 24 hours. Then the payment is given up (`Failed`, an error in the log and `OrderPayment.GivenUp` in the audit log), so that the goods can be sold again. Somebody has to look the payment up at the gateway.
+   - A gateway without a clear answer keeps the stock for 24 hours. Then the payment is given up (`Failed`, an error in the log and `OrderPayment.GivenUp` in the audit log), so that the goods can be sold again. The order then waits in the panel under "payment unclear", with the reference of the gateway, until the owner has looked it up there and noted the result. The note pays nothing: with "ask the gateway again" a payment that did arrive is accepted by the same rules as a late one.
    - Four shops at a time, and after three questions in a row without an answer the rest of a shop waits for the next run: a gateway that hangs does not stop the others.
    - When our database fails after the gateway said yes, the buyer reads that the payment is being checked, and the worker finishes it.
 5. One order can have several payment attempts, at most one `Succeeded`. A second successful payment is flagged `RequiresRefund`.
@@ -151,6 +154,18 @@ Products (one page with sections: basic, price and sale, colours and stock, imag
 
 Orders (F-SHP-09): the list opens with what waits for the shop: paid orders and refunds due, the refunds first. Tabs with counts show those that are being prepared, those that are shipped, and all; it also filters by status and by today, 7 or 30 days. The search takes a part of the code or a whole mobile number and always looks in all orders. An order moves one step at a time; two people cannot both move it. "Shipped" needs a tracking code, or the choice that this delivery has none (a courier). While the order is shipped, the code can be corrected or added, and the staff chooses whether the buyer gets a message with it. Cancelling is possible until it is shipped, returns the stock, and marks a paid payment `RequiresRefund`; a payment that arrives for a cancelled order is marked the same way. The owner makes the refund outside ORAK and then records its reference, which ends the "refund due" state for the staff and on the page of the buyer. `/shop/orders/{id}/slip` is the packing slip: addresses, the note of the buyer and goods without prices.
 
+**The file of an order** (F-SHP-22 to F-SHP-25) shows, besides the order itself:
+- *History*: every step, correction, refund and note, with the time and the name of whoever did it. Older orders got theirs from the audit log. The buyer never sees it. Cancelling asks for one of four reasons.
+- *Payments*: also the attempts that failed or were given up (§4.4).
+- *Messages*: waiting, sent or failed. One that failed can be sent again, five times at most. The list has a tab for orders with a failed message of the last 14 days.
+- *Recipient*: name, number and address can be corrected until the parcel leaves; the amount and the shipping method stay. Another number gets the messages that were not sent yet, and whoever holds it sees the order in the account.
+
+**Orders of the staff** (F-SHP-26, [ADR-0020](../02-architecture/adr/ADR-0020-orders-made-by-staff.md)), `/shop/orders/new`: up to 30 lines by the rules of the stock, but without the minimum and the step. In the shop: paid and delivered at once, name and number optional, no message. On the phone: the fields of the checkout, paid already or kept for 1, 3 or 7 days; the buyer gets the link of the order from the staff and can pay there, or the staff records the payment later, also after the order has expired, while the stock is still there. The owner gets no message about an order that the staff wrote down.
+
+**Returns** (F-SHP-27), owner only, for an order that was paid and not cancelled: quantity and amount for each line, another amount such as the shipping, a reason, and for each line whether it goes back into the stock (not ticked, because a cut piece can rarely be sold again). All returns together never exceed what was bought and paid. The order keeps its status. An amount without a reference waits as "refund due". An order that is cancelled later gives back what is left.
+
+**Quick change** (F-SHP-28): price and stock of a product from the list, by the same rules as the form. A changed price is in the audit log.
+
 The stock field of a colour stores the difference to the amount the user saw, so a sale made while the form is open is kept; if more is taken away than is left, saving is refused. Numbers may be typed with Persian digits, `٫` and `٬`. Two people cannot save over each other (`RowVersion`). Technical limits: 50 colours and 12 images per product, a price up to 1,000,000,000 Toman, quantities with two decimals.
 
 Shop settings (`/shop/settings`) store one merchant code for the gateway, encrypted with a key that depends on the tenant; the page only says whether one is stored. The price of a shipping method is for the whole order, and 0 means free. Orders keep the name and price of the method, so a method can be deleted.
@@ -171,7 +186,7 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 
 ## 9. Out of scope in this release
 
-Ordering the same again from an old order (F-SHP-21), discount codes, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, official tax invoices, several gateways per tenant.
+Ordering the same again from an old order (F-SHP-21), discount codes, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
 
 ## 10. SMS texts (F-SHP-10, F-SHP-19)
 
@@ -187,3 +202,17 @@ Registered as templates in the Kavenegar panel under these names; the text there
 `%token` is the order code or the code of the sign-in. `%token2` is the amount, the link of the order page or the tracking code, always without spaces. `%token10` is the business name, which may contain spaces. The rules for tokens and links could not be read from the provider's documentation on 2026-12-22 (not reachable from the build environment): check them when the panel approves the templates.
 
 The code of the sign-in is sent at once by the public app and tried once; a failure is told to the buyer. The other messages go through the outbox: one that fails is tried again for about a day (8 attempts), then it is marked `Failed` and an error is logged. The order does not wait for it. An order that is shipped without a tracking code sends none, because the template needs one. Without a notification mobile in the site settings the owner gets none. The link needs an active primary domain.
+
+## 11. Reports (F-SHP-29)
+
+`/shop/reports`. Sales and payments are for the owner, the stock for all staff without its value. The rules of the numbers are in one place, `SaleEntryReader`, so that two reports never show two numbers for the same thing:
+
+1. **A sale** is an order that was paid, on the day of `PaidAt`, whatever happened to it later. Its amount is that of the goods. The shipping is counted apart.
+2. **What goes back** is counted on its own day: a return on the day it was written down, a cancelled order on the day it was cancelled, with what earlier returns left of it. So the numbers of a past month never change. Net sales are sales less what went back, and can be negative on a day.
+3. Net sales and shipping together are the money that the shop keeps. The other amount of a return (shipping, compensation) counts as returned goods, because nobody says what it was for.
+4. A second or late payment that has to go back is no sale. It is in the payments report.
+5. Days are those of Tehran, months those of the Jalali calendar. A report covers 366 days at most, and one of more than 62 days has a column for each month.
+6. "This month" is compared with the same days of the month before, everything else with as many days before it.
+7. Metres and pieces are never added up. Amounts are Toman, without tax (Q-25).
+
+The payments report has the money by the day it arrived or by the day the owner noted that it went back, and all that is owed now. It does not know the fee of the gateway or the day it pays out. The stock report has published products and active colours only, the least first; its value is at the price of today.

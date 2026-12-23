@@ -1,0 +1,107 @@
+@page "/shop/reports/sales"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits ReportPage
+@inject SalesReportService ReportService
+
+<PageHeader Title="@L["Cms.Reports.Sales"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]" />
+<TestSiteAlert />
+<ReportRangeFilter Value="Range" ValueChanged="ShowRange" />
+
+@if (LoadError is not null || _report is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else if (_report.IsEmpty)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.BarChart" Text="@L["Cms.Report.SalesEmpty", NameOf(_report.Range)]" />
+}
+else
+{
+  var now = _report.Figures;
+  var before = _report.Before;
+  <p class="help">@L["Cms.Report.ComparedWith", NameOf(_report.Range), NameOf(_report.Compared)]</p>
+  <ul class="figures">
+    <ReportFigure Main="true" Label="@L["Cms.Report.Net"]" Value="@ReportTexts.Money(L, now.NetToman)" Compare="(now.NetToman, before.NetToman)" />
+    <ReportFigure Label="@L["Cms.Report.Sales"]" Value="@ReportTexts.Money(L, now.SalesToman)" Compare="(now.SalesToman, before.SalesToman)" />
+    <ReportFigure Label="@L["Cms.Report.Returned"]" Value="@ReportTexts.Money(L, now.ReturnedToman)" />
+    <ReportFigure Label="@L["Cms.Report.Orders"]" Value="@FaDigits.ToPersian(now.Orders)" Compare="(now.Orders, before.Orders)" />
+    @if (now.AverageToman is { } average)
+    {
+      <ReportFigure Label="@L["Cms.Report.Average"]" Value="@ReportTexts.Money(L, average)" Compare="(average, before.AverageToman ?? 0)" />
+    }
+    @if (now.Metres != 0 || now.Pieces == 0)
+    {
+      <ReportFigure Label="@L["Cms.Report.Metres"]" Value="@ReportTexts.Quantity(L, now.Metres, SaleUnit.Metre)"
+                    Compare="(now.Metres, before.Metres)" />
+    }
+    @if (now.Pieces != 0)
+    {
+      <ReportFigure Label="@L["Cms.Report.Pieces"]" Value="@ReportTexts.Quantity(L, now.Pieces, SaleUnit.Piece)"
+                    Compare="(now.Pieces, before.Pieces)" />
+    }
+    <ReportFigure Label="@L["Cms.Report.Shipping"]" Value="@ReportTexts.Money(L, now.ShippingToman)" />
+  </ul>
+
+  @if (_report.Buckets.Count > 1)
+  {
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@(IsMonthly ? L["Cms.Report.SalesByMonth"] : L["Cms.Report.SalesByDay"])</h2>
+      <ColumnChart Label="@L["Cms.Report.ChartLabel", NameOf(_report.Range)]" Items="_columns" />
+      <details class="disclosure">
+        <summary><span>@L["Cms.Report.AsTable"]</span></summary>
+        <div class="report-table-frame">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th scope="col">@(IsMonthly ? L["Cms.Report.Month"] : L["Cms.Report.Date"])</th>
+                <th scope="col">@L["Cms.Report.Orders"]</th>
+                <th scope="col">@L["Cms.Report.Sales"]</th>
+                <th scope="col">@L["Cms.Report.Returned"]</th>
+                <th scope="col">@L["Cms.Report.Net"]</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var bucket in _report.Buckets.Reverse())
+              {
+                <tr>
+                  <th scope="row">@NameOf(bucket.From, bucket.To)</th>
+                  <td>@FaDigits.ToPersian(bucket.Orders)</td>
+                  <td>@PersianNumber.Format(bucket.SalesToman)</td>
+                  <td>@PersianNumber.Format(bucket.ReturnedToman)</td>
+                  <td>@ReportTexts.Number(bucket.NetToman)</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </MudPaper>
+  }
+
+  @if (_report.Sources.Count > 0)
+  {
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Report.Sources"]</h2>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">@L["Cms.Report.Source"]</th>
+            <th scope="col">@L["Cms.Report.Orders"]</th>
+            <th scope="col">@L["Cms.Report.Sales"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var source in _report.Sources)
+          {
+            <tr>
+              <th scope="row">@OrderTexts.For(L, source.Source)</th>
+              <td>@FaDigits.ToPersian(source.Orders)</td>
+              <td>@PersianNumber.Format(source.SalesToman)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </MudPaper>
+  }
+  <ReportRules Text="@L["Cms.Report.SalesRules"]" />
+}

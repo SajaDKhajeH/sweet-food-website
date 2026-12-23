@@ -14,7 +14,7 @@
   {
     <div @key="order.Id" class="data-table__row" role="row">
       <span role="cell" class="data-table__main">
-        <a href="/shop/orders/@order.Id">@FaDigits.ToPersian(order.FullName)</a>
+        <a href="/shop/orders/@order.Id">@OrderTexts.Buyer(L, order.FullName)</a>
         <bdi class="help" dir="ltr">@order.ReferenceCode</bdi>
       </span>
       <strong role="cell" class="data-table__amount">@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong>
@@ -26,7 +26,15 @@
         {
           <StatusChip Text="@L["Cms.Orders.RefundDue"]" Tone="StatusTone.Problem" />
         }
+        @if (order.IsPaymentUnclear)
+        {
+          <StatusChip Text="@L["Cms.Orders.PaymentUnclear"]" Tone="StatusTone.Problem" />
+        }
         <OrderStatusChip Status="order.Status" />
+        @if (order.Source != OrderSource.Site)
+        {
+          <span class="help">@OrderTexts.For(L, order.Source)</span>
+        }
       </span>
     </div>
   }

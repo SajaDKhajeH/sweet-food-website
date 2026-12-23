@@ -10,6 +10,17 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="Payments">Those that were made, the first one first.</param>
 /// <param name="NextStatus">What can happen to it next; null at the end and while it is not paid.</param>
 /// <param name="CanBeCancelled">By the owner.</param>
+/// <param name="CanChangeRecipient">The parcel is not on its way yet.</param>
+/// <param name="CanBeReturned">Goods or money of it, by the owner.</param>
+/// <param name="CanBePaidByHand">The staff made it and may note that the money is there.</param>
+/// <param name="Source">Where the order came from.</param>
+/// <param name="CancelReason">Only of one that was cancelled.</param>
+/// <param name="PlacedBy">Who of the staff made it.</param>
+/// <param name="Attempts">Visits to the gateway that have not paid, the first one first.</param>
+/// <param name="Returns">What went back, the first one first.</param>
+/// <param name="Messages">The SMS about it that are still kept.</param>
+/// <param name="History">What happened, the newest first.</param>
+/// <param name="AccessToken">Of the page of the buyer.</param>
 public sealed record OrderFile(
     Guid Id,
     string Mobile,
@@ -17,4 +28,19 @@ public sealed record OrderFile(
     OrderDetails Details,
     IReadOnlyList<OrderFilePayment> Payments,
     OrderStatus? NextStatus,
-    bool CanBeCancelled);
+    bool CanBeCancelled,
+    bool CanChangeRecipient,
+    bool CanBeReturned,
+    bool CanBePaidByHand,
+    OrderSource Source,
+    OrderCancelReason? CancelReason,
+    string? PlacedBy,
+    IReadOnlyList<OrderFileAttempt> Attempts,
+    IReadOnlyList<OrderFileReturn> Returns,
+    IReadOnlyList<OrderFileMessage> Messages,
+    IReadOnlyList<OrderFileEvent> History,
+    string AccessToken)
+{
+    /// <returns>When a step was taken; null when it was not, or before the history began.</returns>
+    public DateTimeOffset? TimeOf(OrderEventKind step) => History.FirstOrDefault(e => e.Kind == step)?.At;
+}

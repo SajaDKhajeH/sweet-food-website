@@ -71,6 +71,10 @@ public sealed class OrderReader(OrakDbContext db, TimeProvider clock)
             .Where(p => p.OrderId == order.Id && p.RequiresRefund)
             .Select(p => p.RefundedAt)
             .ToListAsync(ct);
+        var returns = await db.Set<OrderReturn>()
+            .Where(r => r.OrderId == order.Id && r.AmountRial > 0)
+            .Select(r => new { r.AmountRial, r.RefundedAt })
+            .ToListAsync(ct);
         return new OrderDetails(
             order.ReferenceCode,
             order.Status,
@@ -79,6 +83,8 @@ public sealed class OrderReader(OrakDbContext db, TimeProvider clock)
             CanBePaid(order),
             refunds.Contains(null),
             refunds.Count > 0 && !refunds.Contains(null),
+            returns.Sum(r => r.AmountRial) / rial,
+            returns.All(r => r.RefundedAt is not null),
             order.TrackingCode,
             order.FullName,
             LogRedaction.MaskMobiles(order.Mobile),

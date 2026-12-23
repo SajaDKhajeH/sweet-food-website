@@ -15,10 +15,14 @@
     }
     @if (ShowPrices)
     {
-      <tr>
-        <td colspan="2">@FaDigits.ToPersian(Order.ShippingMethodName)</td>
-        <td>@ShippingPriceNames.For(L, Order.ShippingPriceToman, Order.IsShippingPaidToCarrier)</td>
-      </tr>
+      @* None for goods that were handed over in the shop. *@
+      @if (Order.ShippingMethodName.Length > 0)
+      {
+        <tr>
+          <td colspan="2">@FaDigits.ToPersian(Order.ShippingMethodName)</td>
+          <td>@ShippingPriceNames.For(L, Order.ShippingPriceToman, Order.IsShippingPaidToCarrier)</td>
+        </tr>
+      }
       <tr>
         <th scope="row" colspan="2">@L["Public.Checkout.Total"]</th>
         <th>@L["Shop.Price.Amount", PersianNumber.Format(Order.TotalToman)]</th>

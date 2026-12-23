@@ -1,0 +1,88 @@
+@inject TimeProvider Clock
+@inject IStringLocalizer<SharedResource> L
+
+@* Which days a report is about. The dates are typed, because no date picker here knows the Jalali calendar. *@
+<div class="report-range">
+  <MudSelect T="ReportPeriod" Value="_period" ValueChanged="ChooseAsync" Label="@L["Cms.Report.Period"]" ToStringFunc="NameOf"
+             Variant="Variant.Outlined" Margin="Margin.Dense">
+    @foreach (var period in Enum.GetValues<ReportPeriod>())
+    {
+      <MudSelectItem T="ReportPeriod" Value="period">@NameOf(period)</MudSelectItem>
+    }
+  </MudSelect>
+  @if (_period == ReportPeriod.Custom)
+  {
+    <MudTextField T="string" @bind-Value="_from" Label="@L["Cms.Report.From"]" Placeholder="@Example" ShrinkLabel="true" Variant="Variant.Outlined"
+                  Margin="Margin.Dense" InputMode="InputMode.numeric" MaxLength="10" dir="ltr" />
+    <MudTextField T="string" @bind-Value="_to" Label="@L["Cms.Report.To"]" Placeholder="@Example" ShrinkLabel="true" Variant="Variant.Outlined"
+                  Margin="Margin.Dense" InputMode="InputMode.numeric" MaxLength="10" dir="ltr" />
+    <MudButton Variant="Variant.Outlined" OnClick="ShowAsync">@L["Cms.Report.Show"]</MudButton>
+  }
+</div>
+@if (_error is not null)
+{
+  <p class="field-error" role="alert">@_error</p>
+}
+
+@code {
+  private ReportPeriod _period;
+  private string? _from;
+  private string? _to;
+  private string? _error;
+  private ReportRange? _seen;
+
+  [Parameter, EditorRequired]
+  public ReportRange Value { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public EventCallback<ReportRange> ValueChanged { get; set; }
+
+  private DateOnly Today => TehranTime.DayOf(Clock.GetUtcNow());
+
+  private string Example => JalaliDate.Format(Today);
+
+  protected override void OnParametersSet()
+  {
+    // Not while somebody types the dates.
+    if (_seen != Value)
+    {
+      (_seen, _period, _error) = (Value, Value.Period, null);
+      (_from, _to) = (JalaliDate.Format(Value.From), JalaliDate.Format(Value.To));
+    }
+  }
+
+  private async Task ChooseAsync(ReportPeriod period)
+  {
+    (_period, _error) = (period, null);
+    if (period != ReportPeriod.Custom)
+    {
+      await ValueChanged.InvokeAsync(ReportRange.Of(period, Today));
+    }
+  }
+
+  private async Task ShowAsync()
+  {
+    _error = null;
+    if (!JalaliDate.TryParse(_from, out var from) || !JalaliDate.TryParse(_to, out var to))
+    {
+      _error = L["Cms.Report.DateInvalid", Example];
+    }
+    else if (!ReportRange.IsPossible(from, to))
+    {
+      _error = to < from ? L["Cms.Report.DatesReversed"] : L["Cms.Report.TooLong"];
+    }
+    else
+    {
+      await ValueChanged.InvokeAsync(ReportRange.Of(ReportPeriod.Custom, Today, from, to));
+    }
+  }
+
+  private string NameOf(ReportPeriod period) => period switch
+  {
+    ReportPeriod.Today => L["Cms.Orders.Today"],
+    ReportPeriod.Week => L["Cms.Orders.Week"],
+    ReportPeriod.ThisMonth => L["Cms.Report.ThisMonth"],
+    ReportPeriod.LastMonth => L["Cms.Report.LastMonth"],
+    _ => L["Cms.Report.Custom"],
+  };
+}

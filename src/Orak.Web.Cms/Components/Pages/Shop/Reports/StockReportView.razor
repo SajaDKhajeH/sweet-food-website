@@ -1,0 +1,81 @@
+@page "/shop/reports/stock"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits ListPage
+@inject StockReportService ReportService
+@inject ShopCategoryService CategoryService
+
+<PageHeader Title="@L["Cms.Reports.Stock"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]" />
+
+@if (LoadError is not null || _report is null || _categories is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else
+{
+  <div class="report-range">
+    <FilterSelect T="Guid?" Value="Category" ValueChanged="@(value => ShowFilter(value, ChosenState))" Label="@L["Cms.Product.Category"]"
+                  Options="@_categories.Select(c => (Guid?)c.Id)" NameOf="CategoryName" />
+    <FilterSelect T="StockState?" Value="ChosenState" ValueChanged="@(value => ShowFilter(Category, value))" Label="@L["Cms.Report.StockState"]"
+                  Options="@(Enum.GetValues<StockState>().Cast<StockState?>())" NameOf="@(state => StateName(state!.Value))" />
+  </div>
+  <ul class="figures">
+    @if (_report.ValueToman is { } value)
+    {
+      <ReportFigure Main="true" Label="@L["Cms.Report.StockValue"]" Value="@ReportTexts.Money(L, value)" Help="@L["Cms.Report.StockValueHelp"]" />
+    }
+    <ReportFigure Label="@L["Cms.Report.StockSoldOut"]" Value="@L["Cms.Report.Colours", FaDigits.ToPersian(_report.SoldOut)]" />
+    @if (_report.Metres > 0)
+    {
+      <ReportFigure Label="@L["Cms.Report.StockMetres"]" Value="@ReportTexts.Quantity(L, _report.Metres, SaleUnit.Metre)" />
+    }
+    @if (_report.Pieces > 0)
+    {
+      <ReportFigure Label="@L["Cms.Report.StockPieces"]" Value="@ReportTexts.Quantity(L, _report.Pieces, SaleUnit.Piece)" />
+    }
+  </ul>
+
+  @if (_report.TotalCount == 0)
+  {
+    <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Text="@L["Cms.List.NoMatch"]" />
+  }
+  else
+  {
+    <MudPaper Class="form-section">
+      <div class="report-table-frame">
+        <table class="report-table report-table--cards">
+          <thead>
+            <tr>
+              <th scope="col">@L["Cms.Report.Product"]</th>
+              <th scope="col">@L["Cms.Report.Stock"]</th>
+              <th scope="col">@L["Cms.Report.StockState"]</th>
+              @if (_report.ValueToman is not null)
+              {
+                <th scope="col">@L["Cms.Report.Value"]</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var item in _report.Items)
+            {
+              <tr>
+                <th scope="row">
+                  <a class="text-link" href="/shop/products/@item.ProductId">@FaDigits.ToPersian($"{item.ProductName} {item.ColorName}")</a>
+                  <br /><span class="help">@FaDigits.ToPersian(item.CategoryName)</span>
+                </th>
+                <td data-label="@L["Cms.Report.Stock"]">@ReportTexts.Quantity(L, item.Stock, item.Unit)</td>
+                <td data-label="@L["Cms.Report.StockState"]"><StatusChip Text="@StateName(item.State)" Tone="@(item.State == StockState.SoldOut ? StatusTone.Problem : StatusTone.Done)" /></td>
+                @if (item.ValueToman is { } worth)
+                {
+                  <td data-label="@L["Cms.Report.Value"]">@PersianNumber.Format(worth)</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <Pager Page="PageNumber" TotalCount="_report.TotalCount" PageSize="StockReportService.PageSize"
+             PageChanged="@(page => Show(new Dictionary<string, object?> { ["page"] = page }))" />
+    </MudPaper>
+  }
+  <p class="help report-rules">@L["Cms.Report.StockRules"]</p>
+}

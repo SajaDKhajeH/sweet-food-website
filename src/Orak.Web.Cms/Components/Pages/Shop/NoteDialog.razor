@@ -1,0 +1,18 @@
+@using Orak.SharedKernel.Results
+@inject OrderService OrderService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Form.Save"]" Save="SaveAsync">
+  <FormText @bind-Value="_note" Field="@nameof(OrderFileEvent.Note)" Label="@L["Cms.Order.Note"]" Help="@L["Cms.Order.NoteHelp"]" Lines="3" Required="true"
+            MaxLength="OrderService.TextMaxLength" />
+</ActionDialog>
+
+@code {
+  private string? _note;
+
+  /// <summary>Of the order.</summary>
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  private Task<Result> SaveAsync() => OrderService.AddNoteAsync(Id, _note, CancellationToken.None);
+}

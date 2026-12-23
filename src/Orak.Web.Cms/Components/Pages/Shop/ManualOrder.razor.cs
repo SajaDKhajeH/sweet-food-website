@@ -1,0 +1,130 @@
+using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Services;
+using Orak.SharedKernel.Results;
+using Orak.SharedKernel.Text;
+using Orak.Web.Common;
+
+namespace Orak.Web.Cms.Components.Pages.Shop;
+
+/// <summary>Writes down an order of somebody on the phone or in the shop.</summary>
+public sealed partial class ManualOrder : IDisposable
+{
+    private static readonly int[] ReserveChoices = [1, 3, ManualOrderService.MaxReservedDays];
+
+    // The form is sent with it, so that a second press never makes a second order.
+    private readonly Guid _formId = Guid.CreateVersion7();
+    private readonly ManualOrderInput _input = new();
+    private readonly List<(ManualOrderProduct Product, ManualOrderLineInput Line)> _lines = [];
+
+    // The search and the form share one database context.
+    private readonly SemaphoreSlim _database = new(1, 1);
+    private IReadOnlyList<CheckoutShipping>? _shipping;
+    private IReadOnlyList<ManualOrderProduct>? _found;
+    private string? _search;
+
+    private bool IsInStore => _input.Source == OrderSource.InStore;
+
+    private decimal Total => _lines.Sum(l => TotalOf(l.Product, l.Line))
+        + (IsInStore ? 0 : _shipping!.FirstOrDefault(m => m.Id == _input.ShippingMethodId)?.PriceToman ?? 0);
+
+    public void Dispose() => _database.Dispose();
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var shipping = await ManualOrders.ListShippingAsync(CancellationToken.None);
+        if (!shipping.IsSuccess)
+        {
+            LoadError = L[shipping.Error!.MessageKey];
+            return;
+        }
+
+        var found = await ManualOrders.SearchAsync(null, CancellationToken.None);
+        _found = found.IsSuccess ? found.Value : null;
+        _shipping = shipping.Value;
+    }
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        await _database.WaitAsync();
+        try
+        {
+            // Somebody who types on asks again.
+            if (_search == text && await ManualOrders.SearchAsync(text, CancellationToken.None) is { IsSuccess: true } found)
+            {
+                _found = found.Value;
+            }
+        }
+        finally
+        {
+            _database.Release();
+        }
+    }
+
+    private void Add(ManualOrderProduct product)
+    {
+        // The same colour can be cut twice, so it may be there already.
+        _lines.Add((product, new ManualOrderLineInput
+        {
+            VariantId = product.VariantId,
+            PriceToman = PersianNumber.Format(product.PriceToman),
+        }));
+        KeepLines();
+    }
+
+    private void Remove(int index)
+    {
+        _lines.RemoveAt(index);
+        KeepLines();
+
+        // The errors name a line by its place.
+        Errors.ClearAll(nameof(ManualOrderInput.Lines));
+    }
+
+    private void KeepLines() => _input.Lines = [.. _lines.Select(l => l.Line)];
+
+    // Finished even if the page is closed meanwhile: the user has pressed the button.
+    private async Task SaveAsync()
+    {
+        var id = Guid.Empty;
+        if (await RunAsync(async () =>
+            {
+                await _database.WaitAsync();
+                try
+                {
+                    var placed = await ManualOrders.PlaceAsync(_formId, _input, CancellationToken.None);
+                    id = placed.IsSuccess ? placed.Value : id;
+                    return (Result)placed;
+                }
+                finally
+                {
+                    _database.Release();
+                }
+            }))
+        {
+            Snackbar.Add(L["Cms.ManualOrder.Saved"], MudBlazor.Severity.Success);
+            Form?.Release();
+            Navigation.NavigateTo($"/shop/orders/{id}");
+        }
+    }
+
+    private static decimal TotalOf(ManualOrderProduct product, ManualOrderLineInput line) =>
+        SaleQuantity.TryParse(line.Quantity, out var quantity)
+            ? SaleQuantity.TotalToman(PersianNumber.TryParse(line.PriceToman, out var price) ? price : product.PriceToman, quantity)
+            : 0;
+
+    private static string NameOf(ManualOrderProduct product) =>
+        FaDigits.ToPersian($"{product.ProductName} {product.ColorName}".TrimEnd());
+
+    private string StockOf(ManualOrderProduct product)
+    {
+        var unit = SaleUnitNames.For(L, product.SaleUnit);
+        return L["Cms.ManualOrder.PriceAndStock", PersianNumber.Format(product.PriceToman), unit, PersianNumber.Format(product.Stock)];
+    }
+
+    private string? ShippingName(Guid? id) => _shipping!.FirstOrDefault(m => m.Id == id) is { } method
+        ? $"{FaDigits.ToPersian(method.Name)} ({ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier)})"
+        : null;
+}

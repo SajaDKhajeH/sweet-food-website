@@ -97,6 +97,56 @@ public sealed class MigrationTests(SqlServerFixture sql)
         (await db.Set<BuyerSession>().AsNoTracking().SingleAsync(Ct)).IsByShownCode.ShouldBeTrue();
     }
 
+    [Fact]
+    [Trait("Feature", "F-SHP-22")]
+    [Trait("Feature", "F-SHP-23")]
+    public async Task OrderHistory_IsFilledFromTheAuditLog()
+    {
+        await using var host = new TenancyHost(sql.ConnectionString(SqlServerFixture.UniqueName("history")), includeSamples: false);
+        Guid tenant;
+        await using (var session = host.Open())
+        {
+            await session.Db.Database.MigrateAsync(Ct);
+            using var platform = session.Services.GetRequiredService<IPlatformOperationScope>().Begin();
+            var shop = Tenant.Create("Shop", "shop", Vertical.Shop).Value;
+            session.Db.Add(shop);
+            await session.Db.SaveChangesAsync(Ct);
+            tenant = shop.Id;
+        }
+
+        await using var own = host.Open(tenant);
+        var db = own.Db;
+        var payment = (OrderPayment)TenantEntityFactory.Add(db, db.Model.FindEntityType(typeof(OrderPayment))!);
+        db.Entry(payment).Property(p => p.Status).CurrentValue = OrderPaymentStatus.Failed;
+        await db.SaveChangesAsync(Ct);
+        var (order, actor) = (payment.OrderId, Guid.CreateVersion7());
+        var start = new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero);
+        AuditLog Log(string action, Guid? entity, string details, int hour, Guid? by = null) =>
+            AuditLog.Create(tenant, by, action, "x", entity, details, start.AddHours(hour));
+        db.AddRange(
+            Log("Order.Paid", order, """{"code":"a"}""", 0),
+            Log("Order.StatusChanged", order, """{"code":"a","status":"Preparing"}""", 1, actor),
+            Log("Order.StatusChanged", order, """{"code":"a","status":"Shipped"}""", 2, actor),
+            Log("Order.Paid", Guid.CreateVersion7(), "{}", 3),
+            Log("ShopProduct.Deleted", order, "{}", 4),
+            Log("OrderPayment.GivenUp", payment.Id, "{}", 5));
+        await db.SaveChangesAsync(Ct);
+
+        await db.GetService<IMigrator>().MigrateAsync("20261223055331_PaymentSchedule", Ct);
+        await db.Database.MigrateAsync(Ct);
+
+        db.ChangeTracker.Clear();
+        (await db.Set<OrderEvent>().AsNoTracking().OrderBy(e => e.CreatedAt).ToListAsync(Ct))
+            .Select(e => (e.OrderId, e.Kind, e.CreatedAt, e.CreatedBy)).ShouldBe(
+            [
+                (order, OrderEventKind.Paid, start, null),
+                (order, OrderEventKind.Preparing, start.AddHours(1), actor),
+                (order, OrderEventKind.Shipped, start.AddHours(2), actor),
+            ]);
+        (await db.Set<OrderPayment>().AsNoTracking().SingleAsync(Ct)).GivenUpAt.ShouldBe(start.AddHours(5));
+        (await db.Set<Order>().AsNoTracking().SingleAsync(Ct)).Source.ShouldBe(OrderSource.Site);
+    }
+
     private static string RepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

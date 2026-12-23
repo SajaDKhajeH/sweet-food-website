@@ -1,0 +1,28 @@
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@inject IStringLocalizer<SharedResource> L
+
+@* The newest first. The buyer sees nothing of it. *@
+<ul class="order-payments">
+  @foreach (var entry in File.History)
+  {
+    <li @key="entry">
+      <strong>@OrderTexts.For(L, entry.Kind)</strong>
+      @if (entry.Note is not null)
+      {
+        <span class="order-history__note">@FaDigits.ToPersian(entry.Note)</span>
+      }
+      <span class="help">@Dates.FormatDateTime(entry.At)@Actor(entry.ActorName)</span>
+    </li>
+  }
+  <li>
+    <strong>@L["Cms.Order.StepPlaced"]</strong>
+    <span class="help">@Dates.FormatDateTime(File.Details.PlacedAt)@Actor(File.PlacedBy)</span>
+  </li>
+</ul>
+
+@code {
+  [Parameter, EditorRequired]
+  public OrderFile File { get; set; } = null!;
+
+  private string? Actor(string? name) => name is null ? null : L["Cms.Order.EventBy", FaDigits.ToPersian(name)].Value;
+}

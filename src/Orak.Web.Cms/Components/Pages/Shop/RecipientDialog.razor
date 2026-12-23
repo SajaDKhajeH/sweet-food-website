@@ -1,0 +1,19 @@
+@using Orak.SharedKernel.Results
+@inject OrderService OrderService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Form.Save"]" Save="SaveAsync">
+  <RecipientFields Input="Input" MobileHelp="@L["Cms.Order.MobileChangeHelp"]" />
+</ActionDialog>
+
+@code {
+  /// <summary>Of the order.</summary>
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  /// <summary>As it is now; changed in place.</summary>
+  [Parameter, EditorRequired]
+  public RecipientInput Input { get; set; } = null!;
+
+  private Task<Result> SaveAsync() => OrderService.ChangeRecipientAsync(Id, Input, CancellationToken.None);
+}

@@ -1,0 +1,103 @@
+@page "/shop/orders/new"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits FormPage
+@inject ManualOrderService ManualOrders
+
+<PageHeader Title="@L["Cms.ManualOrder.Title"]" Back="@Lists.Of("/shop/orders")" BackText="@L["Cms.Orders.Title"]" Narrow="true" />
+
+@if (_shipping is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <MudRadioGroup T="OrderSource" @bind-Value="_input.Source" aria-label="@L["Cms.ManualOrder.Kind"]">
+        <MudRadio T="OrderSource" Value="OrderSource.Phone" Color="Color.Primary">@L["Cms.ManualOrder.Phone"]</MudRadio>
+        <MudRadio T="OrderSource" Value="OrderSource.InStore" Color="Color.Primary">@L["Cms.ManualOrder.InStore"]</MudRadio>
+      </MudRadioGroup>
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Order.Lines"]</h2>
+      @for (var i = 0; i < _lines.Count; i++)
+      {
+        var index = i;
+        var (product, line) = _lines[i];
+        var name = NameOf(product);
+        <div @key="line" class="form-line">
+          <div class="form-line__head">
+            <p class="field-title">@name</p>
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" aria-label="@L["Cms.ManualOrder.Remove", name]" OnClick="@(() => Remove(index))" />
+          </div>
+          <p class="help">@StockOf(product)</p>
+          <div class="field-row">
+            <FormText @bind-Value="line.Quantity" Field="@ManualOrderService.LineField(index, nameof(line.Quantity))" Label="@L["Cms.Return.Quantity"]" Group="@name"
+                      Unit="@SaleUnitNames.For(L, product.SaleUnit)" InputMode="@(InputMode.@decimal)" MaxLength="20" Required="true" />
+            <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)" Context="owner">
+              <FormText @bind-Value="line.PriceToman" Field="@ManualOrderService.LineField(index, nameof(line.PriceToman))" Label="@L["Cms.ManualOrder.UnitPrice"]" Group="@name"
+                        Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
+            </AuthorizeView>
+          </div>
+          <p>@L["Shop.Price.Amount", PersianNumber.Format(TotalOf(product, line))]</p>
+        </div>
+      }
+      <SearchField Value="@_search" ValueChanged="SearchAsync" Label="@L["Cms.ManualOrder.Search"]" />
+      @if (_found is { Count: 0 })
+      {
+        <p class="help" role="status">@L["Cms.List.NoMatch"]</p>
+      }
+      else if (_found is not null)
+      {
+        <ul class="item-list item-list--choices">
+          @foreach (var product in _found)
+          {
+            <li @key="product.VariantId" class="item-list__item">
+              <div class="item-list__name">
+                <span>@NameOf(product)</span>
+                <span class="help">@StockOf(product)</span>
+              </div>
+              <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" aria-label="@L["Cms.ManualOrder.AddThis", NameOf(product)]"
+                         OnClick="@(() => Add(product))">@L["Cms.ManualOrder.Add"]</MudButton>
+            </li>
+          }
+        </ul>
+      }
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@(IsInStore ? L["Cms.Orders.Buyer"] : L["Public.Checkout.Recipient"])</h2>
+      @if (IsInStore)
+      {
+        <p class="help">@L["Cms.ManualOrder.BuyerHelp"]</p>
+      }
+      <RecipientFields Input="_input.Recipient" IsShort="IsInStore" />
+      @if (!IsInStore)
+      {
+        <FormSelect T="Guid?" @bind-Value="_input.ShippingMethodId" Field="@nameof(_input.ShippingMethodId)" Label="@L["Cms.Order.ShippingMethod"]" Required="true"
+                    Options="@_shipping.Select(m => (Guid?)m.Id)" NameOf="ShippingName" />
+      }
+      <FormText @bind-Value="_input.Note" Field="@nameof(_input.Note)" Label="@L["Cms.Order.BuyerNote"]" Lines="2" MaxLength="RecipientInput.TextMaxLength" />
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Order.StepPaid"]</h2>
+      <p><strong>@L["Public.Checkout.Total"] @L["Shop.Price.Amount", PersianNumber.Format(Total)]</strong></p>
+      @if (!IsInStore)
+      {
+        <MudSwitch T="bool" @bind-Value="_input.IsPaid" Label="@L["Cms.ManualOrder.IsPaid"]" Color="Color.Primary" />
+      }
+      @if (IsInStore || _input.IsPaid)
+      {
+        <ManualPaymentFields @bind-Method="_input.PaymentMethod" @bind-Reference="_input.PaymentReference" />
+      }
+      else
+      {
+        <FormSelect T="int" @bind-Value="_input.ReservedDays" Field="@nameof(_input.ReservedDays)" Label="@L["Cms.ManualOrder.Reserve"]"
+                    Help="@L["Cms.ManualOrder.ReserveHelp"]" Options="@ReserveChoices" NameOf="@(days => L["Cms.ManualOrder.Days", FaDigits.ToPersian(days)])" />
+      }
+    </MudPaper>
+    <SaveBar Back="@Lists.Of("/shop/orders")" SaveText="@L["Cms.ManualOrder.Save"]" IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
+}

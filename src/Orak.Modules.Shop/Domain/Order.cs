@@ -20,7 +20,12 @@ internal sealed class Order : Entity, ITenantOwned
     /// <summary>The form it came from: sending that twice makes one order.</summary>
     public Guid CheckoutId { get; private set; }
 
+    public OrderSource Source { get; private set; }
+
     public OrderStatus Status { get; private set; }
+
+    /// <summary>Only of one that was cancelled.</summary>
+    public OrderCancelReason? CancelReason { get; private set; }
 
     public string FullName { get; private set; } = string.Empty;
 
@@ -71,6 +76,15 @@ internal sealed class Order : Entity, ITenantOwned
 
     public bool CanBeCancelled => Status is OrderStatus.PendingPayment or OrderStatus.Paid or OrderStatus.Preparing;
 
+    public bool CanChangeRecipient => CanBeCancelled;
+
+    /// <summary>The buyer paid, and the order was not cancelled.</summary>
+    public bool CanBeReturned => Status is OrderStatus.Paid or OrderStatus.Preparing or OrderStatus.Shipped or OrderStatus.Delivered;
+
+    /// <summary>An order of the site is paid by the gateway only (ADR-0020).</summary>
+    public bool CanBePaidByHand =>
+        Source != OrderSource.Site && Status is (OrderStatus.PendingPayment or OrderStatus.Expired);
+
     /// <summary>A new order that waits for its payment.</summary>
     public static Order Place(
         Guid checkoutId,
@@ -81,11 +95,13 @@ internal sealed class Order : Entity, ITenantOwned
         IEnumerable<OrderLine> lines,
         DateTimeOffset reservedUntil,
         string? ipHash,
-        Guid? buyerId)
+        Guid? buyerId,
+        OrderSource source = OrderSource.Site)
     {
         var order = new Order
         {
             CheckoutId = checkoutId,
+            Source = source,
             ReferenceCode = referenceCode,
             AccessToken = accessToken,
             Status = OrderStatus.PendingPayment,
@@ -113,6 +129,13 @@ internal sealed class Order : Entity, ITenantOwned
         return order;
     }
 
+    /// <summary>For one of the staff whose money is there when it is written down. Over the counter the goods are gone, too.</summary>
+    public void PayAtOnce(DateTimeOffset now)
+    {
+        Status = Source == OrderSource.InStore ? OrderStatus.Delivered : OrderStatus.Paid;
+        PaidAt = now;
+    }
+
     public bool TryAdvance(OrderStatus to, string? trackingCode)
     {
         if (NextStatus != to)
@@ -137,7 +160,24 @@ internal sealed class Order : Entity, ITenantOwned
         return true;
     }
 
-    public bool TryCancel()
+    /// <summary>For a mistake in the address. Possible until the parcel is on its way.</summary>
+    public bool TryChangeRecipient(OrderRecipient recipient)
+    {
+        if (!CanChangeRecipient)
+        {
+            return false;
+        }
+
+        FullName = recipient.FullName;
+        Mobile = recipient.Mobile;
+        Province = recipient.Province;
+        City = recipient.City;
+        Address = recipient.Address;
+        PostalCode = recipient.PostalCode;
+        return true;
+    }
+
+    public bool TryCancel(OrderCancelReason reason)
     {
         if (!CanBeCancelled)
         {
@@ -145,6 +185,7 @@ internal sealed class Order : Entity, ITenantOwned
         }
 
         Status = OrderStatus.Cancelled;
+        CancelReason = reason;
         return true;
     }
 }

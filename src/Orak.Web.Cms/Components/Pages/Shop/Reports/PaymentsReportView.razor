@@ -1,0 +1,125 @@
+@page "/shop/reports/payments"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits ReportPage
+@inject PaymentsReportService ReportService
+
+<PageHeader Title="@L["Cms.Reports.Payments"]" Back="/shop/reports" BackText="@L["Cms.Reports.Title"]" />
+<TestSiteAlert />
+<ReportRangeFilter Value="Range" ValueChanged="ShowRange" />
+
+@if (LoadError is not null || _report is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else
+{
+  @if (_report.Due.Count > 0)
+  {
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Report.Due", PersianNumber.Format(_report.DueToman)]</h2>
+      <p class="help">@L["Cms.Report.DueHelp"]</p>
+      <div class="report-table-frame">
+        <table class="report-table report-table--cards">
+          <thead>
+            <tr>
+              <th scope="col">@L["Cms.Orders.Buyer"]</th>
+              <th scope="col">@L["Cms.Report.Order"]</th>
+              <th scope="col">@L["Cms.Report.Since"]</th>
+              <th scope="col">@L["Cms.Report.Amount"]</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var due in _report.Due)
+            {
+              <tr>
+                <th scope="row">@OrderTexts.Buyer(L, due.FullName)</th>
+                <td data-label="@L["Cms.Report.Order"]"><a class="text-link" href="/shop/orders/@due.OrderId"><bdi dir="ltr">@due.ReferenceCode</bdi></a></td>
+                <td data-label="@L["Cms.Report.Since"]">@Dates.FormatDate(due.Since)</td>
+                <td data-label="@L["Cms.Report.Amount"]">@PersianNumber.Format(due.AmountToman)</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </MudPaper>
+  }
+
+  @if (_report.Items.Count == 0)
+  {
+    <EmptyState Icon="@Icons.Material.Outlined.Payments" Text="@L["Cms.Report.PaymentsEmpty", NameOf(_report.Range)]" />
+  }
+  else
+  {
+    <p class="help">@NameOf(_report.Range)</p>
+    <ul class="figures">
+      <ReportFigure Main="true" Label="@L["Cms.Report.Received"]" Value="@ReportTexts.Money(L, _report.ReceivedToman)" />
+      @foreach (var method in _report.Methods)
+      {
+        <ReportFigure Label="@(method.Method is { } manual ? OrderTexts.For(L, manual) : L["Cms.Order.PaidBy.Gateway"].Value)" Value="@ReportTexts.Money(L, method.ReceivedToman)"
+                      Help="@L["Cms.Report.PaymentCount", FaDigits.ToPersian(method.Payments)]" />
+      }
+      <ReportFigure Label="@L["Cms.Report.Refunded"]" Value="@ReportTexts.Money(L, _report.RefundedToman)" />
+    </ul>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Report.ByDay"]</h2>
+      <div class="report-table-frame report-table-frame--tall" tabindex="0" role="region" aria-label="@L["Cms.Report.ByDay"]">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col">@L["Cms.Report.Date"]</th>
+              <th scope="col">@L["Cms.Report.PaymentsNumber"]</th>
+              <th scope="col">@L["Cms.Report.Received"]</th>
+              <th scope="col">@L["Cms.Report.Refunded"]</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var day in _report.Days)
+            {
+              <tr>
+                <th scope="row">@Dates.FormatDate(day.Day)</th>
+                <td>@FaDigits.ToPersian(day.Payments)</td>
+                <td>@PersianNumber.Format(day.ReceivedToman)</td>
+                <td>@PersianNumber.Format(day.RefundedToman)</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Report.Items"]</h2>
+      <div class="report-table-frame">
+        <table class="report-table report-table--cards">
+          <thead>
+            <tr>
+              <th scope="col">@L["Cms.Report.Time"]</th>
+              <th scope="col">@L["Cms.Report.Order"]</th>
+              <th scope="col">@L["Cms.Report.Amount"]</th>
+              <th scope="col">@L["Cms.Report.Method"]</th>
+              <th scope="col">@L["Cms.Report.Reference"]</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var item in _report.Items.Skip((CurrentPage - 1) * PageSize).Take(PageSize))
+            {
+              <tr>
+                <th scope="row">@Dates.FormatDateTime(item.At)</th>
+                <td data-label="@L["Cms.Report.Order"]">
+                  <a class="text-link" href="/shop/orders/@item.OrderId"><bdi dir="ltr">@item.ReferenceCode</bdi></a><br />
+                  <span class="help">@OrderTexts.Buyer(L, item.FullName)</span>
+                </td>
+                <td data-label="@L["Cms.Report.Amount"]">@ReportTexts.Number(item.IsRefund ? -item.AmountToman : item.AmountToman)</td>
+                <td data-label="@L["Cms.Report.Method"]">@(item.IsRefund ? L["Cms.Report.Refund"].Value : OrderTexts.PaidBy(L, item.Gateway))</td>
+                <td data-label="@L["Cms.Report.Reference"]"><bdi dir="ltr">@item.Reference</bdi></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <Pager Page="CurrentPage" TotalCount="_report.Items.Count" PageSize="PageSize" PageChanged="ShowPage" />
+    </MudPaper>
+  }
+  <ReportRules Text="@L["Cms.Report.PaymentsRules"]" />
+}

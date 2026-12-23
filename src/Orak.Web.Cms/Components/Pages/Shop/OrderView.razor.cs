@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using Orak.Modules.Forms.Domain;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Text;
@@ -60,19 +62,86 @@ public sealed partial class OrderView
 
     private Task RefundAsync(OrderFilePayment payment) => RunAsync(() => ShowAsync<RefundDialog>(
         L["Cms.Order.RefundSave"],
-        new() { { d => d.Id, payment.Id }, { d => d.AmountToman, payment.AmountToman } },
+        new() { { d => d.Id, payment.Id }, { d => d.AmountToman, payment.RefundToman } },
         L["Cms.Order.RefundSaved"]));
+
+    private Task RefundReturnAsync(OrderFileReturn back) => RunAsync(() => ShowAsync<ReturnRefundDialog>(
+        L["Cms.Order.RefundSave"],
+        new() { { d => d.Id, back.Id }, { d => d.AmountToman, back.AmountToman } },
+        L["Cms.Order.RefundSaved"]));
+
+    private Task RecordPaymentAsync() => RunAsync(() => ShowAsync<RecordPaymentDialog>(
+        L["Cms.Order.RecordPayment"],
+        new() { { d => d.Id, Id }, { d => d.AmountToman, _file!.Details.TotalToman } },
+        L["Cms.Order.PaymentRecorded"]));
+
+    private Task ReviewAsync(OrderFileAttempt attempt) => RunAsync(() => ShowAsync<PaymentReviewDialog>(
+        L["Cms.Order.UnclearReviewed"], new() { { d => d.Id, attempt.Id } }, L["Cms.Form.Saved"]));
+
+    // The answer of the gateway may pay the order, like any other one of its answers.
+    private Task AskGatewayAsync(OrderFileAttempt attempt) => RunAsync(async () =>
+    {
+        var result = await ReviewService.AskAgainAsync(attempt.Id, CancellationToken.None);
+        if (result.IsSuccess)
+        {
+            var isPaid = result.Value == PaymentOutcome.Succeeded;
+            Snackbar.Add(isPaid ? L["Cms.Order.UnclearWasPaid"] : L["Cms.Order.UnclearWasNotPaid"], isPaid ? Severity.Success : Severity.Info);
+        }
+        else
+        {
+            Snackbar.Add(L[result.Error!.MessageKey], Severity.Warning);
+        }
+
+        return true;
+    });
+
+    private Task ChangeRecipientAsync() => RunAsync(() =>
+    {
+        var order = _file!.Details;
+        var input = new RecipientInput
+        {
+            FullName = order.FullName,
+            Mobile = _file.Mobile,
+            Province = order.Province,
+            City = order.City,
+            Address = order.Address,
+            PostalCode = order.PostalCode,
+        };
+        return ShowAsync<RecipientDialog>(
+            L["Cms.Order.ChangeRecipient"], new() { { d => d.Id, Id }, { d => d.Input, input } }, L["Cms.Order.RecipientChanged"]);
+    });
+
+    private Task AddNoteAsync() => RunAsync(() => ShowAsync<NoteDialog>(
+        L["Cms.Order.NoteAdd"], new() { { d => d.Id, Id } }, L["Cms.Form.Saved"]));
+
+    private Task RetryMessageAsync(OrderFileMessage message) => RunAsync(async () =>
+    {
+        var result = await OrderService.RetryMessageAsync(Id, message.Id, CancellationToken.None);
+        Snackbar.Add(
+            result.IsSuccess ? L["Cms.Order.Message.Retried"].Value : L[result.Error!.MessageKey].Value,
+            result.IsSuccess ? Severity.Success : Severity.Error);
+        return true;
+    });
 
     private Task CancelAsync() => RunAsync(async () =>
     {
         var order = _file!.Details;
         var question = _file.PaidAt is null
             ? L["Cms.Order.CancelQuestion", order.ReferenceCode]
-            : L["Cms.Order.CancelPaidQuestion", order.ReferenceCode, PersianNumber.Format(order.TotalToman)];
-        return await ConfirmDialog.AskAsync(
-                Dialogs, L["Cms.Order.Cancel"], question, L["Cms.Order.Cancel"], isDangerous: true, cancelText: L["Cms.Form.Back"])
-            && Tell(await OrderService.CancelAsync(Id, CancellationToken.None));
+            : L["Cms.Order.CancelPaidQuestion", order.ReferenceCode, PersianNumber.Format(order.TotalToman - _file.Returns.Sum(r => r.AmountToman))];
+        return await ShowAsync<CancelDialog>(
+            L["Cms.Order.Cancel"], new() { { d => d.Id, Id }, { d => d.Question, question } }, L["Cms.Order.Changed"]);
     });
+
+    private static string SourceIcon(OrderSource source) =>
+        source == OrderSource.Phone ? Icons.Material.Filled.Phone : Icons.Material.Filled.Storefront;
+
+    private static StatusTone ToneOf(OutboxStatus status) => status switch
+    {
+        OutboxStatus.Sent => StatusTone.Done,
+        OutboxStatus.Failed => StatusTone.Problem,
+        _ => StatusTone.Waiting,
+    };
 
     private bool Tell(Result result)
     {

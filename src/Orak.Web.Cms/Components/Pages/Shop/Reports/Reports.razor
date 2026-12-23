@@ -1,0 +1,24 @@
+@page "/shop/reports"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Reports.Title"]" Narrow="true" />
+<ul class="item-list">
+  <AuthorizeView Policy="@Permissions.PolicyFor(Permission.ViewSalesReports)">
+    @Row("/shop/reports/sales", Icons.Material.Outlined.BarChart, L["Cms.Reports.Sales"], L["Cms.Reports.SalesHelp"])
+    @Row("/shop/reports/payments", Icons.Material.Outlined.Payments, L["Cms.Reports.Payments"], L["Cms.Reports.PaymentsHelp"])
+  </AuthorizeView>
+  @Row("/shop/reports/stock", Icons.Material.Outlined.Inventory2, L["Cms.Reports.Stock"], L["Cms.Reports.StockHelp"])
+</ul>
+
+@code {
+  private static RenderFragment Row(string address, string icon, string name, string help) =>
+    @<li class="item-list__item">
+      <MudIcon Icon="@icon" Color="Color.Primary" aria-hidden="true" />
+      <div class="item-list__name">
+        <a href="@address">@name</a>
+        <span class="help">@help</span>
+      </div>
+      <MudIcon Icon="@Icons.Material.Filled.ChevronLeft" Class="item-list__arrow" aria-hidden="true" />
+    </li>;
+}

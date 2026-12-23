@@ -2,6 +2,9 @@
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inject OrderService OrderService
 @inject OpenWork Work
+@inject ManualOrderService ManualOrders
+@inject PaymentReviewService ReviewService
+@inject SiteAddress Site
 @inject ListAddresses Lists
 @inject Orak.SharedKernel.Time.IDateFormatter Dates
 @inject IDialogService Dialogs
@@ -17,9 +20,18 @@ else
 {
   var order = _file.Details;
   <PageHeader Title="@L["Public.Order.Heading"]" Code="@order.ReferenceCode" Back="@Lists.Of("/shop/orders")" BackText="@L["Cms.Orders.Title"]">
-    <Status><OrderStatusChip Status="order.Status" /></Status>
+    <Status>
+      <OrderStatusChip Status="order.Status" />
+      @if (_file.Source != OrderSource.Site)
+      {
+        <StatusChip Text="@OrderTexts.For(L, _file.Source)" Tone="StatusTone.Off" Icon="@SourceIcon(_file.Source)" />
+      }
+    </Status>
     <Actions>
-      <MudButton Href="@($"/shop/orders/{Id}/slip")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print">@L["Cms.Order.Slip"]</MudButton>
+      @if (_file.Source != OrderSource.InStore)
+      {
+        <MudButton Href="@($"/shop/orders/{Id}/slip")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print">@L["Cms.Order.Slip"]</MudButton>
+      }
     </Actions>
   </PageHeader>
   <TestSiteAlert />
@@ -33,15 +45,24 @@ else
     {
       case OrderStatus.PendingPayment:
         <p>@L["Cms.Order.WaitsForPayment", Dates.FormatDateTime(order.ReservedUntil)]</p>
+        @if (_file.Source != OrderSource.Site && order.CanBePaid && Site.Of($"/order/{_file.AccessToken}") is { } link)
+        {
+          <p class="help">@L["Cms.Order.BuyerLinkHelp"]</p>
+          <CopyButton Text="@link" ButtonText="@L["Cms.Order.BuyerLinkCopy"]" />
+        }
         break;
       case OrderStatus.Cancelled:
-        <p>@L["Cms.Order.CancelledHelp"]</p>
+        <p>@L["Cms.Order.CancelledHelp"] @(_file.CancelReason is { } reason ? L["Cms.Order.CancelledBecause", OrderTexts.For(L, reason)].Value : null)</p>
         break;
       case OrderStatus.Expired:
         <p>@L["Cms.Order.ExpiredHelp"]</p>
         break;
     }
-    @if (order.Status is OrderStatus.Shipped or OrderStatus.Delivered)
+    @if (_file.CanBePaidByHand)
+    {
+      <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="_busy" OnClick="RecordPaymentAsync">@L["Cms.Order.RecordPayment"]</MudButton>
+    }
+    @if (order.Status is OrderStatus.Shipped or OrderStatus.Delivered && _file.Source != OrderSource.InStore)
     {
       <div class="order-tracking">
         <span>@L["Public.Order.TrackingCode"]:</span>
@@ -75,13 +96,45 @@ else
     @foreach (var payment in _file.Payments.Where(p => p.IsRefundDue))
     {
       <MudAlert @key="payment.Id" Severity="Severity.Error" Class="order-refund">
-        <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(payment.AmountToman)]</p>
+        <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(payment.RefundToman)]</p>
         <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
           <Authorized>
             <MudButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundAsync(payment))">@L["Cms.Order.RefundSave"]</MudButton>
           </Authorized>
           <NotAuthorized>
             <p>@L["Cms.Order.RefundOwnerOnly"]</p>
+          </NotAuthorized>
+        </AuthorizeView>
+      </MudAlert>
+    }
+    @foreach (var back in _file.Returns.Where(r => r.IsRefundDue))
+    {
+      <MudAlert @key="back.Id" Severity="Severity.Error" Class="order-refund">
+        <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(back.AmountToman)]</p>
+        <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
+          <Authorized>
+            <MudButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundReturnAsync(back))">@L["Cms.Order.RefundSave"]</MudButton>
+          </Authorized>
+          <NotAuthorized>
+            <p>@L["Cms.Order.RefundOwnerOnly"]</p>
+          </NotAuthorized>
+        </AuthorizeView>
+      </MudAlert>
+    }
+    @foreach (var attempt in _file.Attempts.Where(a => a.IsUnclear))
+    {
+      <MudAlert @key="attempt.Id" Severity="Severity.Warning" Class="order-refund">
+        <p>@L["Cms.Order.UnclearHelp", PersianNumber.Format(attempt.AmountToman), Dates.FormatDateTime(attempt.StartedAt)]</p>
+        <p>@L["Cms.Order.GatewayReference"]: <CopyableText Text="@attempt.Reference" Label="@L["Cms.Order.GatewayReference"]" /></p>
+        <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
+          <Authorized>
+            <div class="copyable">
+              <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="@(() => AskGatewayAsync(attempt))">@L["Cms.Order.UnclearAsk"]</MudButton>
+              <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="_busy" OnClick="@(() => ReviewAsync(attempt))">@L["Cms.Order.UnclearReviewed"]</MudButton>
+            </div>
+          </Authorized>
+          <NotAuthorized>
+            <p>@L["Cms.Order.UnclearOwnerOnly"]</p>
           </NotAuthorized>
         </AuthorizeView>
       </MudAlert>
@@ -99,26 +152,41 @@ else
       <h2 class="section-title">@L["Public.Checkout.Recipient"]</h2>
       <dl class="order-facts">
         <dt>@L["Public.Checkout.FullName"]</dt>
-        <dd>@FaDigits.ToPersian(order.FullName)</dd>
-        <dt>@L["Cms.Order.Mobile"]</dt>
-        <dd class="copyable">
-          <a class="text-link" href="tel:@_file.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></a>
-          <CopyButton Text="@_file.Mobile" Label="@L["Cms.Order.Mobile"]" />
-        </dd>
-        <dt>@L["Public.Checkout.Address"]</dt>
-        <dd>@Address</dd>
-        <dt>@L["Public.Checkout.PostalCode"]</dt>
-        <dd class="copyable">
-          @FaDigits.ToPersian(order.PostalCode)
-          <CopyButton Text="@order.PostalCode" Label="@L["Public.Checkout.PostalCode"]" />
-        </dd>
-        <dt>@L["Cms.Order.ShippingMethod"]</dt>
-        <dd>@FaDigits.ToPersian(order.ShippingMethodName)</dd>
+        <dd>@OrderTexts.Buyer(L, order.FullName)</dd>
+        @if (_file.Mobile.Length > 0)
+        {
+          <dt>@L["Cms.Order.Mobile"]</dt>
+          <dd class="copyable">
+            <a class="text-link" href="tel:@_file.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></a>
+            <CopyButton Text="@_file.Mobile" Label="@L["Cms.Order.Mobile"]" />
+          </dd>
+        }
+        @if (_file.Source != OrderSource.InStore)
+        {
+          <dt>@L["Public.Checkout.Address"]</dt>
+          <dd>@Address</dd>
+          <dt>@L["Public.Checkout.PostalCode"]</dt>
+          <dd class="copyable">
+            @FaDigits.ToPersian(order.PostalCode)
+            <CopyButton Text="@order.PostalCode" Label="@L["Public.Checkout.PostalCode"]" />
+          </dd>
+          <dt>@L["Cms.Order.ShippingMethod"]</dt>
+          <dd>@FaDigits.ToPersian(order.ShippingMethodName)</dd>
+        }
       </dl>
-      <CopyButton Text="@L["Cms.Order.FullAddress", order.FullName, Address, order.PostalCode, _file.Mobile]" ButtonText="@L["Cms.Order.CopyAddress"]" />
+      @if (_file.Source != OrderSource.InStore)
+      {
+        <div class="copyable">
+          <CopyButton Text="@L["Cms.Order.FullAddress", order.FullName, Address, order.PostalCode, _file.Mobile]" ButtonText="@L["Cms.Order.CopyAddress"]" />
+          @if (_file.CanChangeRecipient)
+          {
+            <MudButton Variant="Variant.Outlined" Disabled="_busy" StartIcon="@Icons.Material.Filled.Edit" OnClick="ChangeRecipientAsync">@L["Cms.Order.ChangeRecipient"]</MudButton>
+          }
+        </div>
+      }
     </MudPaper>
 
-    @if (_file.Payments.Count > 0)
+    @if (_file.Payments.Count > 0 || _file.Attempts.Count > 0)
     {
       <MudPaper Class="form-section">
         <h2 class="section-title">@L["Cms.Order.Payments"]</h2>
@@ -127,6 +195,7 @@ else
           {
             <li @key="payment.Id">
               <strong>@L["Shop.Price.Amount", PersianNumber.Format(payment.AmountToman)]</strong>
+              <span>@OrderTexts.PaidBy(L, payment.Gateway)</span>
               @if (payment.VerifiedAt is { } verifiedAt)
               {
                 <span>@Dates.FormatDateTime(verifiedAt)</span>
@@ -145,16 +214,101 @@ else
               }
             </li>
           }
+          @foreach (var attempt in _file.Attempts)
+          {
+            <li @key="attempt.Id">
+              <strong>@L["Shop.Price.Amount", PersianNumber.Format(attempt.AmountToman)]</strong>
+              <span>@(attempt.IsOpen ? L["Cms.Order.AttemptOpen"] : attempt.IsUnclear ? L["Cms.Orders.PaymentUnclear"] : attempt.ReviewedAt is null ? L["Cms.Order.AttemptFailed"] : L["Cms.Order.AttemptReviewed"])</span>
+              <span>@Dates.FormatDateTime(attempt.StartedAt)</span>
+              @if (attempt.ReviewNote is not null)
+              {
+                <span class="help">@FaDigits.ToPersian(attempt.ReviewNote)</span>
+              }
+              <span class="help">@L["Cms.Order.GatewayReference"]: <bdi dir="ltr">@attempt.Reference</bdi></span>
+            </li>
+          }
         </ul>
       </MudPaper>
     }
+
+    @if (_file.Returns.Count > 0)
+    {
+      <MudPaper Class="form-section">
+        <h2 class="section-title">@L["Cms.Return.List"]</h2>
+        <ul class="order-payments">
+          @foreach (var back in _file.Returns)
+          {
+            <li @key="back.Id">
+              <strong>@OrderTexts.For(L, back.Reason), @L["Shop.Price.Amount", PersianNumber.Format(back.AmountToman)]</strong>
+              @foreach (var line in back.Lines)
+              {
+                <span>
+                  @FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName), @PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)
+                  <span class="help">(@(line.IsRestocked ? L["Cms.Return.Restocked"] : L["Cms.Return.NotRestocked"]))</span>
+                </span>
+              }
+              @if (back.Note is not null)
+              {
+                <span class="help">@FaDigits.ToPersian(back.Note)</span>
+              }
+              @if (back.RefundedAt is { } refundedAt)
+              {
+                <span>@L["Cms.Order.RefundDone", Dates.FormatDateTime(refundedAt), back.RefundReference ?? string.Empty]</span>
+              }
+              else
+              {
+                <span>@Dates.FormatDateTime(back.At)</span>
+              }
+            </li>
+          }
+        </ul>
+      </MudPaper>
+    }
+
+    @if (_file.Messages.Count > 0)
+    {
+      <MudPaper Class="form-section">
+        <h2 class="section-title">@L["Cms.Order.Messages"]</h2>
+        <ul class="order-payments">
+          @foreach (var message in _file.Messages)
+          {
+            <li @key="message.Id">
+              <strong>@OrderTexts.For(L, message.Kind)</strong>
+              <span class="copyable">
+                <StatusChip Text="@OrderTexts.For(L, message.Status)" Tone="@ToneOf(message.Status)" />
+                <span class="help"><bdi dir="ltr">@FaDigits.ToPersian(message.Mobile)</bdi> · @Dates.FormatDateTime(message.SentAt ?? message.QueuedAt)</span>
+              </span>
+              @if (message.CanBeRetried)
+              {
+                <span>
+                  <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_busy" OnClick="@(() => RetryMessageAsync(message))">@L["Cms.Order.Message.Retry"]</MudButton>
+                </span>
+              }
+            </li>
+          }
+        </ul>
+      </MudPaper>
+    }
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Order.History"]</h2>
+      <MudButton Variant="Variant.Outlined" Disabled="_busy" StartIcon="@Icons.Material.Filled.EditNote" OnClick="AddNoteAsync">@L["Cms.Order.NoteAdd"]</MudButton>
+      <OrderHistory File="_file" />
+    </MudPaper>
   </div>
 
-  @if (_file.CanBeCancelled)
+  @if (_file.CanBeCancelled || _file.CanBeReturned)
   {
     <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
-      <div class="danger-zone">
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="CancelAsync">@L["Cms.Order.Cancel"]</MudButton>
+      <div class="danger-zone copyable">
+        @if (_file.CanBeReturned)
+        {
+          <MudButton Href="@($"/shop/orders/{Id}/return")" Variant="Variant.Outlined" Disabled="_busy">@L["Cms.Return.Title"]</MudButton>
+        }
+        @if (_file.CanBeCancelled)
+        {
+          <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="CancelAsync">@L["Cms.Order.Cancel"]</MudButton>
+        }
       </div>
     </AuthorizeView>
   }

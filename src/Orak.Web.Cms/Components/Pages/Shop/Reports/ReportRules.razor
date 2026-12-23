@@ -1,0 +1,10 @@
+@* How the numbers of a report are counted, for the day somebody compares them with something else. *@
+<p class="help report-rules">@Text @L["Cms.Report.Rules"]</p>
+
+@code {
+  [Inject]
+  private IStringLocalizer<SharedResource> L { get; set; } = null!;
+
+  [Parameter]
+  public string? Text { get; set; }
+}

@@ -1,0 +1,24 @@
+@using Orak.SharedKernel.Results
+@inject OrderService OrderService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Order.Cancel"]" IsDangerous="true" Save="SaveAsync">
+  <p class="dialog-text">@Question</p>
+  <FormSelect T="OrderCancelReason?" @bind-Value="_reason" Field="@nameof(OrderFile.CancelReason)" Label="@L["Cms.Order.CancelReasonLabel"]" Required="true"
+              Options="@(Enum.GetValues<OrderCancelReason>().Cast<OrderCancelReason?>())"
+              NameOf="@(reason => reason is { } value ? OrderTexts.For(L, value) : null)" />
+</ActionDialog>
+
+@code {
+  private OrderCancelReason? _reason;
+
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  /// <summary>What follows from it.</summary>
+  [Parameter, EditorRequired]
+  public string Question { get; set; } = string.Empty;
+
+  // Finished even if the page is closed meanwhile: the user has pressed the button.
+  private Task<Result> SaveAsync() => OrderService.CancelAsync(Id, _reason, CancellationToken.None);
+}
