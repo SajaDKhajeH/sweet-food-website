@@ -1,0 +1,3 @@
+@model CheckoutTotal
+@* The script keeps it right when another shipping method is chosen; without it the server fills in what it knows. *@
+<p class="checkout__total" data-total="@L["Shop.Price.Amount", "{0}"]" data-plus="@L["Public.Checkout.PlusShipping"]">@L["Public.Checkout.Total"] <strong>@L["Shop.Price.Amount", Model.Amount]</strong> <span>@Model.Plus</span></p>

@@ -1,0 +1,31 @@
+@model Orak.Web.Public.Pages.Shop.ProductModel
+@{
+  var product = Model.Product;
+}
+@if (product.Variants.Any(v => v.Name is not null))
+{
+  <div class="product__colors" data-colors>
+    <h2 id="colors">@(Model.Color?.Name is { } chosen ? L["Public.Product.Color", FaDigits.ToPersian(chosen)] : L["Public.Product.Colors"])</h2>
+    <ul class="choices" aria-labelledby="colors">
+      @foreach (var color in product.Variants)
+      {
+        var current = color == Model.Color ? "true" : null;
+        <li>
+          @if (Model.IsOrderingEnabled)
+          {
+            @* Part of the form of the quantity, so that a typed quantity goes along to the page of the other colour. *@
+            <button name="@ShopAddress.ColorName" value="@color.Id.ToString("N")" formmethod="get" formaction="@ShopAddress.Colors(product.Slug)" aria-current="@current">
+              <partial name="_ProductColor" model="color" />
+            </button>
+          }
+          else
+          {
+            <a href="@ShopAddress.Color(product.Slug, color.Id)" aria-current="@current" rel="nofollow">
+              <partial name="_ProductColor" model="color" />
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+}

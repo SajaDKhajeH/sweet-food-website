@@ -1,6 +1,6 @@
 namespace Orak.Web.Public;
 
-/// <summary>A text field of the checkout.</summary>
+/// <summary>A field of the checkout.</summary>
 /// <param name="Name">The property of the input.</param>
 /// <param name="Label">What the buyer reads.</param>
 /// <param name="Value">What was typed.</param>
@@ -10,6 +10,7 @@ namespace Orak.Web.Public;
 /// <param name="InputMode">The keyboard of a phone.</param>
 /// <param name="Rows">More than one makes it a text area.</param>
 /// <param name="IsRequired">Shown to the browser too.</param>
+/// <param name="Options">Makes it a list to choose from.</param>
 internal sealed record CheckoutField(
     string Name,
     string Label,
@@ -19,7 +20,11 @@ internal sealed record CheckoutField(
     string Autocomplete,
     string InputMode = "text",
     int Rows = 1,
-    bool IsRequired = true)
+    bool IsRequired = true,
+    IReadOnlyList<string>? Options = null)
 {
+    /// <summary>The page goes to this field.</summary>
+    public bool HasFocus { get; init; }
+
     public string Id => $"checkout-{Name.ToLowerInvariant()}";
 }

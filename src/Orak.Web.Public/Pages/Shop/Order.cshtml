@@ -4,9 +4,21 @@
 @{
   var order = Model.Order;
   new SeoModel(L["Public.Order.Title", order.ReferenceCode], NoIndex: true).AddTo(ViewData);
+
+  // The way of an order that nothing stops.
+  OrderStatus[] steps = [OrderStatus.PendingPayment, OrderStatus.Paid, OrderStatus.Preparing, OrderStatus.Shipped, OrderStatus.Delivered];
+  var step = Array.IndexOf(steps, order.Status);
 }
 
 <h1>@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></h1>
+@if (order.Status == OrderStatus.Paid)
+{
+  <div class="notice notice--good" role="status">
+    <p><strong>@L["Public.Order.PaidTitle"] <bdi dir="ltr">@order.ReferenceCode</bdi></strong></p>
+    <p>@L["Public.Order.PaidNext"]</p>
+    <p>@(Model.HasMessage ? L["Public.Order.KeepAddressOrMessage"] : L["Public.Order.KeepAddress"])</p>
+  </div>
+}
 @if (order.IsRefundDue)
 {
   <p class="notice" role="status">@L["Public.Order.RefundDue"]</p>
@@ -31,6 +43,21 @@ else if (order.IsRefunded)
 {
   <p class="notice">@L["Public.Order.ExpiredHelp"]</p>
 }
+@if (step >= 0)
+{
+  <ol class="steps" aria-label="@L["Public.Order.Steps"]">
+    @for (var i = 0; i < steps.Length; i++)
+    {
+      <li class="@(i < step ? "steps__done" : null)" aria-current="@(i == step ? "step" : null)">@(i == 0 && step > 0 ? L["Public.Order.Placed"] : OrderStatusNames.For(L, steps[i]))</li>
+    }
+  </ol>
+}
+@* Shown by the script, which it needs. *@
+<p class="copy" data-copy hidden>
+  <button class="button button--quiet" type="button">@L["Public.Order.CopyAddress"]</button>
+  <span role="status" data-copied="@L["Public.Order.Copied"]"></span>
+</p>
+<script src="~/js/copy.js" asp-append-version="true" defer></script>
 <dl class="facts">
   <div><dt>@L["Public.Order.Status"]</dt><dd><strong>@OrderStatusNames.For(L, order.Status)</strong></dd></div>
   <div><dt>@L["Public.Order.PlacedAt"]</dt><dd>@Dates.FormatDateTime(order.PlacedAt)</dd></div>

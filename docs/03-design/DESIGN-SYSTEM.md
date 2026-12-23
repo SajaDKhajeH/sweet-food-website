@@ -30,6 +30,8 @@ Validation: colors `#RRGGBB`; tokens are whitelisted; values never concatenated 
 
 As built by F-CNT-01: only `--color-primary` can be changed, on the `/settings` page of the CMS until `/appearance` exists. `orak-base` writes it on white (links, site name) and white on it, so a colour below 4.5:1 against white is refused and `--color-on-primary` stays white. `/theme.css` is linked only by a tenant that has its own colour; its version is the colour itself.
 
+As built by F-SHP-16: `orak-base` has `--color-good` for good news (added to the cart, paid) beside the red of errors; it is theme-defined. `button--main` is for the one thing a page is there for, `button--quiet` and `button--plain` for the rest.
+
 ## 3. Themes
 
 - Theme = code-defined entry in `IThemeCatalog` + folder `wwwroot/themes/{themeId}/` containing `theme.css`, optional partial overrides (`Header`, `Footer` Razor partials under `Views/Themes/{themeId}`), preview thumbnail, and a **token schema** (which tokens are editable, defaults).

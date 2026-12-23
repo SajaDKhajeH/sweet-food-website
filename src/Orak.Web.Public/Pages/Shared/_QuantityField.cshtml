@@ -1,0 +1,16 @@
+@model QuantityField
+@{
+  var problem = QuantityText.Problem(L, Model);
+  string Number(decimal value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+@* The script checks what is typed by the same rules and with the same texts; the server decides. The two buttons need it. *@
+<div class="field quantity" data-quantity data-price="@Number(Model.PriceToman)" data-min="@Number(Model.Min)" data-step="@Number(Model.Step)" data-available="@Number(Model.Available)" data-can-be-zero="@(Model.CanBeZero ? "true" : "false")" data-unreadable="@QuantityText.Unreadable(L, Model)" data-not-enough="@QuantityText.NotEnough(L, Model)" data-off-step="@QuantityText.OffStep(L, Model.Unit, "{0}", "{1}")" data-either="@QuantityText.Either(L, "{0}", "{1}")">
+  <label for="@Model.Id">@L["Public.Cart.Quantity", SaleUnitNames.For(L, Model.Unit)]</label>
+  <div class="quantity__row">
+    <button class="button button--quiet quantity__button" type="button" data-change="1" aria-label="@L["Public.Cart.More"]" aria-controls="@Model.Id" hidden>+</button>
+    <input id="@Model.Id" name="@Model.Name" value="@Model.Value" inputmode="decimal" autocomplete="off" maxlength="20" autofocus="@(problem is not null && Model.TakesFocus)" aria-invalid="@(problem is null ? null : "true")" aria-describedby="@Model.Id-error @Model.Id-rule">
+    <button class="button button--quiet quantity__button" type="button" data-change="-1" aria-label="@L["Public.Cart.Less"]" aria-controls="@Model.Id" hidden>&minus;</button>
+  </div>
+  <p class="field__error" id="@Model.Id-error" role="alert" hidden="@(problem is null)">@problem</p>
+  <p class="field__hint" id="@Model.Id-rule">@QuantityText.Rule(L, Model.Min, Model.Step, Model.Unit)</p>
+</div>

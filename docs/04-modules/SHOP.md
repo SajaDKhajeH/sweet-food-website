@@ -28,7 +28,7 @@
 | `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
 | `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment` | `noindex` |
 
-As built (F-SHP-03): lists take `?sort=price` or `?sort=price-desc` and `?page=n`; a page that does not exist is 404. A category is ordered by the products' `SortOrder`, `/shop` by newest. A colour is a link, `/shop/p/{slug}?color={variant id}`, that puts its picture first and says whether it is sold out. "Sold out" means that less than `MinQuantity` is left. A home page without products still says "coming soon".
+As built (F-SHP-03): lists take `?sort=price` or `?sort=price-desc` and `?page=n`; a page that does not exist is 404. A category is ordered by the products' `SortOrder`, `/shop` by newest. A colour has an address, `/shop/p/{slug}?color={variant id}`, that puts its picture first and says whether it is sold out. "Sold out" means that less than `MinQuantity` is left. A home page without products still says "coming soon".
 
 As built (F-SHP-15): the search box in the header leads to `/shop?q=…`, and a form above each list adds `category` (slug, `/shop` only), `color` and `material` (each may be repeated: one of them is enough), `min` and `max` in Toman, and `available=1`. They all have to be true together; with a colour, "in stock" means in that colour.
 - A search looks at the **name** only. Every word has to be in it, in any order. `SearchText` in SharedKernel removes the differences of spelling (ي/ی, ك/ک, آ/ا, ئ/ی, ة/ه, half-space, space, hyphen, tatweel, digits, capitals); the query does the same to the column, so nothing extra is stored. Such a query reads all products of the tenant, which is fine for some thousands.
@@ -37,7 +37,16 @@ As built (F-SHP-15): the search box in the header leads to `/shop?q=…`, and a 
 
 As built (F-SHP-04): the cart cookie `orak.cart` holds `{variant id}-{quantity}` lines, lasts 30 days and is `HttpOnly`. A line that cannot be bought as it is (stock, step) stays with the reason and is left out of the subtotal; one that is no longer for sale is taken out, and the page says so. The old price is not in the cookie, so the cart shows the new one without naming the change; the checkout asks for confirmation (§3.4). Adding a colour again adds to its quantity. The cart opens only with `IsOnlineOrderingEnabled`.
 
-All pages work without JavaScript; the script (`js/buy.js`) only adds the live total. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
+As built (F-SHP-16), the way from a product to its paid order:
+- **Quantity.** One partial, `_QuantityField`, serves the product page and each line of the cart. A quantity off the step is answered with the nearest ones that can be bought (`SaleQuantity.Nearest`), never rounded, and has no total. The script `js/quantity.js` checks the same rules with texts the server gives it, shows the totals and has the buttons − and +; the server decides again.
+- **Colours.** With online ordering the colours are buttons of the quantity's form, sent by `GET` to the product, so the typed quantity goes along; the script opens the new page at the same place and leaves the quantity out of the address unless one was typed, so that the page cache can answer. In a catalogue they are links.
+- **Cart.** "Go to the checkout" sends the form of the quantities: they are saved first, and the checkout sends a cart that cannot be bought back to the cart, which goes to the wrong line. `?added={variant id}` names the line that was just added. The shipping line shows the lowest price of the active methods that are not paid to the carrier.
+- **Phone.** While the button of the product page is out of sight, a bar at the bottom shows the total and the same button. It needs the script.
+- **Questions.** With online ordering too the product page shows phone and messengers, also when it is sold out.
+- **Checkout.** The total is there from the start, "plus shipping" until a method is chosen. The province is chosen from a list of 31 (`Public.Checkout.Provinces`); the server still takes any text up to 100 characters, as it does for the city. After an error the page goes to the first wrong field.
+- **Order page.** A paid order says so, with its code and what comes next, and a button copies the address. The statuses are shown as steps; a cancelled or expired order has none. SMS is mentioned only when a real provider is set and the shop has a primary domain.
+
+All pages work without JavaScript; the scripts (`js/quantity.js`, `js/checkout.js`, `js/copy.js`) only add to them. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
 
 As built (F-PUB-04): the home page, `/shop`, categories, products, `/p/{slug}` and the sitemap come from the page cache ([ARCHITECTURE.md](../02-architecture/ARCHITECTURE.md) §5).
 - A change in the panel shows within about 2 seconds, 5 at most. An order or a payment on the site itself shows at once.

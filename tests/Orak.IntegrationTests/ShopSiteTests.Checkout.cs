@@ -22,7 +22,6 @@ public sealed partial class ShopSiteTests
     {
         var velvet = await AddOrderable();
         var cart = $"{velvet:N}-2.5";
-        (await Read("/cart", cart)).ShouldContain("href=\"/checkout\"");
         var form = await OpenCheckout(cart);
         form.Html.ShouldContain("content=\"noindex\"");
         form.Html.ShouldNotContain(" style=");
@@ -175,8 +174,6 @@ public sealed partial class ShopSiteTests
         {
             (await Get("/checkout", cart)).Headers.Location?.OriginalString.ShouldBe("/cart", cart);
         }
-
-        (await Read("/cart", $"{velvet:N}-11")).ShouldNotContain("href=\"/checkout\"");
 
         // Sold out while the buyer was typing.
         var form = await OpenCheckout($"{velvet:N}-10");

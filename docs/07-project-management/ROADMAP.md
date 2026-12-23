@@ -110,6 +110,7 @@ Phase 1, as of 2026-12-14:
 | F-PUB-03 Module route plumbing | Implemented (Shop pilot slice) | A route of another vertical gets the same 404 as an unknown path. – |
 | F-SHP-03 Public catalogue | Implemented | Checked in headless Chromium only, with JavaScript off |
 | F-SHP-15 Product search and filters | Implemented | Looks in names only. No number of products beside each choice. Checked in headless Chromium only |
+| F-SHP-16 Buying without mistakes | Implemented | What needs JavaScript (− and +, the bar on a phone, the live total, copying) has no automated test, because there are no browser tests yet: checked by script in headless Chromium at 360, 820 and 1366 px, and the whole way without JavaScript at 360 px. Not tried on a real phone |
 | F-PUB-04 Output caching & invalidation | Implemented (for the pages that exist) | Built before F-PUB-02, on which it depends in FEATURES.md: block pages, preview and themes join with their features. In the memory of one public process. Searches are not kept. Not measured under load (F-OPS-04) |
 | F-SHP-12 Store pages and starter template | Implemented | The starter pages are given to new tenants only. The legal texts are the owner's to write (Q-08, Q-26) |
 | F-SHP-04 Cart | Implemented | — |

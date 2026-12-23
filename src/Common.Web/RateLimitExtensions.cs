@@ -13,11 +13,15 @@ namespace Orak.Web.Common;
 internal static class RateLimitExtensions
 {
     /// <summary>A refused request gets 429 with a Persian page.</summary>
-    public static IServiceCollection AddOrakRateLimiter(this IServiceCollection services, Action<RateLimiterOptions> configure) =>
+    /// <param name="services">Gets the limiter.</param>
+    /// <param name="configure">Sets the limits.</param>
+    /// <param name="page">What the app adds to that page.</param>
+    public static IServiceCollection AddOrakRateLimiter(
+        this IServiceCollection services, Action<RateLimiterOptions> configure, RejectionPage? page = null) =>
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.OnRejected = WriteRejectionAsync;
+            options.OnRejected = (context, ct) => WriteRejectionAsync(context, page, ct);
             configure(options);
         });
 
@@ -38,7 +42,7 @@ internal static class RateLimitExtensions
         });
     }
 
-    private static async ValueTask WriteRejectionAsync(OnRejectedContext context, CancellationToken ct)
+    private static async ValueTask WriteRejectionAsync(OnRejectedContext context, RejectionPage? page, CancellationToken ct)
     {
         var response = context.HttpContext.Response;
         var services = context.HttpContext.RequestServices;
@@ -55,11 +59,14 @@ internal static class RateLimitExtensions
                 Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
         }
 
+        var links = (page?.Links(context.HttpContext.Request, localizer) ?? [])
+            .Select(l => $"<a class=\"button\" href=\"{encoder.Encode(l.Address)}\">{encoder.Encode(l.Text)}</a>");
         await PlainPage.WriteAsync(
             response,
             encoder,
             localizer["Error.TooManyRequests.Title"],
-            [encoder.Encode(localizer["Error.TooManyRequests.Message"])],
-            ct);
+            [encoder.Encode(localizer["Error.TooManyRequests.Message"]), .. links],
+            ct,
+            page?.Stylesheets ?? []);
     }
 }

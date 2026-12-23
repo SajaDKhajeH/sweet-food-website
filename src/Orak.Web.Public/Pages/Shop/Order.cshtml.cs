@@ -11,7 +11,7 @@ namespace Orak.Web.Public.Pages.Shop;
 [SameOrigin]
 [EnableRateLimiting(PublicRateLimit.Checkout)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class OrderModel(OrderReader orders, PaymentService payments) : PageModel
+public sealed class OrderModel(OrderReader orders, PaymentService payments, OrderMessages messages) : PageModel
 {
     public OrderDetails Order { get; private set; } = null!;
 
@@ -19,6 +19,9 @@ public sealed class OrderModel(OrderReader orders, PaymentService payments) : Pa
 
     /// <summary>From the address, so it is shown only while it can be true.</summary>
     public PaymentNotice Notice { get; private set; }
+
+    /// <summary>The address of this page comes by SMS as well.</summary>
+    public bool HasMessage => messages.ReachesBuyer;
 
     public async Task<IActionResult> OnPostPayAsync(string accessToken, CancellationToken ct) =>
         Redirect(await payments.StartAsync(accessToken, Request.PaymentReturn(), ct) is { } paymentPage

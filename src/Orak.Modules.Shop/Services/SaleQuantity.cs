@@ -21,6 +21,29 @@ public static class SaleQuantity
         : quantity > available ? SaleQuantityProblem.NotEnough
         : SaleQuantityProblem.None;
 
+    /// <summary>What to offer instead of a quantity that cannot be bought: the nearest smaller and larger one that can.</summary>
+    /// <param name="quantity">What the buyer wants.</param>
+    /// <param name="min">The smallest quantity of the product.</param>
+    /// <param name="step">What a larger quantity grows by.</param>
+    /// <param name="available">From <see cref="Available"/>, and not zero.</param>
+    /// <returns>Null on the side where there is none; never null on both.</returns>
+    public static (decimal? Smaller, decimal? Larger) Nearest(decimal quantity, decimal min, decimal step, decimal available)
+    {
+        if (quantity < min)
+        {
+            return (null, min);
+        }
+
+        if (quantity > available)
+        {
+            return (available, null);
+        }
+
+        var smaller = min + (decimal.Floor((quantity - min) / step) * step);
+        var larger = smaller == quantity ? smaller : smaller + step;
+        return (smaller, larger > available ? null : larger);
+    }
+
     /// <summary>For whole Toman, half of one rounded up (ADR-0015).</summary>
     public static decimal TotalToman(decimal priceToman, decimal quantity) =>
         decimal.Round(priceToman * quantity, 0, MidpointRounding.AwayFromZero);

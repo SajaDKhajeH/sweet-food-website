@@ -5,13 +5,24 @@
 }
 <div class="field field--wide">
   <label for="@Model.Id">@Model.Label</label>
-  @if (Model.Rows > 1)
+  @if (Model.Options is { } options)
   {
-    <textarea id="@Model.Id" name="Input.@Model.Name" rows="@Model.Rows" maxlength="@Model.MaxLength" autocomplete="@Model.Autocomplete" required="@Model.IsRequired" aria-invalid="@invalid" aria-describedby="@describedBy">@Model.Value</textarea>
+    var chosen = PersianText.Normalize(Model.Value);
+    <select id="@Model.Id" name="Input.@Model.Name" autocomplete="@Model.Autocomplete" required="@Model.IsRequired" autofocus="@Model.HasFocus" aria-invalid="@invalid" aria-describedby="@describedBy">
+      <option value="">@L["Public.Checkout.Choose"]</option>
+      @foreach (var option in options)
+      {
+        <option value="@option" selected="@(option == chosen)">@option</option>
+      }
+    </select>
+  }
+  else if (Model.Rows > 1)
+  {
+    <textarea id="@Model.Id" name="Input.@Model.Name" autofocus="@Model.HasFocus" rows="@Model.Rows" maxlength="@Model.MaxLength" autocomplete="@Model.Autocomplete" required="@Model.IsRequired" aria-invalid="@invalid" aria-describedby="@describedBy">@Model.Value</textarea>
   }
   else
   {
-    <input id="@Model.Id" name="Input.@Model.Name" value="@Model.Value" maxlength="@Model.MaxLength" autocomplete="@Model.Autocomplete" inputmode="@Model.InputMode" required="@Model.IsRequired" aria-invalid="@invalid" aria-describedby="@describedBy">
+    <input id="@Model.Id" name="Input.@Model.Name" autofocus="@Model.HasFocus" value="@Model.Value" maxlength="@Model.MaxLength" autocomplete="@Model.Autocomplete" inputmode="@Model.InputMode" required="@Model.IsRequired" aria-invalid="@invalid" aria-describedby="@describedBy">
   }
   @if (Model.Error is not null)
   {

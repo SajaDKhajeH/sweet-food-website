@@ -14,6 +14,12 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
     public async Task<bool> IsOrderingEnabledAsync(CancellationToken ct) =>
         _isOrderingEnabled ??= await OnlineOrdering.IsEnabledAsync(db, ct);
 
+    /// <returns>The lowest price a shipping method has; null when none has a price that is known before.</returns>
+    public Task<decimal?> FindLowestShippingTomanAsync(CancellationToken ct) =>
+        db.Set<ShippingMethod>()
+            .Where(m => m.IsActive && !m.IsPaidToCarrier)
+            .MinAsync(m => (decimal?)m.PriceRial / ShopProductValidator.RialPerToman, ct);
+
     /// <returns>
     /// The lines that are for sale, in the order of the cart. A variant that is unknown, inactive or not published is
     /// left out.

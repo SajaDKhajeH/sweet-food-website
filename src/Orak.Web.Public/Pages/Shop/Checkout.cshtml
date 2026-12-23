@@ -6,16 +6,26 @@
   string? Problem(string field) => Model.Errors.TryGetValue(field, out var error) ? L[error.MessageKey].Value : null;
   var shippingProblem = Problem(nameof(input.ShippingMethodId));
   var termsProblem = Problem(nameof(input.AcceptsTerms));
-  var fields = new CheckoutField[]
+  var texts = new CheckoutField[]
   {
     new(nameof(input.FullName), L["Public.Checkout.FullName"], input.FullName, Problem(nameof(input.FullName)), CheckoutInput.NameMaxLength, "name"),
     new(nameof(input.Mobile), L["Public.Checkout.Mobile"], input.Mobile, Problem(nameof(input.Mobile)), 20, "tel", "tel"),
-    new(nameof(input.Province), L["Public.Checkout.Province"], input.Province, Problem(nameof(input.Province)), CheckoutInput.NameMaxLength, "address-level1"),
+    new(nameof(input.Province), L["Public.Checkout.Province"], input.Province, Problem(nameof(input.Province)), CheckoutInput.NameMaxLength, "address-level1", Options: L["Public.Checkout.Provinces"].Value.Split('|')),
     new(nameof(input.City), L["Public.Checkout.City"], input.City, Problem(nameof(input.City)), CheckoutInput.NameMaxLength, "address-level2"),
     new(nameof(input.Address), L["Public.Checkout.Address"], input.Address, Problem(nameof(input.Address)), CheckoutInput.TextMaxLength, "street-address", Rows: 3),
     new(nameof(input.PostalCode), L["Public.Checkout.PostalCode"], input.PostalCode, Problem(nameof(input.PostalCode)), 20, "postal-code", "numeric"),
     new(nameof(input.Note), L["Public.Checkout.Note"], input.Note, Problem(nameof(input.Note)), CheckoutInput.TextMaxLength, "off", Rows: 2, IsRequired: false),
   };
+
+  // The page goes to the first thing that is wrong.
+  var firstWrong = texts.FirstOrDefault(f => f.Error is not null);
+  var fields = texts.Select(f => f with { HasFocus = f == firstWrong });
+  var isShippingFirst = firstWrong is null && shippingProblem is not null;
+  var isTermsFirst = firstWrong is null && shippingProblem is null && termsProblem is not null;
+  var chosenShipping = Model.Quote.ShippingMethods.FirstOrDefault(m => m.Id == input.ShippingMethodId);
+  var total = new CheckoutTotal(
+    PersianNumber.Format(Model.Quote.SubtotalToman + (chosenShipping?.PriceToman ?? 0)),
+    chosenShipping is null ? L["Public.Checkout.PlusShipping"].Value : chosenShipping.IsPaidToCarrier ? L["Public.Checkout.PlusCarrier"].Value : null);
 }
 
 <h1>@L["Public.Checkout.Title"]</h1>
@@ -36,7 +46,11 @@
 <form class="checkout" method="post" action="@ShopAddress.Checkout" asp-antiforgery="false" novalidate data-checkout data-subtotal="@Model.Quote.SubtotalToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
   <input type="hidden" name="token" value="@Model.Token">
   <input type="hidden" name="seen" value="@Model.Quote.Fingerprint">
-  <section aria-labelledby="recipient">
+  @* On a phone the summary is far below. *@
+  <div class="checkout__top">
+    <partial name="_CheckoutTotal" model="total" />
+  </div>
+  <section class="checkout__recipient" aria-labelledby="recipient">
     <h2 id="recipient">@L["Public.Checkout.Recipient"]</h2>
     @foreach (var field in fields)
     {
@@ -44,12 +58,12 @@
     }
   </section>
 
-  <fieldset aria-describedby="@(shippingProblem is null ? null : "shipping-error")">
+  <fieldset class="checkout__shipping" aria-describedby="@(shippingProblem is null ? null : "shipping-error")">
     <legend>@L["Public.Checkout.Shipping"]</legend>
-    @foreach (var method in Model.Quote.ShippingMethods)
+    @foreach (var (index, method) in Model.Quote.ShippingMethods.Index())
     {
       <label class="option">
-        <input type="radio" name="Input.ShippingMethodId" value="@method.Id" checked="@(method.Id == input.ShippingMethodId)" data-price="@method.PriceToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+        <input type="radio" name="Input.ShippingMethodId" value="@method.Id" checked="@(method.Id == input.ShippingMethodId)" data-price="@method.PriceToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-plus="@(method.IsPaidToCarrier ? L["Public.Checkout.PlusCarrier"].Value : string.Empty)" autofocus="@(isShippingFirst && index == 0)">
         <span>
           <strong>@FaDigits.ToPersian(method.Name)</strong>
           <span>@ShippingPriceNames.For(L, method.PriceToman, method.IsPaidToCarrier)</span>
@@ -66,7 +80,7 @@
     }
   </fieldset>
 
-  <section aria-labelledby="summary">
+  <section class="checkout__summary" aria-labelledby="summary">
     <h2 id="summary">@L["Public.Checkout.Summary"]</h2>
     <ul class="order-lines">
       @foreach (var line in Model.Quote.Lines)
@@ -78,10 +92,11 @@
       }
       <li><span>@L["Public.Cart.Subtotal"]</span> <span>@L["Shop.Price.Amount", PersianNumber.Format(Model.Quote.SubtotalToman)]</span></li>
     </ul>
-    @* Filled by the script; without it the buyer adds the price beside the shipping method. *@
-    <p class="checkout__total" data-total="@L["Shop.Price.Amount", "{0}"]" aria-live="polite" hidden>@L["Public.Checkout.Total"] <strong></strong></p>
+    <div aria-live="polite">
+      <partial name="_CheckoutTotal" model="total" />
+    </div>
     <label class="option">
-      <input type="checkbox" name="Input.AcceptsTerms" value="true" checked="@input.AcceptsTerms" aria-describedby="@(termsProblem is null ? null : "terms-error")">
+      <input type="checkbox" name="Input.AcceptsTerms" value="true" checked="@input.AcceptsTerms" autofocus="@isTermsFirst" aria-describedby="@(termsProblem is null ? null : "terms-error")">
       <span>@L["Public.Checkout.AcceptTerms"]</span>
     </label>
     <p>
@@ -92,7 +107,7 @@
     {
       <p class="field__error" id="terms-error">@termsProblem</p>
     }
-    <button class="button">@L["Public.Checkout.Submit"]</button>
+    <button class="button button--main" data-pay="@L["Public.Checkout.SubmitAmount", "{0}"]">@L["Public.Checkout.Submit"]</button>
     <p><a href="@ShopAddress.Cart">@L["Public.Checkout.BackToCart"]</a></p>
   </section>
 </form>

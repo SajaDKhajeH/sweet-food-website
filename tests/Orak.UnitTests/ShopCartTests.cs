@@ -86,6 +86,19 @@ public sealed class ShopCartTests
         SaleQuantity.Available(D(stock), D(min), D(step)).ShouldBe(D(expected));
 
     [Theory]
+    [Trait("Feature", "F-SHP-16")]
+    [InlineData("2.3", "2", "2.5")]
+    [InlineData("0.4", null, "1")]
+    [InlineData("0", null, "1")]
+    [InlineData("9.9", "9.5", "10")]
+    [InlineData("10.1", "10", null)]
+    [InlineData("99.3", "10", null)]
+    [InlineData("2.5", "2.5", "2.5")]
+    public void Nearest_IsWhatCanBeBoughtOnBothSides(string quantity, string? smaller, string? larger) =>
+        SaleQuantity.Nearest(D(quantity), 1, 0.5m, 10)
+            .ShouldBe((smaller is null ? null : D(smaller), larger is null ? null : D(larger)));
+
+    [Theory]
     [InlineData("185000", "2.5", "462500")]
     [InlineData("999", "0.5", "500")]
     [InlineData("997", "0.5", "499")]

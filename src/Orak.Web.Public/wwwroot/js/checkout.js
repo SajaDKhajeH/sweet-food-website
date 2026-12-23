@@ -5,16 +5,18 @@
     return;
   }
 
-  const total = form.querySelector("[data-total]");
+  const button = form.querySelector("[data-pay]");
+  const buttonText = button.textContent;
   const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 });
 
   const show = () => {
     const chosen = form.querySelector("input[type=radio]:checked");
-    total.hidden = !chosen;
-    if (chosen) {
-      const amount = Number(form.dataset.subtotal) + Number(chosen.dataset.price);
-      total.querySelector("strong").textContent = total.dataset.total.replace("{0}", numbers.format(amount));
-    }
+    const amount = numbers.format(Number(form.dataset.subtotal) + Number(chosen?.dataset.price ?? 0));
+    form.querySelectorAll("[data-total]").forEach((total) => {
+      total.querySelector("strong").textContent = total.dataset.total.replace("{0}", amount);
+      total.querySelector("span").textContent = chosen ? chosen.dataset.plus : total.dataset.plus;
+    });
+    button.textContent = chosen ? button.dataset.pay.replace("{0}", amount) : buttonText;
   };
 
   form.addEventListener("change", show);

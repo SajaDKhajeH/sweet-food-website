@@ -8,7 +8,8 @@ namespace Orak.Web.Public;
 /// </summary>
 internal static class TenantStylesheet
 {
-    private const string Path = "/theme.css";
+    /// <summary>Of the current colours; not kept for long.</summary>
+    public const string Path = "/theme.css";
 
     /// <returns>The address to link to, or null if the tenant changed nothing.</returns>
     public static string? AddressFor(SiteProfile site) => Version(site) is { } version ? $"{Path}?v={version}" : null;

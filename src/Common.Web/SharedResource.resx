@@ -293,9 +293,11 @@
   <data name="Public.Filter.Apply" xml:space="preserve"><value>نمایش نتیجه</value></data>
   <data name="Public.Product.Gallery" xml:space="preserve"><value>عکس‌های {0}</value></data>
   <data name="Public.Product.Colors" xml:space="preserve"><value>رنگ‌ها</value></data>
+  <data name="Public.Product.Color" xml:space="preserve"><value>رنگ: {0}</value></data>
   <data name="Public.Product.Available" xml:space="preserve"><value>موجود.</value></data>
   <data name="Public.Product.Quantity" xml:space="preserve"><value>حداقل خرید {0} {2}، سپس هر بار {1} {2} بیشتر.</value></data>
   <data name="Public.Product.HowToOrder" xml:space="preserve"><value>برای سفارش تماس بگیرید یا پیام بدهید.</value></data>
+  <data name="Public.Product.Ask" xml:space="preserve"><value>درباره این محصول سؤال دارید؟</value></data>
   <data name="Public.Product.Call" xml:space="preserve"><value>تماس</value></data>
   <data name="Public.Product.Message" xml:space="preserve"><value>پیام در {0}</value></data>
   <data name="Public.Product.Width" xml:space="preserve"><value>عرض</value></data>
@@ -332,9 +334,14 @@
   <data name="Public.Cart.Add" xml:space="preserve"><value>افزودن به سبد خرید</value></data>
   <data name="Public.Cart.Quantity" xml:space="preserve"><value>مقدار ({0})</value></data>
   <data name="Public.Cart.Total" xml:space="preserve"><value>مبلغ:</value></data>
-  <data name="Public.Cart.Unreadable" xml:space="preserve"><value>این مقدار درست نیست.</value></data>
+  <data name="Public.Cart.Unreadable" xml:space="preserve"><value>این مقدار درست نیست. یک عدد بنویسید، مثلاً {0}.</value></data>
+  <data name="Public.Cart.OffStep" xml:space="preserve"><value>{0} {1} ممکن نیست. {2} {1} را انتخاب کنید.</value></data>
+  <data name="Public.Cart.Either" xml:space="preserve"><value>{0} یا {1}</value></data>
+  <data name="Public.Cart.More" xml:space="preserve"><value>بیشتر</value></data>
+  <data name="Public.Cart.Less" xml:space="preserve"><value>کمتر</value></data>
   <data name="Public.Cart.NotEnough" xml:space="preserve"><value>فقط {0} {1} موجود است.</value></data>
   <data name="Public.Cart.Full" xml:space="preserve"><value>سبد خرید پر است و محصول تازه به آن اضافه نشد. بیشتر از {0} ردیف جا نمی‌گیرد.</value></data>
+  <data name="Public.Cart.Added" xml:space="preserve"><value>«{0}» به سبد خرید اضافه شد.</value></data>
   <data name="Public.Cart.Lost" xml:space="preserve"><value>بعضی از محصولات سبد دیگر فروخته نمی‌شوند و از آن برداشته شدند.</value></data>
   <data name="Public.Cart.HasProblem" xml:space="preserve"><value>مقدار بعضی از ردیف‌ها باید اصلاح شود. این ردیف‌ها در جمع حساب نشده‌اند.</value></data>
   <data name="Public.Cart.Empty" xml:space="preserve"><value>سبد خرید شما خالی است.</value></data>
@@ -342,6 +349,8 @@
   <data name="Public.Cart.Remove" xml:space="preserve"><value>حذف</value></data>
   <data name="Public.Cart.RemoveNamed" xml:space="preserve"><value>حذف {0} از سبد خرید</value></data>
   <data name="Public.Cart.Subtotal" xml:space="preserve"><value>جمع سبد:</value></data>
+  <data name="Public.Cart.ShippingFrom" xml:space="preserve"><value>هزینه ارسال در مرحله بعد انتخاب می‌شود، از {0} تومان.</value></data>
+  <data name="Public.Cart.ShippingLater" xml:space="preserve"><value>روش ارسال در مرحله بعد انتخاب می‌شود.</value></data>
   <data name="Public.Cart.Continue" xml:space="preserve"><value>ادامه خرید</value></data>
   <data name="Shop.Page.Needed" xml:space="preserve"><value>تا وقتی سفارش آنلاین روشن است، صفحه‌های قوانین و شرایط بازگشت باید با همین نشانی منتشر بمانند.</value></data>
   <data name="Shop.Shipping.NotFound" xml:space="preserve"><value>این روش ارسال پیدا نشد. شاید حذف شده باشد.</value></data>
@@ -409,13 +418,15 @@
   <data name="Shop.Order.Expired" xml:space="preserve"><value>منقضی شده</value></data>
   <data name="Public.Cart.Checkout" xml:space="preserve"><value>ادامه و ثبت سفارش</value></data>
   <data name="Public.Checkout.Title" xml:space="preserve"><value>ثبت سفارش</value></data>
-  <data name="Public.Checkout.Expired" xml:space="preserve"><value>این صفحه مدت زیادی باز مانده بود. اطلاعات را نگاه کنید و دوباره ثبت سفارش را بزنید.</value></data>
-  <data name="Public.Checkout.PriceChanged" xml:space="preserve"><value>قیمت یا هزینه ارسال از وقتی این صفحه را باز کردید تغییر کرده است. مبلغ تازه را ببینید و اگر موافقید دوباره ثبت سفارش را بزنید.</value></data>
+  <data name="Public.Checkout.Expired" xml:space="preserve"><value>این صفحه مدت زیادی باز مانده بود. اطلاعات را نگاه کنید و دوباره «ادامه و پرداخت» را بزنید.</value></data>
+  <data name="Public.Checkout.PriceChanged" xml:space="preserve"><value>قیمت یا هزینه ارسال از وقتی این صفحه را باز کردید تغییر کرده است. مبلغ تازه را ببینید و اگر موافقید دوباره «ادامه و پرداخت» را بزنید.</value></data>
   <data name="Public.Checkout.HasErrors" xml:space="preserve"><value>بعضی از قسمت‌ها باید اصلاح شود.</value></data>
   <data name="Public.Checkout.Recipient" xml:space="preserve"><value>گیرنده</value></data>
   <data name="Public.Checkout.FullName" xml:space="preserve"><value>نام و نام خانوادگی</value></data>
   <data name="Public.Checkout.Mobile" xml:space="preserve"><value>شماره موبایل</value></data>
   <data name="Public.Checkout.Province" xml:space="preserve"><value>استان</value></data>
+  <data name="Public.Checkout.Choose" xml:space="preserve"><value>انتخاب کنید</value></data>
+  <data name="Public.Checkout.Provinces" xml:space="preserve"><value>آذربایجان شرقی|آذربایجان غربی|اردبیل|اصفهان|البرز|ایلام|بوشهر|تهران|چهارمحال و بختیاری|خراسان جنوبی|خراسان رضوی|خراسان شمالی|خوزستان|زنجان|سمنان|سیستان و بلوچستان|فارس|قزوین|قم|کردستان|کرمان|کرمانشاه|کهگیلویه و بویراحمد|گلستان|گیلان|لرستان|مازندران|مرکزی|هرمزگان|همدان|یزد</value></data>
   <data name="Public.Checkout.City" xml:space="preserve"><value>شهر</value></data>
   <data name="Public.Checkout.Address" xml:space="preserve"><value>نشانی کامل</value></data>
   <data name="Public.Checkout.PostalCode" xml:space="preserve"><value>کد پستی</value></data>
@@ -423,10 +434,13 @@
   <data name="Public.Checkout.Shipping" xml:space="preserve"><value>روش ارسال</value></data>
   <data name="Public.Checkout.Summary" xml:space="preserve"><value>خلاصه سفارش</value></data>
   <data name="Public.Checkout.Total" xml:space="preserve"><value>مبلغ کل:</value></data>
+  <data name="Public.Checkout.PlusShipping" xml:space="preserve"><value>به‌علاوه هزینه ارسال</value></data>
+  <data name="Public.Checkout.PlusCarrier" xml:space="preserve"><value>به‌علاوه کرایه ارسال، هنگام تحویل</value></data>
   <data name="Public.Checkout.AcceptTerms" xml:space="preserve"><value>قوانین فروشگاه و شرایط بازگشت کالا را خوانده‌ام و قبول دارم.</value></data>
   <data name="Public.Checkout.Terms" xml:space="preserve"><value>قوانین و مقررات</value></data>
   <data name="Public.Checkout.Returns" xml:space="preserve"><value>شرایط بازگشت کالا</value></data>
-  <data name="Public.Checkout.Submit" xml:space="preserve"><value>ثبت سفارش</value></data>
+  <data name="Public.Checkout.Submit" xml:space="preserve"><value>ادامه و پرداخت</value></data>
+  <data name="Public.Checkout.SubmitAmount" xml:space="preserve"><value>ادامه و پرداخت {0} تومان</value></data>
   <data name="Public.Checkout.BackToCart" xml:space="preserve"><value>برگشت به سبد خرید</value></data>
   <data name="Public.Order.Title" xml:space="preserve"><value>سفارش {0}</value></data>
   <data name="Public.Order.Heading" xml:space="preserve"><value>سفارش</value></data>
@@ -436,6 +450,15 @@
   <data name="Public.Order.Address" xml:space="preserve"><value>{0}، {1}، {2}</value></data>
   <data name="Shop.Settings.OrderingUnavailable" xml:space="preserve"><value>روی این سرور هنوز درگاه پرداختی راه‌اندازی نشده است و فروش آنلاین روشن نمی‌شود.</value></data>
   <data name="Public.Order.Pay" xml:space="preserve"><value>پرداخت</value></data>
+  <data name="Public.Order.PaidTitle" xml:space="preserve"><value>پرداخت انجام شد و سفارش شما ثبت شد. کد سفارش:</value></data>
+  <data name="Public.Order.PaidNext" xml:space="preserve"><value>فروشگاه سفارش را آماده و ارسال می‌کند. در همین صفحه می‌بینید که به کدام مرحله رسیده است.</value></data>
+  <data name="Public.Order.KeepAddress" xml:space="preserve"><value>نشانی این صفحه را نگه دارید؛ راه دیگری برای باز کردن آن نیست.</value></data>
+  <data name="Public.Order.KeepAddressOrMessage" xml:space="preserve"><value>نشانی این صفحه را نگه دارید. آن را با پیامک هم برای شما می‌فرستیم.</value></data>
+  <data name="Public.Order.Steps" xml:space="preserve"><value>مرحله‌های سفارش</value></data>
+  <data name="Public.Order.Placed" xml:space="preserve"><value>ثبت شده</value></data>
+  <data name="Public.Order.CopyAddress" xml:space="preserve"><value>کپی نشانی این صفحه</value></data>
+  <data name="Public.Order.Copied" xml:space="preserve"><value>کپی شد.</value></data>
+  <data name="Public.Order.Back" xml:space="preserve"><value>برگشت به سفارش</value></data>
   <data name="Public.Order.NotPaid" xml:space="preserve"><value>پرداخت انجام نشد. تا پایان مهلت پرداخت می‌توانید دوباره تلاش کنید.</value></data>
   <data name="Public.Order.Waiting" xml:space="preserve"><value>هنوز نتیجه پرداخت را از درگاه نگرفته‌ایم. لطفاً دوباره پرداخت نکنید و چند دقیقه دیگر این صفحه را باز کنید.</value></data>
   <data name="Public.Order.Unavailable" xml:space="preserve"><value>درگاه پرداخت الان جواب نمی‌دهد. سفارش شما ثبت شده است. چند دقیقه دیگر دوباره پرداخت را بزنید.</value></data>

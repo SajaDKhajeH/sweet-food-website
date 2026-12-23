@@ -481,7 +481,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
         var added = await Post("Add", null, ("variant", $"{blue:N}"), ("quantity", "۲٫۵"));
         added.StatusCode.ShouldBe(HttpStatusCode.Redirect);
-        added.Headers.Location!.OriginalString.ShouldBe("/cart");
+        added.Headers.Location!.OriginalString.ShouldBe($"/cart?added={blue:N}");
         var header = added.Headers.GetValues("Set-Cookie").Single();
         header.ShouldStartWith($"orak.cart={blue:N}-2.5;");
         header.ShouldContain("httponly");
@@ -510,10 +510,11 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
     [Theory]
     [Trait("Feature", "F-SHP-04")]
-    [InlineData("0.5", "این مقدار درست نیست.")]
-    [InlineData("1.7", "این مقدار درست نیست.")]
-    [InlineData("0", "این مقدار درست نیست.")]
-    [InlineData("<b>", "این مقدار درست نیست.")]
+    [InlineData("0.5", "۰٫۵ متر ممکن نیست. ۱ متر را انتخاب کنید.")]
+    [InlineData("1.7", "۱٫۷ متر ممکن نیست. ۱٫۵ یا ۲ متر را انتخاب کنید.")]
+    [InlineData("3.3", "۳٫۳ متر ممکن نیست. ۳ متر را انتخاب کنید.")]
+    [InlineData("0", "۰ متر ممکن نیست. ۱ متر را انتخاب کنید.")]
+    [InlineData("<b>", "این مقدار درست نیست. یک عدد بنویسید، مثلاً ۱.")]
     [InlineData("4", "فقط ۳ متر موجود است.")]
     public async Task Cart_QuantityThatCannotBeBought_GoesBackToTheProduct(string quantity, string message)
     {

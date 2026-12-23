@@ -23,9 +23,21 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
     public bool HasProblem => Unreadable.Count > 0 || Lines.Any(l => l.Problem != SaleQuantityProblem.None);
 
     /// <summary>Of the lines that can be bought as they are.</summary>
-    public decimal SubtotalToman => Lines.Where(l => l.Problem == SaleQuantityProblem.None).Sum(l => l.TotalToman);
+    public decimal SubtotalToman =>
+        Lines.Where(l => l.Problem == SaleQuantityProblem.None && !Unreadable.ContainsKey(l.VariantId)).Sum(l => l.TotalToman);
 
-    public Task<IActionResult> OnGetAsync(CancellationToken ct) => ShowAsync(CartCookie.Read(Request), ct);
+    /// <summary>The line that has just been added.</summary>
+    public ShopCartLine? Added { get; private set; }
+
+    /// <summary>The lowest price of the shipping; null when there is none to tell.</summary>
+    public decimal? ShippingToman { get; private set; }
+
+    public async Task<IActionResult> OnGetAsync(Guid? added, CancellationToken ct)
+    {
+        var page = await ShowAsync(CartCookie.Read(Request), ct);
+        Added = Lines.FirstOrDefault(l => l.VariantId == added);
+        return page;
+    }
 
     /// <summary>From the product page. More of a variant that is in the cart already is added to it.</summary>
     public async Task<IActionResult> OnPostAddAsync(Guid variant, string? quantity, CancellationToken ct)
@@ -52,11 +64,14 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
         }
 
         CartCookie.Write(Response, cart);
-        return Redirect(ShopAddress.Cart);
+        return Redirect(ShopAddress.Added(variant));
     }
 
     /// <summary>All quantities at once. One that breaks a rule is kept, and the page says what is wrong with it.</summary>
-    public async Task<IActionResult> OnPostUpdateAsync(Dictionary<Guid, string?> quantities, CancellationToken ct)
+    /// <param name="quantities">As typed, by variant.</param>
+    /// <param name="checkout">The buyer wants to go on to the checkout, which sends a cart that cannot be bought back.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    public async Task<IActionResult> OnPostUpdateAsync(Dictionary<Guid, string?> quantities, bool checkout, CancellationToken ct)
     {
         if (!await reader.IsOrderingEnabledAsync(ct))
         {
@@ -76,7 +91,7 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
         CartCookie.Write(Response, cart);
         if (unreadable.Count == 0)
         {
-            return Redirect(ShopAddress.Cart);
+            return Redirect(checkout ? ShopAddress.Checkout : ShopAddress.Cart);
         }
 
         Unreadable = unreadable;
@@ -111,6 +126,8 @@ public sealed class CartModel(ShopCartReader reader) : PageModel
             CartCookie.Write(Response, cart);
             HasLostLines = true;
         }
+
+        ShippingToman = Lines.Count == 0 ? null : await reader.FindLowestShippingTomanAsync(ct);
 
         return Page();
     }

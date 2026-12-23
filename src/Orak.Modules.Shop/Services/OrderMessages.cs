@@ -1,10 +1,12 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Forms.Services;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Messaging;
 using Orak.SharedKernel.Tenancy;
 
@@ -20,11 +22,16 @@ public sealed class OrderMessages(
     IOwnerContactReader contacts,
     ITenantDirectory tenants,
     ITenantContext tenantContext,
+    IOptions<SmsOptions> sms,
     ILogger<OrderMessages> logger)
 {
     public const string NewTemplate = "orak-order-new";
     public const string PaidTemplate = "orak-order-paid";
     public const string ShippedTemplate = "orak-order-shipped";
+
+    /// <summary>Whether a buyer who paid gets the address of the order by SMS, so that the page may say so.</summary>
+    public bool ReachesBuyer =>
+        sms.Value.Provider != SmsOptions.FakeProvider && tenantContext.Tenant?.PrimaryHost is not null;
 
     internal async Task AddPaidAsync(Guid orderId, CancellationToken ct)
     {

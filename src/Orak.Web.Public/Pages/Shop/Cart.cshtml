@@ -13,6 +13,10 @@
 {
   <p class="notice" role="alert">@L["Public.Cart.Lost"]</p>
 }
+@if (Model.Added is { } added)
+{
+  <p class="notice notice--good" role="status">@L["Public.Cart.Added", FaDigits.ToPersian($"{added.ProductName} {added.ColorName}".Trim())]</p>
+}
 @if (Model.Lines.Count == 0)
 {
   <p>@L["Public.Cart.Empty"]</p>
@@ -26,19 +30,26 @@
 
 @* The buttons that remove a line belong to this form, so that Enter in a quantity saves instead of removing. *@
 <form id="remove" method="post" action="@ShopAddress.CartRemove" asp-antiforgery="false"></form>
-<form method="post" action="@ShopAddress.CartUpdate" asp-antiforgery="false">
+@{
+  var hasFocus = false;
+}
+<form class="cart-form" method="post" action="@ShopAddress.CartUpdate" asp-antiforgery="false">
   <ul class="cart">
     @foreach (var line in Model.Lines)
     {
       var id = line.VariantId.ToString("N");
       var name = FaDigits.ToPersian(line.ProductName);
       var color = FaDigits.ToPersian(line.ColorName);
-      var unit = SaleUnitNames.For(L, line.SaleUnit);
       var isUnreadable = Model.Unreadable.TryGetValue(line.VariantId, out var typed);
-      var problem = isUnreadable
-        ? L["Public.Cart.Unreadable"].Value
-        : QuantityText.For(L, line.Problem, line.MinQuantity, line.QuantityStep, line.Available, line.SaleUnit);
-      <li>
+      var isWrong = isUnreadable || line.Problem != SaleQuantityProblem.None;
+      var field = new QuantityField($"q-{id}", $"quantities[{id}]", isUnreadable ? typed! : PersianNumber.Format(line.Quantity), line.SaleUnit, line.PriceToman, line.MinQuantity, line.QuantityStep, line.Available)
+      {
+        // The first of them.
+        TakesFocus = isWrong && !hasFocus,
+        CanBeZero = true,
+      };
+      hasFocus |= isWrong;
+      <li data-line>
         <div class="cart__image">
           @if (line.Image is { } image)
           {
@@ -51,33 +62,21 @@
           {
             <span>@color</span>
           }
-          <span class="cart__price">@L["Shop.Price.PerUnit", PersianNumber.Format(line.PriceToman), unit]</span>
+          <span class="cart__price">@L["Shop.Price.PerUnit", PersianNumber.Format(line.PriceToman), SaleUnitNames.For(L, line.SaleUnit)]</span>
         </div>
-        <div class="field">
-          <label for="q-@id">@L["Public.Cart.Quantity", unit]</label>
-          <input id="q-@id" name="quantities[@id]" value="@(isUnreadable ? typed : PersianNumber.Format(line.Quantity))" inputmode="decimal" autocomplete="off" maxlength="20" aria-invalid="@(problem is null ? null : "true")" aria-describedby="@(problem is null ? null : $"e-{id}")">
-          @if (problem is not null)
-          {
-            <p class="field__error" id="e-@id">@problem</p>
-          }
-        </div>
-        <p class="cart__total">
-          @if (problem is null)
-          {
-            @L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]
-          }
-        </p>
-        <button class="button button--quiet" form="remove" name="variant" value="@id" aria-label="@L["Public.Cart.RemoveNamed", $"{name} {color}".Trim()]">@L["Public.Cart.Remove"]</button>
+        <partial name="_QuantityField" model="field" />
+        <p class="cart__total" data-total="@L["Shop.Price.Amount", "{0}"]" hidden="@isWrong"><strong>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</strong></p>
+        <button class="button button--plain" form="remove" name="variant" value="@id" aria-label="@L["Public.Cart.RemoveNamed", $"{name} {color}".Trim()]">@L["Public.Cart.Remove"]</button>
       </li>
     }
   </ul>
+  <button class="button button--quiet">@L["Public.Cart.Update"]</button>
   <div class="cart__summary">
-    <button class="button button--quiet">@L["Public.Cart.Update"]</button>
-    <p>@L["Public.Cart.Subtotal"] <strong>@L["Shop.Price.Amount", PersianNumber.Format(Model.SubtotalToman)]</strong></p>
+    <p class="cart__subtotal" aria-live="polite" data-subtotal="@L["Shop.Price.Amount", "{0}"]">@L["Public.Cart.Subtotal"] <strong>@L["Shop.Price.Amount", PersianNumber.Format(Model.SubtotalToman)]</strong></p>
+    <p>@(Model.ShippingToman > 0 ? L["Public.Cart.ShippingFrom", PersianNumber.Format(Model.ShippingToman.Value)] : L["Public.Cart.ShippingLater"])</p>
+    @* Saves what is typed as well. *@
+    <button class="button button--main" name="checkout" value="true">@L["Public.Cart.Checkout"]</button>
+    <a href="@ShopAddress.All">@L["Public.Cart.Continue"]</a>
   </div>
 </form>
-@if (!Model.HasProblem)
-{
-  <p><a class="button" href="@ShopAddress.Checkout">@L["Public.Cart.Checkout"]</a></p>
-}
-<p><a href="@ShopAddress.All">@L["Public.Cart.Continue"]</a></p>
+<script src="~/js/quantity.js" asp-append-version="true" defer></script>

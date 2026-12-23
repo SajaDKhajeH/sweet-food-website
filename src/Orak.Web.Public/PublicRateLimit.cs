@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Localization;
 using Orak.Web.Common;
 
 namespace Orak.Web.Public;
@@ -14,8 +15,8 @@ internal static class PublicRateLimit
     private const string Media = "/media";
     private const string Health = "/health";
 
-    public static IServiceCollection AddPublicRateLimit(this IServiceCollection services) =>
-        services.AddOrakRateLimiter(options =>
+    public static IServiceCollection AddPublicRateLimit(this IServiceCollection services) => services.AddOrakRateLimiter(
+        options =>
         {
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(Partition);
 
@@ -23,7 +24,14 @@ internal static class PublicRateLimit
             options.AddPolicy(Checkout, context => HttpMethods.IsPost(context.Request.Method)
                 ? RateLimitExtensions.PerMinute(context, Checkout, limits => limits.CheckoutPerMinutePerIp)
                 : RateLimitPartition.GetNoLimiter(string.Empty));
-        });
+        },
+        new RejectionPage(["/themes/orak-base/theme.css", TenantStylesheet.Path], Links));
+
+    // The tenant is not known yet, so the way back is told by the address alone.
+    private static IEnumerable<(string Address, string Text)> Links(HttpRequest request, IStringLocalizer<SharedResource> localizer) =>
+        request.Path.StartsWithSegments(ShopAddress.Checkout) ? [(ShopAddress.Cart, localizer["Public.Checkout.BackToCart"])]
+        : request.Path.StartsWithSegments("/order") ? [(request.Path.ToUriComponent(), localizer["Public.Order.Back"])]
+        : [("/", localizer["Public.NotFound.Home"])];
 
     private static RateLimitPartition<string> Partition(HttpContext context)
     {

@@ -22,14 +22,11 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
     /// <summary>The picture of the chosen colour first.</summary>
     public IReadOnlyList<MediaImage> Gallery { get; private set; } = [];
 
-    /// <summary>Otherwise the shop is a catalogue, and the buyer calls or writes (SHOP.md §3).</summary>
+    /// <summary>Otherwise the shop is a catalogue, and the buyer calls or writes to order (SHOP.md §3).</summary>
     public bool IsOrderingEnabled { get; private set; }
 
     /// <summary>As the buyer typed it, or the smallest.</summary>
     public string Quantity { get; private set; } = string.Empty;
-
-    /// <summary>With the typed quantity.</summary>
-    public SaleQuantityProblem Problem { get; private set; }
 
     public string? Phone { get; private set; }
 
@@ -57,15 +54,9 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
         Gallery = [.. pictures.OfType<MediaImage>().DistinctBy(i => i.Id)];
 
         IsOrderingEnabled = await carts.IsOrderingEnabledAsync(ct);
-        if (IsOrderingEnabled)
-        {
-            // Sent back by the cart, which refused it.
-            Quantity = quantity ?? PersianNumber.Format(product.MinQuantity);
-            Problem = quantity is null || Color is null ? SaleQuantityProblem.None
-                : !SaleQuantity.TryParse(quantity, out var wanted) ? SaleQuantityProblem.OffStep
-                : SaleQuantity.Check(wanted, product.MinQuantity, product.QuantityStep, Color.Available);
-            return Page();
-        }
+
+        // Sent back by the cart, which refused it, or typed before another colour was chosen.
+        Quantity = quantity ?? PersianNumber.Format(product.MinQuantity);
 
         var site = await sites.GetAsync(ct);
         Phone = site.Mobile ?? site.Phone;

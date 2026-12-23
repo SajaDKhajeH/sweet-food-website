@@ -12,6 +12,9 @@ internal static class ShopAddress
 
     public const string CartAdd = Cart + "?handler=Add";
 
+    /// <summary>Of the cart: the variant that has just been added.</summary>
+    public const string AddedName = "added";
+
     public const string CartUpdate = Cart + "?handler=Update";
 
     public const string CartRemove = Cart + "?handler=Remove";
@@ -26,6 +29,8 @@ internal static class ShopAddress
 
     public const string PaymentReturn = Checkout + "/return";
 
+    public static string Added(Guid variant) => $"{Cart}?{AddedName}={variant:N}";
+
     public static string Order(string accessToken, PaymentNotice notice = PaymentNotice.None) =>
         $"/order/{accessToken}{(notice == PaymentNotice.None ? null : $"?payment={notice}")}";
 
@@ -36,6 +41,9 @@ internal static class ShopAddress
     public static string Product(string slug) => $"{ShopPath.Product}{Uri.EscapeDataString(slug)}";
 
     public static string Color(string slug, Guid variant) => $"{Product(slug)}?{ColorName}={variant:N}";
+
+    /// <summary>Where the colours of a product are; the chosen one comes with the form.</summary>
+    public static string Colors(string slug) => $"{Product(slug)}#colors";
 
     /// <summary>The product page with a quantity typed in, which it checks.</summary>
     public static string Quantity(string slug, Guid variant, string? quantity) =>
