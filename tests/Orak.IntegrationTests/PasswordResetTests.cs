@@ -83,7 +83,9 @@ public sealed class PasswordResetTests(SqlServerFixture sql)
         var logs = string.Concat(Directory.GetFiles(System.IO.Path.GetTempPath(), System.IO.Path.GetFileNameWithoutExtension(logPath) + "*")
             .Select(File.ReadAllText));
         logs.ShouldContain("orak-reset-code");
-        logs.ShouldNotContain(code);
+
+        // As a number of its own: the same six digits turn up by chance inside a request id or a fraction of a second.
+        logs.ShouldNotMatch($"(?<![0-9a-fA-F.]){code}(?![0-9a-fA-F])");
         logs.ShouldNotContain(UserMobile);
     }
 
@@ -97,7 +99,7 @@ public sealed class PasswordResetTests(SqlServerFixture sql)
         await cms.CreateUser("09121110055", Roles.TenantOwner, tenantStatus: TenantStatus.Archived);
 
         var pages = new List<string>();
-        foreach (var mobile in new[] { Unknown, "09121110053", "09121110054", "09121110055", UserMobile })
+        foreach (var mobile in new[] { Unknown, "09121110053", "09121110054", "09121110055", LoginForm.Mobile, UserMobile })
         {
             var client = cms.Client();
             var page = await PageForm.Post(
@@ -106,6 +108,7 @@ public sealed class PasswordResetTests(SqlServerFixture sql)
             pages.Add(WithoutPerRequestValues(page));
         }
 
+        // The SuperAdmin of the app is among them: their password is only reset on the server.
         pages.Distinct().ShouldHaveSingleItem();
         await Code(cms, 1);
         Sent(cms).ShouldHaveSingleItem().To.ShouldBe(UserMobile);

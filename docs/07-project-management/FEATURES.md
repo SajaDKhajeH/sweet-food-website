@@ -36,7 +36,7 @@
 | F-IDN-06 | Authorization policies & matrix tests | MVP | 05 | Policies `RequireSuperAdmin/RequireTenantOwner/RequireTenantStaff`; permissions table in code equals SECURITY §3; data-driven matrix test green. |
 | F-IDN-07 | Tenant user management (owner) | MVP | 06, FND-07 | Owner lists/creates/deactivates editors and resets their password (temporary, shown once); cannot remove/demote the last active `TenantOwner`; plan `maxUsers` enforced; all actions audited; editor cannot access (403/hidden). |
 | F-IDN-08 | Account page | MVP | 02 | User changes own display name and password (current password required); changes audited. |
-| F-IDN-09 | Self-service password reset via SMS OTP | MVP | 02, FND-10 | Flow per CMS-UX §3.1a and SECURITY §2: 6-digit code, 2-min validity, 5 attempts, 3 sends/mobile/15 min and 10/hour/IP; same response for unknown mobiles; success updates security stamp (other sessions end) and is audited; OTP never logged; tests with fake clock and fake SMS sender. |
+| F-IDN-09 | Self-service password reset via SMS OTP | MVP | 02, FND-10 | Flow per CMS-UX §3.1a and SECURITY §2: 6-digit code, 2-min validity, 5 attempts, 3 sends/mobile/15 min and 10/hour/IP; same response for unknown mobiles and for a SuperAdmin, who gets no code (product owner, 2026-12-23) but `reset-superadmin-password` on the server; success updates security stamp (other sessions end) and is audited; OTP never logged; tests with fake clock and fake SMS sender. |
 
 ## F-PLT — Platform and Super Admin
 
@@ -50,7 +50,7 @@
 | F-PLT-06 | Support access | POST | 04, IDN-05 | SuperAdmin can enter a tenant CMS in a bannered session via `BeginScope`; entry/exit and every write recorded in `AuditLog`; exit restores platform context; no user impersonation; test proves isolation holds to the chosen tenant only. |
 | F-PLT-07 | Audit log viewers | MVP | 01 | Platform viewer (filter by tenant/actor/action/date) for SuperAdmin; paged. (Tenant-facing activity log for owners is post-MVP.) |
 | F-PLT-08 | Vertical catalog & template contract | MVP | FND-02 | `IVerticalCatalog` maps `Vertical` → enabled modules/blocks/themes/routes; `IVerticalTemplate` contract in SharedKernel; test that disabled module routes/blocks/nav are unavailable to the other vertical. |
-| F-PLT-09 | Tenant CLI | PILOT | 03 | `create-tenant` (name, slug, vertical, owner name and mobile) prints the one-time password; `set-domain` makes a custom domain `Active` and primary, separately because the domain is often chosen later; `activate-tenant` ends `PendingSetup`; `reset-owner-password` sets a temporary password and changes the security stamp; all call the services, are audited, and refuse invalid input with a clear message. Covers the pilot until F-PLT-04 and F-IDN-09. |
+| F-PLT-09 | Tenant CLI | PILOT | 03 | `create-tenant` (name, slug, vertical, owner name and mobile) prints the one-time password; `set-domain` makes a custom domain `Active` and primary, separately because the domain is often chosen later; `activate-tenant` ends `PendingSetup`; `reset-owner-password`, and `reset-superadmin-password` for a SuperAdmin, set a temporary password and change the security stamp; all call the services, are audited, and refuse invalid input with a clear message. Covers the pilot until F-PLT-04 and F-IDN-09. |
 
 ## F-MED — Media
 

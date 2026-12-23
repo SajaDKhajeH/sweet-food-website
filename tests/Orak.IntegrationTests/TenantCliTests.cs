@@ -50,7 +50,7 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
         var (exit, output) = await Cli(cms, args);
         exit.ShouldBe(CliRunner.Failed, output);
         output.ShouldContain($"error: {code}");
-        output.ShouldNotContain("password of the owner");
+        output.ShouldNotContain("password of the");
     }
 
     // Rows of the tables that provisioning writes, without the SuperAdmin of the host.
@@ -266,6 +266,32 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
         });
     }
 
+    [Fact]
+    [Trait("Feature", "F-IDN-09")]
+    public async Task ResetSuperAdminPassword_GivesATemporaryPasswordAndEndsSessions()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        await cms.CreateUser(OwnerMobile, Roles.TenantOwner);
+        var session = cms.Client();
+        await SignIn(session, Mobile);
+        (await session.GetAsync("/platform", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var (exit, output) = await Cli(cms, "reset-superadmin-password", "--mobile", Mobile);
+
+        exit.ShouldBe(CliRunner.Succeeded, output);
+        var client = cms.Client();
+        AuthCookie(await SignIn(client, Mobile)).ShouldBeNull();
+        AuthCookie(await SignIn(client, Mobile, PasswordIn(output))).ShouldNotBeNull();
+        Target(await client.GetAsync("/platform", Ct)).ShouldStartWith("/account/change-password");
+        cms.Clock.Advance(TimeSpan.FromMinutes(6));
+        Target(await session.GetAsync("/platform", Ct)).ShouldStartWith("/account/login");
+        var entry = await cms.AuditEntry("User.PasswordReset");
+        (entry.EntityId, entry.TenantId).ShouldBe((cms.SuperAdminId, null));
+
+        await ShouldFail(cms, "identity.user.superadmin_not_found", "reset-superadmin-password", "--mobile", OwnerMobile);
+        await ShouldFail(cms, "identity.user.superadmin_not_found", "reset-superadmin-password", "--mobile", "09121110039");
+    }
+
     [Theory]
     [InlineData("create-tenant", "--slug", "parche")]
     [InlineData("activate-tenant")]
@@ -284,7 +310,7 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
         output.ToString().ShouldContain("set-domain --slug <slug> --domain <domain>");
     }
 
-    [GeneratedRegex(@"password of the owner[^:]*: (?<password>\S+)")]
+    [GeneratedRegex(@"password of the (owner|SuperAdmin)[^:]*: (?<password>\S+)")]
     private static partial Regex PasswordLine();
 
     private sealed class FailingTemplate : IVerticalTemplate

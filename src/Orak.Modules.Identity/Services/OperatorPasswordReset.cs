@@ -11,17 +11,26 @@ using Orak.SharedKernel.Text;
 namespace Orak.Modules.Identity.Services;
 
 /// <summary>
-/// Gives a tenant owner a new temporary password. For the operator CLI only (F-PLT-09): it performs no authorization.
+/// Gives an owner or a SuperAdmin a new temporary password. For the operator CLI only (F-PLT-09): it performs no
+/// authorization.
 /// </summary>
-public sealed class OwnerPasswordReset(
+public sealed class OperatorPasswordReset(
     OrakDbContext db,
     UserManager<ApplicationUser> users,
     ITenantContext tenantContext,
     IAuditService audit,
-    ILogger<OwnerPasswordReset> logger)
+    ILogger<OperatorPasswordReset> logger)
 {
     /// <returns>The temporary password. Sessions that are open end at their next check (SECURITY.md §2).</returns>
-    public async Task<Result<string>> ResetAsync(string mobile, CancellationToken ct)
+    public Task<Result<string>> ResetOwnerAsync(string mobile, CancellationToken ct) =>
+        ResetAsync(mobile, Roles.TenantOwner, IdentityErrors.OwnerNotFound, ct);
+
+    /// <summary>The only way for a SuperAdmin who forgot the password: a code by SMS is not sent to them.</summary>
+    /// <returns>The temporary password.</returns>
+    public Task<Result<string>> ResetSuperAdminAsync(string mobile, CancellationToken ct) =>
+        ResetAsync(mobile, Roles.SuperAdmin, IdentityErrors.SuperAdminNotFound, ct);
+
+    private async Task<Result<string>> ResetAsync(string mobile, string role, Error notFound, CancellationToken ct)
     {
         if (!MobileNumber.TryNormalize(mobile, out var userName))
         {
@@ -29,12 +38,13 @@ public sealed class OwnerPasswordReset(
         }
 
         var user = await users.FindByNameAsync(userName);
-        if (user?.TenantId is not { } tenantId || !await users.IsInRoleAsync(user, Roles.TenantOwner))
+        if (user is null || !await users.IsInRoleAsync(user, role))
         {
-            return Result.Failure<string>(IdentityErrors.OwnerNotFound);
+            return Result.Failure<string>(notFound);
         }
 
-        using var tenant = tenantContext.BeginScope(tenantId);
+        // Nobody is signed in, so the audit entry gets its tenant from here. A SuperAdmin has none.
+        using var tenant = user.TenantId is { } tenantId ? tenantContext.BeginScope(tenantId) : null;
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
         var password = TemporaryPassword.Create();
@@ -45,7 +55,7 @@ public sealed class OwnerPasswordReset(
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        logger.LogInformation("Password of owner {UserId} reset", user.Id);
+        logger.LogInformation("Password of {Role} {UserId} reset", role, user.Id);
         return Result.Success(password);
     }
 

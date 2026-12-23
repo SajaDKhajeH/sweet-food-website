@@ -25,7 +25,7 @@ public sealed partial class PlatformAreaTests
     public void Components_DoNotUseTheServicesWithoutAuthorization()
     {
         string[] unguarded =
-            ["ITenantProvisioningService", "ITenantAdministration", "OwnerPasswordReset", "SuperAdminCreator", "ITenantOwnerCreator"];
+            ["ITenantProvisioningService", "ITenantAdministration", "OperatorPasswordReset", "SuperAdminCreator", "ITenantOwnerCreator"];
 
         RepositoryFiles.Sources
             .Where(f => f.Path.StartsWith("src/Orak.Web.Cms/Components/", StringComparison.Ordinal)

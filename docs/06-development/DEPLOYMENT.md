@@ -54,9 +54,10 @@ dotnet Orak.Web.Cms.dll create-tenant --name "<business name>" --slug <slug> --v
 dotnet Orak.Web.Cms.dll set-domain --slug <slug> --domain www.customer.ir       # DNS and certificate first
 dotnet Orak.Web.Cms.dll activate-tenant --slug <slug>                          # ends the "coming soon" state
 dotnet Orak.Web.Cms.dll reset-owner-password --mobile 09xxxxxxxxx
+dotnet Orak.Web.Cms.dll reset-superadmin-password --mobile 09xxxxxxxxx   # the only way for a SuperAdmin who forgot it
 ```
 
-`create-tenant`, `activate-tenant` and suspending are also in the CMS, under `/platform`. `create-tenant` and `reset-owner-password` print a temporary password once. Do not redirect their output to a file.
+`create-tenant`, `activate-tenant` and suspending are also in the CMS, under `/platform`. `create-tenant` and the two `reset-…-password` commands print a temporary password once. Do not redirect their output to a file.
 
 `create-superadmin` seeds first, then prompts for the password twice (or reads one line from standard input when redirected). Exit code 0 is success, 1 a failure with an error code, 2 wrong usage. The commands exit without starting the web server, and options can come in any order.
 

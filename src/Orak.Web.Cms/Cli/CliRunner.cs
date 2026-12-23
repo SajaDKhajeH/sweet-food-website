@@ -48,6 +48,7 @@ internal sealed class CliRunner(
         ["activate-tenant"] = new([SlugOption], (cli, sp, o, ct) => cli.ActivateTenantAsync(sp, o, ct)),
         ["set-domain"] = new([SlugOption, DomainOption], (cli, sp, o, ct) => cli.SetDomainAsync(sp, o, ct)),
         ["reset-owner-password"] = new([MobileOption], (cli, sp, o, ct) => cli.ResetOwnerPasswordAsync(sp, o, ct)),
+        ["reset-superadmin-password"] = new([MobileOption], (cli, sp, o, ct) => cli.ResetSuperAdminPasswordAsync(sp, o, ct)),
     };
 
     private delegate Task<int> Handler(
@@ -162,7 +163,7 @@ internal sealed class CliRunner(
         {
             output.WriteLine($"Tenant created: {result.Value.Id}");
             output.WriteLine($"Site: {result.Value.Hostname}");
-            WriteTemporaryPassword(scoped, result.Value.TemporaryPassword);
+            WriteTemporaryPassword(scoped, "owner", result.Value.TemporaryPassword);
             output.WriteLine($"Visitors are told that the site is coming soon, until: activate-tenant {SlugOption} <slug>");
         });
     }
@@ -190,13 +191,20 @@ internal sealed class CliRunner(
     private async Task<int> ResetOwnerPasswordAsync(
         IServiceProvider scoped, IReadOnlyDictionary<string, string> options, CancellationToken ct)
     {
-        var result = await scoped.GetRequiredService<OwnerPasswordReset>().ResetAsync(options[MobileOption], ct);
-        return Report(result, () => WriteTemporaryPassword(scoped, result.Value));
+        var result = await scoped.GetRequiredService<OperatorPasswordReset>().ResetOwnerAsync(options[MobileOption], ct);
+        return Report(result, () => WriteTemporaryPassword(scoped, "owner", result.Value));
     }
 
-    private void WriteTemporaryPassword(IServiceProvider scoped, string password)
+    private async Task<int> ResetSuperAdminPasswordAsync(
+        IServiceProvider scoped, IReadOnlyDictionary<string, string> options, CancellationToken ct)
     {
-        output.WriteLine($"Temporary password of the owner, shown only this once: {password}");
+        var result = await scoped.GetRequiredService<OperatorPasswordReset>().ResetSuperAdminAsync(options[MobileOption], ct);
+        return Report(result, () => WriteTemporaryPassword(scoped, "SuperAdmin", result.Value));
+    }
+
+    private void WriteTemporaryPassword(IServiceProvider scoped, string whose, string password)
+    {
+        output.WriteLine($"Temporary password of the {whose}, shown only this once: {password}");
         output.WriteLine($"Login: https://{scoped.GetRequiredService<IOptions<PlatformOptions>>().Value.CmsHost}");
     }
 

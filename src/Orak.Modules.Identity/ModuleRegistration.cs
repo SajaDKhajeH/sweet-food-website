@@ -59,7 +59,7 @@ public static class IdentityModuleRegistration
         services.AddScoped<IDataSeeder, RoleSeeder>();
         services.AddScoped<SuperAdminCreator>();
         services.AddScoped<ITenantOwnerCreator, TenantOwnerCreator>();
-        services.AddScoped<OwnerPasswordReset>();
+        services.AddScoped<OperatorPasswordReset>();
 
         // On the public host there is no current user, so it refuses everything.
         services.AddScoped<IPermissionGuard, PermissionGuard>();

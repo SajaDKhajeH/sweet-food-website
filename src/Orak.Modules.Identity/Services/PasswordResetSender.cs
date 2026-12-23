@@ -48,13 +48,14 @@ public sealed class PasswordResetSender(IServiceScopeFactory scopes, ISmsSender 
         }
     }
 
-    // Only an account that could also sign in.
+    // Only an account that could also sign in, and never a SuperAdmin: a SIM card must not open every tenant. They get a
+    // new password on the server (OperatorPasswordReset). Everybody else belongs to a tenant.
     private async Task<ApplicationUser?> FindAccountAsync(string mobile)
     {
         await using var scope = scopes.CreateAsyncScope();
         var user = await scope.ServiceProvider.GetRequiredService<OrakDbContext>().Set<ApplicationUser>()
             .AsNoTracking()
-            .SingleOrDefaultAsync(u => u.UserName == mobile && u.IsActive);
+            .SingleOrDefaultAsync(u => u.UserName == mobile && u.IsActive && u.TenantId != null);
         if (user is null)
         {
             return null;

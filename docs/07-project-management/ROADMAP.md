@@ -141,7 +141,7 @@ Phase 1, as of 2026-12-14:
 | F-OPS-05 Security verification | Partly (Shop pilot slice) | CMS security headers built; no package with a known vulnerability on 2026-12-22. Left of SECURITY §11: scan of the live hosts, limits under load, restore rehearsal, secrets of production, one real payment and refund |
 | F-CNT-01 Site settings | Implemented (Shop pilot slice) | No favicon of its own (F-PWA-02 draws the icons from the logo) or share image (F-SEO-01). A tenant without a settings row gets one with the first save. The default SEO texts are stored but not used until F-SEO-01. |
 | F-PLT-03 Tenant provisioning service | Implemented (Shop pilot slice) | Always the `Trial` plan with placeholder limits and length (Q-01), which nothing enforces. No starter pages or menus. No authorization in the service: `TenantManagement` adds it for the CMS. Adds `Vertical.Shop` and its catalogue entry, taken out of F-SHP-01, so that a Shop tenant can exist |
-| F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password` |
+| F-PLT-09 Tenant CLI | Implemented | `create-tenant`, `activate-tenant`, `set-domain`, `reset-owner-password`, `reset-superadmin-password` |
 | F-PLT-02 Super Admin shell | Implemented | The menu has no entries for features that do not exist yet. Checked in headless Chromium only |
 | F-PLT-04 Tenant management UI | Implemented | No plan field and no plan filter until there is more than one plan (F-SUB-01, Q-01). A new password for an owner and a custom domain are still set from the command line |
 | F-PLT-05 Suspend / reactivate / archive tenant | Implemented | The hostname of an archived tenant is not freed. Archiving can be undone |
