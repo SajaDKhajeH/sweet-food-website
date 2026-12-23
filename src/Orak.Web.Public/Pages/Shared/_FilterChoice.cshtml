@@ -1,0 +1,9 @@
+@model FilterChoice
+<label>
+  <input type="checkbox" name="@ViewData["Name"]" value="@Model.Value" checked="@Model.IsChosen">
+  @if (Model.Hex is not null)
+  {
+    <partial name="_Swatch" model="Model.Hex" />
+  }
+  @FaDigits.ToPersian(Model.Text)
+</label>

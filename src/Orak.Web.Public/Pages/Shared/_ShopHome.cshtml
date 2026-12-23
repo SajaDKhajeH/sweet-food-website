@@ -37,6 +37,18 @@
     <partial name="_ProductCards" model="Model.Featured" />
   </section>
 }
+@if (Model.Usages.Count > 2)
+{
+  <section class="home-section">
+    <h2>@L["Public.Home.Usages"]</h2>
+    <nav class="choices" aria-label="@L["Public.Home.Usages"]">
+      @foreach (var usage in Model.Usages)
+      {
+        <a href="@ShopAddress.Usage(usage)" rel="nofollow">@FaDigits.ToPersian(usage)</a>
+      }
+    </nav>
+  </section>
+}
 @if (await Carts.IsOrderingEnabledAsync(Context.RequestAborted))
 {
   <section class="home-section how-to-buy">

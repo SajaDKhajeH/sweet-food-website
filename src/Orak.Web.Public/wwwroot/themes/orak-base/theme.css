@@ -223,13 +223,19 @@ main {
   max-inline-size: 20rem;
 }
 
-/* Many colours scroll in their own box, so that the button stays near. */
 .filters__choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25rem;
-  max-block-size: 14rem;
-  overflow-y: auto;
+  gap: 0 var(--space-5);
+}
+
+.filters .filters__more summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0;
+  color: var(--color-primary);
+  text-decoration: underline;
 }
 
 .filters :is(.filters__choices label, .filters__available) {
@@ -264,17 +270,61 @@ main {
   gap: var(--space-3) var(--space-5);
 }
 
-.found {
+.active-filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-4);
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
 }
 
-.found a {
+.active-filters a {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
   min-block-size: 44px;
+  padding-inline: var(--space-3) var(--space-2);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-surface);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.active-filters a:hover {
+  text-decoration: underline;
+}
+
+.active-filters .icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.active-filters .active-filters__all {
+  background: none;
+  text-decoration: underline;
+}
+
+.list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-block-end: var(--space-5);
+}
+
+.list-head :is(p, .choices) {
+  margin: 0;
+}
+
+.list-head p {
+  color: var(--color-muted);
+}
+
+.nothing h2 {
+  font-size: var(--font-size-l);
 }
 
 .pager {
@@ -1237,6 +1287,21 @@ main {
 .card__colors .swatch {
   inline-size: 1.125rem;
   block-size: 1.125rem;
+}
+
+/* One line that scrolls, so that the products stay near. */
+.choices--phone {
+  flex-wrap: nowrap;
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+  /* The frame of the focused one is outside it. */
+  padding-block: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.choices--phone a {
+  flex: none;
 }
 
 .swatch {

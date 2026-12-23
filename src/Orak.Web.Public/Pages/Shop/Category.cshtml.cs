@@ -30,7 +30,10 @@ public sealed class CategoryModel(ShopCatalogReader catalog) : PageModel
 
         Category = category;
         List = new ProductListModel(
-            ShopAddress.Category(category.Slug), query, page, products, await catalog.ListOptionsAsync(category.Id, ct));
+            ShopAddress.Category(category.Slug), query, page, products, await catalog.ListOptionsAsync(category.Id, ct))
+        {
+            IsArranged = true,
+        };
         return Page();
     }
 }

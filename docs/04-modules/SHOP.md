@@ -30,10 +30,19 @@
 
 As built (F-SHP-03): lists take `?sort=price` or `?sort=price-desc` and `?page=n`; a page that does not exist is 404. A category is ordered by the products' `SortOrder`, `/shop` by newest. A colour has an address, `/shop/p/{slug}?color={variant id}`, that puts its picture first and says whether it is sold out. "Sold out" means that less than `MinQuantity` is left. A home page without products still says "coming soon".
 
-As built (F-SHP-15): the search box in the header leads to `/shop?q=…`, and a form above each list adds `category` (slug, `/shop` only), `color` and `material` (each may be repeated: one of them is enough), `min` and `max` in Toman, and `available=1`. They all have to be true together; with a colour, "in stock" means in that colour.
-- A search looks at the **name** only. Every word has to be in it, in any order. `SearchText` in SharedKernel removes the differences of spelling (ي/ی, ك/ک, آ/ا, ئ/ی, ة/ه, half-space, space, hyphen, tatweel, digits, capitals); the query does the same to the column, so nothing extra is stored. Such a query reads all products of the tenant, which is fine for some thousands.
+As built (F-SHP-15): the search box in the header leads to `/shop?q=…`, and a form above each list adds `category` (slug, `/shop` only), `usage`, `color` and `material` (each may be repeated: one of them is enough), `min` and `max` in Toman, and `available=1`. They all have to be true together; with a colour, "in stock" means in that colour.
+- Every word of a search has to be in the product, in any order; where, see F-SHP-18 below. `SearchText` in SharedKernel removes the differences of spelling (ي/ی, ك/ک, آ/ا, ئ/ی, ة/ه, half-space, space, hyphen, tatweel, digits, capitals); the query does the same to the column of the name, so nothing extra is stored. Such a query reads all products of the tenant, which is fine for some thousands.
 - Colours and materials are what the staff typed: two spellings of one colour are one choice, and `FabricMaterials` reads the materials out of a composition such as "80٪ پنبه، 20٪ پلی‌استر". A part of more than 40 characters is not offered. A typing mistake makes a choice of its own.
 - A filtered list is `noindex`, has no canonical address and is not in the sitemap. An unknown category is 404; an unknown colour or material finds nothing. A price that is not a number is ignored with a message; two prices the wrong way round are swapped.
+
+As built (F-SHP-18), finding a product:
+- **Search** looks in the name, the composition, the text about the use, the name of the category and the names of the active colours. Each word may be in another one of them. Products with all words in the name come first, then the newest. Only the name is compared by the database; the other texts are few, are read once for the form anyway, and are compared in memory.
+- **Use.** `FabricUsages` splits "مانتو، شومیز، پرده" at commas, slashes and line ends, not at "و". A part of more than 30 characters is not offered. The home page asks "for what?" with up to eight uses that at least two available products have, when there are three or more.
+- **Colours** are offered as twelve families (`ColorFamily`), found from the colour code (`ColorFamilies`), so the greens of all fabrics are one choice, `color=green`. A colour without a code stands under its own name, and a name is still understood in the address. A border case may land in the family next to the one a person would say.
+- **Materials** come only from products sold by the metre; the filter itself also finds pieces.
+- The form shows the eight choices that most products have, and the rest in `<details>`, open when one of them is ticked.
+- What is active stands above the list, each with a link that takes it away. The number of products is always there. The order without a choice is called by what it is: newest, chosen by the shop (category) or best match (search).
+- **Nothing found** says so and leads on: to fewer filters, to the categories and to the phone and messengers.
 
 As built (F-SHP-04): the cart cookie `orak.cart` holds `{variant id}-{quantity}` lines, lasts 30 days and is `HttpOnly`. A line that cannot be bought as it is (stock, step) stays with the reason and is left out of the subtotal; one that is no longer for sale is taken out, and the page says so. The old price is not in the cookie, so the cart shows the new one without naming the change; the checkout asks for confirmation (§3.4). Adding a colour again adds to its quantity. The cart opens only with `IsOnlineOrderingEnabled`.
 
@@ -144,7 +153,7 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 
 ## 9. Out of scope in this release
 
-Buyer accounts, discount codes, reviews, wish list, search in descriptions, suggestions while typing, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, official tax invoices, several gateways per tenant.
+Buyer accounts, discount codes, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, official tax invoices, several gateways per tenant.
 
 ## 10. SMS texts (F-SHP-10)
 

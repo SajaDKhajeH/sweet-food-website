@@ -265,7 +265,6 @@
   <data name="Public.Shop.Newest" xml:space="preserve"><value>تازه‌ترین محصولات</value></data>
   <data name="Public.Shop.Empty" xml:space="preserve"><value>هنوز محصولی در این بخش نیست.</value></data>
   <data name="Public.Shop.Sort" xml:space="preserve"><value>ترتیب نمایش</value></data>
-  <data name="Public.Shop.SortDefault" xml:space="preserve"><value>پیش‌فرض</value></data>
   <data name="Public.Shop.SortCheapest" xml:space="preserve"><value>ارزان‌ترین</value></data>
   <data name="Public.Shop.SortDearest" xml:space="preserve"><value>گران‌ترین</value></data>
   <data name="Public.Shop.Pages" xml:space="preserve"><value>صفحه‌ها</value></data>
@@ -273,12 +272,10 @@
   <data name="Public.Shop.PreviousPage" xml:space="preserve"><value>صفحه قبل</value></data>
   <data name="Public.Shop.NextPage" xml:space="preserve"><value>صفحه بعد</value></data>
   <data name="Public.Shop.Breadcrumb" xml:space="preserve"><value>مسیر صفحه</value></data>
-  <data name="Public.Search.Label" xml:space="preserve"><value>جستجوی نام محصول</value></data>
+  <data name="Public.Search.Label" xml:space="preserve"><value>جستجوی محصول</value></data>
   <data name="Public.Search.Submit" xml:space="preserve"><value>جستجو</value></data>
   <data name="Public.Search.ResultsFor" xml:space="preserve"><value>نتیجه جستجوی «{0}»</value></data>
-  <data name="Public.Search.Count" xml:space="preserve"><value>{0} محصول پیدا شد.</value></data>
   <data name="Public.Search.Nothing" xml:space="preserve"><value>محصولی با این مشخصات پیدا نشد.</value></data>
-  <data name="Public.Search.ShowAll" xml:space="preserve"><value>نمایش همه</value></data>
   <data name="Public.Filter.Title" xml:space="preserve"><value>فیلتر محصولات</value></data>
   <data name="Public.Filter.TitleWithCount" xml:space="preserve"><value>فیلتر محصولات ({0})</value></data>
   <data name="Public.Filter.Category" xml:space="preserve"><value>دسته‌بندی</value></data>
@@ -738,4 +735,37 @@
   <data name="Public.Gallery.Number" xml:space="preserve"><value>عکس {0} از {1}</value></data>
   <data name="Public.Gallery.Zoom" xml:space="preserve"><value>بزرگ کردن عکس</value></data>
   <data name="Public.Gallery.Close" xml:space="preserve"><value>بستن</value></data>
+  <data name="Public.Shop.SortNewest" xml:space="preserve"><value>جدیدترین</value></data>
+  <data name="Public.Shop.SortArranged" xml:space="preserve"><value>پیشنهاد فروشگاه</value></data>
+  <data name="Public.Shop.SortBestMatch" xml:space="preserve"><value>مرتبط‌ترین</value></data>
+  <data name="Public.Shop.Count" xml:space="preserve"><value>{0} محصول</value></data>
+  <data name="Public.Search.Hint" xml:space="preserve"><value>نام، جنس، کاربرد یا رنگ</value></data>
+  <data name="Public.Search.TryFewer" xml:space="preserve"><value>یکی از فیلترهای بالا را بردارید تا محصولات بیشتری ببینید.</value></data>
+  <data name="Public.Search.TryOther" xml:space="preserve"><value>کلمه کوتاه‌تر یا دیگری را امتحان کنید.</value></data>
+  <data name="Public.Search.TryCategories" xml:space="preserve"><value>یا از دسته‌بندی‌ها شروع کنید</value></data>
+  <data name="Public.Search.Ask" xml:space="preserve"><value>پیدا نکردید؟ از ما بپرسید</value></data>
+  <data name="Public.Filter.Usage" xml:space="preserve"><value>کاربرد</value></data>
+  <data name="Public.Filter.MoreUsages" xml:space="preserve"><value>کاربردهای بیشتر</value></data>
+  <data name="Public.Filter.MoreColors" xml:space="preserve"><value>رنگ‌های بیشتر</value></data>
+  <data name="Public.Filter.MoreMaterials" xml:space="preserve"><value>جنس‌های بیشتر</value></data>
+  <data name="Public.Filter.Active" xml:space="preserve"><value>فیلترهای فعال</value></data>
+  <data name="Public.Filter.Remove" xml:space="preserve"><value>حذف فیلتر {0}</value></data>
+  <data name="Public.Filter.RemoveAll" xml:space="preserve"><value>حذف همه</value></data>
+  <data name="Public.Filter.Searched" xml:space="preserve"><value>جستجو: {0}</value></data>
+  <data name="Public.Filter.PriceBetween" xml:space="preserve"><value>از {0} تا {1} تومان</value></data>
+  <data name="Public.Filter.PriceAbove" xml:space="preserve"><value>از {0} تومان</value></data>
+  <data name="Public.Filter.PriceBelow" xml:space="preserve"><value>تا {0} تومان</value></data>
+  <data name="Public.Home.Usages" xml:space="preserve"><value>برای چه می‌خواهید؟</value></data>
+  <data name="Public.Color.White" xml:space="preserve"><value>سفید</value></data>
+  <data name="Public.Color.Black" xml:space="preserve"><value>مشکی</value></data>
+  <data name="Public.Color.Grey" xml:space="preserve"><value>طوسی</value></data>
+  <data name="Public.Color.Beige" xml:space="preserve"><value>کرم</value></data>
+  <data name="Public.Color.Brown" xml:space="preserve"><value>قهوه‌ای</value></data>
+  <data name="Public.Color.Red" xml:space="preserve"><value>قرمز</value></data>
+  <data name="Public.Color.Pink" xml:space="preserve"><value>صورتی</value></data>
+  <data name="Public.Color.Orange" xml:space="preserve"><value>نارنجی</value></data>
+  <data name="Public.Color.Yellow" xml:space="preserve"><value>زرد</value></data>
+  <data name="Public.Color.Green" xml:space="preserve"><value>سبز</value></data>
+  <data name="Public.Color.Blue" xml:space="preserve"><value>آبی</value></data>
+  <data name="Public.Color.Purple" xml:space="preserve"><value>بنفش</value></data>
 </root>

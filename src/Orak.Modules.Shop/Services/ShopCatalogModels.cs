@@ -33,12 +33,19 @@ public sealed record ShopProductCards(IReadOnlyList<ShopProductCard> Items, int 
 
 /// <summary>What visitors can filter a list by, whatever is chosen already.</summary>
 /// <param name="Colors">Of the colours that can be chosen on a product page.</param>
-/// <param name="Materials">Read out of the compositions.</param>
-public sealed record ShopCatalogOptions(IReadOnlyList<ShopColorOption> Colors, IReadOnlyList<string> Materials);
+/// <param name="Materials">Read out of the compositions of what is sold by the metre.</param>
+/// <param name="Usages">Read out of the texts about the use.</param>
+/// <remarks>Each begins with what the most products have.</remarks>
+public sealed record ShopCatalogOptions(
+    IReadOnlyList<ShopColorOption> Colors, IReadOnlyList<string> Materials, IReadOnlyList<string> Usages)
+{
+    public static readonly ShopCatalogOptions None = new([], [], []);
+}
 
-/// <param name="Name">Its name.</param>
-/// <param name="Hex">As "#rrggbb".</param>
-public sealed record ShopColorOption(string Name, string? Hex);
+/// <summary>All colours of a family, or one that nobody gave a colour code.</summary>
+/// <param name="Family">Null for a colour without a code.</param>
+/// <param name="Name">As the staff wrote it; null for a family.</param>
+public sealed record ShopColorOption(ColorFamily? Family, string? Name);
 
 /// <param name="DescriptionHtml">Sanitized.</param>
 public sealed record ShopCategoryDetails(
@@ -101,16 +108,19 @@ public sealed record ShopProductColor(Guid Id, string? Name, string? Hex, decima
 /// <param name="Categories">In the order of the staff.</param>
 /// <param name="Featured">Chosen by the staff, newest first.</param>
 /// <param name="Newest">None of <paramref name="Featured"/>.</param>
+/// <param name="Usages">What several of the products are for, the most frequent first.</param>
 public sealed record ShopHome(
     string? HeroTitle,
     string? HeroText,
     MediaImage? HeroImage,
     IReadOnlyList<ShopCategoryCard> Categories,
     IReadOnlyList<ShopProductCard> Featured,
-    IReadOnlyList<ShopProductCard> Newest);
+    IReadOnlyList<ShopProductCard> Newest,
+    IReadOnlyList<string> Usages);
 
 public enum ShopProductSort
 {
+    /// <summary>In a search, those with all words in the name come before the others.</summary>
     Newest,
 
     /// <summary>As the staff arranged them; within a category only.</summary>

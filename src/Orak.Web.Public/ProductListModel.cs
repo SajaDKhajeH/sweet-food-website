@@ -15,6 +15,9 @@ internal sealed record ProductListModel(
     /// <summary>To choose from; none on the page of a category.</summary>
     public IReadOnlyList<ShopCategoryCard> Categories { get; init; } = [];
 
+    /// <summary>Whether the staff chose the order the list has by itself; otherwise it begins with the newest.</summary>
+    public bool IsArranged { get; init; }
+
     public int PageCount => PagesFor(Products.TotalCount);
 
     /// <summary>Another order shows the same products, so search engines keep the list in its own order.</summary>

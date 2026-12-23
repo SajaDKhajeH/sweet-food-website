@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Tenancy;
@@ -103,6 +104,7 @@ public sealed partial class ShopSiteTests
         await Expect("category=dress", "b", "c");
         await Expect($"color={E("آبی")}", "a", "b");
         await Expect($"color={E("آبی")}&available=1", "b");
+        await Expect("color=blue", "a", "b");
         await Expect($"color={E("سبز")}&color={E("قرمز")}", "a", "c");
         await Expect("available=1", "a", "b");
         await Expect($"material={E("پنبه")}", "a", "b");
@@ -122,7 +124,7 @@ public sealed partial class ShopSiteTests
         var html = await Html("/shop");
         Regex.Count(html, "name=\"color\"").ShouldBe(3);
         Regex.Count(html, "name=\"material\"").ShouldBe(2);
-        html.ShouldContain("fill=\"#0000ff\"");
+        html.ShouldContain("name=\"color\" value=\"blue\"");
         foreach (var hidden in new[] { "Inactive", "Unseen", "Secret" })
         {
             html.ShouldNotContain(hidden);
@@ -136,7 +138,7 @@ public sealed partial class ShopSiteTests
         var (other, _) = await AddTenant(Vertical.Shop);
         var foreign = await _client.GetStringAsync($"{other}/shop?color={E("آبی")}", Ct);
         foreign.ShouldNotContain("class=\"card\"");
-        foreign.ShouldNotContain("#0000ff");
+        foreign.ShouldNotContain("name=\"color\"");
     }
 
     [Fact]
@@ -159,6 +161,180 @@ public sealed partial class ShopSiteTests
         html.ShouldContain("<input type=\"hidden\" name=\"q\" value=\"fabric\">");
         Found(await Html($"/shop?q=fabric&color={color}&page=2")).Count.ShouldBe(1);
         (await Status($"/shop?q=fabric&color={color}&page=3")).ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [Trait("Feature", "F-SHP-18")]
+    [InlineData("پنبه", "name", "text")]
+    [InlineData("مانتو", "text")]
+    [InlineData("مانتوي", "text")] // Arabic yeh
+    [InlineData("مجلسی", "category")]
+    [InlineData("ابی", "text")] // The colour, with a plain alef
+    [InlineData("سرمهای", "text")] // Without the half-space
+    [InlineData("پنبه مانتو سرمه‌ای", "text")]
+    [InlineData("پنبه مجلسی")]
+    [InlineData("پنهان")]
+    [InlineData("a b c d e f g h i j")]
+    public async Task Search_LooksInAllThatABuyerCanRead_NamesFirst(string typed, params string[] slugs)
+    {
+        var plain = await AddCategory("ساده");
+        await AddProduct(plain, "پنبه ساده", p => p.Slug = "name");
+        site.Clock.Advance(TimeSpan.FromSeconds(1));
+        await AddProduct(plain, "x", p =>
+        {
+            (p.Slug, p.Composition, p.UsageText) = ("text", "۸۰٪ پنبه، ۲۰٪ پلی‌استر", "شومیز، مانتویی");
+            p.Variants =
+            [
+                new() { ColorName = "آبی", Stock = "5" }, new() { ColorName = "سرمه‌ای", Stock = "0" },
+                new() { ColorName = "پنهان", Stock = "5", IsActive = false },
+            ];
+        });
+        await AddProduct(await AddCategory("مجلسی"), "y", p => p.Slug = "category");
+
+        Found(await Html($"/shop?q={Uri.EscapeDataString(typed)}")).ShouldBe(slugs);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-18")]
+    public async Task Usages_AreAFilterAndAWayInFromTheHomePage()
+    {
+        var category = await AddCategory("Curtain");
+        await AddProduct(category, "a", p => p.UsageText = "مانتو، شومیز، پرده");
+        await AddProduct(category, "b", p => p.UsageText = "شومیز، مانتو");
+        await AddProduct(category, "c", p => p.UsageText = "پرده، پيراهن مردانه و زنانه");
+        await AddProduct(category, "gone", p => (p.UsageText, p.Variants[0].Stock) = ("کوسن، مانتو", "0"));
+        await AddProduct(category, "gone too", p => (p.UsageText, p.Variants[0].Stock) = ("کوسن", "0"));
+
+        Found(await Html($"/shop?usage={Uri.EscapeDataString("مانتو")}")).ShouldBe(["a", "b", "gone"], ignoreOrder: true);
+        Found(await Html($"/shop?usage={Uri.EscapeDataString("مانتو")}&available=1")).ShouldBe(["a", "b"], ignoreOrder: true);
+        Found(await Html($"/shop?usage={Uri.EscapeDataString("پرده")}&usage={Uri.EscapeDataString("کوسن")}&q=gone"))
+            .ShouldBe(["gone", "gone-too"], ignoreOrder: true);
+        (await Html($"/shop?usage={Uri.EscapeDataString("مانتو")}")).ShouldContain("content=\"noindex\"");
+
+        // The most frequent first; "and" is no separator.
+        var list = await Html("/shop");
+        Regex.Matches(list, "name=\"usage\" value=\"([^\"]+)\"").Select(m => m.Groups[1].Value).Take(1).ShouldBe(["مانتو"]);
+        list.ShouldContain("value=\"پیراهن مردانه و زنانه\"");
+
+        // Only what can be bought in more than one fabric.
+        var home = await Html("/");
+        home.ShouldContain("برای چه می‌خواهید؟");
+        Regex.Matches(home, "href=\"/shop\\?usage=([^\"]+)\"").Select(m => Uri.UnescapeDataString(m.Groups[1].Value))
+            .ShouldBe(["پرده", "شومیز", "مانتو"], ignoreOrder: true);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-18")]
+    public async Task ActiveFilters_CanBeTakenAwayOneByOne()
+    {
+        await AddProduct(await AddCategory("Curtain"), "Velvet", p => p.Variants = [new() { ColorName = "Moss", ColorHex = "#3f7a4f", Stock = "5" }]);
+
+        var html = await Html("/shop?q=velvet&category=curtain&color=green&color=Moss&min=1000&max=900000&available=1&sort=price");
+
+        Found(html).ShouldBe(["velvet"]);
+        foreach (var (text, without) in new[]
+        {
+            ("جستجو: velvet", "category=curtain&color=green&color=Moss&min=1000&max=900000&available=1&sort=price"),
+            ("Curtain", "q=velvet&color=green&color=Moss&min=1000&max=900000&available=1&sort=price"),
+            ("سبز", "q=velvet&category=curtain&color=Moss&min=1000&max=900000&available=1&sort=price"),
+            ("Moss", "q=velvet&category=curtain&color=green&min=1000&max=900000&available=1&sort=price"),
+            ("از ۱٬۰۰۰ تا ۹۰۰٬۰۰۰ تومان", "q=velvet&category=curtain&color=green&color=Moss&available=1&sort=price"),
+            ("فقط کالاهای موجود", "q=velvet&category=curtain&color=green&color=Moss&min=1000&max=900000&sort=price"),
+        })
+        {
+            html.ShouldContain($"<a href=\"/shop?{WebUtility.HtmlEncode(without)}\" rel=\"nofollow\" aria-label=\"حذف فیلتر {text}\">");
+        }
+
+        html.ShouldContain("href=\"/shop\">حذف همه</a>");
+        (await Html("/shop")).ShouldNotContain("حذف فیلتر");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-18")]
+    public async Task List_SaysHowManyThereAreAndHowTheyAreSorted()
+    {
+        await AddProduct(await AddCategory("Curtain"), "Velvet");
+
+        foreach (var (path, order) in new[] { ("/shop", "جدیدترین"), ("/shop/c/curtain", "پیشنهاد فروشگاه"), ("/shop?q=velvet", "مرتبط‌ترین") })
+        {
+            var html = await Html(path);
+            html.ShouldContain("۱ محصول</p>", customMessage: path);
+            Chosen(html).ShouldBe(order, path);
+        }
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-18")]
+    public async Task NothingFound_OffersWaysOn()
+    {
+        await AddProduct(await AddCategory("Curtain"), "Velvet");
+        await SaveSettings();
+
+        var html = await Html("/shop?q=silk&available=1");
+
+        var main = html[html.IndexOf("<main", StringComparison.Ordinal)..];
+        InOrder(
+            main,
+            "href=\"/shop?available=1\"",
+            "href=\"/shop?q=silk\"",
+            "محصولی با این مشخصات پیدا نشد.",
+            "یکی از فیلترهای بالا را بردارید",
+            "href=\"/shop/c/curtain\"",
+            "href=\"tel:09121234567\"");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-18")]
+    public async Task Materials_AreThoseOfFabrics()
+    {
+        var category = await AddCategory("Curtain");
+        await AddProduct(category, "Velvet", p => p.Composition = "پنبه");
+        await AddProduct(category, "Scissors", p =>
+            (p.Composition, p.SaleUnit, p.MinQuantity, p.QuantityStep) = ("فولاد", SaleUnit.Piece, "1", "1"));
+
+        var html = await Html("/shop");
+
+        Regex.Matches(html, "name=\"material\" value=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ShouldBe(["پنبه"]);
+        Found(await Html($"/shop?q={Uri.EscapeDataString("فولاد")}")).ShouldBe(["scissors"]);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-18")]
+    public async Task Choices_BeyondTheFirstAreOneStepAwayWithoutTheScript()
+    {
+        var category = await AddCategory("Curtain");
+        await AddProduct(category, "Velvet", p => p.Variants =
+            [.. Enumerable.Range(10, 11).Select(i => new ShopProductVariantInput { ColorName = $"C{i}", Stock = "5" })]);
+
+        var html = await Html("/shop");
+
+        InOrder(html, "value=\"C17\"", "<details class=\"filters__more\">", "رنگ‌های بیشتر", "value=\"C18\"", "value=\"C20\"");
+        (await Html("/shop?color=C10")).ShouldContain("<details class=\"filters__more\">");
+        (await Html("/shop?color=C20")).ShouldContain("<details class=\"filters__more\" open=\"open\">");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-18")]
+    public async Task Search_TakesTheSameNumberOfQueriesForManyProducts()
+    {
+        var category = await AddCategory("Curtain");
+        async Task Add(string name) => await AddProduct(category, name, p =>
+        {
+            (p.Composition, p.UsageText) = ($"cotton, {name}", $"coat, {name}");
+            p.Variants = [new() { ColorName = $"red {name}", ColorHex = "#b3202c", Stock = "5" }];
+        });
+        await Add("one");
+        const string Path = "/shop?q=cotton+coat+red&usage=coat&material=cotton&color=red&available=1&min=1&category=curtain";
+        var few = await Queries(Path);
+
+        for (var i = 0; i < 10; i++)
+        {
+            await Add($"more-{i}");
+        }
+
+        (await Queries(Path)).ShouldBe(few);
+        few.ShouldBeLessThanOrEqualTo(14);
+        Found(await Html(Path)).Count.ShouldBe(11);
     }
 
     private static List<string> Found(string html) =>

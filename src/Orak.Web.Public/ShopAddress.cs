@@ -51,6 +51,9 @@ internal static class ShopAddress
 
     public static string Page(string slug) => $"{ShopPath.Page}{Uri.EscapeDataString(slug)}";
 
+    /// <summary>What is for one use.</summary>
+    public static string Usage(string usage) => List(All, ProductListQuery.None with { Usages = [usage] }, 1);
+
     /// <param name="path">The address of a list.</param>
     /// <param name="query">What to keep of the choices of the visitor.</param>
     /// <param name="page">Counted from 1.</param>
@@ -67,6 +70,7 @@ internal static class ShopAddress
             (ProductListQuery.PageName, page > 1 ? page.ToString(CultureInfo.InvariantCulture) : null),
         };
         values.InsertRange(2, query.Colors.Select(c => (ProductListQuery.ColorName, (string?)c)));
+        values.InsertRange(2, query.Usages.Select(u => (ProductListQuery.UsageName, (string?)u)));
         values.InsertRange(2, query.Materials.Select(m => (ProductListQuery.MaterialName, (string?)m)));
         var text = string.Join('&', values.Where(v => v.Value is not null).Select(v => $"{v.Name}={Uri.EscapeDataString(v.Value!)}"));
         return text.Length == 0 ? path : $"{path}?{text}";

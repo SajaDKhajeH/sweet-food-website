@@ -1,0 +1,29 @@
+@model ProductListModel
+@inject ShopCatalogReader Catalog
+@inject CurrentSite Sites
+@{
+  var categories = await Catalog.ListCategoryLinksAsync(Context.RequestAborted);
+  var contact = ContactWays.Of(await Sites.GetAsync(Context.RequestAborted));
+}
+<div class="nothing">
+  <p role="status"><strong>@(Model.Query.IsFiltered ? L["Public.Search.Nothing"] : L["Public.Shop.Empty"])</strong></p>
+  @if (Model.Query.IsFiltered)
+  {
+    <p>@(Model.Query.FilterCount > 0 ? L["Public.Search.TryFewer"] : L["Public.Search.TryOther"])</p>
+  }
+  @if (categories.Count > 0)
+  {
+    <h2>@L["Public.Search.TryCategories"]</h2>
+    <nav class="choices" aria-label="@L["Public.Shop.Categories"]">
+      @foreach (var category in categories)
+      {
+        <a href="@ShopAddress.Category(category.Slug)">@FaDigits.ToPersian(category.Name)</a>
+      }
+    </nav>
+  }
+  @if (contact.Any)
+  {
+    <h2>@L["Public.Search.Ask"]</h2>
+    <partial name="_ContactWays" model="contact" />
+  }
+</div>

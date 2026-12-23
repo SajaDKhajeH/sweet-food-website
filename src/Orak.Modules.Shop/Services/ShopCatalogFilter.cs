@@ -7,14 +7,17 @@ public sealed record ShopCatalogFilter
 
     public Guid? CategoryId { get; init; }
 
-    /// <summary>As typed. Each of its words has to be in the name.</summary>
+    /// <summary>As typed. Each of its words has to be in the name, composition, use, category or a colour.</summary>
     public string? Search { get; init; }
 
-    /// <summary>One of them is enough.</summary>
+    /// <summary>Names, or members of <see cref="ColorFamily"/>. One of them is enough.</summary>
     public IReadOnlyCollection<string> Colors { get; init; } = [];
 
     /// <summary>One of them is enough.</summary>
     public IReadOnlyCollection<string> Materials { get; init; } = [];
+
+    /// <summary>One of them is enough.</summary>
+    public IReadOnlyCollection<string> Usages { get; init; } = [];
 
     public decimal? MinPriceToman { get; init; }
 

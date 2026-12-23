@@ -1,43 +1,50 @@
 @model ProductListModel
 @{
+  var isEmpty = Model.Products.TotalCount == 0;
+  var filters = ActiveFilter.Of(Model, L);
+  var ownOrder = Model.Query.Search is not null ? L["Public.Shop.SortBestMatch"]
+    : Model.IsArranged ? L["Public.Shop.SortArranged"]
+    : L["Public.Shop.SortNewest"];
   var sorts = new (ShopProductSort? Sort, string Name)[]
   {
-    (null, L["Public.Shop.SortDefault"]),
+    (null, ownOrder),
     (ShopProductSort.PriceAscending, L["Public.Shop.SortCheapest"]),
     (ShopProductSort.PriceDescending, L["Public.Shop.SortDearest"]),
   };
 }
 
-@if (Model.Products.TotalCount > 0 || Model.Query.IsFiltered)
+@if (!isEmpty || Model.Query.IsFiltered)
 {
   <partial name="_ProductFilters" model="Model" />
 }
-@if (Model.Query.IsFiltered)
+@if (filters.Count > 0)
 {
-  <p class="found" role="status">
-    @if (Model.Products.TotalCount == 0)
+  <ul class="active-filters" aria-label="@L["Public.Filter.Active"]">
+    @foreach (var filter in filters)
     {
-      @L["Public.Search.Nothing"]
+      <li><a href="@filter.Without" rel="nofollow" aria-label="@L["Public.Filter.Remove", filter.Text]">@filter.Text <partial name="_Icon" model="Icon.Remove" /></a></li>
     }
-    else
+    @if (filters.Count > 1)
     {
-      @L["Public.Search.Count", PersianNumber.Format(Model.Products.TotalCount)]
+      <li><a class="active-filters__all" href="@Model.Path">@L["Public.Filter.RemoveAll"]</a></li>
     }
-    <a href="@Model.Path">@L["Public.Search.ShowAll"]</a>
-  </p>
+  </ul>
 }
-else if (Model.Products.TotalCount == 0)
+@if (isEmpty)
 {
-  <p>@L["Public.Shop.Empty"]</p>
+  <partial name="_NothingFound" model="Model" />
 }
-@if (Model.Products.TotalCount > 0)
+else
 {
-  <nav class="choices" aria-label="@L["Public.Shop.Sort"]">
-    @foreach (var (sort, name) in sorts)
-    {
-      <a href="@ShopAddress.List(Model.Path, Model.Query with { Sort = sort }, 1)" aria-current="@(sort == Model.Query.Sort ? "true" : null)" rel="nofollow">@name</a>
-    }
-  </nav>
+  <div class="list-head">
+    <p role="@(Model.Query.IsFiltered ? "status" : null)">@L["Public.Shop.Count", PersianNumber.Format(Model.Products.TotalCount)]</p>
+    <nav class="choices" aria-label="@L["Public.Shop.Sort"]">
+      @foreach (var (sort, name) in sorts)
+      {
+        <a href="@ShopAddress.List(Model.Path, Model.Query with { Sort = sort }, 1)" aria-current="@(sort == Model.Query.Sort ? "true" : null)" rel="nofollow">@name</a>
+      }
+    </nav>
+  </div>
   <partial name="_ProductCards" model="Model.Products.Items" />
   @if (Model.PageCount > 1)
   {

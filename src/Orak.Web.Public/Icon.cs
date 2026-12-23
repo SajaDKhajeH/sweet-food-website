@@ -11,4 +11,5 @@ internal enum Icon
     Returns,
     Trust,
     Zoom,
+    Remove,
 }

@@ -1,0 +1,26 @@
+@model FilterChoices
+@if (Model.All.Count > 0)
+{
+  <fieldset>
+    <legend>@Model.Title</legend>
+    <div class="filters__choices">
+      @foreach (var choice in Model.First)
+      {
+        <partial name="_FilterChoice" model="choice" view-data="@(new ViewDataDictionary(ViewData) { ["Name"] = Model.Name })" />
+      }
+    </div>
+    @if (Model.Rest.Count > 0)
+    {
+      @* A ticked choice is never out of sight. *@
+      <details class="filters__more" open="@Model.Rest.Any(c => c.IsChosen)">
+        <summary>@Model.MoreText</summary>
+        <div class="filters__choices">
+          @foreach (var choice in Model.Rest)
+          {
+            <partial name="_FilterChoice" model="choice" view-data="@(new ViewDataDictionary(ViewData) { ["Name"] = Model.Name })" />
+          }
+        </div>
+      </details>
+    }
+  </fieldset>
+}

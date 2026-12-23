@@ -176,7 +176,7 @@ public sealed partial class ShopSiteTests
 
         foreach (var path in new[]
         {
-            "/shop?q=velvet", "/shop?color=Blue", "/shop?material=x", "/shop?min=1", "/shop?available=1", "/shop?category=curtain",
+            "/shop?q=velvet", "/shop?color=Blue", "/shop?material=x", "/shop?usage=x", "/shop?min=1", "/shop?available=1", "/shop?category=curtain",
             "/shop?sort=x", "/shop?page=01", "/shop?page=1&page=1", "/shop/p/velvet?color=x", $"/shop/p/velvet?color={velvet:D}",
             $"/shop/p/velvet?color={velvet:N}&quantity=<b>", "/cart", "/shop/p/none", "/none", "/theme.css",
         })

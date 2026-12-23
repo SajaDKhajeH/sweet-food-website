@@ -10,6 +10,7 @@ internal sealed record ProductListQuery
     public const string CategoryName = "category";
     public const string ColorName = "color";
     public const string MaterialName = "material";
+    public const string UsageName = "usage";
     public const string MinPriceName = "min";
     public const string MaxPriceName = "max";
     public const string AvailableName = "available";
@@ -29,6 +30,8 @@ internal sealed record ProductListQuery
 
     public IReadOnlyList<string> Materials { get; init; } = [];
 
+    public IReadOnlyList<string> Usages { get; init; } = [];
+
     /// <summary>In Toman, as typed.</summary>
     public string? MinPrice { get; init; }
 
@@ -44,7 +47,7 @@ internal sealed record ProductListQuery
     public bool IsFiltered => FilterCount > 0 || Search is not null;
 
     /// <summary>Without the search, which has a form of its own.</summary>
-    public int FilterCount => Colors.Count + Materials.Count
+    public int FilterCount => Colors.Count + Materials.Count + Usages.Count
         + new[] { Category is not null, MinPrice is not null || MaxPrice is not null, OnlyAvailable }.Count(isGiven => isGiven);
 
     /// <summary>Null when it is not given, or not a number (<see cref="IsUnreadable"/>).</summary>
@@ -63,6 +66,7 @@ internal sealed record ProductListQuery
             Category = Text(CategoryName),
             Colors = Choices(ColorName),
             Materials = Choices(MaterialName),
+            Usages = Choices(UsageName),
             MinPrice = Text(MinPriceName),
             MaxPrice = Text(MaxPriceName),
             OnlyAvailable = Text(AvailableName) is not null,
@@ -80,6 +84,7 @@ internal sealed record ProductListQuery
         Search = Search,
         Colors = Colors,
         Materials = Materials,
+        Usages = Usages,
         MinPriceToman = MinPriceToman,
         MaxPriceToman = MaxPriceToman,
         OnlyAvailable = OnlyAvailable,

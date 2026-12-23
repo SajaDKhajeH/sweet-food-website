@@ -1,8 +1,23 @@
 @model ProductListModel
 @{
   var query = Model.Query;
+  FilterChoices Texts(string name, string title, string more, IReadOnlyList<string> all, IReadOnlyList<string> asked)
+  {
+    var chosen = asked.Select(SearchText.Fold).ToHashSet();
+    return new FilterChoices(name, title, more, [.. all.Select(text => new FilterChoice(text, text, null, chosen.Contains(SearchText.Fold(text))))]);
+  }
+  var usages = Texts(ProductListQuery.UsageName, L["Public.Filter.Usage"], L["Public.Filter.MoreUsages"], Model.Options.Usages, query.Usages);
+  var materials = Texts(ProductListQuery.MaterialName, L["Public.Filter.Material"], L["Public.Filter.MoreMaterials"], Model.Options.Materials, query.Materials);
   var chosenColors = query.Colors.Select(SearchText.Fold).ToHashSet();
-  var chosenMaterials = query.Materials.Select(SearchText.Fold).ToHashSet();
+  var colors = new FilterChoices(
+    ProductListQuery.ColorName,
+    L["Public.Filter.Color"],
+    L["Public.Filter.MoreColors"],
+    [
+      .. Model.Options.Colors.Select(color => color.Family is { } family
+        ? new FilterChoice(ColorFamilyNames.Key(family), ColorFamilyNames.For(L, family), ColorFamilyNames.Hex(family), chosenColors.Contains(ColorFamilyNames.Key(family)))
+        : new FilterChoice(color.Name!, color.Name!, null, chosenColors.Contains(SearchText.Fold(color.Name)))),
+    ]);
   var isUnreadable = ProductListQuery.IsUnreadable(query.MinPrice) || ProductListQuery.IsUnreadable(query.MaxPrice);
 }
 @* Open only when something in it has to be corrected: otherwise the products are what the visitor came for. *@
@@ -30,40 +45,9 @@
         </select>
       </div>
     }
-    @if (Model.Options.Colors.Count > 0)
-    {
-      <fieldset>
-        <legend>@L["Public.Filter.Color"]</legend>
-        <div class="filters__choices">
-          @foreach (var color in Model.Options.Colors)
-          {
-            <label>
-              <input type="checkbox" name="@ProductListQuery.ColorName" value="@color.Name" checked="@chosenColors.Contains(SearchText.Fold(color.Name))">
-              @if (color.Hex is not null)
-              {
-                <partial name="_Swatch" model="color.Hex" />
-              }
-              @FaDigits.ToPersian(color.Name)
-            </label>
-          }
-        </div>
-      </fieldset>
-    }
-    @if (Model.Options.Materials.Count > 0)
-    {
-      <fieldset>
-        <legend>@L["Public.Filter.Material"]</legend>
-        <div class="filters__choices">
-          @foreach (var material in Model.Options.Materials)
-          {
-            <label>
-              <input type="checkbox" name="@ProductListQuery.MaterialName" value="@material" checked="@chosenMaterials.Contains(SearchText.Fold(material))">
-              @material
-            </label>
-          }
-        </div>
-      </fieldset>
-    }
+    <partial name="_FilterChoices" model="usages" />
+    <partial name="_FilterChoices" model="colors" />
+    <partial name="_FilterChoices" model="materials" />
     <fieldset aria-describedby="@(isUnreadable ? "price-error" : null)">
       <legend>@L["Public.Filter.Price"]</legend>
       <div class="filters__range">

@@ -26,6 +26,10 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
     // Compares code by code. The collation of the database gives a half-space no weight, so it could not be replaced.
     private const string BinaryCollation = "Latin1_General_100_BIN2";
 
+    private const int HomeUsages = 8;
+
+    private readonly Dictionary<Guid, List<TextRow>> _texts = [];
+    private readonly Dictionary<Guid, List<ColorRow>> _colors = [];
     private List<CategoryRow>? _categories;
 
     private IQueryable<ShopCategory> Categories => PublishedCategories(db);
@@ -61,7 +65,8 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
             Image(images, hero?.HeroMediaId),
             Cards(categories, images),
             Cards(featured, images),
-            Cards(newest, images));
+            Cards(newest, images),
+            Frequent(await TextsAsync(available, ct), r => FabricUsages.Of(r.UsageText), atLeast: 2).Take(HomeUsages).ToList());
     }
 
     /// <returns>In the order of the staff.</returns>
@@ -81,24 +86,19 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
             .Select(c => new ShopCategoryDetails(c.Id, c.Name, c.Slug, c.DescriptionHtml, c.SeoTitle, c.SeoDescription))
             .SingleOrDefaultAsync(ct);
 
-    /// <summary>The colours and materials of the products of a category, or of all when it is null.</summary>
+    /// <summary>What the products of a category, or all when it is null, can be filtered by.</summary>
     public async Task<ShopCatalogOptions> ListOptionsAsync(Guid? categoryId, CancellationToken ct)
     {
-        var products = InCategory(categoryId);
-        var colors = await ColorsAsync(products, ct);
-        var compositions = await CompositionsAsync(products, ct);
-
-        // The same colour can be spelled in more than one way.
+        var colors = await ColorsAsync(categoryId, ct);
+        var texts = await TextsAsync(categoryId, ct);
         return new ShopCatalogOptions(
             [
-                .. colors.GroupBy(c => SearchText.Fold(c.Name))
-                    .Select(g => new ShopColorOption(g.First().Name, g.Select(c => c.Hex).FirstOrDefault(hex => hex is not null)))
-                    .OrderBy(c => c.Name, StringComparer.CurrentCulture),
+                .. colors.GroupBy(c => (c.Family, Name: c.Family is null ? SearchText.Fold(c.Name) : null))
+                    .OrderByDescending(g => g.Sum(c => c.Count)).ThenBy(g => g.Key.Family).ThenBy(g => g.Key.Name)
+                    .Select(g => new ShopColorOption(g.Key.Family, g.Key.Family is null ? g.First().Name : null)),
             ],
-            [
-                .. compositions.SelectMany(FabricMaterials.Of).DistinctBy(SearchText.Fold)
-                    .Order(StringComparer.CurrentCulture),
-            ]);
+            [.. Frequent(texts.Where(r => r.SaleUnit == SaleUnit.Metre), r => FabricMaterials.Of(r.Composition))],
+            [.. Frequent(texts, r => FabricUsages.Of(r.UsageText))]);
     }
 
     /// <param name="filter">Which products.</param>
@@ -116,7 +116,8 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
             return new ShopProductCards([], total);
         }
 
-        var rows = await Rows(Sorted(products, sort).Skip((int)skip).Take(PageSize)).ToListAsync(ct);
+        var sorted = Sorted(products, sort, sort == ShopProductSort.Newest ? SearchText.Words(filter.Search) : []);
+        var rows = await Rows(sorted.Skip((int)skip).Take(PageSize)).ToListAsync(ct);
         return new ShopProductCards(Cards(rows, await FindImagesAsync(rows.Select(r => r.ImageId), ct)), total);
     }
 
@@ -178,17 +179,10 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
 
     private async Task<IQueryable<ShopProduct>> FilteredAsync(ShopCatalogFilter filter, CancellationToken ct)
     {
-        var all = InCategory(filter.CategoryId);
-        var products = all;
+        var products = InCategory(filter.CategoryId);
         foreach (var word in SearchText.Words(filter.Search))
         {
-            // As SearchText.Fold does it; the names are stored in the normal form already.
-            products = products.Where(p => EF.Functions.Collate(p.Name, BinaryCollation)
-                .Replace(" ", "").Replace("\u00A0", "").Replace("\u200C", "").Replace("\u0640", "").Replace("-", "")
-                .Replace("\u0622", "\u0627").Replace("\u0623", "\u0627").Replace("\u0625", "\u0627")
-                .Replace("\u0624", "\u0648").Replace("\u0626", "\u06CC")
-                .Replace("\u0629", "\u0647").Replace("\u06C0", "\u0647")
-                .ToLower().Contains(word));
+            products = await WithWordAsync(products, word, filter.CategoryId, ct);
         }
 
         if (filter.MinPriceToman is { } min)
@@ -205,16 +199,26 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
 
         if (filter.Materials.Count > 0)
         {
-            var wanted = filter.Materials.Select(SearchText.Fold).ToHashSet();
-            var compositions = (await CompositionsAsync(all, ct))
+            var wanted = Folded(filter.Materials);
+            var compositions = (await TextsAsync(filter.CategoryId, ct)).Select(r => r.Composition).Distinct()
                 .Where(c => FabricMaterials.Of(c).Any(m => wanted.Contains(SearchText.Fold(m)))).ToList();
-            products = products.Where(p => compositions.Contains(p.Composition!));
+            products = products.Where(p => compositions.Contains(p.Composition));
+        }
+
+        if (filter.Usages.Count > 0)
+        {
+            var wanted = Folded(filter.Usages);
+            var usages = (await TextsAsync(filter.CategoryId, ct)).Select(r => r.UsageText).Distinct()
+                .Where(t => FabricUsages.Of(t).Any(u => wanted.Contains(SearchText.Fold(u)))).ToList();
+            products = products.Where(p => usages.Contains(p.UsageText));
         }
 
         if (filter.Colors.Count > 0)
         {
-            var wanted = filter.Colors.Select(SearchText.Fold).ToHashSet();
-            var colors = (await ColorsAsync(all, ct)).Select(c => c.Name).Where(c => wanted.Contains(SearchText.Fold(c))).ToList();
+            var wanted = Folded(filter.Colors);
+            var colors = (await ColorsAsync(filter.CategoryId, ct))
+                .Where(c => wanted.Contains(SearchText.Fold(c.Name)) || (c.Family is { } family && wanted.Contains(SearchText.Fold($"{family}"))))
+                .Select(c => c.Name).ToList();
             products = products.Where(p => p.Variants.Any(v =>
                 v.IsActive && colors.Contains(v.ColorName!) && (!filter.OnlyAvailable || v.StockQuantity >= p.MinQuantity)));
         }
@@ -229,7 +233,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
     private static IQueryable<ShopProduct> Available(IQueryable<ShopProduct> products) =>
         products.Where(p => p.Variants.Any(v => v.IsActive && v.StockQuantity >= p.MinQuantity));
 
-    private static async Task<List<ProductRow>> HomeRowsAsync(IQueryable<ShopProduct> products, CancellationToken ct)
+    private async Task<List<ProductRow>> HomeRowsAsync(IQueryable<ShopProduct> products, CancellationToken ct)
     {
         var rows = await Rows(Sorted(products, ShopProductSort.Newest).Take(HomeCount)).ToListAsync(ct);
         return rows.Count < HomeRow ? rows : rows[..(rows.Count - (rows.Count % HomeRow))];
@@ -238,21 +242,97 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
     private static decimal InRial(decimal toman) =>
         Math.Min(toman, ShopProductValidator.MaxPriceToman) * ShopProductValidator.RialPerToman;
 
-    private static Task<List<ColorRow>> ColorsAsync(IQueryable<ShopProduct> products, CancellationToken ct) =>
-        products.SelectMany(p => p.Variants)
-            .Where(v => v.IsActive && v.ColorName != null)
-            .GroupBy(v => v.ColorName!)
-            .OrderBy(g => g.Key)
-            .Select(g => new ColorRow(g.Key, g.Max(v => v.ColorHex)))
+    private static HashSet<string> Folded(IEnumerable<string> choices) => [.. choices.Select(SearchText.Fold)];
+
+    /// <summary>
+    /// The products that have a word of a search somewhere a buyer can read it. The name is compared by the database;
+    /// of the other texts there are far fewer than products, so they are compared here, with the same rules.
+    /// </summary>
+    private async Task<IQueryable<ShopProduct>> WithWordAsync(
+        IQueryable<ShopProduct> products, string word, Guid? categoryId, CancellationToken ct)
+    {
+        bool Has(string? text) => SearchText.Fold(text).Contains(word, StringComparison.Ordinal);
+        var texts = await TextsAsync(categoryId, ct);
+        var compositions = texts.Select(r => r.Composition).Distinct().Where(Has).ToList();
+        var usages = texts.Select(r => r.UsageText).Distinct().Where(Has).ToList();
+        var colors = (await ColorsAsync(categoryId, ct)).Select(c => c.Name).Where(Has).ToList();
+        var categories = (await CategoryRowsAsync(ct)).Where(c => Has(c.Name)).Select(c => c.Id).ToList();
+        var named = Named([word]);
+        return products.Where(p => named.Any(n => n.Id == p.Id)
+            || compositions.Contains(p.Composition)
+            || usages.Contains(p.UsageText)
+            || categories.Contains(p.CategoryId)
+            || p.Variants.Any(v => v.IsActive && colors.Contains(v.ColorName!)));
+    }
+
+    /// <summary>Products with all the words in the name, as <see cref="SearchText.Fold"/> spells it; it is stored in the normal form already.</summary>
+    private IQueryable<ShopProduct> Named(IReadOnlyList<string> words) =>
+        words.Aggregate(db.Set<ShopProduct>().AsQueryable(), (products, word) => products.Where(p => EF.Functions.Collate(p.Name, BinaryCollation)
+            .Replace(" ", "").Replace("\u00A0", "").Replace("\u200C", "").Replace("\u0640", "").Replace("-", "")
+            .Replace("\u0622", "\u0627").Replace("\u0623", "\u0627").Replace("\u0625", "\u0627")
+            .Replace("\u0624", "\u0648").Replace("\u0626", "\u06CC")
+            .Replace("\u0629", "\u0647").Replace("\u06C0", "\u0647")
+            .ToLower().Contains(word)));
+
+    /// <summary>What the texts name, without different spellings of the same, the most frequent first.</summary>
+    private static IEnumerable<string> Frequent(
+        IEnumerable<TextRow> texts, Func<TextRow, IEnumerable<string>> read, int atLeast = 1) =>
+        texts.SelectMany(r => read(r).DistinctBy(SearchText.Fold).Select(name => (Name: name, r.Count)))
+            .GroupBy(x => SearchText.Fold(x.Name))
+            .Select(g => (g.First().Name, Count: g.Sum(x => x.Count)))
+            .Where(x => x.Count >= atLeast)
+            .OrderByDescending(x => x.Count).ThenBy(x => x.Name, StringComparer.CurrentCulture)
+            .Select(x => x.Name);
+
+    /// <summary>The form and the filter itself both need them, so they are read once; so are the texts.</summary>
+    private async Task<List<ColorRow>> ColorsAsync(Guid? categoryId, CancellationToken ct)
+    {
+        if (!_colors.TryGetValue(categoryId ?? Guid.Empty, out var colors))
+        {
+            var rows = await InCategory(categoryId).SelectMany(p => p.Variants)
+                .Where(v => v.IsActive && v.ColorName != null)
+                .GroupBy(v => v.ColorName!)
+                .OrderBy(g => g.Key)
+                .Select(g => new { Name = g.Key, Hex = g.Max(v => v.ColorHex), Count = g.Count() })
+                .ToListAsync(ct);
+
+            // The same colour can be spelled in more than one way, and not every spelling has a code.
+            var codes = rows.Where(r => r.Hex != null).GroupBy(r => SearchText.Fold(r.Name)).ToDictionary(g => g.Key, g => g.First().Hex);
+            colors = [.. rows.Select(r => new ColorRow(r.Name, ColorFamilies.Of(codes.GetValueOrDefault(SearchText.Fold(r.Name))), r.Count))];
+            _colors[categoryId ?? Guid.Empty] = colors;
+        }
+
+        return colors;
+    }
+
+    private async Task<List<TextRow>> TextsAsync(Guid? categoryId, CancellationToken ct)
+    {
+        if (!_texts.TryGetValue(categoryId ?? Guid.Empty, out var texts))
+        {
+            texts = await TextsAsync(InCategory(categoryId), ct);
+            _texts[categoryId ?? Guid.Empty] = texts;
+        }
+
+        return texts;
+    }
+
+    private static Task<List<TextRow>> TextsAsync(IQueryable<ShopProduct> products, CancellationToken ct) =>
+        products.Where(p => p.Composition != null || p.UsageText != null)
+            .GroupBy(p => new { p.Composition, p.UsageText, p.SaleUnit })
+            .Select(g => new TextRow(g.Key.Composition, g.Key.UsageText, g.Key.SaleUnit, g.Count()))
             .ToListAsync(ct);
 
-    private static Task<List<string>> CompositionsAsync(IQueryable<ShopProduct> products, CancellationToken ct) =>
-        products.Where(p => p.Composition != null).Select(p => p.Composition!).Distinct().Order().ToListAsync(ct);
-
-    private static IQueryable<ShopProduct> Sorted(IQueryable<ShopProduct> products, ShopProductSort sort)
+    /// <param name="products">What to sort.</param>
+    /// <param name="sort">The order.</param>
+    /// <param name="words">Of a search: products with all of them in the name come first.</param>
+    private IQueryable<ShopProduct> Sorted(
+        IQueryable<ShopProduct> products, ShopProductSort sort, IReadOnlyList<string>? words = null)
     {
+        var named = words is { Count: > 0 } ? Named(words) : null;
         var sorted = sort switch
         {
+            _ when named is not null =>
+                products.OrderByDescending(p => named.Any(n => n.Id == p.Id)).ThenByDescending(p => p.CreatedAt),
             ShopProductSort.Arranged => products.OrderBy(p => p.SortOrder).ThenByDescending(p => p.CreatedAt),
             ShopProductSort.PriceAscending => products.OrderBy(p => p.UnitPriceRial).ThenByDescending(p => p.CreatedAt),
             ShopProductSort.PriceDescending => products.OrderByDescending(p => p.UnitPriceRial).ThenByDescending(p => p.CreatedAt),
@@ -275,7 +355,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
     /// <summary>Read once: the menu and the page itself both need them.</summary>
     private async Task<List<CategoryRow>> CategoryRowsAsync(CancellationToken ct) =>
         _categories ??= await Categories.OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
-            .Select(c => new CategoryRow(c.Name, c.Slug, c.ImageMediaId)).ToListAsync(ct);
+            .Select(c => new CategoryRow(c.Id, c.Name, c.Slug, c.ImageMediaId)).ToListAsync(ct);
 
     private Task<IReadOnlyDictionary<Guid, MediaImage>> FindImagesAsync(IEnumerable<Guid?> ids, CancellationToken ct) =>
         media.FindAsync([.. ids.OfType<Guid>().Distinct()], ct);
@@ -299,9 +379,11 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
             [.. r.Colors.OfType<string>().Take(CardColors)])),
     ];
 
-    private sealed record ColorRow(string Name, string? Hex);
+    private sealed record ColorRow(string Name, ColorFamily? Family, int Count);
 
-    private sealed record CategoryRow(string Name, string Slug, Guid? ImageId);
+    private sealed record TextRow(string? Composition, string? UsageText, SaleUnit SaleUnit, int Count);
+
+    private sealed record CategoryRow(Guid Id, string Name, string Slug, Guid? ImageId);
 
     private sealed record ProductRow(
         Guid Id,

@@ -63,7 +63,7 @@
           </nav>
         </details>
         <form class="search" role="search" action="@ShopAddress.All">
-          <input type="search" name="@ProductListQuery.SearchName" value="@ProductListModel.SearchIn(ViewData)" maxlength="@SearchText.MaxLength" required aria-label="@L["Public.Search.Label"]" placeholder="@L["Public.Search.Label"]">
+          <input type="search" name="@ProductListQuery.SearchName" value="@ProductListModel.SearchIn(ViewData)" maxlength="@SearchText.MaxLength" required aria-label="@L["Public.Search.Label"]" placeholder="@L["Public.Search.Hint"]">
           <button aria-label="@L["Public.Search.Submit"]"><partial name="_Icon" model="Icon.Search" /></button>
         </form>
         @if (hasCart)
