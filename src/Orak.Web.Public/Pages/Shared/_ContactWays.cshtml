@@ -1,0 +1,15 @@
+@model ContactWays
+@{
+  // Where nothing can be bought on the site, calling is what the page is there for.
+  var isMain = ViewData["IsMain"] is true;
+}
+<div class="contact-ways">
+  @if (Model.Phone is { } phone)
+  {
+    <a class="button @(isMain ? null : "button--quiet")" href="tel:@phone">@L["Public.Product.Call"] <bdi dir="ltr">@FaDigits.ToPersian(phone)</bdi></a>
+  }
+  @foreach (var messenger in Model.Messengers)
+  {
+    <a class="button button--quiet" href="@messenger.Url" rel="noopener">@L["Public.Product.Message", SocialNetworkNames.For(L, messenger.Network)]</a>
+  }
+</div>

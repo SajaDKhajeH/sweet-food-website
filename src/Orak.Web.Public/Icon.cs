@@ -1,0 +1,14 @@
+namespace Orak.Web.Public;
+
+/// <summary>The drawings of the site, in <c>Pages/Shared/_Icon.cshtml</c>. Each stands beside a text that says the same.</summary>
+internal enum Icon
+{
+    Cart,
+    Menu,
+    Search,
+    Shipping,
+    Payment,
+    Returns,
+    Trust,
+    Zoom,
+}

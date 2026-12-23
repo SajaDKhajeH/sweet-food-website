@@ -1,0 +1,39 @@
+@model GalleryModel
+@{
+  var count = Model.Images.Count;
+  string Number(int index) => L["Public.Gallery.Number", FaDigits.ToPersian(index + 1), FaDigits.ToPersian(count)];
+}
+<div class="gallery" data-gallery data-close="@L["Public.Gallery.Close"]" data-title="@L["Public.Product.Gallery", Model.Name]">
+  @* Scrolls sideways; focusable, so that the keyboard can scroll it as well. *@
+  <ul class="gallery__pictures" tabindex="0" aria-label="@L["Public.Product.Gallery", Model.Name]" data-pictures>
+    @for (var i = 0; i < count; i++)
+    {
+      <li id="picture-@(i + 1)">
+        @* Without the script the large picture opens by itself, and the browser enlarges it. *@
+        <a href="@MediaEndpoint.AddressOf(Model.Images[i].Id, "lg")" data-zoom>
+          <partial name="_Image" model="@(new ImageModel(Model.Images[i], Model.Name, "(min-width: 48rem) 34rem, 100vw", IsFirst: i == 0, Place: ImagePlace.Wide))" />
+          <span class="gallery__zoom"><partial name="_Icon" model="Icon.Zoom" /><span class="visually-hidden">@L["Public.Gallery.Zoom"]</span></span>
+        </a>
+        @if (count > 1)
+        {
+          <span class="gallery__number">@Number(i)</span>
+        }
+      </li>
+    }
+  </ul>
+  @if (count > 1)
+  {
+    <ul class="gallery__thumbs">
+      @for (var i = 0; i < count; i++)
+      {
+        var image = Model.Images[i];
+        <li>
+          <a href="#picture-@(i + 1)" aria-label="@Number(i)" data-thumb>
+            <img src="@MediaEndpoint.AddressOf(image.Id, "thumb")" width="@image.Width" height="@image.Height" alt="" loading="lazy">
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>
+<script src="~/js/gallery.js" asp-append-version="true" defer></script>

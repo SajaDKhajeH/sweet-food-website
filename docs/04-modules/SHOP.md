@@ -18,7 +18,7 @@
 
 | Route | Content | Index |
 |---|---|---|
-| `/` | hero (text and image from `ShopSettings`), categories, newest and featured products | yes |
+| `/` | hero (text and image from `ShopSettings`), categories, featured products, three steps, what the shop offers, newest products, guides, contact | yes |
 | `/shop` | all products, 24 per page, sort by newest or price, search and filters | yes, without a search or filter |
 | `/shop/c/{slug}` | category text, products, paging, filters | yes, without a filter |
 | `/shop/p/{slug}` | gallery, colour choice, price per metre, quantity with step, live total, availability, fabric attributes, related products | yes |
@@ -46,7 +46,17 @@ As built (F-SHP-16), the way from a product to its paid order:
 - **Checkout.** The total is there from the start, "plus shipping" until a method is chosen. The province is chosen from a list of 31 (`Public.Checkout.Provinces`); the server still takes any text up to 100 characters, as it does for the city. After an error the page goes to the first wrong field.
 - **Order page.** A paid order says so, with its code and what comes next, and a button copies the address. The statuses are shown as steps; a cancelled or expired order has none. SMS is mentioned only when a real provider is set and the shop has a primary domain.
 
-All pages work without JavaScript; the scripts (`js/quantity.js`, `js/checkout.js`, `js/copy.js`) only add to them. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
+As built (F-SHP-17), the look of the shop (tokens and components in [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md) §2):
+- **Header.** All published categories: a bar on a wide screen, a menu in `<details>` on a phone. The cart is a drawing with the number of lines.
+- **Home page.** Products that can be bought only, and none twice. Each list has at most 8 and fills whole rows of four; what the last row lacks waits until there are enough, and a featured product that found no place may appear among the newest. A list of fewer than four is shown as it is. A shop with sold-out products only shows its categories and contact; "coming soon" is for a shop without any product.
+- **Promises.** The strip on the home page says only what is true of this shop now: the names of the active shipping methods and online payment (with online ordering), the page `returns` (when published) and the trust badge (when there is one). "Three steps" needs online ordering. Changing a shipping method therefore tells the page cache.
+- **Guides** are the published pages of the footer that are not in the starter content (§8).
+- **Product card.** Five colours at most, those with a colour code first in the order of the staff, and the number of the rest; read in the query of the products. A sold-out product stays in the lists with a label on its picture.
+- **Product page.** Picture, name, price, colour, quantity, button, shipping and returns in one line, short text, facts, questions, description, related products. Each picture is a link to its largest size; `js/gallery.js` opens it in place, first whole and then in its real size, and the small pictures move the large one. Without the script the links do both.
+- **Images.** A phone gets the `md` size of a wide picture and `thumb` for a card (`ImagePlace`), because a browser goes by the pixels of the screen and would take one size more.
+- **Tab.** `/icon.svg` draws the first letter of the name in the colour of the site; a logo that is about square takes its place.
+
+All pages work without JavaScript; the scripts (`js/quantity.js`, `js/gallery.js`, `js/checkout.js`, `js/copy.js`) only add to them. `/cart`, `/checkout` and `/order` are sent `Cache-Control: no-store`.
 
 As built (F-PUB-04): the home page, `/shop`, categories, products, `/p/{slug}` and the sitemap come from the page cache ([ARCHITECTURE.md](../02-architecture/ARCHITECTURE.md) §5).
 - A change in the panel shows within about 2 seconds, 5 at most. An order or a payment on the site itself shows at once.

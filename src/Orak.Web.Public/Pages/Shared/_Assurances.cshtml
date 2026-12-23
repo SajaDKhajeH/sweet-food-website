@@ -1,0 +1,32 @@
+@inject ShopCartReader Carts
+@inject StorePageReader StorePages
+@inject TrustBadgeReader Badges
+@{
+  // Only what is true of this shop now.
+  var ct = Context.RequestAborted;
+  var shipping = await Carts.ListShippingNamesAsync(ct);
+  var hasPayment = await Carts.IsOrderingEnabledAsync(ct);
+  var returns = await StorePages.FindReturnsAsync(ct);
+  var badge = await Badges.FindAsync(ct);
+}
+@if (hasPayment || returns is not null || badge is not null)
+{
+  <ul class="assurances" aria-label="@L["Public.Service.Title"]">
+    @if (shipping.Count > 0)
+    {
+      <li><partial name="_Icon" model="Icon.Shipping" /><span>@L["Public.Service.Shipping", FaDigits.ToPersian(string.Join(L["Public.List.Separator"], shipping))]</span></li>
+    }
+    @if (hasPayment)
+    {
+      <li><partial name="_Icon" model="Icon.Payment" /><span>@L["Public.Service.Payment"]</span></li>
+    }
+    @if (returns is not null)
+    {
+      <li><partial name="_Icon" model="Icon.Returns" /><a href="@ShopAddress.Page(returns.Slug)">@FaDigits.ToPersian(returns.Title)</a></li>
+    }
+    @if (badge is not null)
+    {
+      <li><partial name="_Icon" model="Icon.Trust" /><a href="@TrustBadgeAddress.Page(badge)" target="_blank" rel="noopener" referrerpolicy="origin">@L["Public.Layout.TrustBadge"]</a></li>
+    }
+  </ul>
+}

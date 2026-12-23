@@ -1,0 +1,12 @@
+@model IReadOnlyList<ShopCategoryLink>
+@{
+  string? Current(string address) => Context.Request.Path.ToUriComponent() == address ? "page" : null;
+}
+<ul>
+  <li><a href="@ShopAddress.All" aria-current="@Current(ShopAddress.All)">@L["Public.Shop.All"]</a></li>
+  @foreach (var category in Model)
+  {
+    var address = ShopAddress.Category(category.Slug);
+    <li><a href="@address" aria-current="@Current(address)">@FaDigits.ToPersian(category.Name)</a></li>
+  }
+</ul>

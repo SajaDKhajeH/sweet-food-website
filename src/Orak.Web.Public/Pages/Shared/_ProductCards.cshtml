@@ -2,19 +2,38 @@
 <ul class="cards">
   @foreach (var product in Model)
   {
+    var others = product.ColorCount - product.ColorHexes.Count;
     <li class="card">
       <a href="@ShopAddress.Product(product.Slug)">
         <span class="card__image">
           @if (product.Image is { } image)
           {
-            <partial name="_Image" model="@(new ImageModel(image, string.Empty, "(min-width: 48rem) 17rem, 50vw"))" />
+            <partial name="_Image" model="@(new ImageModel(image, string.Empty, ImageModel.CardSizes, Place: ImagePlace.Card))" />
+          }
+          @if (!product.IsAvailable)
+          {
+            <span class="card__label">@L["Shop.Stock.SoldOut"]</span>
           }
         </span>
         <span class="card__name">@FaDigits.ToPersian(product.Name)</span>
-        <span>@L["Shop.Price.PerUnit", PersianNumber.Format(product.PriceToman), SaleUnitNames.For(L, product.SaleUnit)]</span>
-        @if (!product.IsAvailable)
+        <span class="card__price">@L["Shop.Price.PerUnit", PersianNumber.Format(product.PriceToman), SaleUnitNames.For(L, product.SaleUnit)]</span>
+        @if (product.ColorCount > 1)
         {
-          <span class="sold-out">@L["Shop.Stock.SoldOut"]</span>
+          <span class="card__colors">
+            <span class="visually-hidden">@L["Public.Card.Colors", FaDigits.ToPersian(product.ColorCount)]</span>
+            @foreach (var hex in product.ColorHexes)
+            {
+              <partial name="_Swatch" model="hex" />
+            }
+            @if (others > 0 && product.ColorHexes.Count > 0)
+            {
+              <span aria-hidden="true">@L["Public.Card.MoreColors", FaDigits.ToPersian(others)]</span>
+            }
+            else if (others > 0)
+            {
+              <span aria-hidden="true">@L["Public.Card.Colors", FaDigits.ToPersian(others)]</span>
+            }
+          </span>
         }
       </a>
     </li>

@@ -33,6 +33,7 @@ app.UseOutputCache();
 // Files of the app cost next to nothing.
 app.MapStaticAssets().DisableRateLimiting();
 app.MapTenantStylesheet();
+app.MapSiteIcon();
 app.MapSearchEngineFiles();
 app.MapMedia("public");
 app.MapRazorPages();

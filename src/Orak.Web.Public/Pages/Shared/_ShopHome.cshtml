@@ -1,7 +1,11 @@
 @model ShopHome
 @inject CurrentSite Sites
+@inject ShopCartReader Carts
+@inject StorePageReader StorePages
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
+  var guides = await StorePages.ListGuidesAsync(Context.RequestAborted);
+  var contact = ContactWays.Of(site);
 }
 
 <section class="hero">
@@ -11,29 +15,64 @@
     {
       <p>@FaDigits.ToPersian(text)</p>
     }
-    <a class="button" href="@ShopAddress.All">@L["Public.Shop.SeeAll"]</a>
+    <a class="button button--main" href="@ShopAddress.All">@L["Public.Shop.SeeAll"]</a>
   </div>
   @if (Model.HeroImage is { } image)
   {
-    <partial name="_Image" model="@(new ImageModel(image, string.Empty, "(min-width: 48rem) 50vw, 100vw", IsFirst: true))" />
+    <partial name="_Image" model="@(new ImageModel(image, string.Empty, "(min-width: 48rem) 40rem, 100vw", IsFirst: true, Place: ImagePlace.Wide))" />
   }
 </section>
 
 @if (Model.Categories.Count > 0)
 {
-  <section>
+  <section class="home-section">
     <h2>@L["Public.Shop.Categories"]</h2>
     <partial name="_CategoryCards" model="Model.Categories" />
   </section>
 }
 @if (Model.Featured.Count > 0)
 {
-  <section>
+  <section class="home-section">
     <h2>@L["Public.Shop.Featured"]</h2>
     <partial name="_ProductCards" model="Model.Featured" />
   </section>
 }
-<section>
-  <h2>@L["Public.Shop.Newest"]</h2>
-  <partial name="_ProductCards" model="Model.Newest" />
-</section>
+@if (await Carts.IsOrderingEnabledAsync(Context.RequestAborted))
+{
+  <section class="home-section how-to-buy">
+    <h2>@L["Public.HowToBuy.Title"]</h2>
+    <ol>
+      <li><strong>@L["Public.HowToBuy.Choose"]</strong> @L["Public.HowToBuy.ChooseHelp"]</li>
+      <li><strong>@L["Public.HowToBuy.Quantity"]</strong> @L["Public.HowToBuy.QuantityHelp"]</li>
+      <li><strong>@L["Public.HowToBuy.Pay"]</strong> @L["Public.HowToBuy.PayHelp"]</li>
+    </ol>
+  </section>
+}
+<partial name="_Assurances" />
+@if (Model.Newest.Count > 0)
+{
+  <section class="home-section">
+    <h2>@L["Public.Shop.Newest"]</h2>
+    <partial name="_ProductCards" model="Model.Newest" />
+    <a class="button button--quiet home-section__more" href="@ShopAddress.All">@L["Public.Shop.SeeAll"]</a>
+  </section>
+}
+@if (guides.Count > 0)
+{
+  <section class="home-section">
+    <h2>@L["Public.Home.Guides"]</h2>
+    <ul class="guides">
+      @foreach (var guide in guides)
+      {
+        <li><a href="@ShopAddress.Page(guide.Slug)">@FaDigits.ToPersian(guide.Title)</a></li>
+      }
+    </ul>
+  </section>
+}
+@if (contact.Any)
+{
+  <section class="home-section home-contact">
+    <h2>@L["Public.Home.Contact"]</h2>
+    <partial name="_ContactWays" model="contact" />
+  </section>
+}

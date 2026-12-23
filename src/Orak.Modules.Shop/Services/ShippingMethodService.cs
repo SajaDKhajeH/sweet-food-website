@@ -4,12 +4,14 @@ using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>The ways to send an order. For the owner only, because they cost the buyer money (SECURITY.md §3).</summary>
-public sealed class ShippingMethodService(OrakDbContext db, IPermissionGuard guard, IAuditService audit)
+public sealed class ShippingMethodService(
+    OrakDbContext db, IPermissionGuard guard, IAuditService audit, ICacheInvalidationPublisher cache)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = ShopErrors.Field;
@@ -103,6 +105,7 @@ public sealed class ShippingMethodService(OrakDbContext db, IPermissionGuard gua
                 }));
         }
 
+        cache.Publish(CacheTags.Pages);
         await db.SaveChangesAsync(ct);
         return Result.Success(method.Id);
     }
@@ -130,6 +133,7 @@ public sealed class ShippingMethodService(OrakDbContext db, IPermissionGuard gua
             methods[i].PlaceAt(i + 1);
         }
 
+        cache.Publish(CacheTags.Pages);
         await db.SaveChangesAsync(ct);
         return Result.Success();
     }
@@ -154,6 +158,7 @@ public sealed class ShippingMethodService(OrakDbContext db, IPermissionGuard gua
 
         db.Remove(method);
         audit.Record(new AuditEntry("ShippingMethod.Deleted", nameof(ShippingMethod), id));
+        cache.Publish(CacheTags.Pages);
         await db.SaveChangesAsync(ct);
         return Result.Success();
     }

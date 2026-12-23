@@ -4,6 +4,7 @@
 @inject StorePageReader StorePages
 @inject ShopCartReader Carts
 @inject TrustBadgeReader Badges
+@inject ShopCatalogReader Catalog
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
   var siteName = site.BusinessName;
@@ -11,6 +12,7 @@
   var seo = isReady ? SeoModel.From(ViewData) : new SeoModel(L["Public.Home.Title"], NoIndex: true);
   var isShop = isReady && TenantContext.Tenant?.Vertical == Vertical.Shop;
   var pages = isShop ? await StorePages.ListFooterAsync(Context.RequestAborted) : [];
+  var categories = isShop ? await Catalog.ListCategoryLinksAsync(Context.RequestAborted) : [];
   var hasCart = isShop && await Carts.IsOrderingEnabledAsync(Context.RequestAborted);
   var badge = isShop ? await Badges.FindAsync(Context.RequestAborted) : null;
   if (badge is not null)
@@ -28,6 +30,10 @@
   <link rel="preload" href="/fonts/Vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
   <link rel="stylesheet" href="~/themes/orak-base/theme.css" asp-append-version="true">
+  @if (SiteIcon.AddressFor(site) is { } icon)
+  {
+    <link rel="icon" href="@icon">
+  }
   @if (tenantStylesheet is not null)
   {
     <link rel="stylesheet" href="@tenantStylesheet">
@@ -49,19 +55,37 @@
       </a>
       @if (isShop)
       {
-        <nav aria-label="@L["Public.Layout.MainMenu"]">
-          <a class="site-header__link" href="@ShopAddress.All">@L["Public.Shop.Title"]</a>
-          @if (hasCart)
-          {
-            <a class="site-header__link" href="@ShopAddress.Cart">@L["Public.Cart.Link", FaDigits.ToPersian(CartCookie.Read(Context.Request).Entries.Count)]</a>
-          }
-        </nav>
+        @* On a phone; wider screens have the same links below. *@
+        <details class="menu">
+          <summary><partial name="_Icon" model="Icon.Menu" />@L["Public.Layout.Menu"]</summary>
+          <nav aria-label="@L["Public.Layout.MainMenu"]">
+            <partial name="_CategoryMenu" model="categories" />
+          </nav>
+        </details>
         <form class="search" role="search" action="@ShopAddress.All">
           <input type="search" name="@ProductListQuery.SearchName" value="@ProductListModel.SearchIn(ViewData)" maxlength="@SearchText.MaxLength" required aria-label="@L["Public.Search.Label"]" placeholder="@L["Public.Search.Label"]">
-          <button class="button">@L["Public.Search.Submit"]</button>
+          <button aria-label="@L["Public.Search.Submit"]"><partial name="_Icon" model="Icon.Search" /></button>
         </form>
+        @if (hasCart)
+        {
+          var count = CartCookie.Read(Context.Request).Entries.Count;
+          <a class="cart-link" href="@ShopAddress.Cart" aria-label="@L["Public.Cart.Link", FaDigits.ToPersian(count)]">
+            <partial name="_Icon" model="Icon.Cart" />
+            <span class="cart-link__text">@L["Public.Cart.Title"]</span>
+            @if (count > 0)
+            {
+              <span class="cart-link__count">@FaDigits.ToPersian(count)</span>
+            }
+          </a>
+        }
       }
     </div>
+    @if (isShop)
+    {
+      <nav class="category-bar" aria-label="@L["Public.Layout.MainMenu"]">
+        <partial name="_CategoryMenu" model="categories" />
+      </nav>
+    }
   </header>
   <main id="content" class="container">
     @if (isReady)
@@ -76,7 +100,7 @@
   </main>
   <footer class="site-footer">
     <div class="container">
-      <div>
+      <div class="site-footer__about">
         <p class="site-footer__name">@siteName</p>
         @if (site.Tagline is not null)
         {
@@ -85,8 +109,8 @@
       </div>
       @if (pages.Count > 0)
       {
-        <nav aria-label="@L["Public.Layout.FooterMenu"]">
-          <ul class="site-footer__pages">
+        <nav class="site-footer__pages" aria-label="@L["Public.Layout.FooterMenu"]">
+          <ul>
             @foreach (var storePage in pages)
             {
               <li><a href="@ShopAddress.Page(storePage.Slug)">@FaDigits.ToPersian(storePage.Title)</a></li>

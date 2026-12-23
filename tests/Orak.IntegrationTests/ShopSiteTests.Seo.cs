@@ -93,7 +93,7 @@ public sealed partial class ShopSiteTests
         var html = await Html("/shop/p/velvet");
 
         html.ShouldContain("۱۸۵٬۰۰۰ تومان / متر");
-        Regex.Count(html, "</script>").ShouldBe(2);
+        Regex.Count(html, "</script>").ShouldBe(3);
         var data = Data(html);
         var product = data[0];
         Text(product, "@type").ShouldBe("Product");

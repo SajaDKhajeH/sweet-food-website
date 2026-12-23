@@ -13,10 +13,9 @@ public sealed class IndexModel(ITenantContext tenantContext, ShopCatalogReader c
 
     public async Task OnGetAsync(CancellationToken ct)
     {
-        if (tenantContext.Tenant?.Vertical == Vertical.Shop
-            && await catalog.GetHomeAsync(ct) is { Newest.Count: > 0 } shop)
+        if (tenantContext.Tenant?.Vertical == Vertical.Shop)
         {
-            Shop = shop;
+            Shop = await catalog.GetHomeAsync(ct);
         }
     }
 }

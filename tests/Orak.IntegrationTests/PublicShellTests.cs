@@ -59,6 +59,29 @@ public sealed partial class PublicShellTests
     }
 
     [Theory]
+    [Trait("Feature", "F-SHP-17")]
+    [InlineData(0, 0, "/icon.svg?v=8a1c2b-53")]
+    [InlineData(300, 100, "/icon.svg?v=8a1c2b-53")]
+    [InlineData(300, 280, "/media/0193b7c00000700080000000000000ff/thumb")]
+    public async Task Tab_ShowsTheLogoOrTheFirstLetterInTheColourOfTheSite(int width, int height, string icon)
+    {
+        var logo = width == 0 ? null : new MediaImage(Guid.Parse("0193b7c0-0000-7000-8000-0000000000ff"), width, height, string.Empty);
+        await using var app = WebHosts.Host<PublicHost>(
+            Unreachable, configure: new KnownHost(new SiteProfile("<Sweet", Logo: logo, PrimaryColor: "#8a1c2b")).AddTo);
+        var client = app.CreateClient();
+
+        (await client.GetStringAsync("/", Ct)).ShouldContain($"<link rel=\"icon\" href=\"{icon}\">");
+
+        var drawn = await client.GetAsync("/icon.svg?v=8a1c2b-53", Ct);
+        drawn.Content.Headers.ContentType!.MediaType.ShouldBe("image/svg+xml");
+        drawn.Headers.CacheControl!.ToString().ShouldContain("immutable");
+        var svg = await drawn.Content.ReadAsStringAsync(Ct);
+        svg.ShouldContain("fill=\"#8a1c2b\"");
+        svg.ShouldContain(">S</text>");
+        (await client.GetAsync("/icon.svg?v=other", Ct)).Headers.CacheControl!.NoCache.ShouldBeTrue();
+    }
+
+    [Theory]
     [InlineData("/")]
     [InlineData("/products")]
     [InlineData("/__test/throw")]

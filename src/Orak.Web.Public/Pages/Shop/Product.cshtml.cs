@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.OutputCaching;
-using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Text;
@@ -9,11 +8,8 @@ using Orak.SharedKernel.Text;
 namespace Orak.Web.Public.Pages.Shop;
 
 [OutputCache(PolicyName = PageCachePolicy.Product)]
-public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts, CurrentSite sites) : PageModel
+public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts, StorePageReader pages, CurrentSite sites) : PageModel
 {
-    private static readonly SocialNetwork[] MessengerNetworks =
-        [SocialNetwork.WhatsApp, SocialNetwork.Telegram, SocialNetwork.Eitaa, SocialNetwork.Rubika];
-
     public ShopProductDetails Product { get; private set; } = null!;
 
     /// <summary>The chosen colour; without a choice the first that is available. Null if there is none at all.</summary>
@@ -28,9 +24,13 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
     /// <summary>As the buyer typed it, or the smallest.</summary>
     public string Quantity { get; private set; } = string.Empty;
 
-    public string? Phone { get; private set; }
+    public ContactWays Contact { get; private set; } = ContactWays.None;
 
-    public IReadOnlyList<SocialLink> Messengers { get; private set; } = [];
+    /// <summary>The ways to send an order; none in a catalogue.</summary>
+    public IReadOnlyList<string> Shipping { get; private set; } = [];
+
+    /// <summary>The page about sending something back; null while it is not published.</summary>
+    public StorePageLink? Returns { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(string slug, string? color, string? quantity, CancellationToken ct)
     {
@@ -58,9 +58,9 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
         // Sent back by the cart, which refused it, or typed before another colour was chosen.
         Quantity = quantity ?? PersianNumber.Format(product.MinQuantity);
 
-        var site = await sites.GetAsync(ct);
-        Phone = site.Mobile ?? site.Phone;
-        Messengers = [.. (site.SocialLinks ?? []).Where(l => MessengerNetworks.Contains(l.Network))];
+        Contact = ContactWays.Of(await sites.GetAsync(ct));
+        Shipping = await carts.ListShippingNamesAsync(ct);
+        Returns = IsOrderingEnabled ? await pages.FindReturnsAsync(ct) : null;
         return Page();
     }
 }

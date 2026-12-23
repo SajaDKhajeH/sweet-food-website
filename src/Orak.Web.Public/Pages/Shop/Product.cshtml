@@ -39,20 +39,10 @@
 <article class="product">
   @if (Model.Gallery.Count > 0)
   {
-    @* Scrolls sideways; focusable, so that the keyboard can scroll it as well. *@
-    <ul class="gallery" tabindex="0" aria-label="@L["Public.Product.Gallery", name]">
-      @for (var i = 0; i < Model.Gallery.Count; i++)
-      {
-        <li><partial name="_Image" model="@(new ImageModel(Model.Gallery[i], name, "(min-width: 48rem) 33rem, 100vw", IsFirst: i == 0))" /></li>
-      }
-    </ul>
+    <partial name="_Gallery" model="@(new GalleryModel(Model.Gallery, name))" />
   }
   <div class="product__details">
     <h1>@name</h1>
-    @if (product.ShortDescription is not null)
-    {
-      <p>@FaDigits.ToPersian(product.ShortDescription)</p>
-    }
     <p class="product__price">@L["Shop.Price.PerUnit", PersianNumber.Format(product.PriceToman), SaleUnitNames.For(L, product.SaleUnit)]</p>
     @if (Model.IsOrderingEnabled && Model.Color is { } chosen)
     {
@@ -99,28 +89,30 @@
         <p class="sold-out">@L["Shop.Stock.SoldOut"]</p>
       }
     }
-    @if (Model.Phone is not null || Model.Messengers.Count > 0)
+    @if (Model.Shipping.Count > 0 || Model.Returns is not null)
     {
-      <section class="@(Model.IsOrderingEnabled ? "product__ask" : null)">
-        @if (Model.IsOrderingEnabled)
+      <p class="product__service">
+        <partial name="_Icon" model="Icon.Shipping" />
+        @if (Model.Shipping.Count > 0)
         {
-          <h2>@L["Public.Product.Ask"]</h2>
+          <span>@L["Public.Service.Shipping", FaDigits.ToPersian(string.Join(L["Public.List.Separator"], Model.Shipping))]</span>
         }
-        else
+        @if (Model.Returns is { } returns)
         {
-          <p>@L["Public.Product.HowToOrder"]</p>
+          <a href="@ShopAddress.Page(returns.Slug)">@FaDigits.ToPersian(returns.Title)</a>
         }
-        <div class="product__contact">
-          @if (Model.Phone is { } phone)
-          {
-            <a class="button @(Model.IsOrderingEnabled ? "button--quiet" : null)" href="tel:@phone">@L["Public.Product.Call"] <bdi dir="ltr">@FaDigits.ToPersian(phone)</bdi></a>
-          }
-          @foreach (var messenger in Model.Messengers)
-          {
-            <a class="button button--quiet" href="@messenger.Url" rel="noopener">@L["Public.Product.Message", SocialNetworkNames.For(L, messenger.Network)]</a>
-          }
-        </div>
+      </p>
+    }
+    @if (Model.Contact.Any && !Model.IsOrderingEnabled)
+    {
+      <section>
+        <p>@L["Public.Product.HowToOrder"]</p>
+        <partial name="_ContactWays" model="Model.Contact" view-data="@(new ViewDataDictionary(ViewData) { ["IsMain"] = true })" />
       </section>
+    }
+    @if (product.ShortDescription is not null)
+    {
+      <p>@FaDigits.ToPersian(product.ShortDescription)</p>
     }
     @if (facts.Count > 0)
     {
@@ -133,6 +125,13 @@
           </div>
         }
       </dl>
+    }
+    @if (Model.Contact.Any && Model.IsOrderingEnabled)
+    {
+      <section class="product__ask">
+        <h2>@L["Public.Product.Ask"]</h2>
+        <partial name="_ContactWays" model="Model.Contact" />
+      </section>
     }
   </div>
 </article>

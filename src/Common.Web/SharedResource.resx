@@ -718,4 +718,24 @@
   <data name="Media.Asset.NotFound" xml:space="preserve"><value>این عکس پیدا نشد. شاید همکارتان آن را حذف کرده است.</value></data>
   <data name="Media.Asset.InUse" xml:space="preserve"><value>این عکس استفاده شده است و حذف نمی‌شود. اول آن را از جایی که استفاده شده بردارید.</value></data>
   <data name="Media.Asset.AltTextTooLong" xml:space="preserve"><value>توضیح عکس بلند است. آن را کوتاه‌تر کنید.</value></data>
+  <data name="Public.Layout.Menu" xml:space="preserve"><value>منو</value></data>
+  <data name="Public.Shop.All" xml:space="preserve"><value>همه محصولات</value></data>
+  <data name="Public.Card.Colors" xml:space="preserve"><value>{0} رنگ</value></data>
+  <data name="Public.Card.MoreColors" xml:space="preserve"><value>+{0}</value></data>
+  <data name="Public.List.Separator" xml:space="preserve"><value>، </value></data>
+  <data name="Public.Service.Title" xml:space="preserve"><value>خدمات فروشگاه</value></data>
+  <data name="Public.Service.Shipping" xml:space="preserve"><value>ارسال با {0}</value></data>
+  <data name="Public.Service.Payment" xml:space="preserve"><value>پرداخت آنلاین</value></data>
+  <data name="Public.HowToBuy.Title" xml:space="preserve"><value>خرید در سه قدم</value></data>
+  <data name="Public.HowToBuy.Choose" xml:space="preserve"><value>محصول را انتخاب کنید.</value></data>
+  <data name="Public.HowToBuy.ChooseHelp" xml:space="preserve"><value>عکس‌ها را بزرگ کنید و رنگ را انتخاب کنید.</value></data>
+  <data name="Public.HowToBuy.Quantity" xml:space="preserve"><value>مقدار را بنویسید.</value></data>
+  <data name="Public.HowToBuy.QuantityHelp" xml:space="preserve"><value>کمترین مقدار خرید در صفحه هر محصول نوشته شده است.</value></data>
+  <data name="Public.HowToBuy.Pay" xml:space="preserve"><value>آنلاین پرداخت کنید.</value></data>
+  <data name="Public.HowToBuy.PayHelp" xml:space="preserve"><value>روش ارسال و مبلغ کل را پیش از پرداخت می‌بینید.</value></data>
+  <data name="Public.Home.Guides" xml:space="preserve"><value>راهنما</value></data>
+  <data name="Public.Home.Contact" xml:space="preserve"><value>سؤالی دارید؟ از ما بپرسید</value></data>
+  <data name="Public.Gallery.Number" xml:space="preserve"><value>عکس {0} از {1}</value></data>
+  <data name="Public.Gallery.Zoom" xml:space="preserve"><value>بزرگ کردن عکس</value></data>
+  <data name="Public.Gallery.Close" xml:space="preserve"><value>بستن</value></data>
 </root>

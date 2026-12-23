@@ -15,10 +15,18 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
 {
     public const int PageSize = 24;
     private const int HomeCount = 8;
+
+    /// <summary>The products of the home page fill whole rows, of four or of two.</summary>
+    private const int HomeRow = 4;
+
+    /// <summary>The colours a card shows; it only counts the rest.</summary>
+    private const int CardColors = 5;
     private const int RelatedCount = 4;
 
     // Compares code by code. The collation of the database gives a half-space no weight, so it could not be replaced.
     private const string BinaryCollation = "Latin1_General_100_BIN2";
+
+    private List<CategoryRow>? _categories;
 
     private IQueryable<ShopCategory> Categories => PublishedCategories(db);
 
@@ -31,12 +39,19 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
             .Where(p => p.Status == PublishStatus.Published && categories.Any(c => c.Id == p.CategoryId));
     }
 
-    public async Task<ShopHome> GetHomeAsync(CancellationToken ct)
+    /// <returns>Null while the shop has no product to show, not even one that is sold out.</returns>
+    public async Task<ShopHome?> GetHomeAsync(CancellationToken ct)
     {
         var hero = await db.Set<ShopSettings>().AsNoTracking().SingleOrDefaultAsync(ct);
         var categories = await CategoryRowsAsync(ct);
-        var featured = await Rows(Sorted(Products.Where(p => p.IsFeatured), ShopProductSort.Newest).Take(HomeCount)).ToListAsync(ct);
-        var newest = await Rows(Sorted(Products, ShopProductSort.Newest).Take(HomeCount)).ToListAsync(ct);
+        var available = Available(Products);
+        var featured = await HomeRowsAsync(available.Where(p => p.IsFeatured), ct);
+        var shown = featured.Select(p => p.Id).ToList();
+        var newest = await HomeRowsAsync(available.Where(p => !shown.Contains(p.Id)), ct);
+        if (featured.Count + newest.Count == 0 && !await Products.AnyAsync(ct))
+        {
+            return null;
+        }
 
         var images = await FindImagesAsync(
             [hero?.HeroMediaId, .. categories.Select(c => c.ImageId), .. featured.Concat(newest).Select(p => p.ImageId)], ct);
@@ -55,6 +70,10 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
         var categories = await CategoryRowsAsync(ct);
         return Cards(categories, await FindImagesAsync(categories.Select(c => c.ImageId), ct));
     }
+
+    /// <returns>In the order of the staff; for a menu, so without the images.</returns>
+    public async Task<IReadOnlyList<ShopCategoryLink>> ListCategoryLinksAsync(CancellationToken ct) =>
+        [.. (await CategoryRowsAsync(ct)).Select(c => new ShopCategoryLink(c.Name, c.Slug))];
 
     public Task<ShopCategoryDetails?> FindCategoryAsync(string slug, CancellationToken ct) =>
         Categories
@@ -201,10 +220,19 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
         }
         else if (filter.OnlyAvailable)
         {
-            products = products.Where(p => p.Variants.Any(v => v.IsActive && v.StockQuantity >= p.MinQuantity));
+            products = Available(products);
         }
 
         return products;
+    }
+
+    private static IQueryable<ShopProduct> Available(IQueryable<ShopProduct> products) =>
+        products.Where(p => p.Variants.Any(v => v.IsActive && v.StockQuantity >= p.MinQuantity));
+
+    private static async Task<List<ProductRow>> HomeRowsAsync(IQueryable<ShopProduct> products, CancellationToken ct)
+    {
+        var rows = await Rows(Sorted(products, ShopProductSort.Newest).Take(HomeCount)).ToListAsync(ct);
+        return rows.Count < HomeRow ? rows : rows[..(rows.Count - (rows.Count % HomeRow))];
     }
 
     private static decimal InRial(decimal toman) =>
@@ -235,15 +263,18 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
 
     private static IQueryable<ProductRow> Rows(IQueryable<ShopProduct> products) =>
         products.Select(p => new ProductRow(
+            p.Id,
             p.Name,
             p.Slug,
             p.UnitPriceRial,
             p.SaleUnit,
             p.Variants.Any(v => v.IsActive && v.StockQuantity >= p.MinQuantity),
-            p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault()));
+            p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault(),
+            p.Variants.Where(v => v.IsActive && v.ColorName != null).OrderBy(v => v.SortOrder).Select(v => v.ColorHex).ToList()));
 
-    private Task<List<CategoryRow>> CategoryRowsAsync(CancellationToken ct) =>
-        Categories.OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
+    /// <summary>Read once: the menu and the page itself both need them.</summary>
+    private async Task<List<CategoryRow>> CategoryRowsAsync(CancellationToken ct) =>
+        _categories ??= await Categories.OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
             .Select(c => new CategoryRow(c.Name, c.Slug, c.ImageMediaId)).ToListAsync(ct);
 
     private Task<IReadOnlyDictionary<Guid, MediaImage>> FindImagesAsync(IEnumerable<Guid?> ids, CancellationToken ct) =>
@@ -263,7 +294,9 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
             r.UnitPriceRial / ShopProductValidator.RialPerToman,
             r.SaleUnit,
             r.IsAvailable,
-            Image(images, r.ImageId))),
+            Image(images, r.ImageId),
+            r.Colors.Count,
+            [.. r.Colors.OfType<string>().Take(CardColors)])),
     ];
 
     private sealed record ColorRow(string Name, string? Hex);
@@ -271,5 +304,12 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media)
     private sealed record CategoryRow(string Name, string Slug, Guid? ImageId);
 
     private sealed record ProductRow(
-        string Name, string Slug, decimal UnitPriceRial, SaleUnit SaleUnit, bool IsAvailable, Guid? ImageId);
+        Guid Id,
+        string Name,
+        string Slug,
+        decimal UnitPriceRial,
+        SaleUnit SaleUnit,
+        bool IsAvailable,
+        Guid? ImageId,
+        List<string?> Colors);
 }

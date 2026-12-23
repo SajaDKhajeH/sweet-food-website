@@ -32,6 +32,18 @@ As built by F-CNT-01: only `--color-primary` can be changed, on the `/settings` 
 
 As built by F-SHP-16: `orak-base` has `--color-good` for good news (added to the cart, paid) beside the red of errors; it is theme-defined. `button--main` is for the one thing a page is there for, `button--quiet` and `button--plain` for the rest.
 
+As built by F-SHP-17: the tokens of `orak-base` stand at the top of its `theme.css`, and rules use them instead of numbers.
+
+| Tokens | Values |
+|---|---|
+| `--space-1` … `--space-8` | 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4.5 rem |
+| `--font-size-s`, `-m`, `-l`, `-xl`, `-2xl`, `-3xl` | 0.875, 1, 1.125, 1.25 rem; `h2` 1.25–1.5 rem and `h1` 1.5–2.25 rem with the width of the screen |
+| `--radius`, `--radius-l` | 8 px for controls, 14 px for pictures and panels |
+| `--shadow` | only for what lies over the page, such as the menu |
+| `--color-surface`, `--color-line`, `--color-error` | warm light grey for panels, its darker line, red of errors |
+
+The colour of the tenant is checked against white only, so links on `--color-surface` are written in `--color-text`. Drawings are SVG in the partial `_Icon` and always stand beside a text or an `aria-label`.
+
 ## 3. Themes
 
 - Theme = code-defined entry in `IThemeCatalog` + folder `wwwroot/themes/{themeId}/` containing `theme.css`, optional partial overrides (`Header`, `Footer` Razor partials under `Views/Themes/{themeId}`), preview thumbnail, and a **token schema** (which tokens are editable, defaults).

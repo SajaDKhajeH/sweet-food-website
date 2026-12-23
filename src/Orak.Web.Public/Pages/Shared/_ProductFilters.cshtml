@@ -41,7 +41,7 @@
               <input type="checkbox" name="@ProductListQuery.ColorName" value="@color.Name" checked="@chosenColors.Contains(SearchText.Fold(color.Name))">
               @if (color.Hex is not null)
               {
-                <svg class="swatch" viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="@color.Hex" /></svg>
+                <partial name="_Swatch" model="color.Hex" />
               }
               @FaDigits.ToPersian(color.Name)
             </label>

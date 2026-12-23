@@ -9,6 +9,7 @@ namespace Orak.Modules.Shop.Services;
 public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
 {
     private bool? _isOrderingEnabled;
+    private IReadOnlyList<string>? _shippingNames;
 
     /// <summary>Whether the shop takes orders on the site; otherwise it is a catalogue (SHOP.md §3).</summary>
     public async Task<bool> IsOrderingEnabledAsync(CancellationToken ct) =>
@@ -19,6 +20,13 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media)
         db.Set<ShippingMethod>()
             .Where(m => m.IsActive && !m.IsPaidToCarrier)
             .MinAsync(m => (decimal?)m.PriceRial / ShopProductValidator.RialPerToman, ct);
+
+    /// <returns>The names of the ways to send an order, in the order of the checkout; none while the shop takes no orders.</returns>
+    public async Task<IReadOnlyList<string>> ListShippingNamesAsync(CancellationToken ct) =>
+        _shippingNames ??= await IsOrderingEnabledAsync(ct)
+            ? await db.Set<ShippingMethod>().Where(m => m.IsActive)
+                .OrderBy(m => m.SortOrder).ThenBy(m => m.Id).Select(m => m.Name).ToListAsync(ct)
+            : [];
 
     /// <returns>
     /// The lines that are for sale, in the order of the cart. A variant that is unknown, inactive or not published is

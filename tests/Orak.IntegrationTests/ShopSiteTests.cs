@@ -75,7 +75,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         html.ShouldContain($"/media/{cover:N}/md");
         html.ShouldNotContain("Inactive");
         html.ShouldNotContain(" style=");
-        html.ShouldNotContain("<script src");
+        Regex.Matches(html, "<script src=\"/js/([a-z]+)").Select(m => m.Groups[1].Value).ShouldBe(["gallery"]);
         Regex.Count(html, "<h1").ShouldBe(1);
 
         // Without a gateway the shop is a catalogue.
@@ -121,9 +121,9 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         await AddProduct(category, "Shown");
         await AddProduct(category, "Draft", p => p.Status = PublishStatus.Draft);
         await AddProduct(category, "Retired", p => p.Status = PublishStatus.Archived);
-        await AddProduct(await AddCategory("Hidden", PublishStatus.Draft), "Orphan");
+        await AddProduct(await AddCategory("Secret", PublishStatus.Draft), "Orphan");
 
-        foreach (var path in new[] { "/shop/p/draft", "/shop/p/retired", "/shop/p/orphan", "/shop/p/none", "/shop/c/hidden", "/shop/c/none" })
+        foreach (var path in new[] { "/shop/p/draft", "/shop/p/retired", "/shop/p/orphan", "/shop/p/none", "/shop/c/secret", "/shop/c/none" })
         {
             (await Status(path)).ShouldBe(HttpStatusCode.NotFound, path);
         }
@@ -132,7 +132,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         {
             var html = await Html(path);
             html.ShouldContain("Shown", customMessage: path);
-            foreach (var hidden in new[] { "Draft", "Retired", "Orphan", "Hidden" })
+            foreach (var hidden in new[] { "Draft", "Retired", "Orphan", "Secret" })
             {
                 html.ShouldNotContain(hidden, customMessage: path);
             }
@@ -202,7 +202,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         var html = await Html("/");
         html.ShouldNotContain("به‌زودی");
         html.ShouldContain("/shop/c/curtain");
-        Regex.Count(html, "/shop/p/velvet").ShouldBe(2);
+        Regex.Count(html, "/shop/p/velvet").ShouldBe(1);
         html.ShouldContain("محصولات برگزیده");
     }
 
@@ -234,7 +234,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         for (var i = 0; i < paths.Length; i++)
         {
             (await Queries(paths[i])).ShouldBe(few[i], paths[i]);
-            few[i].ShouldBeLessThanOrEqualTo(10, paths[i]);
+            few[i].ShouldBeLessThanOrEqualTo(12, paths[i]);
         }
     }
 

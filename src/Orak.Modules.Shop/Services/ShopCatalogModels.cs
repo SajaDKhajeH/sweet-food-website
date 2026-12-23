@@ -6,6 +6,9 @@ namespace Orak.Modules.Shop.Services;
 /// <summary>A category as a link of the site.</summary>
 public sealed record ShopCategoryCard(string Name, string Slug, MediaImage? Image);
 
+/// <summary>A category in a menu.</summary>
+public sealed record ShopCategoryLink(string Name, string Slug);
+
 /// <summary>A product as a link of the site.</summary>
 /// <param name="Name">Its name.</param>
 /// <param name="Slug">Its address.</param>
@@ -13,8 +16,17 @@ public sealed record ShopCategoryCard(string Name, string Slug, MediaImage? Imag
 /// <param name="SaleUnit">The unit of the price.</param>
 /// <param name="IsAvailable">Whether some colour has enough stock for the smallest quantity.</param>
 /// <param name="Image">The cover.</param>
+/// <param name="ColorCount">How many colours it has; zero when it has no names for them.</param>
+/// <param name="ColorHexes">Of the first of those that say how they look, as "#rrggbb".</param>
 public sealed record ShopProductCard(
-    string Name, string Slug, decimal PriceToman, SaleUnit SaleUnit, bool IsAvailable, MediaImage? Image);
+    string Name,
+    string Slug,
+    decimal PriceToman,
+    SaleUnit SaleUnit,
+    bool IsAvailable,
+    MediaImage? Image,
+    int ColorCount,
+    IReadOnlyList<string> ColorHexes);
 
 /// <summary>One page of products, with the number of products on all pages.</summary>
 public sealed record ShopProductCards(IReadOnlyList<ShopProductCard> Items, int TotalCount);
@@ -82,7 +94,13 @@ public sealed record ShopProductColor(Guid Id, string? Name, string? Hex, decima
     public bool IsAvailable => Available > 0;
 }
 
-/// <summary>The home page of a shop.</summary>
+/// <summary>The home page of a shop. What is sold out is not on it.</summary>
+/// <param name="HeroTitle">As the staff wrote it.</param>
+/// <param name="HeroText">Below the title.</param>
+/// <param name="HeroImage">Beside the title.</param>
+/// <param name="Categories">In the order of the staff.</param>
+/// <param name="Featured">Chosen by the staff, newest first.</param>
+/// <param name="Newest">None of <paramref name="Featured"/>.</param>
 public sealed record ShopHome(
     string? HeroTitle,
     string? HeroText,

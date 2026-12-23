@@ -1,0 +1,2 @@
+@model ImageModel
+<img src="@Model.Source" srcset="@Model.SourceSet" sizes="@Model.Sizes" width="@Model.Image.Width" height="@Model.Image.Height" alt="@Model.Alt" loading="@(Model.IsFirst ? "eager" : "lazy")" fetchpriority="@(Model.IsFirst ? "high" : "auto")">

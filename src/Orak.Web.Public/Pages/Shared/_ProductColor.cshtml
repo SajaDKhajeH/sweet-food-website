@@ -1,8 +1,7 @@
 @model ShopProductColor
 @if (Model.Hex is not null)
 {
-  @* The CSP forbids a style attribute; fill is an attribute of the drawing. *@
-  <svg class="swatch" viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="@Model.Hex" /></svg>
+  <partial name="_Swatch" model="Model.Hex" />
 }
 @FaDigits.ToPersian(Model.Name)
 @if (!Model.IsAvailable)

@@ -81,6 +81,7 @@ public sealed partial class ShopSiteTests
     [InlineData("page", "/p/about")]
     [InlineData("delete page", "/shop")]
     [InlineData("alt text", "/shop/p/velvet")]
+    [InlineData("shipping", "/")]
     public async Task Cached_ChangeInTheCms_ShowsWithinFiveSecondsAndLeavesOtherShopsAlone(string change, string path)
     {
         await UseCachedShop();
@@ -118,6 +119,8 @@ public sealed partial class ShopSiteTests
             "delete page" => Do<StorePageService>(async s => await s.DeleteAsync((await s.ListAsync(Ct)).Value[0].Id, Ct)),
             "alt text" => Do<IMediaLibrary>(async s =>
                 await s.DescribeAsync((await s.ListAsync(null, 1, Ct)).Value.Items[0].Id, "New description", Ct)),
+            "shipping" => Do<ShippingMethodService>(async s =>
+                await s.SaveAsync(null, new ShippingMethodInput { Name = "Post", PriceToman = "0", IsActive = true }, Ct)),
             _ => throw new ArgumentOutOfRangeException(nameof(change)),
         });
 
