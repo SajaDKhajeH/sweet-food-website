@@ -65,6 +65,11 @@ internal static class TenantEntityFactory
                 var value = Guid.NewGuid().ToString("N");
                 entry.Property(property.Name).CurrentValue = value[..Math.Min(value.Length, property.GetMaxLength() ?? value.Length)];
             }
+            else if (property.ClrType == typeof(Guid))
+            {
+                // An entity with two parents may need the same grandparent twice.
+                entry.Property(property.Name).CurrentValue = Guid.NewGuid();
+            }
             else if (property.ClrType.IsEnum)
             {
                 entry.Property(property.Name).CurrentValue = Enum.GetValues(property.ClrType).GetValue(0);
