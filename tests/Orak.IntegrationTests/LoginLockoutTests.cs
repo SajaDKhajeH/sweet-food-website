@@ -440,6 +440,67 @@ public sealed class LoginLockoutTests(SqlServerFixture sql)
         stored.LastLoginAt.ShouldNotBeNull();
     }
 
+    [Fact]
+    public async Task Login_WhileStrangersKeepTheAccountLocked_WorksInABrowserOfTheUser()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var own = Browser(cms, DeviceOf(await SignIn(cms.Client())));
+        await Fail(cms, 5);
+        var lockoutEnd = (await User(cms, cms.SuperAdminId)).LockoutEnd.ShouldNotBeNull();
+
+        AuthCookie(await SignIn(cms.Client())).ShouldBeNull("a browser nobody knows");
+        AuthCookie(await SignIn(own, password: WrongPassword)).ShouldBeNull();
+        (await User(cms, cms.SuperAdminId)).LockoutEnd.ShouldBe(lockoutEnd);
+
+        AuthCookie(await SignIn(own)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Login_InABrowserOfTheUser_HasTheSameNumberOfAttemptsWhileLocked()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var own = Browser(cms, DeviceOf(await SignIn(cms.Client())));
+        await Fail(cms, 5);
+        for (var i = 0; i < 5; i++)
+        {
+            AuthCookie(await SignIn(own, password: WrongPassword)).ShouldBeNull();
+        }
+
+        AuthCookie(await SignIn(own)).ShouldBeNull();
+        (await cms.LoginEntries()).Count(a => a.DetailsJson == LockedOutDetails).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Login_WithTheBrowserOfSomebodyElseOrAForgedOne_StaysLocked()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        const string mobile = "09121112233";
+        await cms.CreateUser(mobile, Roles.SuperAdmin);
+        var other = Browser(cms, DeviceOf(await SignIn(cms.Client(), mobile)));
+        var forged = Browser(cms, "__Host-orak.device=x");
+        await Fail(cms, 5);
+
+        AuthCookie(await SignIn(other)).ShouldBeNull();
+        AuthCookie(await SignIn(forged)).ShouldBeNull();
+    }
+
+    private static string DeviceOf(HttpResponseMessage signedIn)
+    {
+        var cookie = signedIn.Headers.GetValues("Set-Cookie")
+            .Single(c => c.StartsWith("__Host-orak.device=", StringComparison.Ordinal));
+        cookie.ShouldContain("httponly", Case.Insensitive);
+        cookie.ShouldContain("secure", Case.Insensitive);
+        return cookie.Split(';')[0];
+    }
+
+    /// <summary>A browser without a session, with this cookie of an earlier one.</summary>
+    private static HttpClient Browser(CmsApp cms, string device)
+    {
+        var client = cms.Client();
+        client.DefaultRequestHeaders.Add("Cookie", device);
+        return client;
+    }
+
     private Task<CmsApp> StartWith(BeforeCommand hook) => CmsApp.StartAsync(sql, services: services =>
         services.ConfigureDbContext<OrakDbContext>(options => options.AddInterceptors(hook)));
 

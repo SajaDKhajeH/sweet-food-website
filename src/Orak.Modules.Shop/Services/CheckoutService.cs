@@ -2,10 +2,12 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Caching;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Text;
@@ -21,6 +23,7 @@ public sealed class CheckoutService(
     BuyerAddressService addresses,
     IClientIpHashProvider clientIp,
     ICacheInvalidationPublisher cache,
+    IOptions<RateLimitOptions> limits,
     TimeProvider clock)
 {
     public const int AccessTokenLength = 32;
@@ -109,6 +112,12 @@ public sealed class CheckoutService(
             return new CheckoutOutcome(IsPriceChanged: isPriceChanged, Errors: errors);
         }
 
+        if (await HoldsTooMuchAsync(recipient.Mobile, ct))
+        {
+            errors[saved is null ? nameof(input.Mobile) : nameof(input.AddressId)] = ShopErrors.TooManyUnpaidOrders;
+            return await FindPlacedAsync(checkoutId, ct) ?? new CheckoutOutcome(Errors: errors);
+        }
+
         var codeProblem = CodeProblem.None;
         var order = await OrderPlacement.StoreAsync(
             db,
@@ -138,6 +147,18 @@ public sealed class CheckoutService(
             ? new CheckoutOutcome(order.AccessToken)
             : await FindPlacedAsync(checkoutId, ct)
                 ?? new CheckoutOutcome(IsCartChanged: codeProblem == CodeProblem.None, CodeProblem: codeProblem);
+    }
+
+    /// <summary>
+    /// An order takes stock before it is paid, so without an end to them one visitor could keep the shop empty for nothing.
+    /// </summary>
+    private async Task<bool> HoldsTooMuchAsync(string mobile, CancellationToken ct)
+    {
+        var (now, address) = (clock.GetUtcNow(), clientIp.GetIpHash());
+        var unpaid = db.Set<Order>()
+            .Where(o => o.Status == OrderStatus.PendingPayment && o.Source == OrderSource.Site && o.ReservedUntil > now);
+        return await unpaid.CountAsync(o => o.Mobile == mobile, ct) >= limits.Value.UnpaidOrdersPerMobile
+            || (address is not null && await unpaid.CountAsync(o => o.IpHash == address, ct) >= limits.Value.UnpaidOrdersPerIp);
     }
 
     private Order Create(

@@ -223,6 +223,21 @@ public sealed partial class ForcedPasswordChangeTests(SqlServerFixture sql)
         Target(next).ShouldBe(ChangePath);
     }
 
+    [Theory]
+    [Trait("Feature", "F-IDN-01")]
+    [InlineData("POST", "/_blazor/negotiate?negotiateVersion=1")]
+    [InlineData("GET", "/_BLAZOR")]
+    [InlineData("POST", "/_blazor/negotiate/?negotiateVersion=1")]
+    public async Task Circuit_WithoutASession_IsRefused(string method, string path)
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+
+        var response = await cms.Client().SendAsync(new HttpRequestMessage(new HttpMethod(method), path), Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        response.Headers.Location.ShouldBeNull();
+    }
+
     [Fact]
     public async Task UnflaggedUser_IsNotRestrictedAndLeavesTheChangePage()
     {

@@ -272,6 +272,43 @@ public sealed partial class ShopSiteTests
 
     [Fact]
     [Trait("Feature", "F-SHP-27")]
+    public async Task Return_WithTheSameLineTwice_IsRefused()
+    {
+        var (order, _, variant) = await PlacePaidOrder();
+        OrderReturnLineInput Line() => new() { LineId = order.Lines.Single().Id, Quantity = "1", Restock = true };
+
+        var error = (await Returns(s => s.CreateAsync(
+            order.Id, new OrderReturnInput { Reason = OrderReturnReason.Defective, Lines = [Line(), Line()] }, Ct))).Error!;
+
+        error.Code.ShouldBe("shop.return.quantity_invalid");
+        (await Stock(variant)).ShouldBe(9);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-23")]
+    public async Task Review_LocksTheOrderBeforeThePayment_AsAnAnswerOfTheGatewayDoes()
+    {
+        var (order, payment, _) = await GiveUpAPayment();
+        Task<Result> reviewed = null!;
+
+        await Change(async db =>
+        {
+            await using var answer = await db.Database.BeginTransactionAsync(Ct);
+            await db.Set<Order>().Where(o => o.Id == order.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, o => o.Status), Ct);
+            reviewed = Review(s => s.ReviewAsync(payment.Id, "x", Ct));
+            await UntilSomebodyWaits();
+
+            // Would be a deadlock if the other one held it.
+            await db.Set<OrderPayment>().ExecuteUpdateAsync(s => s.SetProperty(p => p.BankReference, "x"), Ct);
+            await answer.CommitAsync(Ct);
+        });
+
+        (await reviewed).IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-27")]
     public async Task Return_OfAnotherTenantOrForAnEditor_IsClosed()
     {
         var (order, _, _) = await PlacePaidOrder();

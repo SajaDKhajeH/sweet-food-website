@@ -15,6 +15,9 @@ internal static class PublicRateLimit
     /// <summary>Sign-in and account of the buyer.</summary>
     public const string Account = "account";
 
+    /// <summary>The way back from the gateway: each request may ask it a question.</summary>
+    public const string PaymentReturn = "payment-return";
+
     private const string Media = "/media";
     private const string Health = "/health";
 
@@ -31,6 +34,8 @@ internal static class PublicRateLimit
             options.AddPolicy(Account, context => HttpMethods.IsPost(context.Request.Method)
                 ? RateLimitExtensions.PerMinute(context, Account, limits => limits.AccountPerMinutePerIp)
                 : RateLimitPartition.GetNoLimiter(string.Empty));
+            options.AddPolicy(PaymentReturn, context =>
+                RateLimitExtensions.PerMinute(context, PaymentReturn, limits => limits.CheckoutPerMinutePerIp));
         },
         new RejectionPage(["/themes/orak-base/theme.css", TenantStylesheet.Path], Links));
 

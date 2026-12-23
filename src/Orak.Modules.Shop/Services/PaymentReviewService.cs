@@ -72,6 +72,9 @@ public sealed class PaymentReviewService(
     private async Task<bool> CloseAsync(Guid paymentId, Guid orderId, string? note, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        // The order before its payment, as everywhere: the event locks it too, and an answer of the gateway may arrive now.
+        await OrderPlacement.LockAsync(db, orderId, ct);
         var closed = await Unclear(paymentId).ExecuteUpdateAsync(
             s => s.SetProperty(p => p.ReviewedAt, clock.GetUtcNow()).SetProperty(p => p.ReviewNote, note), ct);
         if (closed == 0)

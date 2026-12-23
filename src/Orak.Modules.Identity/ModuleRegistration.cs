@@ -83,6 +83,7 @@ public static class IdentityModuleRegistration
         services.AddScoped<CircuitUser>();
         services.Replace(ServiceDescriptor.Scoped<ICurrentUser, HttpCurrentUser>());
         services.AddScoped<CircuitSession>();
+        services.AddSingleton<KnownDevices>();
         services.AddScoped<LoginService>();
         services.AddScoped<PasswordChangeService>();
         services.AddScoped<PlatformUserQueries>();

@@ -15,4 +15,7 @@ public sealed class SecurityOptions
     /// Where a SuperAdmin may work from: IP addresses or CIDR ranges. Empty allows every address. Read by the CMS only.
     /// </summary>
     public IList<string> SuperAdminAddresses { get; } = [];
+
+    /// <summary>Leads plain HTTP to HTTPS. Only where the app itself sees HTTPS: on IIS, or behind a trusted proxy.</summary>
+    public bool RequireHttps { get; set; }
 }

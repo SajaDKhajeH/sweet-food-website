@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Orak.Modules.Identity.Domain;
 using Orak.Persistence;
@@ -20,6 +21,7 @@ public sealed class LoginService(
     SignInManager<ApplicationUser> signInManager,
     ITenantDirectory tenants,
     IAuditService audit,
+    IServiceProvider services,
     TimeProvider timeProvider,
     ILogger<LoginService> logger)
 {
@@ -34,6 +36,9 @@ public sealed class LoginService(
     private const string Inactive = "inactive";
     private const string LockedOut = "locked_out";
     private const string TenantClosed = "tenant_status";
+
+    // Internal, so it cannot be a parameter of this public constructor.
+    private readonly KnownDevices _devices = services.GetRequiredService<KnownDevices>();
 
     /// <param name="mobile">As typed; any accepted spelling of the number.</param>
     /// <param name="password">Exactly as typed, which is how it was hashed.</param>
@@ -54,7 +59,9 @@ public sealed class LoginService(
             return await FailAsync(null, UnknownAccount, ct);
         }
 
-        if (await users.IsLockedOutAsync(user))
+        // Strangers must not be able to lock the user out for good, so a browser of the user has attempts of its own.
+        var isLocked = await users.IsLockedOutAsync(user);
+        if (isLocked && !_devices.MayTryLocked(signInManager.Context, user.Id))
         {
             // Nothing is verified, but it costs the same, so that timing does not reveal the lock.
             users.PasswordHasher.HashPassword(ApplicationUser.Nobody(), password);
@@ -67,7 +74,11 @@ public sealed class LoginService(
         // count, and that must not count as a failure.
         if (!await users.CheckPasswordAsync(user, password))
         {
-            await FailedPasswordCounter.CountAsync(db, users, user, logger, ct);
+            if (!isLocked)
+            {
+                await FailedPasswordCounter.CountAsync(db, users, user, logger, ct);
+            }
+
             return await FailAsync(user.Id, WrongPassword, ct);
         }
 
@@ -102,6 +113,7 @@ public sealed class LoginService(
         var properties = new AuthenticationProperties { IsPersistent = rememberMe };
         SessionCookie.StampSignIn(properties, now);
         await signInManager.SignInAsync(user, properties);
+        _devices.Remember(signInManager.Context, user.Id);
 
         return Result.Success(StartPage.For(principal));
     }

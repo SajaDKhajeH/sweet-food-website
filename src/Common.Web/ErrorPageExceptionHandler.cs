@@ -13,10 +13,12 @@ internal sealed class ErrorPageExceptionHandler(
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        var level = exception is TenantIsolationException ? LogLevel.Critical : LogLevel.Error;
+        // A request nobody could answer, such as one with a broken or endless body. It must not look like a fault of ours.
+        var refused = exception as BadHttpRequestException;
+        var level = exception is TenantIsolationException ? LogLevel.Critical : refused is null ? LogLevel.Error : LogLevel.Information;
         logger.Log(level, exception, "Unhandled exception (correlation id {CorrelationId})", httpContext.TraceIdentifier);
 
-        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        httpContext.Response.StatusCode = refused?.StatusCode ?? StatusCodes.Status500InternalServerError;
         httpContext.Response.Headers["X-Robots-Tag"] = "noindex";
         await PlainPage.WriteAsync(
             httpContext.Response,

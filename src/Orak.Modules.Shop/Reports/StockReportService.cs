@@ -39,7 +39,9 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
             .ToListAsync(ct);
 
         var shown = filter.State is { } state ? rows.Where(r => r.State == state) : rows;
-        var skip = (Math.Max(page, 1) - 1) * PageSize;
+
+        // A page far behind the last one is empty.
+        var skip = (int)Math.Min((Math.Max(page, 1) - 1L) * PageSize, int.MaxValue);
         var items = await shown
             .OrderBy(r => r.Variant.StockQuantity).ThenBy(r => r.Product.Name).ThenBy(r => r.Variant.SortOrder).ThenBy(r => r.Variant.Id)
             .Skip(skip).Take(PageSize)

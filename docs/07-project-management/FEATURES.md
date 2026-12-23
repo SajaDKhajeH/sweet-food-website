@@ -268,6 +268,7 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 | F-OPS-06 | Pilot onboarding | MVP | all MVP | One Bakery tenant live on production for 2 weeks per MVP-SCOPE §5 (a Cooking Teacher pilot follows in R1.1); feedback logged as new feature ids. |
 | F-OPS-07 | Tenant export tool | POST (Q-19) | – | Traceability only. |
 | F-OPS-08 | Queries of a large shop | PILOT | SHP-09, SHP-29 | Asked for by the product owner on 2026-12-23. Every query looked at with its plan on a database with 40,000 orders and 3,000 products in one shop; none that is run daily reads all orders; the results are the same as before. |
+| F-OPS-09 | Security review | PILOT | SHP-47, OPS-08 | Asked for by the product owner on 2026-12-23. Holes of both apps looked for, listed in [SECURITY-REVIEW.md](../02-architecture/SECURITY-REVIEW.md) with their risk, and fixed with a test each; what stays is written down with the reason. |
 
 ---
 

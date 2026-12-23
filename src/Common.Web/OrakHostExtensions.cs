@@ -33,6 +33,12 @@ internal static class OrakHostExtensions
     /// <summary>Of the health checks that <c>/health/ready</c> asks.</summary>
     public const string ReadyTag = "ready";
 
+    // At most 6 GB, whatever anybody sends us.
+    private const long LogFileBytes = 100 * 1024 * 1024;
+    private const int LogFiles = 60;
+
+    private static readonly TimeSpan LogLifetime = TimeSpan.FromDays(30);
+
     public static void AddOrakDefaults(this WebApplicationBuilder builder, bool writesStorage)
     {
         var services = builder.Services;
@@ -66,6 +72,7 @@ internal static class OrakHostExtensions
         services.AddSingleton<IDateFormatter, JalaliDateFormatter>();
         services.AddExceptionHandler<ErrorPageExceptionHandler>();
 
+        services.AddSingleton<ReadyState>();
         services.AddHealthChecks()
             .AddCheck<DatabaseHealthCheck>("database", tags: [ReadyTag])
             .Add(new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration(
@@ -78,7 +85,9 @@ internal static class OrakHostExtensions
     }
 
     /// <summary>Must be the first middleware of the pipeline.</summary>
-    public static void UseOrakDefaults(this WebApplication app)
+    /// <param name="app">The app.</param>
+    /// <param name="maxRequestBytes">What the largest form of the app needs, with room to spare.</param>
+    public static void UseOrakDefaults(this WebApplication app, long maxRequestBytes)
     {
         app.WarnOfTestPayments();
         app.UseTrustedForwardedHeaders();
@@ -99,6 +108,8 @@ internal static class OrakHostExtensions
             o.EnrichDiagnosticContext =
                 (diagnostics, context) => diagnostics.Set("Host", context.Request.Host.Host);
         });
+        app.UseHttpsOnly();
+        app.UseMiddleware<RequestSizeLimit>(maxRequestBytes);
         app.UseExceptionHandler(_ => { });
 
         var culture = new CultureInfo(Culture);
@@ -111,7 +122,7 @@ internal static class OrakHostExtensions
         });
 
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-        app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) });
+        app.MapMethods("/health/ready", [HttpMethods.Get, HttpMethods.Head], (HttpContext context, ReadyState state) => state.AskAsync(context));
     }
 
     // Only Production refuses a test gateway at the start, and a wrong environment name is easily overlooked.
@@ -121,6 +132,19 @@ internal static class OrakHostExtensions
         {
             app.Logger.LogWarning(
                 "This is a test site ({Environment}): orders are paid without real money", app.Environment.EnvironmentName);
+        }
+    }
+
+    // A setting, because an app behind a proxy that is not in TrustedProxies sees only HTTP and would redirect for ever.
+    private static void UseHttpsOnly(this WebApplication app)
+    {
+        if (app.Services.GetRequiredService<IOptions<SecurityOptions>>().Value.RequireHttps)
+        {
+            app.UseMiddleware<HttpsOnly>();
+        }
+        else if (app.Environment.IsProduction())
+        {
+            app.Logger.LogWarning("Security:RequireHttps is off: this app also answers plain HTTP, if it is bound to it");
         }
     }
 
@@ -169,7 +193,12 @@ internal static class OrakHostExtensions
                         new MaskingTextFormatter(),
                         Path.GetFullPath(path, builder.Environment.ContentRootPath),
                         rollingInterval: RollingInterval.Day,
-                        retainedFileCountLimit: 30);
+
+                        // Without a new file the log would end for the day once somebody has filled this one.
+                        rollOnFileSizeLimit: true,
+                        fileSizeLimitBytes: LogFileBytes,
+                        retainedFileCountLimit: LogFiles,
+                        retainedFileTimeLimit: LogLifetime);
 
                 if (builder.Environment.IsDevelopment())
                 {

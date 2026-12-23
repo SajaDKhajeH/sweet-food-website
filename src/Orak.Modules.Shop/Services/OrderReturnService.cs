@@ -178,7 +178,7 @@ public sealed class OrderReturnService(
     private static List<(Guid VariantId, OrderReturnLine Back)> ReadLines(
         OrderReturnInput input, Left left, Dictionary<string, Error> errors)
     {
-        var lines = new List<(Guid, OrderReturnLine)>();
+        var lines = new List<(Guid VariantId, OrderReturnLine Back)>();
         for (var i = 0; i < input.Lines.Count; i++)
         {
             var typed = input.Lines[i];
@@ -189,6 +189,9 @@ public sealed class OrderReturnService(
                 && (!SaleQuantity.TryParse(typed.Quantity, out quantity)
                     || sold is null
                     || quantity > sold.Quantity
+
+                    // Each would be held against all that is left.
+                    || lines.Exists(l => l.Back.OrderLineId == sold.Line.Id)
                     || (sold.Line.SaleUnit == SaleUnit.Piece && !decimal.IsInteger(quantity))))
             {
                 errors[LineField(i, nameof(typed.Quantity))] = ShopErrors.ReturnQuantityInvalid;

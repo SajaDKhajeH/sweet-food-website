@@ -17,6 +17,14 @@ public sealed class RateLimitOptions
     [Range(1, int.MaxValue)]
     public int CheckoutPerMinutePerIp { get; set; } = 20;
 
+    /// <summary>Orders of a shop that hold stock and wait for the payment, with one mobile number.</summary>
+    [Range(1, int.MaxValue)]
+    public int UnpaidOrdersPerMobile { get; set; } = 3;
+
+    /// <summary>The same from one address; many buyers share that of their mobile carrier.</summary>
+    [Range(1, int.MaxValue)]
+    public int UnpaidOrdersPerIp { get; set; } = 10;
+
     /// <summary>Discount codes that somebody types; many buyers share the address of their mobile carrier.</summary>
     [Range(1, int.MaxValue)]
     public int CodePerMinutePerIp { get; set; } = 20;

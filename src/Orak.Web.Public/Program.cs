@@ -21,7 +21,8 @@ builder.Services.AddResponseCompression(options => options.EnableForHttps = true
 
 var app = builder.Build();
 
-app.UseOrakDefaults();
+// The largest form is a full cart.
+app.UseOrakDefaults(maxRequestBytes: 256 * 1024);
 app.UseMiddleware<SecurityHeadersMiddleware>();
 
 // Ahead of the tenant, which may cost a query.

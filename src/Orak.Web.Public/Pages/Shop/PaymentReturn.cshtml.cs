@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
 using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
 
 namespace Orak.Web.Public.Pages.Shop;
 
 /// <summary>Where the gateway sends the buyer. Nothing in the address counts, except which payment it is about.</summary>
+[EnableRateLimiting(PublicRateLimit.PaymentReturn)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class PaymentReturnModel(PaymentService payments, IPaymentGateway gateway, PageCache pageCache) : PageModel
 {

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -9,9 +10,29 @@ public static class IpHash
 {
     public const int Length = 32;
 
-    /// <summary>One spelling per client: a dual-stack socket reports IPv4 clients as IPv4-mapped IPv6.</summary>
-    public static IPAddress Normalize(IPAddress address) =>
-        address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+    // The rest of an IPv6 address is chosen by the client itself.
+    private const int NetworkBytes = 8;
+
+    /// <summary>
+    /// One address per client: a dual-stack socket reports IPv4 clients as IPv4-mapped IPv6, and a client with IPv6 has a
+    /// whole /64 network, so that it could take another address for every request.
+    /// </summary>
+    public static IPAddress Normalize(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6)
+        {
+            return address.MapToIPv4();
+        }
+
+        if (address.AddressFamily != AddressFamily.InterNetworkV6)
+        {
+            return address;
+        }
+
+        var bytes = address.GetAddressBytes();
+        bytes.AsSpan(NetworkBytes).Clear();
+        return new IPAddress(bytes);
+    }
 
     /// <returns>HMAC-SHA256 of the address under the salt, as lowercase hex cut to <see cref="Length"/>.</returns>
     public static string Compute(string salt, IPAddress address)

@@ -2,6 +2,8 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -63,7 +65,10 @@ public sealed class WebHostTests(SqlServerFixture sql)
     {
         var database = SqlServerFixture.UniqueName("ready");
         await sql.ExecuteAsync($"CREATE DATABASE [{database}]");
-        await using var app = Host<CmsHost>(sql.ConnectionString(database));
+        var clock = new FakeTimeProvider(TimeProvider.System.GetUtcNow());
+        await using var app = Host<CmsHost>(
+            sql.ConnectionString(database),
+            configure: b => b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(clock)));
         var client = app.CreateClient();
 
         (await client.GetAsync("/health/ready", Ct)).StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
@@ -73,7 +78,72 @@ public sealed class WebHostTests(SqlServerFixture sql)
             await scope.ServiceProvider.GetRequiredService<OrakDbContext>().Database.MigrateAsync(Ct);
         }
 
+        // Anybody may ask, so an answer is kept for some seconds.
+        (await client.GetAsync("/health/ready", Ct)).StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        clock.Advance(TimeSpan.FromSeconds(5));
         (await client.GetAsync("/health/ready", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-FND-09")]
+    public async Task RequireHttps_LeadsPlainHttpToHttps_ExceptProbesAndCertificateRequests()
+    {
+        await using var app = Host<PublicHost>(Unreachable, configure: b =>
+        {
+            KnownHost.Use(b);
+            b.UseSetting("Security:RequireHttps", "true");
+        });
+        var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        async Task<(HttpStatusCode Status, string? Target)> Send(HttpMethod method, string url)
+        {
+            var response = await client.SendAsync(new HttpRequestMessage(method, url), Ct);
+            return (response.StatusCode, response.Headers.Location?.OriginalString);
+        }
+
+        (await Send(HttpMethod.Get, "http://localhost:5000/shop?q=%D9%85&page=2"))
+            .ShouldBe((HttpStatusCode.MovedPermanently, "https://localhost/shop?q=%D9%85&page=2"));
+        (await Send(HttpMethod.Post, "http://localhost/checkout"))
+            .ShouldBe((HttpStatusCode.PermanentRedirect, "https://localhost/checkout"));
+        (await Send(HttpMethod.Get, "http://localhost//evil.example"))
+            .ShouldBe((HttpStatusCode.MovedPermanently, "https://localhost//evil.example"));
+        (await Send(HttpMethod.Get, "http://localhost/health/live")).ShouldBe((HttpStatusCode.OK, null));
+        (await Send(HttpMethod.Get, "http://localhost/.well-known/acme-challenge/x")).Target.ShouldBeNull();
+        (await Send(HttpMethod.Get, "https://localhost/")).ShouldBe((HttpStatusCode.OK, null));
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PUB-06")]
+    public async Task RequestBody_LargerThanAnyForm_IsRefused()
+    {
+        await using var publicApp = Host<PublicHost>(Unreachable, configure: KnownHost.Use);
+        await using var cms = Host<CmsHost>(Unreachable);
+        async Task<HttpStatusCode> Post(HttpClient client, int bytes) =>
+            (await client.PostAsync("/none", new ByteArrayContent(new byte[bytes]), Ct)).StatusCode;
+
+        (await Post(publicApp.CreateClient(), (256 * 1024) + 1)).ShouldBe(HttpStatusCode.RequestEntityTooLarge);
+        (await Post(publicApp.CreateClient(), 256 * 1024)).ShouldNotBe(HttpStatusCode.RequestEntityTooLarge);
+        (await Post(cms.CreateClient(), (4 * 1024 * 1024) + 1)).ShouldBe(HttpStatusCode.RequestEntityTooLarge);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PUB-06")]
+    public async Task RequestBody_ThatCannotBeRead_IsNoFaultOfTheServer()
+    {
+        var log = TemporaryDirectory();
+        await using (var app = Host<PublicHost>(Unreachable, "Production", b =>
+        {
+            b.UseSetting("Logging:FilePath", Path.Combine(log, "log-.json"));
+            KnownHost.Use(b);
+            b.ConfigureServices(s => s.AddSingleton<IStartupFilter, ThrowingEndpoint>());
+        }))
+        {
+            var response = await app.CreateClient().GetAsync("/__test/refuse", Ct);
+            response.StatusCode.ShouldBe(HttpStatusCode.RequestEntityTooLarge);
+        }
+
+        // Below a warning the log names no level.
+        var lines = await File.ReadAllLinesAsync(Directory.GetFiles(log).ShouldHaveSingleItem(), Ct);
+        lines.Where(l => l.Contains("too large", StringComparison.Ordinal)).ShouldAllBe(l => !l.Contains("\"@l\"", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -106,6 +176,9 @@ public sealed class WebHostTests(SqlServerFixture sql)
         {
             status = (await client.GetAsync("/health/ready", Ct)).StatusCode;
             await Task.Delay(100, Ct);
+
+            // Each answer is kept for that long.
+            cms.Clock.Advance(TimeSpan.FromSeconds(5));
         }
 
         status.ShouldBe(HttpStatusCode.OK);
@@ -203,9 +276,12 @@ public sealed class WebHostTests(SqlServerFixture sql)
         public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
         {
             next(app);
-            app.Run(context => context.Request.Path == "/__test/throw"
-                ? throw new InvalidOperationException("boom for 09121234567")
-                : Results.NotFound().ExecuteAsync(context));
+            app.Run(context => context.Request.Path.Value switch
+            {
+                "/__test/throw" => throw new InvalidOperationException("boom for 09121234567"),
+                "/__test/refuse" => throw new BadHttpRequestException("too large", StatusCodes.Status413PayloadTooLarge),
+                _ => Results.NotFound().ExecuteAsync(context),
+            });
         };
     }
 }

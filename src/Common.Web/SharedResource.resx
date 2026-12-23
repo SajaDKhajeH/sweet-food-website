@@ -483,6 +483,7 @@
   <data name="Shop.Product.VariantOrdered" xml:space="preserve"><value>رنگی که سفارش داده شده است حذف نمی‌شود. به جای حذف، آن را غیرفعال کنید. تغییرات ذخیره نشد.</value></data>
   <data name="Shop.Checkout.FieldRequired" xml:space="preserve"><value>این قسمت را پر کنید.</value></data>
   <data name="Shop.Checkout.MobileInvalid" xml:space="preserve"><value>شماره موبایل را کامل وارد کنید، مثلاً ۰۹۱۲۳۴۵۶۷۸۹.</value></data>
+  <data name="Shop.Checkout.TooManyUnpaid" xml:space="preserve"><value>چند سفارش پرداخت‌نشده از شما ثبت شده است. یکی از آن‌ها را پرداخت کنید، یا نیم ساعت دیگر دوباره سفارش دهید.</value></data>
   <data name="Shop.Checkout.PostalCodeInvalid" xml:space="preserve"><value>کد پستی باید ۱۰ رقم باشد.</value></data>
   <data name="Shop.Checkout.ShippingRequired" xml:space="preserve"><value>یک روش ارسال انتخاب کنید.</value></data>
   <data name="Shop.Checkout.TermsRequired" xml:space="preserve"><value>برای ثبت سفارش باید قوانین فروشگاه را بپذیرید.</value></data>

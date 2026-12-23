@@ -32,7 +32,9 @@
   - Remaining limits: a lock committed after that write does not end the session just issued; a deactivation ends it at the next session check. A password changed while a login is being checked does not stop that login; its session ends at the next session check.
   - A wrong current password on the change page of a temporary password counts towards the same 5, and locks the account in the same way. While the account is locked the page verifies nothing and answers as for a wrong password.
   - A wrong password rewrites the whole account row. Any other change to an account must therefore change its `ConcurrencyStamp`, as `UserManager` does, or a wrong password sent at the same moment can silently undo it (deactivation does so, F-IDN-07).
-  - Known limits: anyone who knows a mobile number can keep that account locked, and there is no unlock tool; a lock does not end sessions that are already open.
+  - A lock must not let strangers shut a user out. After a sign-in the browser keeps the cookie `__Host-orak.device` (`KnownDevices`; encrypted, 180 days, up to five users of one computer). While an account is locked, a browser that knows it has five attempts of its own in 15 minutes; its wrong ones do not extend the lock. The cookie allows these attempts and nothing else: without the password it opens nothing.
+  - Known limits: in a browser that never signed in, anyone who knows a mobile number can keep that account locked, and there is no unlock tool but a password reset; a lock does not end sessions that are already open.
+- Everything under `/_blazor` answers 401 without a session (`CircuitGate`), so a stranger cannot open circuits. A tab whose session has ended and whose connection is lost asks to be loaded again, and that leads to the login.
 - Cookie: name `__Host-orak.auth`, `Secure`, `HttpOnly`, `SameSite=Lax`, sliding 8 h, absolute 14 days; persistent with "remember me", otherwise session cookie. Security-stamp validation every 5 minutes (also re-checks tenant `Status`, `User.IsActive`).
   - A session goes on only while its security stamp is current, the user is active, its `tenant_id` claim equals `Users.TenantId` and, for anyone but a `SuperAdmin`, that tenant exists and is `PendingSetup` or `Active`; `Suspended` and `Archived` end it. A refusal is logged at Warning with the user id and the reason. Cookie requests (within 5 minutes of a change), the password change (at once) and Blazor circuits all ask the same check.
   - A Blazor circuit is checked when it opens, on every new connection and, when the browser sends something 5 minutes or more after the last check, before that is processed. A refused circuit processes nothing more and is sent to the login page. A circuit also ends 14 days after sign-in. One that reconnects as another user, or as nobody, ends at the first thing the browser sends afterwards: the new connection's principal is not known yet while the connection itself is checked.
@@ -128,11 +130,15 @@ The matrix is encoded once, in `src/Orak.SharedKernel/Authorization/Permissions.
 ## 5. HTTP security headers and policies
 
 Public and CMS: `Strict-Transport-Security` (1 year, includeSubDomains once all hosts HTTPS), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (deny camera/mic/geolocation), `X-Frame-Options: DENY` (CMS) / CSP `frame-ancestors 'none'` (both; preview embedded only in CMS via `frame-ancestors https://cms.{platform-domain}` on `/__preview`).
-**CSP (public):** `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; frame-ancestors 'none'` — no inline scripts or styles; theme tokens are emitted as a `<link>` to a per-tenant CSS endpoint (`/theme.css?v={hash}`) rather than inline `<style>`. Nonces are used only if unavoidable. One exception: pages of a shop with a trust badge add `https://trustseal.enamad.ir` to `img-src` ([SHOP.md](../04-modules/SHOP.md) §7).
+**CSP (public):** `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'` — no inline scripts or styles; theme tokens are emitted as a `<link>` to a per-tenant CSS endpoint (`/theme.css?v={hash}`) rather than inline `<style>`. Nonces are used only if unavoidable. One exception: pages of a shop with a trust badge add `https://trustseal.enamad.ir` to `img-src` ([SHOP.md](../04-modules/SHOP.md) §7).
 **CSP (CMS):** `default-src 'self'; script-src 'self'; connect-src 'self' wss://cms.{platform-domain}`; MudBlazor may require `style-src 'self' 'unsafe-inline'` — accepted for the CMS only (authenticated, no tenant-authored markup rendered unsanitized), documented as an accepted risk.
 CORS: disabled (same-origin only).
 
 As built by F-PUB-01: the public headers are set on every response, error pages included; `Strict-Transport-Security` only over HTTPS and still without `includeSubDomains`. The public CSP has no `form-action` on purpose: browsers apply it to redirects after a form post too, so it would block the way from checkout to the payment gateway. The CMS headers are built with F-OPS-05: also on every response, with `style-src 'unsafe-inline'` for MudBlazor, `form-action 'self'`, and `X-Robots-Tag: noindex`; `connect-src` is left to `default-src 'self'`, which covers the WebSocket of the same host.
+
+**HTTPS only:** with `Security:RequireHttps` both apps lead plain HTTP to HTTPS (301, or 308 for a form), except `/health` and `/.well-known/acme-challenge`. It is off by default, because an app that does not see the HTTPS of its proxy would redirect for ever: check first that an answer over HTTPS carries `Strict-Transport-Security`.
+
+**Size of a request:** 256 KB for the public app, 4 MB for the CMS (images arrive in small pieces through the circuit); more gets 413.
 
 ## 6. Rate limiting (ASP.NET Core `RateLimiter`)
 
@@ -142,13 +148,15 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 | `/account/login` | 10/min per IP (CMS) |
 | `/account/forgot-password` | 10/min per IP (its own budget, with the setting of the login page); sending a code: 3 per mobile per 15 min and 10 per day, 10/hour per IP |
 | `/checkout` (POST, Shop) and payment retry | 20/min per IP (many buyers share one at their carrier) |
+| `/checkout/return` (GET, Shop) | the same number, counted apart, because each request may ask the gateway |
+| Unpaid orders that hold stock (Shop) | 3 per mobile and 10 per IP at a time (`RateLimits:UnpaidOrdersPerMobile`, `UnpaidOrdersPerIp`), counted in the database |
 | Discount code of a cart (Shop) | 20 tries/min per IP (`RateLimits:CodePerMinutePerIp`); counted where the code is looked up. The code that a cart has is in a signed cookie and is not counted again |
 | `/account/*` (POST, Shop, public host) | 20/min per IP; sending a code: 3 per mobile per 15 min and 10 per day, 60/hour per IP (many buyers share one at their carrier), 300/hour per tenant |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
 | Upload (CMS) | 30/min per user; counted in the media service, because an upload arrives through the circuit |
 | Everything else public | 300/min per IP |
 
-Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09, the codes counted in the service, in memory), the CMS upload (F-MED-02, in memory, per CMS process), `/media/*` and "everything else public" (F-PUB-06, in memory, before the tenant is looked up), the POST of `/checkout` (F-SHP-06), the discount codes (F-SHP-47, in memory) and the POST of a buyer's `/account` (F-SHP-19, the codes counted in the service, in memory); the others arrive with their features. On the public host `/health` and the files shipped with the app (CSS, scripts, fonts) are not limited. Mobile carriers put many visitors behind one address: if real visitors get 429, raise `RateLimits:DefaultPerMinutePerIp`. For the login page it is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. IPv6 clients are limited per full address. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
+Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09, the codes counted in the service, in memory), the CMS upload (F-MED-02, in memory, per CMS process), `/media/*` and "everything else public" (F-PUB-06, in memory, before the tenant is looked up), the POST of `/checkout` (F-SHP-06), the discount codes (F-SHP-47, in memory) and the POST of a buyer's `/account` (F-SHP-19, the codes counted in the service, in memory); the others arrive with their features. `/health/ready` has no limit, but its answer is kept for 5 seconds. On the public host `/health` and the files shipped with the app (CSS, scripts, fonts) are not limited. Mobile carriers put many visitors behind one address: if real visitors get 429, raise `RateLimits:DefaultPerMinutePerIp`. For the login page it is a fixed one-minute window. Every request to the page counts, the GET that shows the form as well as the POST, so one client address gets about five sign-ins a minute. An IPv6 client is its /64 network here and in `IpHash`, because one line has all addresses of such a network. A refused request gets 429 with a Persian page and `Retry-After`; it reaches neither the login service nor the audit log.
 
 ## 7. Third-party resources policy
 
@@ -162,7 +170,7 @@ Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09,
 - No secrets in the repository. Dev: .NET user-secrets. Staging/Prod: environment variables or a file-based secret store readable only by the service account.
 - Secrets: DB connection string, SMTP credentials, IP-hash salt, SMS provider API key, the connection string of Redis when it has a password. Gateway credentials of Shop tenants are not configuration: they are stored per tenant in the database, encrypted with Data Protection ([ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md)); if the key ring is lost, owners enter them again. Rotation procedure documented in DEPLOYMENT.md.
 - Data Protection keys are in the database. On Windows they are encrypted with DPAPI for the machine, so a copy of the database alone does not open the merchant codes. Keys that were made before this change stay as they were until they are replaced (90 days), and old backups keep them. On another server the keys cannot be read: everybody signs in again and each owner enters the merchant code again.
-- `IP hash` = `HMACSHA256(salt, ip)` as hex, truncated to 32 characters (IPv4-mapped IPv6 addresses are hashed as IPv4); salt rotated yearly (rate limiting uses raw IP in memory only). The salt (`Security:IpHashSalt`, at least 16 characters) is required: outside Development the apps do not start without it. In Development each process generates its own when none is set, so hashes differ between runs and between the two apps.
+- `IP hash` = `HMACSHA256(salt, ip)` as hex, truncated to 32 characters (IPv4-mapped IPv6 addresses are hashed as IPv4, other IPv6 addresses as their /64 network); salt rotated yearly (rate limiting uses raw IP in memory only). The salt (`Security:IpHashSalt`, at least 16 characters) is required: outside Development the apps do not start without it. In Development each process generates its own when none is set, so hashes differ between runs and between the two apps.
 
 ## 9. Privacy and PII
 
@@ -171,6 +179,8 @@ PII held: tenant users (mobile, name), visitor submissions (name, mobile, option
 ## 10. Audit and monitoring
 
 `AuditLog` events listed in DOMAIN-MODEL; security events (failed logins, lockouts, forbidden attempts, `TenantIsolationException`) logged at Warning/Error with alerting for isolation exceptions ([DEPLOYMENT.md](../06-development/DEPLOYMENT.md) §Monitoring).
+
+What a search for holes found and what is accepted: [SECURITY-REVIEW.md](SECURITY-REVIEW.md).
 
 ## 11. Pre-launch checklist
 

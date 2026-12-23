@@ -126,6 +126,7 @@ public sealed partial class ShopSiteTests
         (await StockLeft(new(State: StockState.Low))).Value.Items.ShouldHaveSingleItem().ProductName.ShouldBe("Buttons");
 
         (await StockLeft(new(category, StockState.SoldOut))).Value.Items.ShouldHaveSingleItem().ColorName.ShouldBe("Blue");
+        (await Use<StockReportService, Result<StockReport>>(s => s.GetAsync(new(), int.MaxValue, Ct))).Value.Items.ShouldBeEmpty();
         await AsEditor(async () =>
         {
             var seen = (await StockLeft(new())).Value;

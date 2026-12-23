@@ -73,7 +73,8 @@ if (isCliCommand)
     }
 }
 
-app.UseOrakDefaults();
+// Images arrive in small pieces through the circuit, also where it has no WebSocket.
+app.UseOrakDefaults(maxRequestBytes: 4 * 1024 * 1024);
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<NotFoundPageMiddleware>();
 
@@ -92,6 +93,7 @@ app.UseCookiePolicy(new CookiePolicyOptions { Secure = CookieSecurePolicy.Always
 app.UseAuthentication();
 app.UseMiddleware<SuperAdminAddressGate>();
 app.UseMiddleware<PasswordChangeGate>();
+app.UseMiddleware<CircuitGate>();
 app.UseMiddleware<StartPageMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<TenantContextMiddleware>();

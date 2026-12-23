@@ -139,7 +139,7 @@ stateDiagram-v2
   Preparing --> Cancelled: owner, refund recorded
 ```
 
-1. `POST /checkout`: Origin check, signed form token, rate limit, validation. One transaction creates the `Order` and its lines and reserves stock.
+1. `POST /checkout`: Origin check, signed form token, rate limit, validation. A mobile number can have 3 unpaid orders that hold stock, an address 10; the next one is refused until one of them is paid or has ended ([SECURITY.md](../02-architecture/SECURITY.md) §6). Orders of the staff do not count. One transaction creates the `Order` and its lines and reserves stock.
 2. After the commit, `StartAsync` asks the gateway for a payment, once and without a retry; its reference is stored on an `OrderPayment`, then the buyer is redirected. If the gateway does not answer, the order stays and the order page offers "retry".
 3. `GET /checkout/return`: finds the `OrderPayment` by gateway reference **within the resolved tenant**, calls `VerifyAsync` with the stored amount, and in one transaction sets the payment `Succeeded` and the order `Paid`, and queues the SMS messages (F-SHP-10). "Not paid" leaves the payment `Pending`, because the buyer can go back to the page of the gateway and still pay. A unique index on `(TenantId, GatewayReference)` and a conditional status update make repeats harmless.
 4. `PaymentReconciliationWorker` (CMS app, every minute) asks about the payments that are due (`OrderPayment.NextCheckAt`), then expires orders past `ReservedUntil` and returns their stock. An order with a `Pending` payment does not expire, so a second try shortly before the end keeps the stock a little longer.

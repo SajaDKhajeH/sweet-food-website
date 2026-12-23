@@ -50,4 +50,14 @@ public sealed class IpHashTests
     [InlineData(" ")]
     public void Compute_WithoutASalt_IsRefused(string salt) =>
         Should.Throw<ArgumentException>(() => IpHash.Compute(salt, IPAddress.Loopback));
+
+    // Everybody with IPv6 has such a network, and with it more addresses than any limit could count.
+    [Fact]
+    public void Compute_Ipv6Addresses_CountAsTheirNetwork()
+    {
+        var hash = IpHash.Compute(Salt, IPAddress.Parse("2001:db8:1:2::1"));
+
+        IpHash.Compute(Salt, IPAddress.Parse("2001:db8:1:2:ffff:1:2:3")).ShouldBe(hash);
+        IpHash.Compute(Salt, IPAddress.Parse("2001:db8:1:3::1")).ShouldNotBe(hash);
+    }
 }

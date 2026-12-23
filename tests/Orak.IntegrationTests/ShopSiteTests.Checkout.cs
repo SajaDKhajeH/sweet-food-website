@@ -238,6 +238,47 @@ public sealed partial class ShopSiteTests
         (await Try(HttpMethod.Get)).ShouldBe(HttpStatusCode.OK);
     }
 
+    [Theory]
+    [Trait("Feature", "F-SHP-06")]
+    [InlineData("RateLimits:UnpaidOrdersPerMobile", "09121234567")]
+    [InlineData("RateLimits:UnpaidOrdersPerIp", "09121234568")]
+    public async Task Checkout_WhileUnpaidOrdersHoldStock_IsRefusedUntilTheyEnd(string limit, string mobile)
+    {
+        await using var app = site.App.WithWebHostBuilder(builder => builder.UseSetting(limit, "1"));
+        _client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
+        var variant = await AddOrderable();
+        var cart = $"{variant:N}-1";
+        Task<HttpResponseMessage> Try(CheckoutForm form, string number) =>
+            SendCheckout(form, cart, ("Input.Mobile", number));
+
+        var first = await OpenCheckout(cart);
+        IsAtGateway(await Try(first, "09121234567")).ShouldBeTrue();
+        var refused = await Try(await OpenCheckout(cart), mobile);
+        refused.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await refused.Content.ReadAsStringAsync(Ct)).ShouldContain("چند سفارش پرداخت‌نشده از شما ثبت شده است");
+        (await Stock(variant)).ShouldBe(9);
+
+        // The same form again is the same order, not one more.
+        (await Try(first, "09121234567")).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+        site.Clock.Advance(TimeSpan.FromMinutes(31));
+        IsAtGateway(await Try(await OpenCheckout(cart), mobile)).ShouldBeTrue();
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-08")]
+    public async Task ReturnFromTheGateway_IsLimitedPerAddress()
+    {
+        await using var app = site.App.WithWebHostBuilder(b => b.UseSetting("RateLimits:CheckoutPerMinutePerIp", "2"));
+        var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        async Task<HttpStatusCode> Try() =>
+            (await client.GetAsync($"{_address}/checkout/return?reference=none", Ct)).StatusCode;
+
+        (await Try()).ShouldBe(HttpStatusCode.NotFound);
+        (await Try()).ShouldBe(HttpStatusCode.NotFound);
+        (await Try()).ShouldBe(HttpStatusCode.TooManyRequests);
+    }
+
     [Fact]
     [Trait("Feature", "F-SHP-06")]
     [Trait("Feature", "F-SHP-02")]

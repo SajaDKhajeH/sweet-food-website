@@ -1,6 +1,6 @@
 namespace Orak.SharedKernel.Security;
 
-/// <summary>Counts the messages that were sent, in the memory of this process: a restart forgets them (ADR-0018).</summary>
+/// <summary>Counts the messages that were sent, or other attempts, in the memory of this process: a restart forgets them (ADR-0018).</summary>
 public sealed class SendCounter(TimeProvider clock)
 {
     private readonly Dictionary<(string Key, TimeSpan Window), Queue<DateTimeOffset>> _sends = [];

@@ -149,6 +149,9 @@ internal static class ShopErrors
     public static readonly Error CheckoutFieldRequired =
         new Error("shop.checkout.field_required", "Shop.Checkout.FieldRequired");
 
+    public static readonly Error TooManyUnpaidOrders =
+        new Error("shop.checkout.too_many_unpaid", "Shop.Checkout.TooManyUnpaid");
+
     public static readonly Error CheckoutMobileInvalid =
         new Error("shop.checkout.mobile_invalid", "Shop.Checkout.MobileInvalid");
 
