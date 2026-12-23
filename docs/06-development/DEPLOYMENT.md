@@ -152,7 +152,7 @@ Patch cadence: OS and .NET runtime monthly (LTS servicing), dependency scan on e
 
 ## 11. Go-live checklist
 
-From the review of 2026-12-23 ([REVIEW-QUEUE.md](../07-project-management/REVIEW-QUEUE.md)): `web.config` of both apps says `Production` · the log has no "This is a test site" · the first row of `DataProtectionKeys` contains `encryptedSecret` · the request log of IIS is off for `/order` (§12) · a new, empty database, not the one of the test site.
+From the review of 2026-12-23 ([REVIEW-QUEUE.md](../07-project-management/REVIEW-QUEUE.md)): `web.config` of both apps says `Production` · the log has no "This is a test site" · the first row of `DataProtectionKeys` contains `encryptedSecret` · the request log of IIS is off for the whole public site, and an order page opens (§12) · a new, empty database, not the one of the test site.
 
 Hosting + TLS decided (Q-06/07) · backups verified · monitoring live · security checklist signed · legal pages (Q-08) · pilot tenants onboarded · support contact published · rollback tested once in staging.
 
@@ -196,11 +196,14 @@ The upload takes the app offline (`app_offline.htm`), sends the changed files, c
 
 **Trying the sign-in of buyers without SMS:** the owner of the shop turns on "code on the page" in the shop settings; it needs no setting on the server and is there only on a test site ([SECURITY.md](../02-architecture/SECURITY.md) §2a).
 
-**Request log of IIS:** the address of an order opens it, with name and address, and our own log masks it. IIS writes it in full. Switch that log off for this path, on the public site only, in an elevated PowerShell; `web.config` cannot do it, because the section is locked:
+**Request log of IIS:** the address of an order opens it, with name and address, and our own log masks it. IIS writes it in full. Switch that log off for the whole public site, and for no other site, in an elevated PowerShell:
 
 ```powershell
-& $env:windir\system32\inetsrv\appcmd.exe set config "<public site>/order" /section:system.webServer/httpLogging /dontLog:true /commit:apphost
+Import-Module WebAdministration
+Set-ItemProperty "IIS:\Sites\<public site>" -Name logFile.enabled -Value $false
 ```
+
+Never set it for the path alone (`appcmd set config "<public site>/order" …`): that makes a `<location>` for `/order` in `applicationHost.config`, and IIS then answers every order page itself with 404 instead of passing it to the app. This happened on the test host on 2026-12-23. After any change to IIS, request `/order/00000000000000000000000000000000`: the 404 must be the page of the shop, with its header.
 
 **Trying SMS codes without Kavenegar:** set `Sms:FakeFile` (§3) in `appsettings.Staging.json` of the CMS and recycle its pool. The last line of the file ends with the code.
 
