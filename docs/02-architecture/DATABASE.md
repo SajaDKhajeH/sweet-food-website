@@ -28,7 +28,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 | `Plans` | `Code` UQ; `LimitsJson` |
 | `Subscriptions` | UQ `(TenantId)` (one current); IX `(Status, CurrentPeriodEnd)` |
 | `SubscriptionPayments` | IX `(SubscriptionId, PaidAt)` |
-| `AuditLogs` | IX `(TenantId, At DESC)`, IX `(ActorUserId, At DESC)`; append-only (no UPDATE/DELETE permission for app login — enforced via DB role in prod) |
+| `AuditLogs` | IX `(TenantId, At DESC)`, IX `(ActorUserId, At DESC)`, IX `(At DESC)` for the SuperAdmin's list of all tenants; append-only (no UPDATE/DELETE permission for app login — enforced via DB role in prod) |
 | `CacheInvalidations` | PK `Id` bigint identity (read by the poller of the public app); IX `(CreatedAt)` for the hourly cleanup of rows older than 24 h; tenant-prefixed IX `(T, Id)`; [ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md) |
 | `PlatformSettings` | `SingletonKey` UQ with CHECK `= 1`, so there is one row at most; `FooterCreditText` 80, `FooterCreditLink` 300, `SupportPhone` varchar 11, `SupportLink` 300 |
 
@@ -52,7 +52,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 ### media
 | Table | Key columns / constraints |
 |---|---|
-| `MediaAssets` | IX `(T, IsDeleted, CreatedAt DESC)`; IX `(T, Sha256)` (duplicate detection hint, not unique) |
+| `MediaAssets` | covering IX `(T, IsDeleted, CreatedAt DESC)`, also for the used storage; IX `(T, Sha256)` (duplicate detection hint, not unique) |
 | `MediaVariants` | UQ `(T, MediaAssetId, Name, Format)` |
 | `MediaUsages` | UQ `(T, MediaAssetId, OwnerType, OwnerId)`; IX `(T, OwnerType, OwnerId)` |
 
@@ -69,7 +69,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 |---|---|
 | `ProductCategories` | UQ `(T, Slug)`; IX `(T, Status, SortOrder)` |
 | `Products` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; IX `(T, IsFeatured)` filtered; composite FK `(T, CategoryId)` |
-| `ProductImages` | IX `(T, ProductId, SortOrder)`; filtered UQ `(T, ProductId) WHERE IsCover=1`; `MediaAssetId` plain Guid |
+| `ProductImages` | IX `(T, ProductId, SortOrder)`; filtered covering UQ `(T, ProductId) WHERE IsCover=1`; `MediaAssetId` plain Guid |
 | `Branches` | IX `(T, Status, SortOrder)`; filtered UQ `(T) WHERE IsMain=1` |
 | `BranchOpeningHours` | UQ `(T, BranchId, DayOfWeek)`; CHECK (`IsClosed=1` OR `OpensAt<ClosesAt`) |
 
@@ -91,15 +91,15 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 | `ShopSettings` | UQ `(T)`; CHECK `LowStockQuantity > 0` |
 | `LengthGuides` | UQ `(T)`; `NumbersJson` 4000, CHECK `ISJSON` |
 | `ShopCategories` | UQ `(T, Slug)`; IX `(T, Status, SortOrder)` |
-| `ShopProducts` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; composite FK `(T, CategoryId)`; CHECK `UnitPriceRial > 0`, `MinQuantity > 0`, `QuantityStep > 0`, `LowStockQuantity >= 0` |
-| `ShopProductVariants` | IX `(T, ProductId, SortOrder)`; CHECK `StockQuantity >= 0` |
+| `ShopProducts` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; covering IX `(T, Status, CreatedAt DESC)` for the lists of the site; composite FK `(T, CategoryId)`; CHECK `UnitPriceRial > 0`, `MinQuantity > 0`, `QuantityStep > 0`, `LowStockQuantity >= 0` |
+| `ShopProductVariants` | covering IX `(T, ProductId, SortOrder)`; CHECK `StockQuantity >= 0` |
 | `ShopProductImages` | IX `(T, ProductId, SortOrder)`; filtered UQ `(T, ProductId) WHERE IsCover=1`; `MediaAssetId` plain Guid |
 | `ShippingMethods` | IX `(T, IsActive, SortOrder)`; CHECK `PriceRial >= 0`; CHECK `FreeFromRial` is NULL, or > 0 and not `IsPaidToCarrier` |
-| `Orders` | UQ `(T, ReferenceCode)`; UQ `(T, AccessToken)`; UQ `(T, CheckoutId)`; IX `(T, Status, CreatedAt DESC)`; IX `(T, Mobile)`; IX `(T, BuyerId)`; filtered IX `(T, PaidAt) WHERE PaidAt IS NOT NULL` for the reports; composite FK `(T, BuyerId)` `NO ACTION`; composite FKs `(T, CodeDiscountId)` and `(T, CartDiscountId)` `NO ACTION`, each with a filtered IX; CHECK `DiscountRial` between 0 and `ItemsTotalRial`; CHECK `TotalRial = ItemsTotalRial - DiscountRial + ShippingPriceRial` |
-| `OrderLines` | IX `(T, OrderId, LineNumber)`; composite FK `(T, OrderId)`; composite FKs to product, variant and discount `NO ACTION`; filtered IX `(T, DiscountId)`; CHECK `Quantity > 0`, `ListPriceRial >= UnitPriceRial`, `OrderDiscountRial` between 0 and `LineTotalRial` |
-| `OrderPayments` | UQ `(T, GatewayReference)`; filtered UQ `(T, OrderId) WHERE Status = Succeeded AND RequiresRefund = 0`; filtered IX `(T, NextCheckAt) WHERE NextCheckAt IS NOT NULL` for the worker, which goes through each shop by itself; composite FK `(T, OrderId)` `NO ACTION` |
+| `Orders` | UQ `(T, ReferenceCode)`; UQ `(T, AccessToken)`; UQ `(T, CheckoutId)`; IX `(T, Status, CreatedAt DESC)`; IX `(T, CreatedAt DESC)` for the list; covering IX `(T, Mobile)`; IX `(T, BuyerId)`; filtered covering IX `(T, PaidAt) WHERE PaidAt IS NOT NULL` for the reports; composite FK `(T, BuyerId)` `NO ACTION`; composite FKs `(T, CodeDiscountId)` and `(T, CartDiscountId)` `NO ACTION`, each with a filtered covering IX; CHECK `DiscountRial` between 0 and `ItemsTotalRial`; CHECK `TotalRial = ItemsTotalRial - DiscountRial + ShippingPriceRial` |
+| `OrderLines` | covering IX `(T, OrderId, LineNumber)`; composite FK `(T, OrderId)`; composite FKs to product, variant and discount `NO ACTION`; filtered covering IX `(T, DiscountId)`; CHECK `Quantity > 0`, `ListPriceRial >= UnitPriceRial`, `OrderDiscountRial` between 0 and `LineTotalRial` |
+| `OrderPayments` | UQ `(T, GatewayReference)`; filtered UQ `(T, OrderId) WHERE Status = Succeeded AND RequiresRefund = 0`; filtered IX `(T, NextCheckAt) WHERE NextCheckAt IS NOT NULL` for the worker, which goes through each shop by itself; filtered covering IX `(T, RefundedAt, OrderId) WHERE RequiresRefund = 1` and `(T, OrderId) WHERE GivenUpAt IS NOT NULL` for the orders that need action; filtered covering IX `(T, VerifiedAt)` for the report of payments; composite FK `(T, OrderId)` `NO ACTION` |
 | `OrderEvents` | IX `(T, OrderId)`; IX `(T, Kind, CreatedAt)`; composite FK `(T, OrderId)` |
-| `OrderReturns` | IX `(T, OrderId)`; IX `(T, CreatedAt)`; composite FK `(T, OrderId)`; CHECK `AmountRial >= 0` |
+| `OrderReturns` | IX `(T, OrderId)`; IX `(T, CreatedAt)`; covering IX `(T, RefundedAt, OrderId)`; composite FK `(T, OrderId)`; CHECK `AmountRial >= 0` |
 | `OrderReturnLines` | IX `(T, OrderReturnId)`; IX `(T, OrderLineId)`; composite FKs to the return and the order line; CHECK `Quantity > 0`, `AmountRial >= 0` |
 | `Discounts` | filtered UQ `(T, Code) WHERE Code IS NOT NULL`; IX `(T, Kind, IsActive, EndsAt)`; CHECKs: a code only for `Code`, a unit only for `Quantity`, a percentage of at most 90, `EndsAt > StartsAt`, limits > 0 |
 | `DiscountTiers` | UQ `(T, DiscountId, FromQuantity)`; composite FK `(T, DiscountId)` `CASCADE`; CHECK `FromQuantity > 0`, `Percent` 1 to 90 |
@@ -119,7 +119,8 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 
 ## 4. Performance notes
 
-- Expected volumes are small per tenant (≤ 10⁴ rows per table typical). Indexes above are sufficient; no partitioning.
+- Expected volumes are small per tenant (≤ 10⁴ rows per table typical). Indexes above are sufficient; no partitioning. Tried on 2026-12-24 with 21 shops, the largest with 3,000 products and 40,000 orders: each page of the panel that is opened daily reads in under 100 ms, the sales report of a whole year in about a second.
+- "Covering" means that the index includes the other columns its query reads (`IncludeProperties` in the configuration). Without them SQL Server reads the whole table as soon as a query finds more than about one row in a hundred. A new column in such a query belongs in the index too.
 - Public read paths use `AsNoTracking` + projection; hot pages served from output cache.
 - JSON `BlocksJson` is read whole; never queried by content in MVP.
 - Avoid `Contains` on large GUID lists (batching ≤ 500).

@@ -31,7 +31,7 @@ Shared infrastructure, shared database, shared schema, `TenantId` discriminator.
    - A DI scope serves one tenant at a time: `Set`/`BeginScope` for a different tenant throws. Jobs use a new DI scope per tenant.
 3. **Database constraints:** composite FKs `(TenantId, ParentId)` and tenant-prefixed unique indexes (see DATABASE.md).
 4. **Storage:** every file path starts with `{TenantId}/`; `IFileStorage` implementations take `tenantId` from `ITenantContext`, never from callers.
-5. **Cache keys:** all cache keys/tags include tenant id (`tenant:{id}:…`). The page cache of the public app does this in `PageCachePolicy` ([ARCHITECTURE.md](ARCHITECTURE.md) §5). Any other cache of tenant data needs a wrapper that adds the tenant by itself (`ITenantCache`, built with its first use).
+5. **Cache keys:** all cache keys/tags include tenant id (`tenant:{id}:…`). The page cache of the public app does this in `PageCachePolicy` ([ARCHITECTURE.md](ARCHITECTURE.md) §5). Every other cache of tenant data is `ITenantCache` ([ADR-0022](adr/ADR-0022-kept-data-in-memory-or-redis.md)), which takes the tenant from `ITenantContext` and reads without keeping when there is none.
 6. **Logging:** `TenantId` is a log property; never log other tenants' data.
 7. **Authorization:** CMS tenant comes from the user's claim; a user's `TenantId` claim is verified against the `Users.TenantId` DB value whenever the session is checked (every 5 minutes, [SECURITY.md](SECURITY.md) §2) so reassignment/suspension takes effect.
 

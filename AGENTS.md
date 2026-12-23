@@ -23,7 +23,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Tables, indexes, migrations | [DATABASE.md](docs/02-architecture/DATABASE.md) |
 | Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
 | Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
-| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0021) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0022) |
 | Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
 | Choosing a length: tape measure and "how much do I need?" | [METRE-PICKER.md](docs/03-design/METRE-PICKER.md) |
 | Look of the discounts on the site and in the panel | [DISCOUNTS.md](docs/03-design/DISCOUNTS.md) |

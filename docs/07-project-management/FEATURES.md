@@ -108,6 +108,7 @@
 | F-PUB-04 | Output caching & invalidation | MVP | PUB-02 | Cache key host+path+allowed query; tag `tenant:{id}`; publish/entity/settings/theme changes evict; tenant B unaffected; preview/POST never cached; cross-app invalidation per ADR-0014 (`CacheInvalidations` table + `CacheInvalidationPoller`, change visible on Public ≤ 5 s in an integration test; poller restart does not replay old rows; cleanup of rows > 24 h). |
 | F-PUB-05 | Error pages & status pages | MVP | PUB-01 | Themed 404/500; 503 suspended page; `PendingSetup` shows "coming soon"; `noindex` on all of them. |
 | F-PUB-06 | Rate limiting & hardening | MVP | PUB-01 | Limits per SECURITY §6; `ForwardedHeaders` trusted-proxy only (test spoof header ignored); compression enabled. |
+| F-PUB-07 | Kept data of the pages, in memory or Redis | PILOT | 04 | Asked for by the product owner on 2026-12-23. What pages share (profile, menu, filters, discounts to show, text pages, addresses of images) is read once per tenant and change, per [ADR-0022](../02-architecture/adr/ADR-0022-kept-data-in-memory-or-redis.md). A page made from it is the same as one from the database; a change shows ≤ 5 s; tenant B unaffected; prices to pay, stock and access always from the database. Redis is one setting (`Cache:Redis`); the site works while Redis is down (tests with a real Redis). |
 
 ## F-FRM — Forms and Requests
 
@@ -266,6 +267,7 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 | F-OPS-05 | Security verification | MVP | all MVP | SECURITY §11 checklist completed and recorded; fixes done or accepted risks documented. |
 | F-OPS-06 | Pilot onboarding | MVP | all MVP | One Bakery tenant live on production for 2 weeks per MVP-SCOPE §5 (a Cooking Teacher pilot follows in R1.1); feedback logged as new feature ids. |
 | F-OPS-07 | Tenant export tool | POST (Q-19) | – | Traceability only. |
+| F-OPS-08 | Queries of a large shop | PILOT | SHP-09, SHP-29 | Asked for by the product owner on 2026-12-23. Every query looked at with its plan on a database with 40,000 orders and 3,000 products in one shop; none that is run daily reads all orders; the results are the same as before. |
 
 ---
 

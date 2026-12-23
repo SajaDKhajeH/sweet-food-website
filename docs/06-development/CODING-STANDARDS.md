@@ -48,7 +48,8 @@
 
 - Async all the way; pass `CancellationToken` through service methods (`ct` last parameter). No `.Result`/`.Wait()`.
 - No N+1 in render paths (block loaders batch). Large lists paged.
-- Use `IMemoryCache` only via tenant-aware wrappers.
+- Keep tenant data only with `ITenantCache`, and only what every visitor may see ([ARCHITECTURE.md](../02-architecture/ARCHITECTURE.md) §5). `IMemoryCache` is for counters and codes of the process.
+- A number or a list for the staff must not read every order of the shop. Conditions joined by "or" over several tables, and a sort by a computed value, make SQL Server do that: join short lists of ids (`OrderService.NeedingAction`), or read two sorted lists after each other. Read only the columns that are used.
 
 ## 7. Blazor (CMS)
 

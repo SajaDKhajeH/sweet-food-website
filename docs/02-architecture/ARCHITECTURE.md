@@ -35,7 +35,7 @@ flowchart LR
   CMS -.signed preview token.-> PUB
 ```
 
-- Single region, single instance per app in MVP (A-11). In-memory caches (domain resolution, output cache) are therefore safe; moving to multiple instances requires a distributed cache ADR.
+- Single region, single instance per app in MVP (A-11). In-memory caches (domain resolution, output cache) are therefore safe. The kept data of the pages can live in Redis ([ADR-0022](adr/ADR-0022-kept-data-in-memory-or-redis.md)); the page cache, the rate limits and the codes of sign-in cannot yet, so multiple instances still require an ADR.
 - Production is one Windows server where IIS hosts both apps directly, without a separate reverse proxy ([ADR-0017](adr/ADR-0017-windows-iis-host-and-kavenegar.md)).
 
 ## 3. Solution layout
@@ -134,6 +134,12 @@ Routes: `/` and `/{*slug}` → `PageRenderer` (published `PageVersion`); fixed m
   - Without a successful reading for 15 seconds, or with `Features:PageCache` = `false`, every page is made anew. A change in the public app itself (an order takes stock) forgets the pages of the tenant at once.
   - Kept pages are sent `Cache-Control: private, no-cache` with an `ETag`: browsers and proxies ask each time and get a 304 when nothing changed.
   - **A service that changes something visible on the site calls `ICacheInvalidationPublisher.Publish` before its `SaveChanges`**, `CacheTags.Pages` for content and `CacheTags.Domains` for a domain or the status of a tenant. What concerns all sites (`PlatformSettingsService`) publishes one row in the scope of each active tenant, in one transaction.
+- Kept data (F-PUB-07, [ADR-0022](adr/ADR-0022-kept-data-in-memory-or-redis.md)): what the page cache does not answer still needs the profile, the menu, the filters, the discounts to show, the text pages and the address of an image. The readers of these ask `ITenantCache.GetOrReadAsync(name, read)`.
+  - The public app keeps them (`TenantCache`), for 10 minutes at most, in memory or also in Redis (`Cache:Redis`). The CMS reads each time (`NoTenantCache`).
+  - A value counts as long as the tenant has no change since it was read. It uses the news of the page cache, so the rule about `Publish` above covers it. `Features:DataCache` = `false` switches it off.
+  - **Never for a price somebody pays, stock, access, or data of one visitor.** `DiscountReader` has both: `ShownAsync` (kept) for pages, `LiveAsync` (read) for cart, checkout and orders.
+  - `null` is not kept, so that made-up addresses do not fill the memory. A reader that wants to keep "there is none" returns an empty list. What ends by the clock is kept with its end and checked at each use.
+  - A kept type must survive JSON (`HashSet<T>`, not `IReadOnlySet<T>`) and is shared by requests, so nobody changes it. A new one needs a page in `Redis_IsSharedByServersAndTheSiteLivesWithoutIt`.
 - No client framework on public pages. JS is progressive enhancement (gallery lightbox, form submit via fetch with graceful fallback) in one small self-hosted bundle.
 
 ## 6. Cross-cutting concerns

@@ -103,7 +103,8 @@ As built (F-PUB-04): the home page, `/shop`, categories, products, `/p/{slug}` a
 - A change in the panel shows within about 2 seconds, 5 at most. An order or a payment on the site itself shows at once.
 - Searches and filtered lists are made for each request; there is no end to them. The same goes for a product page with a typed quantity.
 - The header shows the number of lines in the cart. That number is part of the key, so visitors with the same number share a page; a page shows nothing else of its visitor.
-- Cart, checkout, order, account, payment and every `POST` never touch the cache. The price and the stock that count are read there, from the database. A page that is some seconds old can so never sell at an old price or sell what is gone.
+- Searches, filters and all other pages get the menu, the filters, the discounts to show and the text pages from the kept data (F-PUB-07). It is forgotten at the same changes.
+- Cart, checkout, order, account, payment and every `POST` never touch the page cache. The price and the stock that count are read there, from the database. A page that is some seconds old can so never sell at an old price or sell what is gone.
 
 ## 3. Business rules
 

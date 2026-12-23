@@ -74,7 +74,7 @@ Phase 0, as of 2026-12-12:
 | F-FND-01 Solution skeleton & CI | Implemented | – (CI green on `main` since f20d32b) |
 | F-FND-02 SharedKernel | Implemented | – |
 | F-FND-03 DbContext & first migration | Implemented | Re-verify collation support on the real host (Q-05) |
-| F-FND-04 Tenancy infrastructure | Implemented | `ITenantCache` (MULTITENANCY §3.5) arrives with the first cache that needs it; the page cache does not (ARCHITECTURE §5) |
+| F-FND-04 Tenancy infrastructure | Implemented | – (`ITenantCache` came with F-PUB-07) |
 | F-FND-05 Isolation & architecture tests | Implemented | Real tenant-owned entities and HTTP-level IDOR tests arrive with features |
 | F-FND-06 Blazor circuit spike | **Not done** | Needs a manual test from Iranian networks; required before editor UI (Phase 5) |
 | F-FND-07 Localization, RTL, Jalali | Implemented | RTL screenshot checks come with E2E |
@@ -142,6 +142,8 @@ Phase 1, as of 2026-12-14:
 | F-SHP-42 to F-SHP-44 Tape measure, "how much do I need?", its numbers in the panel | Implemented | Migration `LengthGuides` (one new table). Until it has run, the shop uses the first numbers and only the page `/shop/length-guide` fails. The numbers are estimates (Q-28). The scripts are checked in headless Chromium only, by hand and not by tests; no real phone or Safari |
 | F-SHP-45 to F-SHP-49 Discounts: sale, by length, of the purchase, code; panel, orders, report | Implemented | Migration `Discounts` (three new tables, new columns in `Orders` and `OrderLines`): **until it has run, orders cannot be placed or read.** What the scripts do is checked in headless Chromium only, by hand and not by tests; no real phone or Safari. Choices the product owner has not confirmed: [DISCOUNT-PRODUCT-PLAN](DISCOUNT-PRODUCT-PLAN.md) §9 |
 | F-PUB-06 Rate limiting & hardening | Implemented | The limits of forms and checkout come with them (F-FRM-02). `ForwardedHeaders` was done in F-IDN-03. Limits are per process |
+| F-PUB-07 Kept data of the pages, in memory or Redis | Implemented | Public app only. New settings, all optional: `Cache:Redis`, `Cache:KeyPrefix`, `Features:DataCache`. Tried with a real Redis in the tests, not on the Windows host, where there is none. The page cache, the rate limits and the codes of sign-in stay in the memory of one process |
+| F-OPS-08 Queries of a large shop | Implemented | Migration `QueryIndexes` (indexes only). The apps work without it, only slower. Left as they are: a price change of thousands of products at once and the stock of an order, which lock row by row on purpose; the last pages of very long lists. No load test with many visitors at once (F-OPS-04) |
 | F-PUB-05 Error pages & status pages | Implemented | The 500 page stays the plain one without the layout, because the cause may be in the layout or the database. While a tenant is `PendingSetup` nobody can see the site, its owner included (no preview yet): run `activate-tenant` to look at it. |
 | F-SEO-01 Head metadata | Implemented (Shop pilot slice) | Preview images use the `lg` size, no 1200×630 variant. No `CanonicalUrl` or `NoIndex` fields to edit |
 | F-SEO-03 Sitemap & robots | Implemented (Shop pilot slice) | Shop only; the pages of other verticals join with their features. Not yet given to Google: the owner adds the domain in Search Console after launch |
