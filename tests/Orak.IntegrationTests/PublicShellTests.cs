@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
+using Orak.Modules.Platform.Services;
 using Orak.Web.Public;
 
 namespace Orak.IntegrationTests;
@@ -56,6 +57,33 @@ public sealed partial class PublicShellTests
         html.ShouldContain(
             "src=\"/media/0193b7c00000700080000000000000ff/thumb\" width=\"300\" height=\"100\" "
             + "alt=\"Sweet &lt;b&gt;&amp;&lt;/b&gt; Sons\"");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-14")]
+    public async Task Footer_NothingChosenForTheCredit_SaysTheDefaultWithoutALink()
+    {
+        await using var app = App();
+
+        var html = WebUtility.HtmlDecode(await app.CreateClient().GetStringAsync("/", Ct));
+
+        Regex.IsMatch(html, "<p class=\"site-footer__credit\">[^<]* ORAK</p>").ShouldBeTrue();
+        html.ShouldNotContain("<a class=\"site-footer__credit\"");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-14")]
+    public async Task Footer_CreditOfThePlatform_IsEncodedAndALinkThatSearchEnginesDoNotCount()
+    {
+        var credit = new FooterCredit("Made by <b>ORAK</b>", "https://example.ir/?a=1&b=\"2");
+        await using var app = WebHosts.Host<PublicHost>(
+            Unreachable, configure: new KnownHost(new SiteProfile(SiteName), credit).AddTo);
+
+        var html = await app.CreateClient().GetStringAsync("/", Ct);
+
+        html.ShouldContain(
+            "<a class=\"site-footer__credit\" href=\"https://example.ir/?a=1&amp;b=&quot;2\" rel=\"nofollow noopener\">"
+            + "Made by &lt;b&gt;ORAK&lt;/b&gt;</a>");
     }
 
     [Theory]

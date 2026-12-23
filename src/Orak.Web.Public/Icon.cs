@@ -13,6 +13,9 @@ internal enum Icon
     Trust,
     Zoom,
     Remove,
+    Phone,
+    Email,
+    Place,
 
     /// <summary>The one of an iPhone, which has no name on the screen.</summary>
     AppleShare,

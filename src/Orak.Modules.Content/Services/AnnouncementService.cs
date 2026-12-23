@@ -41,7 +41,7 @@ public sealed class AnnouncementService(
         List<Error> problems = [];
         var text = Read(input.Text, AnnouncementInput.TextMaxLength, nameof(input.Text));
         var link = Read(input.Link, AnnouncementInput.LinkMaxLength, nameof(input.Link));
-        if (link is not null && !IsLink(link))
+        if (link is not null && !WebAddress.IsLocalPath(link) && !WebAddress.IsHttps(link))
         {
             Fail(ContentErrors.AnnouncementLinkInvalid, nameof(input.Link));
         }
@@ -121,16 +121,6 @@ public sealed class AnnouncementService(
             Details = new Dictionary<string, string> { [SiteSettingsService.ErrorField] = field },
         });
     }
-
-    /// <summary>A path of this site, or a page elsewhere; nothing that runs a script or goes to another scheme.</summary>
-    private static bool IsLink(string link) =>
-        !link.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || c == '\\')
-        && (link.StartsWith('/')
-            ? !link.StartsWith("//", StringComparison.Ordinal)
-            : Uri.TryCreate(link, UriKind.Absolute, out var address)
-                && address.Scheme == Uri.UriSchemeHttps
-                && address.UserInfo.Length == 0
-                && link.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
 
     private static AnnouncementInput ToInput(SiteSettings? settings) => new()
     {

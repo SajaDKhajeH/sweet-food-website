@@ -46,4 +46,11 @@ public sealed class JalaliDateTests
         JalaliDate.AddMonths(new(2026, 12, 22), -1).ShouldBe(new(2026, 11, 22));
         JalaliDate.AddMonths(new(2026, 9, 22), 1).ShouldBe(new(2026, 10, 22), "Mehr has 30 days, Shahrivar 31");
     }
+
+    [Fact]
+    public void Year_ChangesOnNowruz()
+    {
+        JalaliDate.YearOf(new(2027, 3, 20)).ShouldBe(1405);
+        JalaliDate.YearOf(new(2027, 3, 21)).ShouldBe(1406);
+    }
 }

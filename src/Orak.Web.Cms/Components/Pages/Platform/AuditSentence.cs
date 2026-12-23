@@ -69,6 +69,7 @@ internal static class AuditSentence
         "method" => localizer["Cms.Order.PaymentMethod"],
         "mobileChanged" => localizer["Cms.Audit.MobileChanged"],
         "active" => localizer["Cms.Shipping.Active"],
+        "link" => localizer["Cms.Audit.Link"],
         "hostname" => localizer["Cms.Audit.Hostname"],
         "notified" => localizer["Cms.Audit.Notified"],
         "onlineOrdering" => localizer["Cms.ShopSettings.Ordering"],

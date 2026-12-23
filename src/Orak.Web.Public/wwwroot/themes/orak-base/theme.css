@@ -1357,24 +1357,33 @@ main {
 .site-footer {
   color: var(--color-muted);
   background: var(--color-surface);
+  border-block-start: 1px solid var(--color-line);
 }
 
 .site-footer .container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4) var(--space-5);
-  align-items: start;
-  padding-block: var(--space-6) var(--space-5);
+  padding-block: var(--space-6) calc(var(--space-3) + env(safe-area-inset-bottom));
 }
 
-.site-footer p {
+.site-footer :is(p, ul) {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.site-footer ul {
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer h2 {
+  margin-block: 0 var(--space-1);
+  color: var(--color-text);
+  font-size: var(--font-size-m);
 }
 
 .site-footer a {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   min-block-size: 44px;
   color: var(--color-text);
   text-decoration: none;
@@ -1385,59 +1394,100 @@ main {
   text-decoration: underline;
 }
 
+/* As many columns as the site has something for; on a phone only the lists of links stand side by side. */
+.site-footer__main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.site-footer__main > * {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.site-footer .site-footer__links {
+  flex-basis: 8rem;
+}
+
+.site-footer__about {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
 .site-footer__name {
   color: var(--color-text);
   font-size: var(--font-size-l);
   font-weight: 700;
 }
 
-.site-footer :is(.site-footer__about, .site-footer__pages) {
-  grid-column: 1 / -1;
+.site-footer__badge {
+  flex: none;
 }
 
-.site-footer ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-footer__pages ul {
+.site-footer address {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 var(--space-5);
-}
-
-.site-footer__contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
-  min-inline-size: 0;
+  justify-items: start;
   font-style: normal;
 }
 
-.site-footer__contact:not(:has(~ :is(.site-footer__social, .site-footer__badge))) {
-  grid-column: 1 / -1;
+.site-footer address p {
+  display: flex;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
 }
 
-.site-footer__contact p {
-  flex-basis: 100%;
+.site-footer address .icon {
+  flex: none;
+  color: var(--color-muted);
+}
+
+.site-footer address p .icon {
+  margin-block-start: 0.2em;
 }
 
 .site-footer__social {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-4);
+  gap: var(--space-2);
 }
 
-.site-footer__badge {
-  justify-self: end;
+.site-footer address + .site-footer__social {
+  margin-block-start: var(--space-3);
 }
 
-.site-footer__powered {
-  grid-column: 1 / -1;
-  padding-block-start: var(--space-3);
+.site-footer__social a {
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  font-size: var(--font-size-s);
+}
+
+.site-footer__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-2);
   border-block-start: 1px solid var(--color-line);
   font-size: var(--font-size-s);
+}
+
+.site-footer .site-footer__credit {
+  color: var(--color-muted);
+}
+
+.site-footer a.site-footer__credit {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.site-footer a.site-footer__credit:hover {
+  color: var(--color-text);
 }
 
 .hero {
@@ -1992,13 +2042,8 @@ main {
     padding-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
   }
 
-  .site-footer .container {
-    grid-template-columns: 2fr 3fr 2fr auto;
-    gap: var(--space-5) var(--space-6);
-  }
-
-  .site-footer :is(.site-footer__about, .site-footer__pages, .site-footer__contact) {
-    grid-column: auto;
+  .site-footer__contact {
+    flex-basis: 14rem;
   }
 
   .hero:has(img) {
@@ -2134,6 +2179,20 @@ main {
 }
 
 @media (min-width: 64rem) {
+  .site-footer__main {
+    flex-wrap: nowrap;
+    gap: var(--space-6);
+  }
+
+  .site-footer .site-footer__main > * {
+    flex-basis: 0;
+  }
+
+  .site-footer__about {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
   .categories:has(> :nth-child(5)):not(:has(> :nth-child(7))) li {
     flex-basis: 8.5rem;
   }

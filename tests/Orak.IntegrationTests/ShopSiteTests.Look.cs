@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
+using Orak.Modules.Content.Services;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Publishing;
 
@@ -176,4 +177,39 @@ public sealed partial class ShopSiteTests
 
     private Task<Guid> AddShipping(string name, bool isActive) => InTenant(s => s.GetRequiredService<ShippingMethodService>()
         .SaveAsync(null, new ShippingMethodInput { Name = name, PriceToman = "50000", IsActive = isActive }, Ct));
+
+    [Fact]
+    [Trait("Feature", "F-SHP-41")]
+    public async Task Footer_HasAColumnOnlyForWhatTheShopHas()
+    {
+        for (var i = 1; i <= 8; i++)
+        {
+            await AddCategory($"Kind {i}");
+        }
+
+        var bare = await Footer();
+        bare.ShouldContain("href=\"/shop\"");
+        Regex.Count(bare, "href=\"/shop/c/").ShouldBe(6);
+        bare.ShouldNotContain("footer-contact");
+        bare.ShouldContain("© ");
+
+        await InTenant(s => s.GetRequiredService<SiteSettingsService>().SaveAsync(
+            new SiteSettingsInput { BusinessName = "Test shop", Phone = "02112345678", Email = "info@example.ir" }, Ct));
+
+        var full = await Footer();
+        full.ShouldContain("<a href=\"tel:02112345678\">");
+        full.ShouldContain("<bdi dir=\"ltr\">۰۲۱۱۲۳۴۵۶۷۸</bdi>");
+        full.ShouldContain("<a href=\"mailto:info@example.ir\">");
+        full.ShouldNotContain("site-footer__social");
+        foreach (Match label in Regex.Matches(full, "aria-labelledby=\"([^\"]+)\""))
+        {
+            full.ShouldContain($"<h2 id=\"{label.Groups[1].Value}\">");
+        }
+
+        async Task<string> Footer()
+        {
+            var html = await Html("/shop");
+            return html[html.IndexOf("<footer", StringComparison.Ordinal)..];
+        }
+    }
 }

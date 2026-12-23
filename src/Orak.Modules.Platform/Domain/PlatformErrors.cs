@@ -27,6 +27,14 @@ internal static class PlatformErrors
     public static readonly Error TenantInvalidTransition =
         new Error("platform.tenant.invalid_transition", "Platform.Tenant.InvalidTransition");
 
+    public static readonly Error FooterCreditTextInvalid =
+        new Error("platform.settings.footer_credit_text_invalid", "Platform.Settings.FooterCreditTextInvalid");
+
+    public static readonly Error FooterCreditLinkInvalid =
+        new Error("platform.settings.footer_credit_link_invalid", "Platform.Settings.FooterCreditLinkInvalid");
+
+    public static readonly Error SettingsConflict = new Error("platform.settings.conflict", "Platform.Settings.Conflict");
+
     public static readonly Error SubscriptionInvalidTransition =
         new Error("platform.subscription.invalid_transition", "Platform.Subscription.InvalidTransition");
 }

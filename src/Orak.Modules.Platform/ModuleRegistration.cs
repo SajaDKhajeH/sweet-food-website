@@ -26,6 +26,8 @@ public static class PlatformModuleRegistration
         services.AddScoped<ITenantAdministration, TenantAdministration>();
         services.AddScoped<TenantManagement>();
         services.AddScoped<PlatformTenantQueries>();
+        services.AddScoped<PlatformSettingsService>();
+        services.AddScoped<IFooterCreditReader, FooterCreditReader>();
         services.AddScoped<AuditLogReader>();
         services.AddScoped<TenantAuditReader>();
         services.AddSingleton<IVerticalCatalog, VerticalCatalog>();

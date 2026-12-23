@@ -13,7 +13,9 @@ using Orak.Modules.Platform.Domain;
 using Orak.Modules.Platform.Services;
 using Orak.Modules.Shop.Services;
 using Orak.Persistence;
+using Orak.Persistence.Caching;
 using Orak.SharedKernel.Auditing;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Messaging;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
@@ -260,11 +262,79 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
                 await users.NamesAsync([user], Ct),
                 await users.FindAsync(OwnerMobile, Ct),
                 await services.GetRequiredService<AuditLogReader>().ListAsync(new AuditFilter(), 1, Ct),
+                await services.GetRequiredService<PlatformSettingsService>().GetAsync(Ct),
+                await services.GetRequiredService<PlatformSettingsService>().SaveAsync(new() { FooterCreditText = "Mine" }, Ct),
             ];
 
             results.ShouldAllBe(r => r.Error != null && r.Error.Code == "identity.access.denied");
         });
         (await cms.Query(db => db.Set<Tenant>().CountAsync(Ct))).ShouldBe(1);
+        (await cms.Query(db => db.Set<PlatformSettings>().CountAsync(Ct))).ShouldBe(0);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-14")]
+    public async Task FooterCredit_IsSavedForAllSites_AndEachActiveOneIsToldToMakeItsPagesAnew()
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        Guid[] active = [await cms.CreateTenant(), await cms.CreateTenant()];
+        await cms.CreateTenant(TenantStatus.Suspended);
+        await As(cms, probe, Mobile, async services =>
+        {
+            var settings = services.GetRequiredService<PlatformSettingsService>();
+            var reader = services.GetRequiredService<IFooterCreditReader>();
+            (await reader.FindAsync(Ct)).ShouldBeNull();
+            var form = (await settings.GetAsync(Ct)).Value;
+            form.Version.ShouldBeNull();
+
+            (form.FooterCreditText, form.FooterCreditLink) = (" Made by ORAK ", " https://example.ir/ ");
+            var saved = (await settings.SaveAsync(form, Ct)).Value;
+
+            (await reader.FindAsync(Ct)).ShouldBe(new FooterCredit("Made by ORAK", "https://example.ir/"));
+            (await ToldSites(services)).ShouldBe(active, ignoreOrder: true);
+
+            // Nothing new, so nothing happens.
+            saved = (await settings.SaveAsync(saved, Ct)).Value;
+            (await ToldSites(services)).Count.ShouldBe(2);
+
+            // The form of somebody who opened it before.
+            (await settings.SaveAsync(form, Ct)).Error.ShouldNotBeNull().Code.ShouldBe("platform.settings.conflict");
+
+            saved.FooterCreditLink = " ";
+            (await settings.SaveAsync(saved, Ct)).IsSuccess.ShouldBeTrue();
+            (await reader.FindAsync(Ct)).ShouldBe(new FooterCredit("Made by ORAK", null));
+        });
+
+        var entries = await cms.Query(db => db.Set<AuditLog>()
+            .Where(a => a.Action == "PlatformSettings.FooterCreditChanged").OrderBy(a => a.Id).ToListAsync(Ct));
+        entries.Count.ShouldBe(2);
+        entries.ShouldAllBe(e => e.TenantId == null && e.ActorUserId == cms.SuperAdminId);
+        entries[0].DetailsJson.ShouldBe("""{"from":"-","to":"Made by ORAK","link":"https://example.ir/"}""");
+
+        static Task<List<Guid>> ToldSites(IServiceProvider services) => services.GetRequiredService<OrakDbContext>()
+            .Set<CacheInvalidation>().IgnoreQueryFilters().Where(c => c.Tag == CacheTags.Pages).Select(c => c.TenantId).ToListAsync(Ct);
+    }
+
+    [Theory]
+    [Trait("Feature", "F-PLT-14")]
+    [InlineData(" ", null, "FooterCreditText")]
+    [InlineData("ORAK", "javascript:alert(1)", "FooterCreditLink")]
+    [InlineData("ORAK", "http://example.ir", "FooterCreditLink")]
+    [InlineData("ORAK", "example.ir", "FooterCreditLink")]
+    [InlineData(null, "/shop", "FooterCreditText", "FooterCreditLink")]
+    public async Task FooterCredit_ThatCannotBeShown_IsRefusedAtItsField(string? text, string? link, params string[] fields)
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        await As(cms, probe, Mobile, async services =>
+        {
+            var error = (await services.GetRequiredService<PlatformSettingsService>()
+                .SaveAsync(new() { FooterCreditText = text, FooterCreditLink = link }, Ct)).Error.ShouldNotBeNull();
+
+            error.Others.Prepend(error).Select(e => e.Details!["field"]).ShouldBe(fields);
+            (await services.GetRequiredService<IFooterCreditReader>().FindAsync(Ct)).ShouldBeNull();
+        });
     }
 
     [Fact]

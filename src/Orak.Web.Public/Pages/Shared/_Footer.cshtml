@@ -1,0 +1,118 @@
+@using Orak.Modules.Platform.Services
+@using Orak.SharedKernel.Time
+@model FooterModel
+@inject StorePageReader StorePages
+@inject TrustBadgeReader Badges
+@inject IFooterCreditReader Credits
+@inject TimeProvider Clock
+@{
+  var site = Model.Site;
+  var pages = Model.IsShop ? await StorePages.ListFooterAsync(Context.RequestAborted) : [];
+  var badge = Model.IsShop ? await Badges.FindAsync(Context.RequestAborted) : null;
+  if (badge is not null)
+  {
+    TrustBadgeAddress.Allow(Context);
+  }
+  var credit = await Credits.FindAsync(Context.RequestAborted);
+  var creditText = FaDigits.ToPersian(credit?.Text ?? L["Public.Layout.PoweredBy"].Value);
+  var social = site.SocialLinks ?? [];
+  var hasContact = site.Phone is not null || site.Mobile is not null || site.Email is not null || site.Address is not null;
+}
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__main">
+      <div class="site-footer__about">
+        <div>
+          <p class="site-footer__name">@site.BusinessName</p>
+          @if (site.Tagline is not null)
+          {
+            <p>@FaDigits.ToPersian(site.Tagline)</p>
+          }
+        </div>
+        @if (badge is not null)
+        {
+          @* The other side checks the domain that asks, so it is told. *@
+          <a class="site-footer__badge" href="@TrustBadgeAddress.Page(badge)" target="_blank" rel="noopener" referrerpolicy="origin">
+            <img src="@TrustBadgeAddress.Image(badge)" alt="@L["Public.Layout.TrustBadge"]" width="100" height="110" loading="lazy" referrerpolicy="origin">
+          </a>
+        }
+      </div>
+      @if (Model.IsShop)
+      {
+        <nav class="site-footer__links" aria-labelledby="footer-shop">
+          <h2 id="footer-shop">@L["Public.Footer.Shop"]</h2>
+          <ul>
+            <li><a href="@ShopAddress.All">@L["Public.Shop.All"]</a></li>
+            @foreach (var category in Model.Categories.Take(FooterModel.MaxCategories))
+            {
+              <li><a href="@ShopAddress.Category(category.Slug)">@FaDigits.ToPersian(category.Name)</a></li>
+            }
+          </ul>
+        </nav>
+      }
+      @if (pages.Count > 0 || Model.HasAccount)
+      {
+        <nav class="site-footer__links" aria-labelledby="footer-pages">
+          <h2 id="footer-pages">@L["Public.Footer.Pages"]</h2>
+          <ul>
+            @if (Model.HasAccount)
+            {
+              <li><a href="@AccountAddress.Orders">@L["Public.Footer.Orders"]</a></li>
+            }
+            @foreach (var storePage in pages)
+            {
+              <li><a href="@ShopAddress.Page(storePage.Slug)">@FaDigits.ToPersian(storePage.Title)</a></li>
+            }
+          </ul>
+        </nav>
+      }
+      @if (hasContact || social.Count > 0)
+      {
+        <section class="site-footer__contact" aria-labelledby="footer-contact">
+          <h2 id="footer-contact">@L["Public.Footer.Contact"]</h2>
+          @if (hasContact)
+          {
+            <address>
+              @foreach (var number in new[] { site.Phone, site.Mobile })
+              {
+                if (number is not null)
+                {
+                  <a href="tel:@number"><partial name="_Icon" model="Icon.Phone" /><bdi dir="ltr">@FaDigits.ToPersian(number)</bdi></a>
+                }
+              }
+              @if (site.Email is not null)
+              {
+                <a href="mailto:@site.Email"><partial name="_Icon" model="Icon.Email" /><bdi dir="ltr">@site.Email</bdi></a>
+              }
+              @if (site.Address is not null)
+              {
+                <p><partial name="_Icon" model="Icon.Place" /><span>@FaDigits.ToPersian(site.Address)</span></p>
+              }
+            </address>
+          }
+          @if (social.Count > 0)
+          {
+            <ul class="site-footer__social" aria-label="@L["Public.Footer.Social"]">
+              @foreach (var link in social)
+              {
+                <li><a href="@link.Url" rel="noopener">@SocialNetworkNames.For(L, link.Network)</a></li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    </div>
+    <div class="site-footer__end">
+      <p>@L["Public.Footer.Rights", FaDigits.ToPersian(JalaliDate.YearOf(TehranTime.DayOf(Clock.GetUtcNow()))), site.BusinessName]</p>
+      @if (credit?.Link is { } creditLink)
+      {
+        @* The same line stands on many sites, which search engines take for advertising unless they are told. *@
+        <a class="site-footer__credit" href="@creditLink" rel="nofollow noopener">@creditText</a>
+      }
+      else
+      {
+        <p class="site-footer__credit">@creditText</p>
+      }
+    </div>
+  </div>
+</footer>

@@ -8,7 +8,7 @@ using Orak.SharedKernel.Tenancy;
 namespace Orak.IntegrationTests.Infrastructure;
 
 /// <summary>Makes <c>localhost</c> the address of one tenant, without a database.</summary>
-internal sealed class KnownHost(SiteProfile site) : IDomainResolver, ISiteProfileReader, IMovedPageReader
+internal sealed class KnownHost(SiteProfile site, FooterCredit? credit = null) : IDomainResolver, ISiteProfileReader, IMovedPageReader, IFooterCreditReader
 {
     public TenantInfo Tenant { get; } =
         new(Guid.CreateVersion7(), "sweet", site.BusinessName, Vertical.Bakery, TenantStatus.Active, null);
@@ -29,7 +29,10 @@ internal sealed class KnownHost(SiteProfile site) : IDomainResolver, ISiteProfil
         services.AddSingleton<IDomainResolver>(this);
         services.AddSingleton<ISiteProfileReader>(this);
         services.AddSingleton<IMovedPageReader>(this);
+        services.AddSingleton<IFooterCreditReader>(this);
     });
+
+    public Task<FooterCredit?> FindAsync(CancellationToken ct) => Task.FromResult(credit);
 
     public Task<string?> FindAsync(string path, CancellationToken ct) => Task.FromResult<string?>(null);
 }
