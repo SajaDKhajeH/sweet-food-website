@@ -41,6 +41,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Phases, risks | [ROADMAP.md](docs/07-project-management/ROADMAP.md) |
 | Sensitive code that waits for a careful review | [REVIEW-QUEUE.md](docs/07-project-management/REVIEW-QUEUE.md) |
 | Design problems of the CMS and the state of their fixes | [CMS-UX-REVIEW.md](docs/07-project-management/CMS-UX-REVIEW.md) |
+| Features and reports proposed for the CMS, their priority and state | [CMS-PRODUCT-REVIEW.md](docs/07-project-management/CMS-PRODUCT-REVIEW.md) |
 
 (There is intentionally no `docs/05-*` folder.)
 
