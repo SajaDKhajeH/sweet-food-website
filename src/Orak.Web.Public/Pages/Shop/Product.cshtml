@@ -26,6 +26,8 @@
     (L["Public.Product.Usage"], product.UsageText),
     (L["Public.Product.Care"], product.CareText),
   }.Where(f => f.Value is not null).ToList();
+  var isMeasured = product.SaleUnit == SaleUnit.Metre;
+  var guide = Model.LengthGuide is { } numbers ? LengthGuideModel.For(L, product, Model.Color!, numbers, Model.Contact.Any) : null;
 }
 
 <nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">
@@ -57,7 +59,7 @@
         <partial name="_ProductColors" model="Model" />
         @if (chosen.IsAvailable)
         {
-          <partial name="_QuantityField" model="@(new QuantityField("quantity", ShopAddress.QuantityName, Model.Quantity, product.SaleUnit, product.PriceToman, product.MinQuantity, product.QuantityStep, chosen.Available) { TakesFocus = true })" />
+          <partial name="_QuantityField" model="@(new QuantityField("quantity", ShopAddress.QuantityName, Model.Quantity, product.SaleUnit, product.PriceToman, product.MinQuantity, product.QuantityStep, chosen.Available) { TakesFocus = true, IsMeasured = isMeasured, ColorHex = chosen.Hex, HasGuide = guide is not null })" />
           <p class="buy__total" data-total="@L["Shop.Price.Amount", "{0}"]" aria-live="polite" hidden>@L["Public.Cart.Total"] <strong></strong></p>
           <button class="button button--main" data-buy-button>@L["Public.Cart.Add"]</button>
           @* On a phone, while the button above is out of sight. *@
@@ -72,7 +74,16 @@
           <p class="sold-out">@L["Shop.Stock.SoldOut"]</p>
         }
       </form>
+      @if (isMeasured && chosen.IsAvailable)
+      {
+        <script src="~/js/tape.js" asp-append-version="true" defer></script>
+      }
       <script src="~/js/quantity.js" asp-append-version="true" defer></script>
+      if (guide is not null)
+      {
+        <partial name="_LengthGuide" model="guide" />
+        <script src="~/js/length-guide.js" asp-append-version="true" defer></script>
+      }
     }
     else
     {
@@ -128,7 +139,7 @@
     }
     @if (Model.Contact.Any && Model.IsOrderingEnabled)
     {
-      <section class="product__ask">
+      <section class="product__ask" id="ask">
         <h2>@L["Public.Product.Ask"]</h2>
         <partial name="_ContactWays" model="Model.Contact" />
       </section>

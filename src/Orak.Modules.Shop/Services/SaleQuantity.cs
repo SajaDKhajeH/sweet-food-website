@@ -1,15 +1,41 @@
+using System.Text.RegularExpressions;
 using Orak.SharedKernel.Text;
 
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>The rules for a quantity that somebody buys (SHOP.md §3).</summary>
-public static class SaleQuantity
+public static partial class SaleQuantity
 {
     public const decimal Max = 9_999_999.99m;
 
-    /// <summary>Reads what a person typed: zero or more, with at most two decimals, as stored.</summary>
-    public static bool TryParse(string? text, out decimal quantity) =>
-        PersianNumber.TryParse(text, out quantity) && IsStorable(quantity);
+    /// <summary>The lengths that most people buy.</summary>
+    private static readonly decimal[] Usual = [0.5m, 1, 1.5m, 2, 3, 4, 5, 10];
+
+    /// <summary>
+    /// Reads what a person typed: zero or more, with at most two decimals, as stored. Unlike a price, a quantity may have a
+    /// slash for the decimal point, the way it is written by hand, and its unit behind it.
+    /// </summary>
+    public static bool TryParse(string? text, out decimal quantity)
+    {
+        var number = UnitAtEnd().Replace(PersianText.Normalize(text), string.Empty);
+        if (number.Count(c => c == '/') == 1)
+        {
+            number = number.Replace('/', '.');
+        }
+
+        return PersianNumber.TryParse(number, out quantity) && IsStorable(quantity);
+    }
+
+    /// <summary>What to offer for choosing at once: at most five lengths that can be bought, or none if there is no choice.</summary>
+    /// <param name="min">The smallest quantity of the product.</param>
+    /// <param name="step">What a larger quantity grows by.</param>
+    /// <param name="available">From <see cref="Available"/>.</param>
+    public static IReadOnlyList<decimal> Quick(decimal min, decimal step, decimal available)
+    {
+        var possible = Usual.Where(q => Check(q, min, step, available) == SaleQuantityProblem.None).ToList();
+        var most = possible.Count > 5 ? possible.Where(q => q is not (0.5m or 4)).Take(5).ToList() : possible;
+        return most.Count > 1 ? most : [];
+    }
 
     /// <param name="quantity">What the buyer wants.</param>
     /// <param name="min">The smallest quantity of the product.</param>
@@ -54,4 +80,8 @@ public static class SaleQuantity
     /// <returns>The largest quantity that can be bought from the stock; zero when it is sold out.</returns>
     internal static decimal Available(decimal stock, decimal min, decimal step) =>
         stock < min ? 0 : min + (decimal.Floor((stock - min) / step) * step);
+
+    // The Persian words for metre and piece.
+    [GeneratedRegex(@"\s*(?:\u0645\u062A\u0631|\u0639\u062F\u062F)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex UnitAtEnd();
 }

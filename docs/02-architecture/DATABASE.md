@@ -89,6 +89,7 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 | Table | Key columns / constraints |
 |---|---|
 | `ShopSettings` | UQ `(T)`; CHECK `LowStockQuantity > 0` |
+| `LengthGuides` | UQ `(T)`; `NumbersJson` 4000, CHECK `ISJSON` |
 | `ShopCategories` | UQ `(T, Slug)`; IX `(T, Status, SortOrder)` |
 | `ShopProducts` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; composite FK `(T, CategoryId)`; CHECK `UnitPriceRial > 0`, `MinQuantity > 0`, `QuantityStep > 0`, `LowStockQuantity >= 0` |
 | `ShopProductVariants` | IX `(T, ProductId, SortOrder)`; CHECK `StockQuantity >= 0` |

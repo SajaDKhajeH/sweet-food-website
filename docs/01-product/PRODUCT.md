@@ -106,3 +106,4 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | Q-25 | **Tax and invoices** for shop orders (VAT, official invoice)? | none now | Prices are final; no tax line; a packing slip, not an invoice |
 | Q-26 | **Returns policy** for fabric cut to length, and the text of the terms page | Publishing the legal pages, therefore online ordering | Placeholder drafts, not publishable as they are |
 | Q-27 | **Domain** of the fabric shop: registered, and in whose name? | Pilot go-live, e-Namad, gateway | Platform subdomain on staging |
+| Q-28 | **Metres per garment, size and pattern** in the length guide: who confirms them, a tailor or the seller? | Relying on the guide in real sales | Estimates of the designer ([METRE-PICKER](../03-design/METRE-PICKER.md) §6), changeable in the panel, called "about" on the site |

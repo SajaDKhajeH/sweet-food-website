@@ -107,5 +107,43 @@ public sealed class ShopCartTests
     public void Total_IsWholeTomanWithHalvesRoundedUp(string price, string quantity, string expected) =>
         SaleQuantity.TotalToman(D(price), D(quantity)).ShouldBe(D(expected));
 
+    [Theory]
+    [Trait("Feature", "F-SHP-42")]
+    [InlineData("2/5", "2.5")]
+    [InlineData("\u06F2/\u06F5", "2.5")]
+    [InlineData("\u06F2\u066B\u06F5 \u0645\u062A\u0631", "2.5")]
+    [InlineData(" 2.5\u0645\u062A\u0631 ", "2.5")]
+    [InlineData("3 \u0639\u062F\u062F", "3")]
+    [InlineData("1,500/5", "1500.5")]
+    [InlineData("1,5", null)]
+    [InlineData("2//5", null)]
+    [InlineData("1/2/3", null)]
+    [InlineData("1.5/2", null)]
+    [InlineData("2/", null)]
+    [InlineData("/5", null)]
+    [InlineData("2/555", null)]
+    [InlineData("\u0645\u062A\u0631", null)]
+    [InlineData("2 \u0645\u062A\u0631 3", null)]
+    public void Quantity_IsReadAsPeopleWriteIt(string typed, string? expected)
+    {
+        SaleQuantity.TryParse(typed, out var quantity).ShouldBe(expected is not null);
+        if (expected is not null)
+        {
+            quantity.ShouldBe(D(expected));
+        }
+    }
+
+    [Theory]
+    [Trait("Feature", "F-SHP-42")]
+    [InlineData("1", "0.5", "40", "1 1.5 2 3 5")]
+    [InlineData("0.5", "0.5", "2", "0.5 1 1.5 2")]
+    [InlineData("0.5", "0.1", "9.9", "1 1.5 2 3 5")]
+    [InlineData("2", "1", "4", "2 3 4")]
+    [InlineData("1", "1", "1", "")]
+    [InlineData("1.2", "0.7", "9", "")]
+    public void Quick_OffersOnlyWhatCanBeBought(string min, string step, string available, string expected) =>
+        string.Join(' ', SaleQuantity.Quick(D(min), D(step), D(available)).Select(q => q.ToString("0.##", CultureInfo.InvariantCulture)))
+            .ShouldBe(expected);
+
     private static decimal D(string text) => decimal.Parse(text, CultureInfo.InvariantCulture);
 }

@@ -65,6 +65,8 @@ public static class ShopModuleRegistration
         });
         services.AddScoped<ShippingMethodService>();
         services.AddScoped<ShopSettingsService>();
+        services.AddScoped<LengthGuideReader>();
+        services.AddScoped<LengthGuideService>();
         services.AddScoped<ShopSetupReader>();
         services.AddScoped<ShopHealthService>();
         services.AddScoped<StorePageService>();

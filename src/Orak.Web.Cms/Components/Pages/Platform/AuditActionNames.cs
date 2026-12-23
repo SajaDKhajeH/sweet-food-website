@@ -31,6 +31,7 @@ internal static class AuditActionNames
         ["Announcement.Removed"] = localizer => localizer["Cms.Audit.Announcement.Removed"],
         ["Export.Downloaded"] = localizer => localizer["Cms.Audit.Export.Downloaded"],
         ["ShopSettings.Updated"] = localizer => localizer["Cms.Audit.ShopSettings.Updated"],
+        ["LengthGuide.Updated"] = localizer => localizer["Cms.Audit.LengthGuide.Updated"],
         ["ShopCategory.StatusChanged"] = localizer => localizer["Cms.Audit.ShopCategory.StatusChanged"],
         ["ShopCategory.Deleted"] = localizer => localizer["Cms.Audit.ShopCategory.Deleted"],
         ["ShopProduct.StatusChanged"] = localizer => localizer["Cms.Audit.ShopProduct.StatusChanged"],

@@ -1,0 +1,145 @@
+@model LengthGuideModel
+@{
+  var product = Model.Product;
+  string Number(decimal value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+  string TopicName(LengthGuideTopic topic) => topic switch
+  {
+    LengthGuideTopic.Garment => L["Public.Guide.Garment"],
+    LengthGuideTopic.Curtain => L["Public.Guide.Curtain"],
+    _ => L["Public.Guide.Tablecloth"],
+  };
+  var fullness = new (string Name, string Value)[]
+  {
+    (L["Public.Guide.FullnessLow"], "1.5"),
+    (L["Public.Guide.FullnessNormal"], "2"),
+    (L["Public.Guide.FullnessHigh"], "2.5"),
+  };
+  var drops = new (string Name, string Value)[]
+  {
+    (FaDigits.ToPersian(15), "15"),
+    (FaDigits.ToPersian(25), "25"),
+    (FaDigits.ToPersian(40), "40"),
+    (L["Public.Guide.DropFloor"], "72"),
+  };
+  var others = product.Variants.Where(v => v != Model.Color && v.IsAvailable).ToList();
+}
+@* METRE-PICKER.md §5. js/length-guide.js reckons and shows the button that opens it; the choices themselves are plain. *@
+<dialog class="guide" id="@LengthGuideModel.Id" aria-labelledby="guide-title" data-guide
+        data-price="@Number(product.PriceToman)" data-min="@Number(product.MinQuantity)" data-step="@Number(product.QuantityStep)" data-available="@Number(Model.Color.Available)"
+        data-width="@product.WidthCm" data-pattern="@Model.Numbers.PatternPercent" data-color="@Model.Color.Hex"
+        data-about="@L["Public.Guide.About", "{0}"]" data-take="@L["Public.Guide.Take", "{0}"]" data-amount="@L["Shop.Price.Amount", "{0}"]"
+        data-measures="@L["Public.Guide.Measures"]" data-estimate="@L["Public.Guide.Estimate"]"
+        data-why-garment="@L["Public.Guide.WhyGarment", "{0}", "{1}", "{2}"]"
+        data-why-curtain-whole="@L["Public.Guide.WhyCurtainWhole"]" data-why-curtain-one="@L["Public.Guide.WhyCurtainOne", "{0}"]" data-why-curtain-pieces="@L["Public.Guide.WhyCurtainPieces", "{0}", "{1}"]"
+        data-why-table-whole="@L["Public.Guide.WhyTableWhole"]" data-why-table-seam="@L["Public.Guide.WhyTableSeam"]" data-tip-drop="@L["Public.Guide.TipDrop", "{0}", "{1}"]"
+        data-short="@L["Public.Guide.Short", "{0}"]" data-short-others="@L["Public.Guide.ShortOthers"]" data-short-ask="@L["Public.Guide.ShortAsk"]">
+  <div class="guide__head">
+    <h2 id="guide-title">@L["Public.Guide.Title"]</h2>
+    <button class="guide__close" type="button" aria-label="@L["Public.Guide.Close"]" data-close>&times;</button>
+  </div>
+  @if (Model.Topics.Count > 1)
+  {
+    <div class="guide__topics" role="radiogroup" aria-label="@L["Public.Guide.Topics"]">
+      @foreach (var topic in Model.Topics)
+      {
+        <label><input type="radio" name="guide-topic" value="@topic" checked="@(topic == Model.Topics[0])"><span>@TopicName(topic)</span></label>
+      }
+    </div>
+  }
+  <div class="guide__body">
+    @foreach (var topic in Model.Topics)
+    {
+      <div class="guide__topic" data-topic="@topic" hidden="@(topic != Model.Topics[0])">
+        @switch (topic)
+        {
+          case LengthGuideTopic.Garment:
+            <fieldset>
+              <legend>@L["Public.Guide.WhatToSew"]</legend>
+              <div class="guide__garments">
+                @foreach (var garment in Model.Garments)
+                {
+                  <label class="pick">
+                    <input type="radio" name="guide-garment" value="@garment.Kind" data-narrow="@Number(garment.Narrow)" data-wide="@Number(garment.Wide)" checked="@(garment == Model.Garments[0])">
+                    <partial name="_Garment" model="garment.Kind" />
+                    <span>@LengthGuideNames.For(L, garment.Kind)</span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>@L["Public.Guide.Size"]</legend>
+              <div class="guide__sizes">
+                @foreach (var (i, size) in LengthGuideNames.Sizes(L).Index())
+                {
+                  <label class="pick"><input type="radio" name="guide-size" value="@i" data-percent="@Model.Numbers.SizePercents[i]" checked="@(i == 0)"><span>@size</span></label>
+                }
+              </div>
+            </fieldset>
+            break;
+          case LengthGuideTopic.Curtain:
+            <svg class="guide__picture" viewBox="0 0 340 196" aria-hidden="true" data-picture></svg>
+            <div class="guide__measures">
+              <partial name="_GuideMeasure" model="@(("window", L["Public.Guide.WindowWidth"].Value, 200))" />
+              <partial name="_GuideMeasure" model="@(("height", L["Public.Guide.CurtainHeight"].Value, 250))" />
+            </div>
+            <fieldset>
+              <legend>@L["Public.Guide.Fullness"]</legend>
+              <div class="guide__choices">
+                @foreach (var (text, value) in fullness)
+                {
+                  <label class="pick"><input type="radio" name="guide-fullness" value="@value" checked="@(value == "2")"><span>@text</span></label>
+                }
+              </div>
+            </fieldset>
+            break;
+          case LengthGuideTopic.Tablecloth:
+            <svg class="guide__picture" viewBox="0 0 340 196" aria-hidden="true" data-picture></svg>
+            <div class="guide__measures">
+              <partial name="_GuideMeasure" model="@(("long", L["Public.Guide.TableLength"].Value, 180))" />
+              <partial name="_GuideMeasure" model="@(("wide", L["Public.Guide.TableWidth"].Value, 90))" />
+            </div>
+            <fieldset>
+              <legend>@L["Public.Guide.Drop"] <small>@L["Cms.Unit.Centimetre"]</small></legend>
+              <div class="guide__choices">
+                @foreach (var (text, value) in drops)
+                {
+                  <label class="pick"><input type="radio" name="guide-drop" value="@value" checked="@(value == "25")"><span>@text</span></label>
+                }
+              </div>
+            </fieldset>
+            break;
+        }
+      </div>
+    }
+    @if (product.WidthCm is null)
+    {
+      <div class="guide__measures">
+        <partial name="_GuideMeasure" model="@(("width", L["Public.Guide.FabricWidth"].Value, LengthGuideModel.UsualWidthCm))" />
+      </div>
+    }
+    <label class="guide__pattern" data-pattern-choice>
+      <span>@L["Public.Guide.Pattern"]</span>
+      <input type="checkbox" role="switch" name="guide-pattern">
+    </label>
+  </div>
+  <div class="guide__answer">
+    <p class="guide__result"><strong data-result></strong> <span data-amount-text></span></p>
+    <p data-why role="status"></p>
+    @if (others.Count > 0)
+    {
+      <ul class="choices" data-others hidden>
+        @foreach (var color in others)
+        {
+          <li hidden>
+            <a href="@ShopAddress.Color(product.Slug, color.Id)" rel="nofollow" data-available="@Number(color.Available)"><partial name="_ProductColor" model="color" /></a>
+          </li>
+        }
+      </ul>
+    }
+    <button class="button button--main" type="button" data-take-button></button>
+    @if (Model.CanAsk)
+    {
+      <a class="button button--quiet" href="#ask" data-ask hidden>@L["Public.Guide.Ask"]</a>
+    }
+  </div>
+</dialog>

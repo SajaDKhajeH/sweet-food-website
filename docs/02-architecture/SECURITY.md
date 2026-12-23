@@ -93,7 +93,7 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Pages: publish/unpublish | `PublishPages` | – | ✔ | ✔ |
 | Pages: delete | `DeletePages` | – | ✔ | – |
 | Media: upload, edit, delete (note 1) | `EditMedia` | – | ✔ | ✔ |
-| Products / courses / categories / branches / instructor: create/edit | `EditCatalog` | – | ✔ | ✔ |
+| Products / courses / categories / branches / instructor: create/edit; numbers of the length guide | `EditCatalog` | – | ✔ | ✔ |
 | Products / courses / categories / branches / instructor: delete | `DeleteCatalog` | – | ✔ | – |
 | Shop: settings, gateway credentials, online ordering, shipping methods | `EditShopSettings` | – | ✔ | – |
 | Shop orders: view, change status | `HandleOrders` | – | ✔ | ✔ |

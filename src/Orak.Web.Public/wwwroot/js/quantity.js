@@ -1,5 +1,6 @@
-// The quantities on the page of a product and in the cart: the buttons beside them, what they cost and what is wrong with
-// them. Everything else works without it; the server checks the same rules again and decides what a quantity costs.
+// The quantities on the page of a product and in the cart: the buttons beside them, the tape measure (tape.js), what they
+// cost and what is wrong with them. Everything else works without it; the server checks the same rules again and decides
+// what a quantity costs.
 (() => {
   const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 2 });
   const fill = (template, ...values) => values.reduce((text, value, i) => text.replace(`{${i}}`, value), template);
@@ -14,8 +15,10 @@
   };
 
   // All quantities are in hundredths, because a fraction such as 1.15 is not exact. Null when it cannot be read.
-  const read = (typed) => {
-    const text = Array.from(typed.trim(), toAscii).join("");
+  // People also write 2/5 for two and a half, and the unit behind the number.
+  const read = (typed, unit) => {
+    const number = typed.trim();
+    const text = Array.from(number.endsWith(unit) ? number.slice(0, -unit.length).trim() : number, toAscii).join("").replace("/", ".");
     if (!/^(\d{1,3}(,\d{3})+|\d{1,7})(\.\d{1,2}0*)?$/.test(text)) {
       return null;
     }
@@ -23,14 +26,38 @@
   };
   const write = (quantity) => numbers.format(quantity / 100);
 
+  // A value that lives as long as the tab. Null when there is none, and when the browser keeps nothing.
+  const kept = (key, value) => {
+    try {
+      const before = sessionStorage.getItem(key);
+      if (value === undefined) {
+        sessionStorage.removeItem(key);
+      } else {
+        sessionStorage.setItem(key, value);
+      }
+      return before;
+    } catch {
+      return null;
+    }
+  };
+
   const fields = Array.from(document.querySelectorAll("[data-quantity]"), (element) => {
     const { dataset } = element;
     const [min, step, available] = [dataset.min, dataset.step, dataset.available].map((n) => Math.round(Number(n) * 100));
     const input = element.querySelector("input");
     const error = element.querySelector(".field__error");
+    const rule = element.querySelector(".field__hint");
+    const ruleText = rule.textContent;
+    const words = element.querySelector("[data-words]");
+    const quick = Array.from(element.querySelectorAll("[data-quick]"));
     const buttons = Array.from(element.querySelectorAll("[data-change]"));
     const totals = Array.from(input.closest("[data-line]").querySelectorAll("[data-total]"));
     let pause;
+    let tape;
+    let isTyped = false; // What is in the field came from the keyboard, and not from the tape.
+    let isTouched = false;
+    const pen = words && document.createElement("canvas").getContext("2d");
+    const quantityOf = () => read(input.value, dataset.unit);
 
     // The nearest that can be bought, or undefined.
     const smaller = (quantity) =>
@@ -41,7 +68,7 @@
       [quantity <= min ? min : min + Math.ceil((quantity - min) / step) * step].find((q) => q <= available);
 
     const problem = () => {
-      const quantity = read(input.value);
+      const quantity = quantityOf();
       if (quantity === null) {
         return dataset.unreadable;
       }
@@ -55,12 +82,15 @@
       return quantity > available ? dataset.notEnough : "";
     };
 
-    const amount = () => (problem() ? 0 : Math.round((Number(dataset.price) * read(input.value)) / 100));
+    const amount = () => (problem() ? 0 : Math.round((Number(dataset.price) * quantityOf()) / 100));
 
     const showProblem = () => {
       const text = problem();
       error.textContent = text;
       error.hidden = !text;
+      if (words) {
+        words.hidden = Boolean(text);
+      }
       if (text) {
         input.setAttribute("aria-invalid", "true");
       } else {
@@ -69,12 +99,34 @@
       return !text;
     };
 
+    // While the tape still moves, from where it goes.
     const next = (direction) => {
-      const quantity = read(input.value);
+      const quantity = tape && !isTyped ? Math.round(tape.target * 100) : quantityOf();
       return quantity === null ? min : direction > 0 ? larger(quantity + 1) : quantity > min ? smaller(quantity - 1) : undefined;
     };
 
+    // 2.5 is easily mistaken for 25 or 2.05, so a length with a fraction is also said in metres and centimetres.
+    const say = (quantity) => {
+      const [metres, centimetres] = [Math.floor(quantity / 100), quantity % 100].map((n) => numbers.format(n));
+      return quantity % 100 === 0 ? "" : quantity < 100 ? fill(dataset.centimetres, centimetres) : fill(dataset.both, metres, centimetres);
+    };
+
     const show = () => {
+      const quantity = quantityOf();
+      const isAll = quantity === available && available > 0;
+      const about = isAll ? dataset.all : ruleText;
+      if (rule.textContent !== about) {
+        rule.textContent = about; // Read out only when it says something else.
+      }
+      rule.classList.toggle("field__hint--all", isAll);
+      quick.forEach((button) => button.setAttribute("aria-pressed", String(Number(button.value) * 100 === quantity)));
+      if (words) {
+        words.textContent = isTouched ? (problem() ? "" : say(quantity)) : dataset.hint;
+
+        // As wide as what is in it, so that the number and its unit stand in the middle together.
+        pen.font = getComputedStyle(input).font;
+        input.style.width = `${Math.max(24, Math.ceil(pen.measureText(input.value).width) + 6)}px`;
+      }
       totals.forEach((total) => {
         total.hidden = amount() === 0;
         total.querySelector("strong").textContent = fill(total.dataset.total, numbers.format(amount()));
@@ -96,24 +148,166 @@
       showSubtotal();
     };
 
-    input.addEventListener("input", changed);
+    const set = (quantity) => {
+      input.value = write(quantity);
+      changed();
+    };
+
+    // From here on the number is again the one of the tape.
+    const take = () => {
+      if (isTyped) {
+        isTyped = false;
+        set(Math.round(tape.value * 100));
+      }
+    };
+
+    // Moves there. The number follows the tape on its way.
+    const go = (quantity, stiffness) => {
+      isTouched = true;
+      if (!tape) {
+        set(quantity);
+        return;
+      }
+      take();
+      tape.go(quantity / 100, stiffness);
+    };
+
+    // Whoever goes on now means where the tape was going, not where it is.
+    const settle = () => {
+      if (tape && !isTyped) {
+        set(Math.round(tape.target * 100));
+      }
+    };
+
+    const follow = () => {
+      if (tape && !tape.isHeld && isTyped && !problem()) {
+        tape.go(quantityOf() / 100, 9);
+      }
+    };
+
+    let following;
+    input.addEventListener("input", () => {
+      isTyped = isTouched = true;
+      changed();
+      clearTimeout(following);
+      following = setTimeout(follow, 600);
+    });
     input.addEventListener("change", () => {
+      follow();
+      if (!problem()) {
+        input.value = write(quantityOf());
+        show();
+      }
+
       // Not at once: a message that moves the button under the mouse would lose the click that ended the typing.
       clearTimeout(pause);
       pause = setTimeout(showProblem, 300);
     });
+    input.addEventListener("keydown", (event) => {
+      const direction = { ArrowUp: 1, ArrowDown: -1, PageUp: 1, PageDown: -1 }[event.key];
+      if (direction === undefined || available === 0) {
+        return;
+      }
+      event.preventDefault();
+      const from = next(direction);
+      const metre = from !== undefined && event.key.startsWith("Page")
+        ? Math.min(available, Math.max(min, from + direction * Math.max(0, 100 - step)))
+        : from;
+      if (metre !== undefined) {
+        go(direction > 0 ? smaller(metre) : larger(metre), 14);
+      }
+    });
+
     buttons.forEach((button) => {
-      button.hidden = available === 0;
-      button.addEventListener("click", () => {
-        const quantity = next(Number(button.dataset.change));
+      const direction = Number(button.dataset.change);
+      const change = () => {
+        const quantity = next(direction);
         if (quantity !== undefined) {
-          input.value = write(quantity);
-          changed();
+          go(quantity, 14);
         }
+      };
+
+      // Held down, it goes on; the click at the end of that is not another one.
+      let wait;
+      let isRepeating = false;
+      const stop = () => clearInterval(wait);
+      button.hidden = available === 0;
+      button.addEventListener("pointerdown", () => {
+        isRepeating = false;
+        stop();
+        wait = setTimeout(() => {
+          isRepeating = true;
+          wait = setInterval(change, 110);
+        }, 420);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((end) => button.addEventListener(end, stop));
+      button.addEventListener("click", () => {
+        if (!isRepeating) {
+          change();
+        }
+        isRepeating = false;
       });
     });
+    quick.forEach((button) => button.addEventListener("click", () => go(Math.round(Number(button.value) * 100))));
+
+    // From the guide of lengths.
+    element.addEventListener("length", (event) => go(Math.round(event.detail * 100), 5));
+
+    const canvas = element.querySelector("canvas");
+    if (canvas && globalThis.createTape && available > 0) {
+      let buzzed = 0;
+      const typed = quantityOf();
+      isTyped = Boolean(problem());
+      tape = globalThis.createTape(canvas, {
+        min: min / 100,
+        step: step / 100,
+        max: available / 100,
+        value: (problem() ? larger(typed ?? min) ?? smaller(typed) : typed) / 100,
+        color: canvas.dataset.color,
+        onValue: (metres) => {
+          if (!isTyped) {
+            set(Math.round(metres * 100));
+          }
+        },
+        onGrab: () => {
+          isTouched = true;
+          input.blur();
+          take();
+          show();
+        },
+        onStep: () => {
+          const now = performance.now();
+          if (now - buzzed > 45) {
+            buzzed = now;
+            navigator.vibrate?.(5);
+          }
+        },
+      });
+      input.addEventListener("focus", () => input.select());
+
+      // Once in each visit it moves a little by itself, which shows that it can be pulled.
+      const seen = new IntersectionObserver(([shown]) => {
+        if (shown.isIntersecting) {
+          seen.disconnect();
+          setTimeout(() => {
+            if (!isTouched && kept("orak.tape", "seen") === null) {
+              tape.hint();
+            }
+          }, 700);
+        }
+      }, { threshold: 0.9 });
+      seen.observe(canvas);
+
+      // While it is where the contact button floats, that one makes room.
+      new IntersectionObserver(([shown]) => {
+        element.classList.toggle("metres--low", shown.isIntersecting);
+      }, { rootMargin: "-65% 0px 0px 0px" }).observe(element);
+
+      // Its letters are wider or narrower than the ones that stood in for them.
+      document.fonts?.ready.then(show);
+    }
     show();
-    return { input, amount, showProblem };
+    return { input, amount, showProblem, settle };
   });
 
   const subtotal = document.querySelector("[data-subtotal]");
@@ -130,6 +324,8 @@
   }
 
   fields[0]?.input.form.addEventListener("submit", (event) => {
+    fields.forEach((field) => field.settle());
+
     // A button with an address of its own is a colour, which may be chosen at any time.
     const wrong = event.submitter?.hasAttribute("formaction") ? [] : fields.filter((field) => !field.showProblem());
     if (wrong.length > 0) {
@@ -149,20 +345,7 @@
   // Another colour is another page, which opens at the same place.
   const colors = document.querySelector("form [data-colors]");
   const place = "orak.colors";
-  const remember = (value) => {
-    try {
-      const before = sessionStorage.getItem(place);
-      if (value === undefined) {
-        sessionStorage.removeItem(place);
-      } else {
-        sessionStorage.setItem(place, value);
-      }
-      return before;
-    } catch {
-      return null; // The browser keeps nothing; the page opens at its colours then.
-    }
-  };
-  const before = remember();
+  const before = kept(place);
   if (!colors) {
     return;
   }
@@ -178,7 +361,8 @@
       return;
     }
     event.preventDefault();
-    remember(colors.getBoundingClientRect().top);
+    kept(place, colors.getBoundingClientRect().top);
+    fields[0]?.settle();
 
     // Without a quantity, unless one was typed: that page is ready on the server.
     const { form } = button;

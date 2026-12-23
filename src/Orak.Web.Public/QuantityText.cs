@@ -37,6 +37,10 @@ internal static class QuantityText
         ? localizer["Shop.Stock.SoldOut"]
         : localizer["Public.Cart.NotEnough", PersianNumber.Format(field.Available), SaleUnitNames.For(localizer, field.Unit)];
 
+    /// <summary>For whoever has chosen the largest quantity, and wonders why there is no more.</summary>
+    public static string All(IStringLocalizer<SharedResource> localizer, QuantityField field) =>
+        localizer["Public.Cart.All", PersianNumber.Format(field.Available), SaleUnitNames.For(localizer, field.Unit)];
+
     /// <param name="localizer">The strings.</param>
     /// <param name="unit">Of both quantities.</param>
     /// <param name="quantity">What cannot be bought.</param>

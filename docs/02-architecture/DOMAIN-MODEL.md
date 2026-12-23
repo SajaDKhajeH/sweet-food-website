@@ -128,6 +128,7 @@ Registrations: `FormSubmission` of type `CourseRegistration` (`RelatedEntityType
 ### 3.8 Shop module (tenant `Vertical = Shop`, [ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md))
 
 **ShopSettings [T]** (1:1 per tenant) — `HeroTitle?`, `HeroText?`, `HeroMediaId?`, `IsOnlineOrderingEnabled` (default false), `ShowsLoginCode` (default false; counts only on a test site, [ADR-0019](adr/ADR-0019-buyer-sign-in.md)), `GatewayCredentialsProtected?` (encrypted, write-only), `ENamadId?`, `ENamadCode?` (both or neither), `LowStockQuantity?` (> 0; empty means no limit), `RowVersion`.
+**LengthGuide [T]** (at most 1 per tenant; none means the first numbers) — `IsShown`, `NumbersJson` (per `GarmentKind`: metres of a fabric of 110 and of 150 cm, shown or not; percent per size; percent for patterns), `RowVersion`. Changes are audited as `LengthGuide.Updated`. `GarmentKind`: `Blouse`, `ShortCoat`, `LongCoat`, `Dress`, `StraightSkirt`, `FlaredSkirt`, `Trousers`, `Jacket`, `MensShirt`.
 **ShopCategory [T]** — `Name`, `Slug` (unique per tenant), `DescriptionHtml?` (sanitized), `ImageMediaId?`, `SortOrder`, `Status` (`PublishStatus`), SEO fields.
 **ShopProduct [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription?`, `DescriptionHtml?` (sanitized), `SaleUnit`, `UnitPriceRial`, `MinQuantity`, `QuantityStep`, `WidthCm?`, `Composition?`, `UsageText?`, `CareText?`, `LowStockQuantity?` (empty: the limit of the shop; 0: never low), `IsFeatured`, `Status`, `SortOrder`, SEO fields, `RowVersion`.
 **ShopProductVariant [T]** — `ProductId`, `ColorName?`, `ColorHex?`, `ImageMediaId?`, `StockQuantity` (never negative; changed only by an UPDATE that adds to the stored value, so that an edit and a sale never overwrite each other), `IsActive`, `SortOrder`. Every product has at least one; with more than one, each has its own `ColorName`.
@@ -175,6 +176,7 @@ erDiagram
   Course ||--o{ CurriculumSection : outlines
   CurriculumSection ||--o{ CurriculumItem : lists
   Tenant ||--o| ShopSettings : "shop"
+  Tenant ||--o| LengthGuide : "shop"
   Tenant ||--o{ ShopCategory : "shop"
   ShopCategory ||--o{ ShopProduct : groups
   ShopProduct ||--|{ ShopProductVariant : "has colours"

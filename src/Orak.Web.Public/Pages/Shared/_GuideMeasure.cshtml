@@ -1,0 +1,8 @@
+@model (string Name, string Label, int Value)
+<label class="guide__measure">
+  <span>@Model.Label</span>
+  <span class="guide__input">
+    <input name="guide-@Model.Name" value="@FaDigits.ToPersian(Model.Value)" inputmode="numeric" autocomplete="off" maxlength="4">
+    <span>@L["Public.Guide.Centimetres"]</span>
+  </span>
+</label>

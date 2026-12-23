@@ -26,4 +26,13 @@ internal sealed record QuantityField(
 
     /// <summary>Zero takes the line out of the cart.</summary>
     public bool CanBeZero { get; init; }
+
+    /// <summary>Chosen with the tape measure of METRE-PICKER.md. In the cart there is no room for it.</summary>
+    public bool IsMeasured { get; init; }
+
+    /// <summary>A button beside the label opens the guide of <see cref="LengthGuideModel"/>.</summary>
+    public bool HasGuide { get; init; }
+
+    /// <summary>Of the cloth on the tape measure, <c>#rrggbb</c>; null when it is not known.</summary>
+    public string? ColorHex { get; init; }
 }

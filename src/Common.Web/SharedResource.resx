@@ -206,8 +206,42 @@
   <data name="Shop.Unit.Metre" xml:space="preserve"><value>متر</value></data>
   <data name="Shop.Unit.Piece" xml:space="preserve"><value>عدد</value></data>
   <data name="Shop.Price.PerUnit" xml:space="preserve"><value>{0} تومان / {1}</value></data>
+  <data name="Shop.Garment.Blouse" xml:space="preserve"><value>شومیز</value></data>
+  <data name="Shop.Garment.ShortCoat" xml:space="preserve"><value>مانتو کوتاه</value></data>
+  <data name="Shop.Garment.LongCoat" xml:space="preserve"><value>مانتو بلند</value></data>
+  <data name="Shop.Garment.Dress" xml:space="preserve"><value>پیراهن زنانه</value></data>
+  <data name="Shop.Garment.StraightSkirt" xml:space="preserve"><value>دامن ساده</value></data>
+  <data name="Shop.Garment.FlaredSkirt" xml:space="preserve"><value>دامن کلوش</value></data>
+  <data name="Shop.Garment.Trousers" xml:space="preserve"><value>شلوار</value></data>
+  <data name="Shop.Garment.Jacket" xml:space="preserve"><value>کت</value></data>
+  <data name="Shop.Garment.MensShirt" xml:space="preserve"><value>پیراهن مردانه</value></data>
+  <data name="Shop.GarmentSize.To40" xml:space="preserve"><value>تا ۴۰</value></data>
+  <data name="Shop.GarmentSize.To44" xml:space="preserve"><value>۴۲ و ۴۴</value></data>
+  <data name="Shop.GarmentSize.To48" xml:space="preserve"><value>۴۶ و ۴۸</value></data>
+  <data name="Shop.GarmentSize.To52" xml:space="preserve"><value>۵۰ و ۵۲</value></data>
+  <data name="Shop.GarmentSize.Above" xml:space="preserve"><value>بالای ۵۲</value></data>
+  <data name="Shop.Guide.LengthInvalid" xml:space="preserve"><value>متراژ باید بین ۰٫۱ و ۲۰ متر باشد؛ حداکثر با دو رقم اعشار.</value></data>
+  <data name="Shop.Guide.WideTakesMore" xml:space="preserve"><value>پارچه پهن‌تر نباید متراژ بیشتری بخواهد.</value></data>
+  <data name="Shop.Guide.PercentInvalid" xml:space="preserve"><value>درصد باید یک عدد صحیح بین ۰ و ۱۰۰ باشد.</value></data>
   <data name="Shop.Stock.Amount" xml:space="preserve"><value>موجودی: {0} {1}</value></data>
   <data name="Shop.Stock.SoldOut" xml:space="preserve"><value>ناموجود</value></data>
+  <data name="Cms.LengthGuide.Title" xml:space="preserve"><value>راهنمای متراژ</value></data>
+  <data name="Cms.LengthGuide.Intro" xml:space="preserve"><value>مشتری در صفحه محصول با «چقدر لازم دارم؟» می‌بیند برای کارش چند متر پارچه بخرد. جواب از عددهای این صفحه می‌آید.</value></data>
+  <data name="Cms.LengthGuide.Unconfirmed" xml:space="preserve"><value>این عددها تخمین اولیه‌اند. پیش از فروش، از یک خیاط بخواهید آن‌ها را ببیند و هر کدام را که لازم است عوض کنید.</value></data>
+  <data name="Cms.LengthGuide.Switch" xml:space="preserve"><value>راهنما در صفحه محصولات دیده شود</value></data>
+  <data name="Cms.LengthGuide.Garments" xml:space="preserve"><value>متراژ هر لباس</value></data>
+  <data name="Cms.LengthGuide.GarmentsHelp" xml:space="preserve"><value>برای کوچک‌ترین سایز، به متر. برای عرض‌های بین این دو، فروشگاه خودش حساب می‌کند. لباسی که خاموش باشد به مشتری نشان داده نمی‌شود.</value></data>
+  <data name="Cms.LengthGuide.Narrow" xml:space="preserve"><value>پارچه عرض ۱۱۰</value></data>
+  <data name="Cms.LengthGuide.Wide" xml:space="preserve"><value>پارچه عرض ۱۵۰</value></data>
+  <data name="Cms.LengthGuide.Shown" xml:space="preserve"><value>نمایش {0}</value></data>
+  <data name="Cms.LengthGuide.Sizes" xml:space="preserve"><value>سایز و طرح</value></data>
+  <data name="Cms.LengthGuide.SizesHelp" xml:space="preserve"><value>چند درصد بیشتر از کوچک‌ترین سایز.</value></data>
+  <data name="Cms.LengthGuide.SizeName" xml:space="preserve"><value>سایز {0}</value></data>
+  <data name="Cms.LengthGuide.PatternPercent" xml:space="preserve"><value>پارچه طرح‌دار</value></data>
+  <data name="Cms.LengthGuide.PatternHelp" xml:space="preserve"><value>چهارخانه، راه‌راه یا طرح یک‌جهته؛ برای جور شدن طرح.</value></data>
+  <data name="Cms.LengthGuide.Percent" xml:space="preserve"><value>درصد</value></data>
+  <data name="Cms.LengthGuide.Reset" xml:space="preserve"><value>برگشت به عددهای اول</value></data>
+  <data name="Cms.LengthGuide.ResetDone" xml:space="preserve"><value>عددهای اول برگشتند. برای ماندن، ذخیره کنید.</value></data>
   <data name="Cms.Nav.Products" xml:space="preserve"><value>محصولات</value></data>
   <data name="Cms.Images.Choose" xml:space="preserve"><value>بارگذاری عکس</value></data>
   <data name="Cms.Images.Cover" xml:space="preserve"><value>عکس اصلی</value></data>
@@ -338,6 +372,52 @@
   <data name="Public.Cart.More" xml:space="preserve"><value>بیشتر</value></data>
   <data name="Public.Cart.Less" xml:space="preserve"><value>کمتر</value></data>
   <data name="Public.Cart.NotEnough" xml:space="preserve"><value>فقط {0} {1} موجود است.</value></data>
+  <data name="Public.Cart.All" xml:space="preserve"><value>موجودی همین {0} {1} است.</value></data>
+  <data name="Public.Metres.Label" xml:space="preserve"><value>چند متر می‌خواهید؟</value></data>
+  <data name="Public.Metres.Hint" xml:space="preserve"><value>متر را بکشید، یا عدد را بنویسید</value></data>
+  <data name="Public.Metres.Both" xml:space="preserve"><value>{0} متر و {1} سانتی‌متر</value></data>
+  <data name="Public.Metres.End" xml:space="preserve"><value>پایان موجودی</value></data>
+  <data name="Public.Metres.Quick" xml:space="preserve"><value>انتخاب سریع</value></data>
+  <data name="Public.Guide.Open" xml:space="preserve"><value>چقدر لازم دارم؟</value></data>
+  <data name="Public.Guide.Title" xml:space="preserve"><value>چقدر پارچه لازم دارید؟</value></data>
+  <data name="Public.Guide.Close" xml:space="preserve"><value>بستن</value></data>
+  <data name="Public.Guide.Topics" xml:space="preserve"><value>برای چه کاری؟</value></data>
+  <data name="Public.Guide.Garment" xml:space="preserve"><value>لباس</value></data>
+  <data name="Public.Guide.Curtain" xml:space="preserve"><value>پرده</value></data>
+  <data name="Public.Guide.Tablecloth" xml:space="preserve"><value>رومیزی</value></data>
+  <data name="Public.Guide.GarmentWords" xml:space="preserve"><value>لباس مانتو شومیز بلوز پیراهن تونیک سارافون دامن شلوار کت پالتو بارانی کاپشن روپوش یونیفرم مجلسی</value></data>
+  <data name="Public.Guide.CurtainWords" xml:space="preserve"><value>پرده والان</value></data>
+  <data name="Public.Guide.TableclothWords" xml:space="preserve"><value>رومیزی میزی سفره ترمه</value></data>
+  <data name="Public.Guide.WhatToSew" xml:space="preserve"><value>چه می‌دوزید؟</value></data>
+  <data name="Public.Guide.Size" xml:space="preserve"><value>سایز</value></data>
+  <data name="Public.Guide.Pattern" xml:space="preserve"><value>پارچه چهارخانه، راه‌راه یا طرح یک‌جهته است</value></data>
+  <data name="Public.Guide.FabricWidth" xml:space="preserve"><value>عرض پارچه</value></data>
+  <data name="Public.Guide.Centimetres" xml:space="preserve"><value>سانت</value></data>
+  <data name="Public.Guide.WindowWidth" xml:space="preserve"><value>عرض پنجره</value></data>
+  <data name="Public.Guide.CurtainHeight" xml:space="preserve"><value>قد پرده</value></data>
+  <data name="Public.Guide.Fullness" xml:space="preserve"><value>چین پرده</value></data>
+  <data name="Public.Guide.FullnessLow" xml:space="preserve"><value>کم‌چین</value></data>
+  <data name="Public.Guide.FullnessNormal" xml:space="preserve"><value>معمولی</value></data>
+  <data name="Public.Guide.FullnessHigh" xml:space="preserve"><value>پرچین</value></data>
+  <data name="Public.Guide.TableLength" xml:space="preserve"><value>طول میز</value></data>
+  <data name="Public.Guide.TableWidth" xml:space="preserve"><value>عرض میز</value></data>
+  <data name="Public.Guide.Drop" xml:space="preserve"><value>از لبه میز چقدر آویزان باشد؟</value></data>
+  <data name="Public.Guide.DropFloor" xml:space="preserve"><value>تا زمین</value></data>
+  <data name="Public.Guide.About" xml:space="preserve"><value>حدود {0} متر</value></data>
+  <data name="Public.Guide.Take" xml:space="preserve"><value>انتخاب {0} متر</value></data>
+  <data name="Public.Guide.Measures" xml:space="preserve"><value>اندازه‌ها را به سانتی‌متر بنویسید.</value></data>
+  <data name="Public.Guide.Estimate" xml:space="preserve"><value>تقریبی است؛ پیش از خرید با خیاط بپرسید.</value></data>
+  <data name="Public.Guide.WhyGarment" xml:space="preserve"><value>برای {0} با سایز {1}، از پارچه‌ای با عرض {2} سانتی‌متر.</value></data>
+  <data name="Public.Guide.WhyCurtainWhole" xml:space="preserve"><value>عرض پارچه به قد پرده می‌رسد، پس پرده بدون درز درمی‌آید.</value></data>
+  <data name="Public.Guide.WhyCurtainOne" xml:space="preserve"><value>یک تکه {0} سانتی‌متری؛ ۳۰ سانت برای تو گذاشتن حساب شده است.</value></data>
+  <data name="Public.Guide.WhyCurtainPieces" xml:space="preserve"><value>{0} تکه {1} سانتی‌متری که کنار هم دوخته می‌شوند؛ ۳۰ سانت برای تو گذاشتن حساب شده است.</value></data>
+  <data name="Public.Guide.WhyTableWhole" xml:space="preserve"><value>رومیزی یک‌تکه و بدون درز درمی‌آید.</value></data>
+  <data name="Public.Guide.WhyTableSeam" xml:space="preserve"><value>رومیزی از عرض پارچه بزرگ‌تر می‌شود و درز می‌خورد.</value></data>
+  <data name="Public.Guide.TipDrop" xml:space="preserve"><value>با آویز {0} سانت، بدون درز و با {1} متر درمی‌آید.</value></data>
+  <data name="Public.Guide.Short" xml:space="preserve"><value>فقط {0} متر موجود است و برای این کار کم است.</value></data>
+  <data name="Public.Guide.ShortOthers" xml:space="preserve"><value>این رنگ‌ها کافی‌اند:</value></data>
+  <data name="Public.Guide.ShortAsk" xml:space="preserve"><value>برای تهیه بیشتر با فروشگاه تماس بگیرید.</value></data>
+  <data name="Public.Guide.Ask" xml:space="preserve"><value>راه‌های تماس با فروشگاه</value></data>
   <data name="Public.Cart.Full" xml:space="preserve"><value>سبد خرید پر است و محصول تازه به آن اضافه نشد. بیشتر از {0} ردیف جا نمی‌گیرد.</value></data>
   <data name="Public.Cart.Added" xml:space="preserve"><value>«{0}» به سبد خرید اضافه شد.</value></data>
   <data name="Public.Cart.Lost" xml:space="preserve"><value>بعضی از محصولات سبد دیگر فروخته نمی‌شوند و از آن برداشته شدند.</value></data>
@@ -583,6 +663,7 @@
   <data name="Cms.Audit.Tenant.Archived" xml:space="preserve"><value>بایگانی سایت</value></data>
   <data name="Cms.Audit.TenantDomain.MadePrimary" xml:space="preserve"><value>تعیین دامنه اصلی</value></data>
   <data name="Cms.Audit.SiteSettings.Updated" xml:space="preserve"><value>تغییر تنظیمات سایت</value></data>
+  <data name="Cms.Audit.LengthGuide.Updated" xml:space="preserve"><value>تغییر راهنمای متراژ</value></data>
   <data name="Cms.Audit.ShopSettings.Updated" xml:space="preserve"><value>تغییر تنظیمات فروشگاه</value></data>
   <data name="Cms.Audit.ShopCategory.StatusChanged" xml:space="preserve"><value>تغییر وضعیت دسته‌بندی</value></data>
   <data name="Cms.Audit.ShopCategory.Deleted" xml:space="preserve"><value>حذف دسته‌بندی</value></data>

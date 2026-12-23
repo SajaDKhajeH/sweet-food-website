@@ -109,6 +109,16 @@ internal static class ShopErrors
     public static readonly Error SettingsConflict =
         new Error("shop.settings.conflict", "Shop.Settings.Conflict");
 
+    /// <summary>Of the guide of lengths, as the two below.</summary>
+    public static readonly Error GuideLengthInvalid =
+        new Error("shop.guide.length_invalid", "Shop.Guide.LengthInvalid");
+
+    public static readonly Error GuideWideTakesMore =
+        new Error("shop.guide.wide_takes_more", "Shop.Guide.WideTakesMore");
+
+    public static readonly Error GuidePercentInvalid =
+        new Error("shop.guide.percent_invalid", "Shop.Guide.PercentInvalid");
+
     public static readonly Error MerchantCodeInvalid =
         new Error("shop.settings.merchant_code_invalid", "Shop.Settings.MerchantCodeInvalid");
 

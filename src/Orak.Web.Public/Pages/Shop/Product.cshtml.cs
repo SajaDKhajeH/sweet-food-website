@@ -2,13 +2,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.OutputCaching;
 using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Text;
 
 namespace Orak.Web.Public.Pages.Shop;
 
 [OutputCache(PolicyName = PageCachePolicy.Product)]
-public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts, StorePageReader pages, CurrentSite sites) : PageModel
+public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts, StorePageReader pages, LengthGuideReader guides, CurrentSite sites) : PageModel
 {
     public ShopProductDetails Product { get; private set; } = null!;
 
@@ -23,6 +24,9 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
 
     /// <summary>As the buyer typed it, or the smallest.</summary>
     public string Quantity { get; private set; } = string.Empty;
+
+    /// <summary>For "how much do I need?"; null where a buyer cannot choose a length or the shop does not show it.</summary>
+    public LengthGuideNumbers? LengthGuide { get; private set; }
 
     public ContactWays Contact { get; private set; } = ContactWays.None;
 
@@ -57,6 +61,10 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
 
         // Sent back by the cart, which refused it, or typed before another colour was chosen.
         Quantity = quantity ?? PersianNumber.Format(product.MinQuantity);
+
+        LengthGuide = IsOrderingEnabled && product.SaleUnit == SaleUnit.Metre && Color is { IsAvailable: true }
+            ? await guides.FindAsync(ct)
+            : null;
 
         Contact = ContactWays.Of(await sites.GetAsync(ct));
         Shipping = await carts.ListShippingNamesAsync(ct);

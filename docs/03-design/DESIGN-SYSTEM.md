@@ -40,6 +40,7 @@ As built by F-SHP-17: the tokens of `orak-base` stand at the top of its `theme.c
 | `--font-size-s`, `-m`, `-l`, `-xl`, `-2xl`, `-3xl` | 0.875, 1, 1.125, 1.25 rem; `h2` 1.25–1.5 rem and `h1` 1.5–2.25 rem with the width of the screen |
 | `--radius`, `--radius-l` | 8 px for controls, 14 px for pictures and panels |
 | `--shadow` | only for what lies over the page, such as the menu |
+| `--tape`, `--tape-light`, `--tape-dark`, `--tape-ink`, `--tape-red` | the tape measure only ([METRE-PICKER.md](METRE-PICKER.md)); the same in every shop |
 | `--color-surface`, `--color-line`, `--color-error` | warm light grey for panels, its darker line, red of errors |
 
 The colour of the tenant is checked against white only, so links on `--color-surface` are written in `--color-text`. Drawings are SVG in the partial `_Icon` and always stand beside a text or an `aria-label`.

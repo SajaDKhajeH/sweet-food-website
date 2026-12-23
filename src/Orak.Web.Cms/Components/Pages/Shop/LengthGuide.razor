@@ -1,0 +1,104 @@
+@page "/shop/length-guide"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits FormPage
+@inject LengthGuideService Guides
+
+<PageHeader Title="@L["Cms.LengthGuide.Title"]" Narrow="true" />
+
+@if (_input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <p class="help">@L["Cms.LengthGuide.Intro"]</p>
+      <MudAlert Severity="Severity.Warning">@L["Cms.LengthGuide.Unconfirmed"]</MudAlert>
+      <FormSwitch @bind-Value="_input.IsShown" Field="@nameof(_input.IsShown)" Label="@L["Cms.LengthGuide.Switch"]" />
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.LengthGuide.Garments"]</h2>
+      <p class="help">@L["Cms.LengthGuide.GarmentsHelp"]</p>
+      <ul class="length-list">
+        @for (var i = 0; i < _input.Garments.Count; i++)
+        {
+          var garment = _input.Garments[i];
+          var name = LengthGuideNames.For(L, garment.Kind);
+          <li @key="garment.Kind">
+            <MudSwitch @bind-Value="garment.IsShown" Label="@name" Color="Color.Primary" aria-label="@L["Cms.LengthGuide.Shown", name]" />
+            <FormText @bind-Value="garment.Narrow" Field="@LengthGuideInput.FieldOf(nameof(_input.Garments), i, nameof(garment.Narrow))"
+                      Label="@L["Cms.LengthGuide.Narrow"]" Group="@name" Unit="@SaleUnitNames.For(L, SaleUnit.Metre)"
+                      InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
+            <FormText @bind-Value="garment.Wide" Field="@LengthGuideInput.FieldOf(nameof(_input.Garments), i, nameof(garment.Wide))"
+                      Label="@L["Cms.LengthGuide.Wide"]" Group="@name" Unit="@SaleUnitNames.For(L, SaleUnit.Metre)"
+                      InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
+          </li>
+        }
+      </ul>
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.LengthGuide.Sizes"]</h2>
+      <p class="help">@L["Cms.LengthGuide.SizesHelp"]</p>
+      <div class="field-row">
+        @for (var i = 0; i < _input.Sizes.Count; i++)
+        {
+          var size = _input.Sizes[i];
+          <FormText @key="i" @bind-Value="size.Percent" Field="@LengthGuideInput.FieldOf(nameof(_input.Sizes), i, nameof(size.Percent))"
+                    Label="@L["Cms.LengthGuide.SizeName", LengthGuideNames.Sizes(L)[i]]" Unit="@L["Cms.LengthGuide.Percent"]"
+                    InputMode="InputMode.numeric" MaxLength="ProductEdit.NumberMaxLength" />
+        }
+        <FormText @bind-Value="_input.PatternPercent" Field="@nameof(_input.PatternPercent)" Label="@L["Cms.LengthGuide.PatternPercent"]"
+                  Help="@L["Cms.LengthGuide.PatternHelp"]" Unit="@L["Cms.LengthGuide.Percent"]" InputMode="InputMode.numeric"
+                  MaxLength="ProductEdit.NumberMaxLength" />
+      </div>
+      <div class="button-row">
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Restore" Disabled="IsBusy" OnClick="Reset">@L["Cms.LengthGuide.Reset"]</MudButton>
+      </div>
+    </MudPaper>
+    <SaveBar IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
+}
+
+@code {
+  private LengthGuideInput? _input;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var result = await Guides.GetAsync(CancellationToken.None);
+    _input = result.IsSuccess ? result.Value : null;
+    LoadError = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
+  }
+
+  // Only in the form, so that it can be looked at first.
+  private void Reset()
+  {
+    var first = LengthGuideService.First();
+    (_input!.Garments, _input.Sizes, _input.PatternPercent) = (first.Garments, first.Sizes, first.PatternPercent);
+    Errors.Clear();
+    Snackbar.Add(L["Cms.LengthGuide.ResetDone"].Value, Severity.Info);
+  }
+
+  private async Task SaveAsync()
+  {
+    var saved = await RunAsync(async () =>
+    {
+      // Finished even if the page is closed meanwhile: the user has pressed the button.
+      var result = await Guides.SaveAsync(_input!, CancellationToken.None);
+      if (result.IsSuccess)
+      {
+        _input = result.Value;
+      }
+
+      return result;
+    });
+    if (saved)
+    {
+      Snackbar.Add(L["Cms.Settings.Saved"].Value, Severity.Success);
+    }
+  }
+}

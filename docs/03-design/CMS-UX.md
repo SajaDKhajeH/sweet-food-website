@@ -23,6 +23,7 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Changing many prices | `/shop/products/prices` | owner | Shop |
 | Announcement | `/announcement` | staff | all |
 | Shop products & categories | `/shop/products`, `/shop/categories` | staff | Shop |
+| Numbers of the length guide | `/shop/length-guide` | staff | Shop |
 | Shop pages | `/shop/pages` | staff | Shop |
 | Shipping, shop settings | `/shop/shipping`, `/shop/settings` | owner | Shop |
 | Requests (inbox) | `/requests`, `/requests/{id}` | staff | all (filters by type) |
