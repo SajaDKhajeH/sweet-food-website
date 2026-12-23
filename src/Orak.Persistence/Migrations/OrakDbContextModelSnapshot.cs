@@ -1081,6 +1081,9 @@ namespace Orak.Persistence.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<bool>("IsByShownCode")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("TenantId")
                         .IsConcurrencyToken()
                         .HasColumnType("uniqueidentifier");
@@ -1351,6 +1354,9 @@ namespace Orak.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<DateTime?>("NextCheckAt")
+                        .HasColumnType("datetime2(3)");
+
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1389,9 +1395,10 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId", "GatewayReference")
                         .IsUnique();
 
-                    b.HasIndex("TenantId", "OrderId");
+                    b.HasIndex("TenantId", "NextCheckAt")
+                        .HasFilter("[NextCheckAt] IS NOT NULL");
 
-                    b.HasIndex("TenantId", "Status", "CreatedAt");
+                    b.HasIndex("TenantId", "OrderId");
 
                     b.HasIndex(new[] { "TenantId", "OrderId" }, "UX_OrderPayments_Paid")
                         .IsUnique()

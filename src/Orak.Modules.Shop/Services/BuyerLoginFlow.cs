@@ -22,6 +22,18 @@ internal sealed class BuyerLoginFlow(string id, Guid tenantId, string mobile)
     /// <summary>After this the flow is forgotten.</summary>
     public DateTimeOffset EndsAt { get; private set; }
 
+    /// <summary>Whether the code in force stood on the page.</summary>
+    public bool IsCodeShown
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _shownCode is not null;
+            }
+        }
+    }
+
     /// <summary>Makes any earlier code of the flow worthless.</summary>
     /// <param name="now">The time.</param>
     /// <param name="isShown">Keeps the digits for the page; otherwise only their hash is kept.</param>

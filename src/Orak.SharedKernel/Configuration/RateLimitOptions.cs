@@ -13,14 +13,19 @@ public sealed class RateLimitOptions
     [Range(1, int.MaxValue)]
     public int FormsPerHourPerTenant { get; set; } = 100;
 
+    /// <summary>Many buyers share the address of their mobile carrier.</summary>
     [Range(1, int.MaxValue)]
-    public int CheckoutPerMinutePerIp { get; set; } = 5;
+    public int CheckoutPerMinutePerIp { get; set; } = 20;
 
     [Range(1, int.MaxValue)]
     public int LoginPerMinutePerIp { get; set; } = 10;
 
     [Range(1, int.MaxValue)]
     public int OtpPerQuarterHourPerMobile { get; set; } = 3;
+
+    /// <summary>Codes for a new password of a user of the CMS.</summary>
+    [Range(1, int.MaxValue)]
+    public int OtpPerDayPerMobile { get; set; } = 10;
 
     [Range(1, int.MaxValue)]
     public int OtpPerHourPerIp { get; set; } = 10;

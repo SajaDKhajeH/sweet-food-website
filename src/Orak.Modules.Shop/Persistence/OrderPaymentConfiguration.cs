@@ -31,7 +31,7 @@ internal sealed class OrderPaymentConfiguration : IEntityTypeConfiguration<Order
             .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasIndex(p => new { p.TenantId, p.GatewayReference }).IsUnique();
-        builder.HasIndex(p => new { p.TenantId, p.Status, p.CreatedAt });
+        builder.HasIndex(p => new { p.TenantId, p.NextCheckAt }).HasFilter("[NextCheckAt] IS NOT NULL");
 
         // The database, too, lets one payment only pay an order.
         builder.HasIndex(p => new { p.TenantId, p.OrderId }, "UX_OrderPayments_Paid")

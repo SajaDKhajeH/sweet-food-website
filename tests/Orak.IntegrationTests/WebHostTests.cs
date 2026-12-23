@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Persistence;
 using Orak.Web.Cms;
@@ -71,6 +73,41 @@ public sealed class WebHostTests(SqlServerFixture sql)
         }
 
         (await client.GetAsync("/health/ready", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-OPS-03")]
+    public async Task Heartbeat_WithoutAFinishedRunForLong_IsUnhealthy()
+    {
+        var clock = new FakeTimeProvider(TimeProvider.System.GetUtcNow());
+        var heartbeat = new PaymentWorkerHeartbeat(clock);
+        async Task<HealthStatus> Status() => (await heartbeat.CheckHealthAsync(new HealthCheckContext(), Ct)).Status;
+
+        clock.Advance(PaymentWorkerHeartbeat.MaxSilence);
+        (await Status()).ShouldBe(HealthStatus.Healthy);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        (await Status()).ShouldBe(HealthStatus.Unhealthy);
+        heartbeat.Beat();
+        (await Status()).ShouldBe(HealthStatus.Healthy);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-OPS-03")]
+    public async Task HealthReady_StaysGoodWhileThePaymentWorkerRuns()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+        var client = cms.Client();
+        cms.Clock.Advance(PaymentWorkerHeartbeat.MaxSilence + TimeSpan.FromMinutes(1));
+
+        // The run that is due now ends in a moment.
+        var status = HttpStatusCode.ServiceUnavailable;
+        for (var i = 0; i < 100 && status != HttpStatusCode.OK; i++)
+        {
+            status = (await client.GetAsync("/health/ready", Ct)).StatusCode;
+            await Task.Delay(100, Ct);
+        }
+
+        status.ShouldBe(HttpStatusCode.OK);
     }
 
     [Fact]

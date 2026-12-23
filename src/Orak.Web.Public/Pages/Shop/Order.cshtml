@@ -15,6 +15,7 @@
   <nav class="breadcrumb"><ol><li><a href="@AccountAddress.Orders">@L["Public.Account.Orders"]</a></li></ol></nav>
 }
 <h1>@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></h1>
+<partial name="_TestSite" />
 @if (order.Status == OrderStatus.Paid)
 {
   <div class="notice notice--good" role="status">

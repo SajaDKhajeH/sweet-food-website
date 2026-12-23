@@ -123,17 +123,133 @@ public sealed partial class ShopSiteTests
         html.ShouldContain("دوباره پرداخت نکنید");
         html.ShouldNotContain("method=\"post\"");
 
-        // However long it takes, the stock is kept and nothing is guessed.
+        // For hours the stock is kept and nothing is guessed.
         site.Clock.Advance(TimeSpan.FromHours(3));
         await Reconcile();
         (await Payments()).Single().Status.ShouldBe(OrderPaymentStatus.Pending);
         (await Orders()).Single().Status.ShouldBe(OrderStatus.PendingPayment);
         (await Stock(variant)).ShouldBe(9);
 
+        // An old payment is not asked about every minute.
         Gateway.Decide(reference, PaymentOutcome.Succeeded);
+        site.Clock.Advance(TimeSpan.FromMinutes(1));
+        await Reconcile();
+        (await Orders()).Single().Status.ShouldBe(OrderStatus.PendingPayment);
+        site.Clock.Advance(TimeSpan.FromHours(1));
         await Reconcile();
         (await Orders()).Single().Status.ShouldBe(OrderStatus.Paid);
         (await Stock(variant)).ShouldBe(9);
+        (await Payments()).Single().NextCheckAt.ShouldBeNull();
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-08")]
+    public async Task Payment_NeverDecided_IsGivenUpAfterADayAndTheStockReturns()
+    {
+        var (_, reference, variant) = await PlaceOrder();
+        Gateway.Decide(reference, PaymentOutcome.Unknown);
+        site.Clock.Advance(TimeSpan.FromHours(23));
+        await Reconcile();
+        (await Orders()).Single().Status.ShouldBe(OrderStatus.PendingPayment);
+
+        site.Clock.Advance(TimeSpan.FromHours(1));
+        await Reconcile();
+        await Reconcile();
+
+        (await Orders()).Single().Status.ShouldBe(OrderStatus.Expired);
+        (await Stock(variant)).ShouldBe(10);
+        var payment = (await Payments()).Single();
+        (payment.Status, payment.NextCheckAt).ShouldBe((OrderPaymentStatus.Failed, null));
+        (await Audits("OrderPayment.GivenUp")).ShouldBe(1);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-08")]
+    public async Task Payment_MadeLateByABuyerWhoDoesNotComeBack_IsNoticed()
+    {
+        var (_, reference, variant) = await PlaceOrder();
+        site.Clock.Advance(TimeSpan.FromMinutes(31));
+        await Reconcile();
+        (await Orders()).Single().Status.ShouldBe(OrderStatus.Expired);
+
+        Gateway.Decide(reference, PaymentOutcome.Succeeded);
+        site.Clock.Advance(TimeSpan.FromMinutes(32));
+        await Reconcile();
+
+        (await Orders()).Single().Status.ShouldBe(OrderStatus.Paid);
+        (await Stock(variant)).ShouldBe(9);
+    }
+
+    [Theory]
+    [Trait("Feature", "F-SHP-08")]
+    [InlineData(0)]
+    [InlineData(72)]
+    public async Task Return_WhenTheDatabaseBreaksAfterTheYes_TellsTheBuyerToWaitAndIsFinishedLater(int hoursLater)
+    {
+        var (order, reference, _) = await PlaceOrder();
+        for (var i = 0; i < hoursLater; i++)
+        {
+            site.Clock.Advance(TimeSpan.FromHours(1));
+            await Reconcile();
+        }
+
+        Gateway.Decide(reference, PaymentOutcome.Succeeded);
+        site.Commands.BreakOn = "[AuditLogs]";
+        try
+        {
+            (await Return(reference)).ShouldBe($"/order/{order.AccessToken}?payment=Waiting");
+        }
+        finally
+        {
+            site.Commands.BreakOn = null;
+        }
+
+        (await Orders()).Single().Status.ShouldNotBe(OrderStatus.Paid);
+        (await Payments()).Single().Status.ShouldNotBe(OrderPaymentStatus.Succeeded);
+        site.Clock.Advance(TimeSpan.FromMinutes(2));
+        await Reconcile();
+        (await Orders()).Single().Status.ShouldBe(OrderStatus.Paid);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-08")]
+    [Trait("Feature", "F-SHP-09")]
+    public async Task Return_LocksTheOrderBeforeThePayment_AsACancellationDoes()
+    {
+        var (order, reference, _) = await PlaceOrder();
+        Gateway.Decide(reference, PaymentOutcome.Succeeded);
+        Task<string> returned = null!;
+
+        await Change(async db =>
+        {
+            await using var cancellation = await db.Database.BeginTransactionAsync(Ct);
+            await db.Set<Order>().Where(o => o.Id == order.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, OrderStatus.Cancelled), Ct);
+            returned = Return(reference);
+            await UntilSomebodyWaits();
+
+            // Would be a deadlock if the other one held it.
+            await db.Set<OrderPayment>().ExecuteUpdateAsync(s => s.SetProperty(p => p.BankReference, "x"), Ct);
+            await cancellation.CommitAsync(Ct);
+        });
+
+        (await returned).ShouldBe($"/order/{order.AccessToken}");
+        (await Orders()).Single().Status.ShouldBe(OrderStatus.Cancelled);
+        (await Payments()).Single().RequiresRefund.ShouldBeTrue();
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-07")]
+    public async Task TestGateway_IsSaidOnTheWayToThePayment()
+    {
+        const string notice = "این سایت آزمایشی است. پولی جابه‌جا نمی‌شود";
+        var (order, _, variant) = await PlaceOrder();
+        (await OpenCheckout($"{variant:N}-1")).Html.ShouldContain(notice);
+        (await Html($"/order/{order.AccessToken}")).ShouldContain(notice);
+
+        await using var app = WebHosts.Host<PublicHost>(
+            site.ConnectionString, configure: builder => builder.UseSetting("Payments:Provider", "Zarinpal"));
+        (await app.CreateClient().GetStringAsync($"{_address}/order/{order.AccessToken}", Ct)).ShouldNotContain(notice);
     }
 
     [Fact]
@@ -270,6 +386,26 @@ public sealed partial class ShopSiteTests
     private async Task<string> Location(string path) => (await Get(path, cart: null)).Headers.Location!.OriginalString;
 
     private Task<string> Return(string reference) => Location($"/checkout/return?reference={reference}");
+
+    /// <summary>Until a transaction of the shop is held up by a lock.</summary>
+    private async Task UntilSomebodyWaits()
+    {
+        await using var connection = new Microsoft.Data.SqlClient.SqlConnection(site.ConnectionString);
+        await connection.OpenAsync(Ct);
+        await using var command = new Microsoft.Data.SqlClient.SqlCommand(
+            "SELECT COUNT(*) FROM sys.dm_exec_requests WHERE database_id = DB_ID() AND blocking_session_id > 0", connection);
+        for (var i = 0; i < 200; i++)
+        {
+            if ((int)(await command.ExecuteScalarAsync(Ct))! > 0)
+            {
+                return;
+            }
+
+            await Task.Delay(50, Ct);
+        }
+
+        throw new TimeoutException("Nobody waits for a lock.");
+    }
 
     private Task Reconcile() => site.App.Services.GetRequiredService<PaymentReconciliation>().RunAsync(Ct);
 

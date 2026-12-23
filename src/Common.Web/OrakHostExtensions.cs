@@ -30,7 +30,8 @@ internal static class OrakHostExtensions
 {
     public const string Culture = "fa-IR";
 
-    private const string ReadyTag = "ready";
+    /// <summary>Of the health checks that <c>/health/ready</c> asks.</summary>
+    public const string ReadyTag = "ready";
 
     public static void AddOrakDefaults(this WebApplicationBuilder builder, bool writesStorage)
     {
@@ -79,6 +80,7 @@ internal static class OrakHostExtensions
     /// <summary>Must be the first middleware of the pipeline.</summary>
     public static void UseOrakDefaults(this WebApplication app)
     {
+        app.WarnOfTestPayments();
         app.UseTrustedForwardedHeaders();
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseSerilogRequestLogging(o =>
@@ -110,6 +112,16 @@ internal static class OrakHostExtensions
 
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
         app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) });
+    }
+
+    // Only Production refuses a test gateway at the start, and a wrong environment name is easily overlooked.
+    private static void WarnOfTestPayments(this WebApplication app)
+    {
+        if (app.Services.GetRequiredService<IOptions<PaymentOptions>>().Value.IsTest)
+        {
+            app.Logger.LogWarning(
+                "This is a test site ({Environment}): orders are paid without real money", app.Environment.EnvironmentName);
+        }
     }
 
     // Takes the client address and scheme from a configured proxy only. X-Forwarded-Host is left alone: the

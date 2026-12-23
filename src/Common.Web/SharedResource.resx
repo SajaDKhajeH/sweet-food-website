@@ -611,6 +611,7 @@
   <data name="Cms.Audit.Order.Paid" xml:space="preserve"><value>پرداخت سفارش</value></data>
   <data name="Cms.Audit.Order.Expired" xml:space="preserve"><value>پایان مهلت پرداخت سفارش</value></data>
   <data name="Cms.Audit.Order.Cancelled" xml:space="preserve"><value>لغو سفارش</value></data>
+  <data name="Cms.Audit.OrderPayment.GivenUp" xml:space="preserve"><value>نتیجه پرداخت از درگاه معلوم نشد</value></data>
   <data name="Cms.Audit.OrderPayment.RefundDue" xml:space="preserve"><value>نیاز به برگشت وجه</value></data>
   <data name="Cms.Audit.OrderPayment.Refunded" xml:space="preserve"><value>ثبت برگشت وجه</value></data>
   <data name="Cms.Audit.Reason" xml:space="preserve"><value>دلیل</value></data>
@@ -808,6 +809,9 @@
   <data name="Public.Account.Orders" xml:space="preserve"><value>سفارش‌های من</value></data>
   <data name="Public.Account.Addresses" xml:space="preserve"><value>نشانی‌های من</value></data>
   <data name="Public.Account.Logout" xml:space="preserve"><value>خروج</value></data>
+  <data name="Public.Account.LogoutAll" xml:space="preserve"><value>خروج از حساب در همه دستگاه‌ها</value></data>
+  <data name="Public.TestSite" xml:space="preserve"><value>این سایت آزمایشی است. پولی جابه‌جا نمی‌شود و کالایی فرستاده نمی‌شود.</value></data>
+  <data name="Cms.TestSite" xml:space="preserve"><value>این سایت آزمایشی است و پرداخت‌های آن واقعی نیست. برای این سفارش‌ها کالا نفرستید.</value></data>
   <data name="Public.Account.Back" xml:space="preserve"><value>برگشت</value></data>
   <data name="Public.Account.NoOrders" xml:space="preserve"><value>هنوز سفارشی با این شماره ثبت نشده است</value></data>
   <data name="Public.Account.NoOrdersHelp" xml:space="preserve"><value>اگر با شماره دیگری خرید کرده‌اید، خارج شوید و با همان شماره وارد شوید.</value></data>

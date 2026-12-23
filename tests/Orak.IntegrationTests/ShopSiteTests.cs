@@ -826,11 +826,16 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         }
     }
 
+    internal sealed class BrokenConnectionException() : DbException("broken by a test");
+
     internal sealed class CommandCounter : DbCommandInterceptor
     {
         private int _count;
 
         public int Count => _count;
+
+        /// <summary>A query that contains this fails, as if the database went away; null lets all pass.</summary>
+        public string? BreakOn { get; set; }
 
         /// <summary>Runs before each query.</summary>
         public Func<Task>? BeforeQuery { get; set; }
@@ -842,6 +847,11 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
             CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref _count);
+            if (BreakOn is { } text && command.CommandText.Contains(text, StringComparison.Ordinal))
+            {
+                throw new BrokenConnectionException();
+            }
+
             if (BeforeQuery is { } before)
             {
                 await before();

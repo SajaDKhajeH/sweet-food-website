@@ -43,7 +43,7 @@ Exactly these call sites may bypass the filter; an architecture test greps for `
 |---|---|
 | `DomainResolver` | Resolve host → tenant before context exists (queries platform tables; no tenant-owned data) |
 | `PlatformTenantQueries` (Platform module) | Super Admin listings/counters across tenants |
-| `OutboxDispatcher` | Worker sends pending emails/SMS of all tenants, then processes each in `BeginScope(tenantId)` |
+| `OutboxDispatcher` | Worker sends pending emails/SMS of all tenants, then processes each in `BeginScope(tenantId)`. Also removes finished messages of all tenants by age |
 | `CacheInvalidationPoller` (Public) and its cleanup job (CMS) | Read/delete `CacheInvalidations` rows across tenants; evictions are always scoped to the row's `tenant:{TenantId}` ([ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md)) |
 | `SubscriptionStatusWorker`, `DomainVerificationWorker` | Platform tables only |
 | `AuditLogReader` | Reads `AuditLog` with explicit predicate |

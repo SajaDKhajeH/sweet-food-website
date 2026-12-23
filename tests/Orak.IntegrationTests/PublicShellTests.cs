@@ -125,7 +125,7 @@ public sealed partial class PublicShellTests
         response.StatusCode.ShouldBe(status);
         string Header(string name) => response.Headers.GetValues(name).ShouldHaveSingleItem();
         Header("Content-Security-Policy").ShouldBe(
-            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'");
+            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; frame-ancestors 'none'");
         Header("X-Content-Type-Options").ShouldBe("nosniff");
         Header("Referrer-Policy").ShouldBe("strict-origin-when-cross-origin");
         Header("Permissions-Policy").ShouldBe("camera=(), microphone=(), geolocation=()");

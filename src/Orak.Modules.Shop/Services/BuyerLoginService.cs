@@ -78,7 +78,7 @@ public sealed class BuyerLoginService(
         }
 
         var buyerId = await FindOrAddBuyerAsync(flow.Mobile, ct);
-        var token = await sessions.StartAsync(buyerId, ct);
+        var token = await sessions.StartAsync(buyerId, flow.IsCodeShown, ct);
         logger.LogInformation("Buyer {BuyerId} signed in", buyerId);
         return Result.Success(token);
     }

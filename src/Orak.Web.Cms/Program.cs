@@ -33,8 +33,11 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddScoped<CircuitHandler, TenantCircuitHandler>();
 builder.Services.AddScoped<CmsRoutes>();
 builder.Services.AddMudServices();
+builder.Services.AddSingleton<PaymentWorkerHeartbeat>();
+builder.Services.AddHealthChecks().AddCheck<PaymentWorkerHeartbeat>("payments", tags: [OrakHostExtensions.ReadyTag]);
 builder.Services.AddHostedService<PaymentReconciliationWorker>();
 builder.Services.AddHostedService<OutboxWorker>();
+builder.Services.AddHostedService<OutboxCleanupWorker>();
 builder.Services.AddHostedService<MediaCleanupWorker>();
 builder.Services.AddHostedService<CacheInvalidationCleanupJob>();
 

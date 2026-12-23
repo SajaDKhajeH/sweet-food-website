@@ -17,6 +17,8 @@ internal static class AccountAddress
 
     public const string LogoutHandler = Orders + "?handler=Logout";
 
+    public const string LogoutAllHandler = Orders + "?handler=LogoutAll";
+
     /// <summary>Of the sign-in: the buyer goes on to the checkout. There is no other target, so none can be made up.</summary>
     public const string CheckoutName = "checkout";
 

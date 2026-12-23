@@ -260,6 +260,70 @@ public sealed partial class ShopSiteTests
         (await Stock(velvet)).ShouldBe(9);
     }
 
+    [Fact]
+    [Trait("Feature", "F-SHP-06")]
+    public async Task Checkout_EndedByTheDatabaseInADeadlock_IsTriedAgain()
+    {
+        var variants = new[] { await AddOrderable(), await AddColour("Linen") }.Order().ToArray();
+        var cart = $"{variants[0]:N}-1_{variants[1]:N}-1";
+        var form = await OpenCheckout(cart);
+        Task<HttpResponseMessage> sent = null!;
+
+        await Change(async db =>
+        {
+            async Task Touch(Guid id) => await db.Set<ShopProductVariant>().Where(v => v.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(v => v.SortOrder, 5), Ct);
+            await using var other = await db.Database.BeginTransactionAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"SET DEADLOCK_PRIORITY HIGH", Ct);
+            await Touch(variants[1]);
+            sent = SendCheckout(form, cart);
+            await UntilSomebodyWaits();
+            await Touch(variants[0]);
+            await other.CommitAsync(Ct);
+        });
+
+        IsAtGateway(await sent).ShouldBeTrue();
+        (await Orders()).ShouldHaveSingleItem();
+        (await Stock(variants[0]), await Stock(variants[1])).ShouldBe((9, 9));
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-02")]
+    [Trait("Feature", "F-SHP-06")]
+    public async Task ProductSave_LocksTheColoursInTheSequenceOfTheOrders()
+    {
+        var id = await AddProduct(await AddCategory("Curtain"), "Velvet", p => p.Variants =
+        [
+            new() { ColorName = "Red", Stock = "10" }, new() { ColorName = "Blue", Stock = "10" },
+        ]);
+        var input = await InTenant(s => s.GetRequiredService<ShopProductService>().GetAsync(id, Ct));
+        input.Variants = [.. input.Variants.OrderByDescending(v => v.Id)];
+        foreach (var variant in input.Variants)
+        {
+            variant.Stock = "15";
+        }
+
+        var (last, first) = (input.Variants[0].Id!.Value, input.Variants[1].Id!.Value);
+        Task<Guid> saved = null!;
+        await Change(async db =>
+        {
+            async Task Take(Guid variant) => await db.Set<ShopProductVariant>().Where(v => v.Id == variant)
+                .ExecuteUpdateAsync(s => s.SetProperty(v => v.StockQuantity, v => v.StockQuantity - 1), Ct);
+            await using var order = await db.Database.BeginTransactionAsync(Ct);
+            await Take(first);
+            saved = InTenant(s => s.GetRequiredService<ShopProductService>().SaveAsync(id, input, Ct));
+            await UntilSomebodyWaits();
+
+            // Would be a deadlock if the other one held one of them.
+            await Take(last);
+            await db.Set<ShopProduct>().Where(p => p.Id == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.SortOrder, p => p.SortOrder), Ct);
+            await order.RollbackAsync(Ct);
+        });
+
+        (await saved).ShouldBe(id);
+        (await Stock(first), await Stock(last)).ShouldBe((15, 15));
+    }
+
     /// <summary>A shop that takes orders, with one product of 185,000 Toman and 10 metres of it.</summary>
     private async Task<Guid> AddOrderable()
     {

@@ -208,6 +208,26 @@ public sealed class PasswordResetTests(SqlServerFixture sql)
     }
 
     [Fact]
+    public async Task Start_EleventhCodeForANumberInADay_IsRefused()
+    {
+        await using var cms = await CmsApp.StartAsync(sql, configure: b => b.UseSetting("RateLimits:OtpPerHourPerIp", "1000"));
+        await With(cms, reset =>
+        {
+            for (var i = 0; i < 10; i++)
+            {
+                reset.Start("09121110060").IsSuccess.ShouldBeTrue();
+                cms.Clock.Advance(TimeSpan.FromMinutes(15));
+            }
+
+            Failure(reset.Start("09121110060")).ShouldBe("identity.reset.too_often");
+            reset.Start("09121110061").IsSuccess.ShouldBeTrue();
+            cms.Clock.Advance(TimeSpan.FromDays(1));
+            reset.Start("09121110060").IsSuccess.ShouldBeTrue();
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public async Task Start_EleventhCodeFromAnAddress_IsRefusedForAnHour()
     {
         await using var cms = await CmsApp.StartAsync(sql);

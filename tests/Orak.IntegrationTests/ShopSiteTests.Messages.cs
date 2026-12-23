@@ -109,6 +109,37 @@ public sealed partial class ShopSiteTests
         (await Orders()).Single().Status.ShouldBe(OrderStatus.Paid);
     }
 
+    [Fact]
+    [Trait("Feature", "F-FRM-06")]
+    public async Task Outbox_FinishedMessages_AreRemovedAfterAWhile()
+    {
+        await PlacePaidOrder();
+        var dispatcher = site.App.Services.GetRequiredService<OutboxDispatcher>();
+        async Task<int> LeftAfter(TimeSpan time)
+        {
+            site.Clock.Advance(time);
+            await dispatcher.CleanAsync(Ct);
+            return (await Queue()).Count;
+        }
+
+        // One that was not sent yet is never old enough.
+        (await LeftAfter(TimeSpan.FromDays(100))).ShouldBe(1);
+        await dispatcher.RunAsync(Ct);
+        (await LeftAfter(OutboxDispatcher.KeepSentFor - TimeSpan.FromHours(1))).ShouldBe(1);
+        (await LeftAfter(TimeSpan.FromHours(2))).ShouldBe(0);
+
+        await AddAnother();
+        await Change(db => db.Set<OutboxMessage>().ExecuteUpdateAsync(s => s.SetProperty(m => m.Status, OutboxStatus.Failed), Ct));
+        (await LeftAfter(OutboxDispatcher.KeepFailedFor - TimeSpan.FromHours(1))).ShouldBe(1);
+        (await LeftAfter(TimeSpan.FromHours(2))).ShouldBe(0);
+
+        Task AddAnother() => Change(async db =>
+        {
+            db.Add(OutboxMessage.For(new SmsMessage(Mobile, "x", "1"), site.Clock.GetUtcNow()));
+            await db.SaveChangesAsync(Ct);
+        });
+    }
+
     private Task SetOwnerMobile(string mobile) => Change(db => db.Set<Orak.Modules.Content.Domain.SiteSettings>()
         .ExecuteUpdateAsync(s => s.SetProperty(x => x.NotificationMobile, mobile), Ct));
 

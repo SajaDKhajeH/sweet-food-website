@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -26,9 +27,6 @@ public sealed class PaymentService(
     TimeProvider clock,
     ILogger<PaymentService> logger)
 {
-    /// <summary>How long after its start a payment that was not made counts as failed.</summary>
-    public static readonly TimeSpan PaymentTime = TimeSpan.FromMinutes(30);
-
     /// <param name="accessToken">Of the order.</param>
     /// <param name="returnUrl">Where the gateway sends the buyer afterwards.</param>
     /// <param name="ct">Cancels the operation.</param>
@@ -53,7 +51,7 @@ public sealed class PaymentService(
         }
 
         // Before the buyer goes there: a payment that is not stored could not be found again.
-        db.Add(new OrderPayment(order.Id, gateway.Name, start.Reference, order.TotalRial));
+        db.Add(new OrderPayment(order.Id, gateway.Name, start.Reference, order.TotalRial, PaymentSchedule.First(now)));
         await db.SaveChangesAsync(ct);
         return start.PaymentPage;
     }
@@ -67,7 +65,32 @@ public sealed class PaymentService(
             .Where(p => p.GatewayReference == reference)
             .Join(db.Set<Order>(), p => p.OrderId, o => o.Id, (payment, order) => new { payment, order.AccessToken })
             .SingleOrDefaultAsync(ct);
-        return found is null ? null : new PaymentReturn(found.AccessToken, await SettleAsync(found.payment, ct));
+        if (found is null)
+        {
+            return null;
+        }
+
+        var payment = found.payment;
+        if (payment.Status == OrderPaymentStatus.Failed)
+        {
+            // Before the question: should we stop between the yes of the gateway and our commit, the reconciliation asks again.
+            var soon = PaymentSchedule.First(clock.GetUtcNow());
+            await db.Set<OrderPayment>()
+                .Where(p => p.Id == payment.Id && p.Status == OrderPaymentStatus.Failed)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.NextCheckAt, soon), ct);
+        }
+
+        try
+        {
+            return new PaymentReturn(found.AccessToken, await SettleAsync(payment, ct));
+        }
+        catch (Exception e) when (e is DbException or DbUpdateException)
+        {
+            // The buyer may have paid, so no error page: the reconciliation finishes it.
+            logger.LogError(e, "Payment {PaymentId} could not be stored after the buyer came back", payment.Id);
+            db.ChangeTracker.Clear();
+            return new PaymentReturn(found.AccessToken, PaymentOutcome.Unknown);
+        }
     }
 
     /// <summary>Asks the gateway about a payment and, when it was made, pays the order with it.</summary>
@@ -99,11 +122,16 @@ public sealed class PaymentService(
         var now = clock.GetUtcNow();
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
-        // The first of several answers at once gets the row, the others wait here and then find it done.
+        // First the order, then the payment, as a cancellation does: two that lock the other way round block each other.
+        await db.Set<Order>().Where(o => o.Id == payment.OrderId)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, o => o.Status), ct);
+
+        // The first of several answers at once gets here, the others wait above and then find it done.
         var payments = db.Set<OrderPayment>().Where(p => p.Id == payment.Id);
         var accepted = await payments.Where(p => p.Status != OrderPaymentStatus.Succeeded).ExecuteUpdateAsync(
             s => s.SetProperty(p => p.Status, OrderPaymentStatus.Succeeded)
                 .SetProperty(p => p.VerifiedAt, now)
+                .SetProperty(p => p.NextCheckAt, (DateTimeOffset?)null)
                 .SetProperty(p => p.BankReference, bankReference)
                 .SetProperty(p => p.RequiresRefund, true),
             ct);

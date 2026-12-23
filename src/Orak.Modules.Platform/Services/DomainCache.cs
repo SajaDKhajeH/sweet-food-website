@@ -21,22 +21,44 @@ internal sealed class DomainCache(TimeProvider timeProvider) : IDisposable
         Clock = new Clock(timeProvider),
     });
 
+    private readonly Lock _lock = new();
+    private long _version;
+
+    /// <summary>To be read before a lookup and given to <see cref="Set"/> with its answer.</summary>
+    public long Version => Interlocked.Read(ref _version);
+
     public bool TryGet(string host, out TenantInfo? tenant) => _entries.TryGetValue(host, out tenant);
 
-    public void Set(string host, TenantInfo? tenant) => _entries.Set(host, tenant, new MemoryCacheEntryOptions
+    /// <summary>Keeps the answer, unless a tenant was forgotten since the lookup began: it may be the old one.</summary>
+    public void Set(string host, TenantInfo? tenant, long version)
     {
-        Size = 1,
-        AbsoluteExpirationRelativeToNow = tenant is null ? UnknownFor : FoundFor,
-    });
+        lock (_lock)
+        {
+            if (version != _version)
+            {
+                return;
+            }
+
+            _entries.Set(host, tenant, new MemoryCacheEntryOptions
+            {
+                Size = 1,
+                AbsoluteExpirationRelativeToNow = tenant is null ? UnknownFor : FoundFor,
+            });
+        }
+    }
 
     /// <summary>A host that was unknown until now is not among them; it is asked about again soon anyway.</summary>
     public void Forget(Guid tenantId)
     {
-        foreach (var host in _entries.Keys)
+        lock (_lock)
         {
-            if (_entries.TryGetValue(host, out TenantInfo? tenant) && tenant?.Id == tenantId)
+            Interlocked.Increment(ref _version);
+            foreach (var host in _entries.Keys)
             {
-                _entries.Remove(host);
+                if (_entries.TryGetValue(host, out TenantInfo? tenant) && tenant?.Id == tenantId)
+                {
+                    _entries.Remove(host);
+                }
             }
         }
     }

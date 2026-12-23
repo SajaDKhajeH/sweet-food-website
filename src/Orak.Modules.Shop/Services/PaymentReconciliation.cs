@@ -17,8 +17,11 @@ namespace Orak.Modules.Shop.Services;
 public sealed class PaymentReconciliation(
     IServiceScopeFactory scopes, TimeProvider clock, ILogger<PaymentReconciliation> logger)
 {
-    /// <summary>Until then the buyer is most likely still paying.</summary>
-    private static readonly TimeSpan FirstCheck = TimeSpan.FromMinutes(2);
+    /// <summary>A gateway that hangs costs one shop its time, not all of them.</summary>
+    private const int ShopsAtOnce = 4;
+
+    /// <summary>After so many questions without an answer the rest of the shop waits for the next run.</summary>
+    private const int MaxUnanswered = 3;
 
     public async Task RunAsync(CancellationToken ct)
     {
@@ -28,10 +31,10 @@ public sealed class PaymentReconciliation(
             shops = await scope.ServiceProvider.GetRequiredService<ITenantDirectory>().ListAsync(Vertical.Shop, ct);
         }
 
-        foreach (var shop in shops)
-        {
-            await IsolateAsync(shop, () => RunAsync(shop, ct), ct);
-        }
+        await Parallel.ForEachAsync(
+            shops,
+            new ParallelOptions { MaxDegreeOfParallelism = ShopsAtOnce, CancellationToken = ct },
+            async (shop, token) => await IsolateAsync(shop, () => RunAsync(shop, token), token));
     }
 
     private async Task RunAsync(Guid shop, CancellationToken ct)
@@ -40,12 +43,29 @@ public sealed class PaymentReconciliation(
         List<OrderPayment> payments = [];
         await InShopAsync(shop, async services => payments = await services.GetRequiredService<OrakDbContext>()
             .Set<OrderPayment>().AsNoTracking()
-            .Where(p => p.Status == OrderPaymentStatus.Pending && p.CreatedAt <= now - FirstCheck)
-            .OrderBy(p => p.CreatedAt)
+            .Where(p => p.NextCheckAt <= now)
+            .OrderBy(p => p.NextCheckAt)
             .ToListAsync(ct));
+        var unanswered = 0;
         foreach (var payment in payments)
         {
-            await IsolateAsync(shop, () => InShopAsync(shop, services => CheckAsync(services, payment, now, ct)), ct);
+            // Null when the check itself failed, which says nothing about the gateway.
+            PaymentOutcome? outcome = null;
+            await IsolateAsync(
+                shop,
+                () => InShopAsync(shop, async services => outcome = await CheckAsync(services, payment, now, ct)),
+                ct);
+            unanswered = outcome switch
+            {
+                PaymentOutcome.Unknown => unanswered + 1,
+                null => unanswered,
+                _ => 0,
+            };
+            if (unanswered == MaxUnanswered)
+            {
+                logger.LogWarning("The gateway of tenant {TenantId} gives no answers; the next run goes on", shop);
+                break;
+            }
         }
 
         List<Guid> orders = [];
@@ -57,15 +77,38 @@ public sealed class PaymentReconciliation(
         }
     }
 
-    private static async Task CheckAsync(IServiceProvider services, OrderPayment payment, DateTimeOffset now, CancellationToken ct)
+    private async Task<PaymentOutcome> CheckAsync(
+        IServiceProvider services, OrderPayment payment, DateTimeOffset now, CancellationToken ct)
     {
         var outcome = await services.GetRequiredService<PaymentService>().SettleAsync(payment, ct);
-        if (outcome == PaymentOutcome.NotPaid && payment.CreatedAt <= now - PaymentService.PaymentTime)
+        if (outcome == PaymentOutcome.Succeeded)
         {
-            await services.GetRequiredService<OrakDbContext>().Set<OrderPayment>()
-                .Where(p => p.Id == payment.Id && p.Status == OrderPaymentStatus.Pending)
-                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, OrderPaymentStatus.Failed), ct);
+            return outcome;
         }
+
+        var db = services.GetRequiredService<OrakDbContext>();
+        var age = now - payment.CreatedAt;
+        var isGivenUp = outcome == PaymentOutcome.Unknown && age >= PaymentSchedule.GiveUpAfter;
+        var isOpen = payment.Status == OrderPaymentStatus.Pending
+            && !isGivenUp
+            && (outcome == PaymentOutcome.Unknown || age < PaymentSchedule.PaymentTime);
+        var status = isOpen ? OrderPaymentStatus.Pending : OrderPaymentStatus.Failed;
+        var next = isOpen
+            ? PaymentSchedule.WhilePending(payment.CreatedAt, now)
+            : PaymentSchedule.AfterFailure(payment.CreatedAt, now);
+        var updated = await db.Set<OrderPayment>()
+            .Where(p => p.Id == payment.Id && p.Status == payment.Status)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, status).SetProperty(p => p.NextCheckAt, next), ct);
+        if (updated == 1 && isGivenUp && payment.Status == OrderPaymentStatus.Pending)
+        {
+            // Somebody has to look at the gateway: the buyer may have paid.
+            logger.LogError("Payment {PaymentId} is given up: its gateway never said whether it was made", payment.Id);
+            services.GetRequiredService<IAuditService>()
+                .Record(new AuditEntry("OrderPayment.GivenUp", nameof(OrderPayment), payment.Id));
+            await db.SaveChangesAsync(ct);
+        }
+
+        return outcome;
     }
 
     private static async Task ExpireAsync(IServiceProvider services, Guid orderId, DateTimeOffset now, CancellationToken ct)

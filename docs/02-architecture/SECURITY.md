@@ -45,7 +45,7 @@
   - The login inputs are capped at 32 (mobile) and 128 (password) characters, in the form and again on the server. Longer input gets the same message, is audited with the reason `input_too_long` and no account, and is neither looked up nor hashed.
   - Each attempt that reaches the login service is audited (`User.LoginSucceeded`, `User.LoginFailed` with the reason `unknown_account`, `wrong_password`, `inactive`, `tenant_status` or `locked_out`), never with the mobile or password, and with the `IpHash` of the client (§8); failures are also logged at Warning. The attempt that locks an account is audited as `wrong_password` and additionally logged as "Account locked"; later ones are `locked_out`. Requests refused by the rate limit are only logged, without the address.
   - The client address and scheme come from `X-Forwarded-For` and `X-Forwarded-Proto` only when the request arrives from an address listed in `TrustedProxies`, and only the last hop is taken. With an empty list the headers are ignored. `X-Forwarded-Host` is never used. Both apps do this.
-- Password reset: **self-service via SMS OTP** at `/account/forgot-password` ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md), [ADR-0018](adr/ADR-0018-reset-codes-in-memory.md)), for every role: 6-digit random code, valid 2 min, max 5 attempts per code, max 3 sends per mobile per 15 min and 10 per client address per hour, identical response whether or not the mobile exists. Codes are never logged or stored in clear text.
+- Password reset: **self-service via SMS OTP** at `/account/forgot-password` ([ADR-0013](adr/ADR-0013-sms-notifications-and-otp.md), [ADR-0018](adr/ADR-0018-reset-codes-in-memory.md)), for every role: 6-digit random code, valid 2 min, max 5 attempts per code, max 3 sends per mobile per 15 min and 10 per day, and 10 per client address per hour, identical response whether or not the mobile exists. Codes are never logged or stored in clear text.
   - A code goes only to an account that could sign in: active, and its tenant neither suspended nor archived. This is decided after the answer has been sent, so neither the page nor its timing tells.
   - A right code gives 10 minutes to choose the password. It is refused if the account was deactivated, its tenant closed or its security stamp changed since the code was sent. The new password meets the rules above; setting it ends a lockout, a temporary password and all sessions, and is audited as `User.PasswordRecovered`. It signs nobody in.
   - The Kavenegar template is `orak-reset-code`, with the text `کد بازیابی گذرواژه پنل ORAK: %token` ⏎ `این کد را به کسی ندهید.`
@@ -67,12 +67,12 @@
 
 - Mobile number, then a 6-digit random code: 2 minutes, 5 attempts, a new one ends the old one. In memory as a keyed hash; never in the database, the outbox or the log. The answer is the same for every number, because the first right code makes the account.
 - An open sign-in belongs to the browser (`orak.login`, session cookie, 256-bit id) and to the tenant; it ends 15 minutes after the last code.
-- Session: `orak.buyer`, 256-bit token, 90 days from the sign-in, stored as SHA-256. Signing out deletes it on the server. Both cookies: `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`; over HTTPS `Secure` and named `__Host-…`. Over plain HTTP (development) browsers refuse that prefix.
+- Session: `orak.buyer`, 256-bit token, 90 days from the sign-in, stored as SHA-256. Signing out deletes it on the server, on this device or on all of them. Both cookies: `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`; over HTTPS `Secure` and named `__Host-…`. Over plain HTTP (development) browsers refuse that prefix.
 - Orders and addresses are always queried together with the buyer; those of somebody else are "not found".
 - After the sign-in the buyer goes to the account or, with `?checkout=true`, to the checkout. No address is taken from the request, so there is no open redirect.
-- **Showing the code on the page** (`ShopSettings.ShowsLoginCode`) lets anybody in as anybody. It works only outside Production **and** with the fake gateway or the sandbox (`LoginCodeDelivery.CanBeShown`), checked at every use and not only when it is saved. Codes that are shown are not counted (§6).
+- **Showing the code on the page** (`ShopSettings.ShowsLoginCode`) lets anybody in as anybody. It works only outside Production **and** with the fake gateway or the sandbox (`LoginCodeDelivery.CanBeShown`), checked at every use and not only when it is saved. Codes that are shown are not counted (§6). A session that was opened with a shown code (`BuyerSession.IsByShownCode`) counts only while codes are shown, so none of them is left when the site goes live.
 - Where no code could arrive (fake SMS provider without a file, code not shown) there is no link and the pages are 404.
-- Known limits: whoever holds the SIM card holds the account, also after the carrier has given the number to someone else; a session cannot be ended from another device; anyone can use up the codes of a number they know, and buying as a guest still works then.
+- Known limits: whoever holds the SIM card holds the account, also after the carrier has given the number to someone else; anyone can use up the codes of a number they know, and buying as a guest still works then.
 
 ## 3. Authorization
 
@@ -122,7 +122,7 @@ The matrix is encoded once, in `src/Orak.SharedKernel/Authorization/Permissions.
 ## 5. HTTP security headers and policies
 
 Public and CMS: `Strict-Transport-Security` (1 year, includeSubDomains once all hosts HTTPS), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (deny camera/mic/geolocation), `X-Frame-Options: DENY` (CMS) / CSP `frame-ancestors 'none'` (both; preview embedded only in CMS via `frame-ancestors https://cms.{platform-domain}` on `/__preview`).
-**CSP (public):** `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'` — no inline scripts or styles; theme tokens are emitted as a `<link>` to a per-tenant CSS endpoint (`/theme.css?v={hash}`) rather than inline `<style>`. Nonces are used only if unavoidable. One exception: pages of a shop with a trust badge add `https://trustseal.enamad.ir` to `img-src` ([SHOP.md](../04-modules/SHOP.md) §7).
+**CSP (public):** `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; frame-ancestors 'none'` — no inline scripts or styles; theme tokens are emitted as a `<link>` to a per-tenant CSS endpoint (`/theme.css?v={hash}`) rather than inline `<style>`. Nonces are used only if unavoidable. One exception: pages of a shop with a trust badge add `https://trustseal.enamad.ir` to `img-src` ([SHOP.md](../04-modules/SHOP.md) §7).
 **CSP (CMS):** `default-src 'self'; script-src 'self'; connect-src 'self' wss://cms.{platform-domain}`; MudBlazor may require `style-src 'self' 'unsafe-inline'` — accepted for the CMS only (authenticated, no tenant-authored markup rendered unsanitized), documented as an accepted risk.
 CORS: disabled (same-origin only).
 
@@ -134,8 +134,8 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 |---|---|
 | `POST /forms/*` | 5/min per IP per tenant, 100/hour per tenant |
 | `/account/login` | 10/min per IP (CMS) |
-| `/account/forgot-password` | 10/min per IP (its own budget, with the setting of the login page); sending a code: 3 per mobile per 15 min, 10/hour per IP |
-| `/checkout` (POST, Shop) and payment retry | 5/min per IP |
+| `/account/forgot-password` | 10/min per IP (its own budget, with the setting of the login page); sending a code: 3 per mobile per 15 min and 10 per day, 10/hour per IP |
+| `/checkout` (POST, Shop) and payment retry | 20/min per IP (many buyers share one at their carrier) |
 | `/account/*` (POST, Shop, public host) | 20/min per IP; sending a code: 3 per mobile per 15 min and 10 per day, 60/hour per IP (many buyers share one at their carrier), 300/hour per tenant |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
 | Upload (CMS) | 30/min per user; counted in the media service, because an upload arrives through the circuit |
@@ -154,7 +154,7 @@ Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09,
 
 - No secrets in the repository. Dev: .NET user-secrets. Staging/Prod: environment variables or a file-based secret store readable only by the service account.
 - Secrets: DB connection string, SMTP credentials, IP-hash salt, SMS provider API key. Gateway credentials of Shop tenants are not configuration: they are stored per tenant in the database, encrypted with Data Protection ([ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md)); if the key ring is lost, owners enter them again. Rotation procedure documented in DEPLOYMENT.md.
-- Data Protection keys persisted in DB; optionally protected with a certificate/DPAPI where the platform allows.
+- Data Protection keys are in the database. On Windows they are encrypted with DPAPI for the machine, so a copy of the database alone does not open the merchant codes. Keys that were made before this change stay as they were until they are replaced (90 days), and old backups keep them. On another server the keys cannot be read: everybody signs in again and each owner enters the merchant code again.
 - `IP hash` = `HMACSHA256(salt, ip)` as hex, truncated to 32 characters (IPv4-mapped IPv6 addresses are hashed as IPv4); salt rotated yearly (rate limiting uses raw IP in memory only). The salt (`Security:IpHashSalt`, at least 16 characters) is required: outside Development the apps do not start without it. In Development each process generates its own when none is set, so hashes differ between runs and between the two apps.
 
 ## 9. Privacy and PII

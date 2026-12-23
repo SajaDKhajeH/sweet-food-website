@@ -26,6 +26,7 @@ public sealed class PasswordResetFlows(IOptions<RateLimitOptions> limits, TimePr
     /// <param name="address">Stands for the client address; clients without one share a budget.</param>
     internal bool TryCountSend(string mobile, string? address) => _sends.TryCount(
         new SendBudget($"mobile {mobile}", limits.Value.OtpPerQuarterHourPerMobile, TimeSpan.FromMinutes(15)),
+        new SendBudget($"mobile {mobile}", limits.Value.OtpPerDayPerMobile, TimeSpan.FromDays(1)),
         new SendBudget($"address {address}", limits.Value.OtpPerHourPerIp, TimeSpan.FromHours(1)));
 
     /// <returns>A new flow and the code to send for it.</returns>

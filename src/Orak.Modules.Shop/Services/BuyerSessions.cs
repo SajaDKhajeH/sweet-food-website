@@ -7,7 +7,7 @@ using Orak.Persistence;
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>Who is signed in on the site of the shop (ADR-0019). Has nothing to do with the sessions of the CMS.</summary>
-public sealed class BuyerSessions(OrakDbContext db, TimeProvider clock)
+public sealed class BuyerSessions(OrakDbContext db, LoginCodeDelivery delivery, TimeProvider clock)
 {
     /// <summary>Counted from the sign-in, however often the buyer comes back.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(90);
@@ -28,9 +28,11 @@ public sealed class BuyerSessions(OrakDbContext db, TimeProvider clock)
         var (hash, now) = (Hash(token), clock.GetUtcNow());
         var buyer = await db.Set<BuyerSession>()
             .Where(s => s.TokenHash == hash && s.ExpiresAt > now)
-            .Join(db.Set<Buyer>(), s => s.BuyerId, b => b.Id, (s, b) => new { b.Id, b.Mobile })
+            .Join(db.Set<Buyer>(), s => s.BuyerId, b => b.Id, (s, b) => new { b.Id, b.Mobile, s.IsByShownCode })
             .SingleOrDefaultAsync(ct);
-        return buyer is null ? null : new SignedInBuyer(buyer.Id, buyer.Mobile);
+        return buyer is null || (buyer.IsByShownCode && !await delivery.IsShownAsync(ct))
+            ? null
+            : new SignedInBuyer(buyer.Id, buyer.Mobile);
     }
 
     public async Task EndAsync(string? token, CancellationToken ct)
@@ -39,14 +41,21 @@ public sealed class BuyerSessions(OrakDbContext db, TimeProvider clock)
         await db.Set<BuyerSession>().Where(s => s.TokenHash == hash).ExecuteDeleteAsync(ct);
     }
 
+    /// <summary>Signs the buyer out in every browser, for one who lost a phone.</summary>
+    public Task EndAllAsync(SignedInBuyer buyer, CancellationToken ct) =>
+        db.Set<BuyerSession>().Where(s => s.BuyerId == buyer.Id).ExecuteDeleteAsync(ct);
+
+    /// <param name="buyerId">Who signed in.</param>
+    /// <param name="isByShownCode">Whether the code stood on the page.</param>
+    /// <param name="ct">Cancels the operation.</param>
     /// <returns>The secret for the cookie.</returns>
-    internal async Task<string> StartAsync(Guid buyerId, CancellationToken ct)
+    internal async Task<string> StartAsync(Guid buyerId, bool isByShownCode, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         await db.Set<BuyerSession>().Where(s => s.BuyerId == buyerId && s.ExpiresAt <= now).ExecuteDeleteAsync(ct);
 
         var token = RandomNumberGenerator.GetHexString(TokenLength, lowercase: true);
-        db.Add(new BuyerSession(buyerId, Hash(token), now + Lifetime));
+        db.Add(new BuyerSession(buyerId, Hash(token), now + Lifetime, isByShownCode));
         await db.SaveChangesAsync(ct);
         return token;
     }

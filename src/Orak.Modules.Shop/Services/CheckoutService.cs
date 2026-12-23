@@ -118,6 +118,15 @@ public sealed class CheckoutService(
                 await transaction.CommitAsync(ct);
                 return new CheckoutOutcome(order.AccessToken);
             }
+            catch (Exception e) when (DatabaseErrors.IsDeadlock(e))
+            {
+                // Nothing of it is stored, and the other side is through by now.
+                db.ChangeTracker.Clear();
+                if (attempt == MaxAttempts)
+                {
+                    throw;
+                }
+            }
             catch (DbUpdateException)
             {
                 await transaction.RollbackAsync(ct);

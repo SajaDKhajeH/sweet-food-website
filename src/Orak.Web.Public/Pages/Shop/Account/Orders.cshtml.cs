@@ -27,6 +27,17 @@ public sealed class OrdersModel(CurrentBuyer currentBuyer, OrderReader orders, B
     public async Task<IActionResult> OnPostLogoutAsync(CancellationToken ct)
     {
         await sessions.EndAsync(BuyerCookies.Read(Request, BuyerCookies.Session), ct);
+        return Leave();
+    }
+
+    public async Task<IActionResult> OnPostLogoutAllAsync(CancellationToken ct)
+    {
+        await sessions.EndAllAsync(Buyer, ct);
+        return Leave();
+    }
+
+    private RedirectResult Leave()
+    {
         BuyerCookies.Delete(Response, BuyerCookies.Session);
         BuyerCookies.Delete(Response, BuyerCookies.Login);
         return Redirect("/");

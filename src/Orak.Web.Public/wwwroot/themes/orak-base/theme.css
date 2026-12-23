@@ -723,6 +723,10 @@ main {
   gap: 0 var(--space-5);
 }
 
+.account-end {
+  margin-block-start: 2rem;
+}
+
 .account-head__who {
   display: flex;
   align-items: center;

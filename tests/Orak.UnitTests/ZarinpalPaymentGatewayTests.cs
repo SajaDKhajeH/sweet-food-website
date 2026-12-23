@@ -93,6 +93,20 @@ public sealed class ZarinpalPaymentGatewayTests
     }
 
     [Fact]
+    public async Task AnswerInAnUnknownCharacterSet_IsAResultAndNotAnException()
+    {
+        var handler = new Handler(() =>
+        {
+            var content = new ByteArrayContent("{}"u8.ToArray());
+            content.Headers.TryAddWithoutValidation("Content-Type", "application/json; charset=no-such-set");
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        });
+
+        (await Gateway(handler).StartAsync(Request, TestContext.Current.CancellationToken)).ShouldBeNull();
+        (await Verify(handler)).Outcome.ShouldBe(PaymentOutcome.Unknown);
+    }
+
+    [Fact]
     public void Sandbox_HasANameOfItsOwn() =>
         Gateway(new Handler(() => Json("")), isSandbox: true).Name.ShouldNotBe(Gateway(new Handler(() => Json(""))).Name);
 

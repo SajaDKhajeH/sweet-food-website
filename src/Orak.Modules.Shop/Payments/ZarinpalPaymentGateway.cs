@@ -109,9 +109,9 @@ internal sealed class ZarinpalPaymentGateway(HttpClient http, bool isSandbox, IL
         {
             logger.LogWarning("Zarinpal was not reached: {Reason}", e.HttpRequestError);
         }
-        catch (JsonException)
+        catch (Exception e) when (e is JsonException or InvalidOperationException)
         {
-            // A page of something in between, which may well say 200.
+            // A page of something in between, which may well say 200, or name a character set that does not exist.
             logger.LogWarning("Zarinpal answered {Method} with something else than JSON", method);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)

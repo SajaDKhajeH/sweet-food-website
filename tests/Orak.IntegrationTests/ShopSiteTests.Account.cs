@@ -164,6 +164,48 @@ public sealed partial class ShopSiteTests
 
     [Fact]
     [Trait("Feature", "F-SHP-19")]
+    public async Task Login_WithAShownCode_CountsOnlyWhileCodesAreShown()
+    {
+        await EnableLogin();
+        var buyer = await SignIn(Mobile);
+        (await buyer.Get("/account")).StatusCode.ShouldBe(HttpStatusCode.OK);
+        var file = Path.GetTempFileName();
+        await using var app = site.App.WithWebHostBuilder(builder => builder.UseSetting("Sms:FakeFile", file));
+        _client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
+
+        await Change(db => db.Set<ShopSettings>().ExecuteUpdateAsync(s => s.SetProperty(x => x.ShowsLoginCode, false), Ct));
+
+        // Nobody proved to hold the number.
+        (await buyer.Location("/account")).ShouldBe("/account/login");
+
+        // A code that was sent is another thing.
+        await buyer.Post("/account/login", ("Mobile", Mobile));
+        var code = app.Services.GetRequiredService<FakeSmsSender>().Sent.Last(m => m.To == Mobile).Code;
+        (await buyer.Post("/account/code", ("code", code))).ShouldBeRedirectTo("/account");
+        (await buyer.Get("/account")).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-19")]
+    public async Task LogoutEverywhere_EndsTheSessionsOfThisBuyerOnly()
+    {
+        await EnableLogin();
+        var (phone, computer, other) = (await SignIn(Mobile), await SignIn(Mobile), await SignIn("09121110000"));
+        (await phone.Html("/account")).ShouldContain("handler=LogoutAll");
+
+        (await phone.Post("/account?handler=LogoutAll")).ShouldBeRedirectTo("/");
+
+        phone.Cookies.ShouldNotContainKey("orak.buyer");
+        (await computer.Location("/account")).ShouldBe("/account/login");
+        (await other.Get("/account")).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        // Nobody is signed in any more, so there is nothing to end.
+        (await computer.Post("/account?handler=LogoutAll")).ShouldBeRedirectTo("/account/login");
+        (await other.Get("/account")).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-19")]
     public async Task Login_BySms_SendsTheCodeAndKeepsItNowhere()
     {
         var file = Path.GetTempFileName();

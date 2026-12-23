@@ -169,6 +169,7 @@ public sealed class ShopProductService(
             await redirects.AddMoveAsync(ShopPath.Product + product.Slug, ShopPath.Product + values.Slug, ct);
         }
 
+        var storedVariants = product.Variants.Select(v => v.Id).ToList();
         product.Apply(values);
         if (id is not null)
         {
@@ -199,6 +200,8 @@ public sealed class ShopProductService(
             return Result.Failure<Guid>(ShopErrors.ImageNotFound.For(nameof(input.DescriptionHtml)));
         }
 
+        // Before the product, as an order does it: its lines refer to the product after it took the stock.
+        await StockReservation.LockAsync(db, storedVariants, ct);
         try
         {
             await db.SaveChangesAsync(ct);
@@ -265,6 +268,8 @@ public sealed class ShopProductService(
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await mediaUsage.SetAsync(nameof(ShopProduct), id, [], ct);
+        var variants = await db.Set<ShopProductVariant>().Where(v => v.ProductId == id).Select(v => v.Id).ToListAsync(ct);
+        await StockReservation.LockAsync(db, variants, ct);
 
         // The database deletes the variants and images with it.
         db.Remove(product);

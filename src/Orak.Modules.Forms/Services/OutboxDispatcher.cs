@@ -16,6 +16,11 @@ public sealed class OutboxDispatcher(IServiceScopeFactory scopes, TimeProvider c
 {
     public const int MaxAttempts = 8;
 
+    /// <summary>A sent message is only good for an answer to "was it sent?", and it holds a mobile number.</summary>
+    public static readonly TimeSpan KeepSentFor = TimeSpan.FromDays(30);
+
+    public static readonly TimeSpan KeepFailedFor = TimeSpan.FromDays(90);
+
     private const int BatchSize = 50;
 
     private static readonly TimeSpan LongestDelay = TimeSpan.FromHours(6);
@@ -48,6 +53,19 @@ public sealed class OutboxDispatcher(IServiceScopeFactory scopes, TimeProvider c
                 logger.LogError(e, "Outbox message {MessageId} of tenant {TenantId} failed", message.Id, message.TenantId);
             }
         }
+    }
+
+    /// <summary>Removes what is finished for long. Across tenants (MULTITENANCY.md §4).</summary>
+    public async Task CleanAsync(CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var (sent, failed) = (now - KeepSentFor, now - KeepFailedFor);
+        await using var scope = scopes.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<OrakDbContext>().Set<OutboxMessage>()
+            .IgnoreQueryFilters()
+            .Where(m => (m.Status == OutboxStatus.Sent && m.SentAt < sent)
+                || (m.Status == OutboxStatus.Failed && m.NextAttemptAt < failed))
+            .ExecuteDeleteAsync(ct);
     }
 
     private async Task SendAsync(Due due, CancellationToken ct)

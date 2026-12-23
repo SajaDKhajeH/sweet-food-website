@@ -10,13 +10,14 @@ internal sealed class OrderPayment : Entity, ITenantOwned
     {
     }
 
-    public OrderPayment(Guid orderId, string gateway, string gatewayReference, decimal amountRial)
+    public OrderPayment(Guid orderId, string gateway, string gatewayReference, decimal amountRial, DateTimeOffset nextCheckAt)
     {
         OrderId = orderId;
         Gateway = gateway;
         GatewayReference = gatewayReference;
         AmountRial = amountRial;
         Status = OrderPaymentStatus.Pending;
+        NextCheckAt = nextCheckAt;
     }
 
     public Guid TenantId { get; private set; }
@@ -32,6 +33,9 @@ internal sealed class OrderPayment : Entity, ITenantOwned
     public decimal AmountRial { get; private set; }
 
     public OrderPaymentStatus Status { get; private set; }
+
+    /// <summary>When the reconciliation asks the gateway about it (again); null when there is nothing left to ask.</summary>
+    public DateTimeOffset? NextCheckAt { get; private set; }
 
     public DateTimeOffset? VerifiedAt { get; private set; }
 

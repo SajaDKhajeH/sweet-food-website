@@ -12,6 +12,19 @@ namespace Orak.Modules.Shop.Services;
 /// </summary>
 internal static class StockReservation
 {
+    /// <summary>
+    /// Locks the variants before a change of their product, in the sequence the orders take them, until the commit.
+    /// </summary>
+    public static async Task LockAsync(OrakDbContext db, IEnumerable<Guid> variantIds, CancellationToken ct)
+    {
+        foreach (var id in variantIds.Order())
+        {
+            await db.Set<ShopProductVariant>()
+                .Where(v => v.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(v => v.StockQuantity, v => v.StockQuantity), ct);
+        }
+    }
+
     /// <returns>False when some of it is gone; the caller rolls back what was taken.</returns>
     public static async Task<bool> TakeAsync(
         OrakDbContext db, ICacheInvalidationPublisher cache, IEnumerable<OrderLine> lines, CancellationToken ct)

@@ -1,0 +1,10 @@
+@using Microsoft.Extensions.Options
+@using Orak.SharedKernel.Configuration
+@inject IOptions<PaymentOptions> Payments
+@inject IStringLocalizer<SharedResource> L
+
+@* Nobody may send goods for an order that was paid at a test gateway. *@
+@if (Payments.Value.IsTest)
+{
+  <MudAlert Severity="Severity.Warning" Class="mb-4">@L["Cms.TestSite"]</MudAlert>
+}

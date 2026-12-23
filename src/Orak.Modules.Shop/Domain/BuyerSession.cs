@@ -10,11 +10,12 @@ internal sealed class BuyerSession : Entity, ITenantOwned
     {
     }
 
-    public BuyerSession(Guid buyerId, string tokenHash, DateTimeOffset expiresAt)
+    public BuyerSession(Guid buyerId, string tokenHash, DateTimeOffset expiresAt, bool isByShownCode)
     {
         BuyerId = buyerId;
         TokenHash = tokenHash;
         ExpiresAt = expiresAt;
+        IsByShownCode = isByShownCode;
     }
 
     public Guid TenantId { get; private set; }
@@ -25,4 +26,9 @@ internal sealed class BuyerSession : Entity, ITenantOwned
     public string TokenHash { get; private set; } = string.Empty;
 
     public DateTimeOffset ExpiresAt { get; private set; }
+
+    /// <summary>
+    /// The code stood on the page, so nobody proved to hold the number. Counts only while codes are shown.
+    /// </summary>
+    public bool IsByShownCode { get; private set; }
 }

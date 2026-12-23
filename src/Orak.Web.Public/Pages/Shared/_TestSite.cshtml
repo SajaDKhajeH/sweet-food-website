@@ -1,0 +1,5 @@
+@inject Microsoft.Extensions.Options.IOptions<Orak.SharedKernel.Configuration.PaymentOptions> Payments
+@if (Payments.Value.IsTest)
+{
+  <p class="notice notice--plain">@L["Public.TestSite"]</p>
+}

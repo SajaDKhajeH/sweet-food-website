@@ -47,9 +47,15 @@ public static class PersistenceRegistration
                 sp.GetRequiredService<AuditStampInterceptor>(),
                 sp.GetRequiredService<TenantGuardInterceptor>()));
 
-        services.AddDataProtection()
+        var protection = services.AddDataProtection()
             .SetApplicationName(DataProtectionApplicationName)
             .PersistKeysToDbContext<OrakDbContext>();
+        if (OperatingSystem.IsWindows())
+        {
+            // The keys open the merchant codes that are in the same database, so a copy of it must not be enough. For the
+            // machine, not the account: the two apps run as different ones.
+            protection.ProtectKeysWithDpapi(protectToLocalMachine: true);
+        }
 
         return services;
     }

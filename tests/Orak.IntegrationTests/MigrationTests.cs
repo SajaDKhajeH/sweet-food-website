@@ -1,9 +1,14 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Orak.IntegrationTests.Infrastructure;
+using Orak.Modules.Platform.Domain;
+using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
+using Orak.SharedKernel.Tenancy;
 
 namespace Orak.IntegrationTests;
 
@@ -49,6 +54,47 @@ public sealed class MigrationTests(SqlServerFixture sql)
             .ShouldBe("Latin1_General_100_CI_AS_SC_UTF8");
         (await sql.ScalarAsync("SELECT is_read_committed_snapshot_on FROM sys.databases WHERE name = DB_NAME()", database))
             .ShouldBe(true);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-08")]
+    public async Task PaymentSchedule_PutsTheOpenPaymentsOnTheList()
+    {
+        await using var host = new TenancyHost(sql.ConnectionString(SqlServerFixture.UniqueName("schedule")), includeSamples: false);
+        Guid tenant;
+        await using (var session = host.Open())
+        {
+            await session.Db.Database.MigrateAsync(Ct);
+            using var platform = session.Services.GetRequiredService<IPlatformOperationScope>().Begin();
+            var shop = Tenant.Create("Shop", "shop", Vertical.Shop).Value;
+            session.Db.Add(shop);
+            await session.Db.SaveChangesAsync(Ct);
+            tenant = shop.Id;
+        }
+
+        await using var own = host.Open(tenant);
+        var db = own.Db;
+        T Make<T>()
+            where T : class => (T)TenantEntityFactory.Add(db, db.Model.FindEntityType(typeof(T))!);
+        var (open, paid) = (Make<OrderPayment>(), Make<OrderPayment>());
+        db.Entry(paid).Property(p => p.Status).CurrentValue = OrderPaymentStatus.Succeeded;
+        Make<BuyerSession>();
+        foreach (var order in db.ChangeTracker.Entries<Order>())
+        {
+            order.Property(o => o.CheckoutId).CurrentValue = Guid.CreateVersion7();
+        }
+
+        await db.SaveChangesAsync(Ct);
+
+        // Back and forward again, because only the schema of today can be written to.
+        await db.GetService<IMigrator>().MigrateAsync("20261223050550_BuyerAccounts", Ct);
+        await db.Database.MigrateAsync(Ct);
+
+        db.ChangeTracker.Clear();
+        var payments = await db.Set<OrderPayment>().AsNoTracking().ToDictionaryAsync(p => p.Id, Ct);
+        payments[open.Id].NextCheckAt.ShouldBe(payments[open.Id].CreatedAt);
+        payments[paid.Id].NextCheckAt.ShouldBeNull();
+        (await db.Set<BuyerSession>().AsNoTracking().SingleAsync(Ct)).IsByShownCode.ShouldBeTrue();
     }
 
     private static string RepositoryRoot()

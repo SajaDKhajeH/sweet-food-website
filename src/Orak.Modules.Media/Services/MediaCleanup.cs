@@ -61,11 +61,12 @@ public sealed class MediaCleanup(IServiceScopeFactory scopes, TimeProvider clock
         {
             try
             {
-                // The files first: without the row nothing would know of them any more.
-                storage.DeleteFolderOf(asset.StoragePath);
-
-                // The database deletes the variants with it.
+                // The row first, because the database refuses it when something uses the image after all. It deletes the
+                // variants with it. The commit comes last: without the row nothing would know of the files any more.
+                await using var transaction = await db.Database.BeginTransactionAsync(ct);
                 await db.Set<MediaAsset>().Where(a => a.Id == asset.Id).ExecuteDeleteAsync(ct);
+                storage.DeleteFolderOf(asset.StoragePath);
+                await transaction.CommitAsync(ct);
             }
             catch (Exception e) when (!ct.IsCancellationRequested)
             {

@@ -19,6 +19,7 @@ internal sealed class DomainResolver(OrakDbContext db, DomainCache cache, Platfo
             return cached;
         }
 
+        var version = cache.Version;
         var tenant = await (
             from domain in db.Set<TenantDomain>().AsNoTracking()
             join owner in db.Set<Tenant>() on domain.TenantId equals owner.Id
@@ -38,7 +39,7 @@ internal sealed class DomainResolver(OrakDbContext db, DomainCache cache, Platfo
                     .FirstOrDefault()))
             .SingleOrDefaultAsync(ct);
 
-        cache.Set(hostname, tenant);
+        cache.Set(hostname, tenant, version);
         return tenant;
     }
 

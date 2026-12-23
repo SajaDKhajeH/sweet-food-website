@@ -27,7 +27,8 @@ SQL Server (same host or private network)    Media storage root (local disk, bac
 ## 3. Configuration
 
 - `appsettings.json` (non-secret defaults) → `appsettings.{Env}.json` → environment variables → secret store. Options classes validated on startup (`ValidateOnStart`) — app refuses to start on invalid config.
-- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root` (the same folder for both apps; a relative path counts from the folder of each app), `Security:IpHashSalt`, `Security:SuperAdminAddresses` (optional, CMS only: IP addresses or CIDR ranges a SuperAdmin may work from; empty allows all; needs a right `TrustedProxies` behind a proxy; whoever is locked out changes the setting on the host), `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (`Provider`: `Fake` or `Kavenegar`, which needs `ApiKey`; both apps send, the public one the code of a buyer's sign-in, so both settings files need the same `Provider` and key, and without a provider the shop offers no sign-in; `FakeFile`, outside Production: a full path the app can write to, where `Fake` puts the messages it does not send, codes included, one per line: keep it out of `wwwroot` and remove the setting and the file after trying), `Payments:Provider` (both apps the same: `None`, `Zarinpal`, or `Fake` outside Production) with `Payments:Sandbox` (`true` for Zarinpal's test gateway, outside Production), `RateLimits:*` (of the buyer sign-in: `AccountPerMinutePerIp`, `BuyerCodesPerDayPerMobile`, `BuyerCodesPerHourPerIp`, `BuyerCodesPerHourPerTenant`), `Media:MaxUploadMb`, `Features:*` (kill switches only; so far `PageCache`, public app: `false` makes every page anew), `Logging:FilePath` (default `logs/orak-.json`).
+- Key settings: `PlatformDomain`, `CmsHost`, `ConnectionStrings:Orak`, `Storage:Root` (the same folder for both apps; a relative path counts from the folder of each app), `Security:IpHashSalt`, `Security:SuperAdminAddresses` (optional, CMS only: IP addresses or CIDR ranges a SuperAdmin may work from; empty allows all; needs a right `TrustedProxies` behind a proxy; whoever is locked out changes the setting on the host), `TrustedProxies`, `PlatformPublicIps`, `Email:*`, `Sms:*` (`Provider`: `Fake` or `Kavenegar`, which needs `ApiKey`; both apps send, the public one the code of a buyer's sign-in, so both settings files need the same `Provider` and key, and without a provider the shop offers no sign-in; `FakeFile`, outside Production: a full path the app can write to, where `Fake` puts the messages it does not send, codes included, one per line: keep it out of `wwwroot` and remove the setting and the file after trying), `Payments:Provider` (both apps the same: `None`, `Zarinpal`, or `Fake` outside Production) with `Payments:Sandbox` (`true` for Zarinpal's test gateway, outside Production), `RateLimits:*` (`CheckoutPerMinutePerIp`, `OtpPerDayPerMobile`; of the buyer sign-in: `AccountPerMinutePerIp`, `BuyerCodesPerDayPerMobile`, `BuyerCodesPerHourPerIp`, `BuyerCodesPerHourPerTenant`), `Media:MaxUploadMb`, `Features:*` (kill switches only; so far `PageCache`, public app: `false` makes every page anew), `Logging:FilePath` (default `logs/orak-.json`).
+- A package carries the name of its environment in `web.config`: the one of `deploy-stage.yml` says `Staging`, which allows the fake gateway, the sandbox and `Sms:FakeFile`. **Publish the package of a real shop with `-p:EnvironmentName=Production`**; it then does not start with any of them. An app with a test gateway writes "This is a test site" to the log at its start.
 - The CMS app also runs background work (shop payments, every minute), so it must be running without visitors. On IIS: application pool `startMode=AlwaysRunning` and idle time-out 0, site `preloadEnabled=true`. Run one instance only.
 - Secrets never in repo ([SECURITY.md](../02-architecture/SECURITY.md) §8).
 - `TrustedProxies` must list the addresses the reverse proxy connects from. For a proxy on the same host list both `127.0.0.1` and `::1` (`TrustedProxies:0`, `TrustedProxies:1`). If it is empty or wrong, the forwarded headers are ignored: every visitor then appears to be the proxy, so all users share one login rate-limit budget (10 requests a minute in total) and one `IpHash`. Startup validation only checks that the entries are IP addresses, so an empty list is accepted; check it at every deployment. Do not set `ASPNETCORE_FORWARDEDHEADERS_ENABLED`: it adds the framework's own forwarded-headers handling beside this one.
@@ -64,6 +65,7 @@ dotnet Orak.Web.Cms.dll reset-owner-password --mobile 09xxxxxxxxx
 | Worker | Host app | Schedule | Purpose |
 |---|---|---|---|
 | `OutboxDispatcher` | CMS | every 10 s | Send emails and SMS, retries with back-off (max 8 attempts) |
+| `OutboxCleanupWorker` | CMS | hourly | Remove messages sent 30 days ago or given up 90 days ago: they hold mobile numbers |
 | `PaymentReconciliation` | CMS | every minute | Ask the gateway about open payments, expire unpaid orders ([SHOP.md](../04-modules/SHOP.md) §4) |
 | `CacheInvalidationPoller` | **Public** | every 2 s | Evict Public caches from `CacheInvalidations` ([ADR-0014](../02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md)); CMS deletes rows older than 24 h daily |
 | `DomainVerificationWorker` | CMS | 5 min | DNS checks/lifecycle ([DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md)) |
@@ -79,7 +81,7 @@ Running workers only in the CMS app (single instance, A-11) avoids double execut
 |---|---|---|---|---|
 | SQL Server DB | Full backup + differential + transaction log (Full recovery) | Full daily (night, Tehran time), diff every 6 h, log every 15 min | 14 days local, 30 days offsite | **RPO ≤ 24 h** committed (A-17), log backups aim ≤ 15 min |
 | Media storage root: the folder in `Storage:Root`, whole, one subfolder per tenant id | Incremental file sync (rsync/robocopy/restic), leaving out `*.partial` (interrupted uploads) and `.health-*` | daily + after large imports | 30 days | Copy it after the database backup, so that every file a row names is in the copy |
-| `DataProtectionKeys` | In DB (covered); optional exported copy | with DB | | |
+| `DataProtectionKeys` | In DB (covered), encrypted for the Windows machine ([SECURITY.md](../02-architecture/SECURITY.md) §8): on another server users sign in again and owners enter the merchant code again | with DB | | |
 | Config & secrets | Encrypted offline copy of non-repo config | on change | | |
 | Reverse proxy ACME data (certs) | Copy of cert storage | daily | 14 days | avoids re-issuance rate limits on restore |
 
@@ -107,13 +109,13 @@ RESTORE DATABASE [OrakRestore] FROM DISK = N'D:\orak-backup\<file>.bak'
 WITH MOVE N'<data name>' TO N'D:\sql\OrakRestore.mdf', MOVE N'<log name>' TO N'D:\sql\OrakRestore.ldf', CHECKSUM;
 ```
 
-Then start the apps of the test site with this database and with a copy of the `media` folder of the backup, and look at a shop, its pictures and its orders. The key ring is in the database, so signed links and the stored gateway code keep working.
+Then start the apps of the test site with this database and with a copy of the `media` folder of the backup, and look at a shop, its pictures and its orders. On the same server the key ring of the database still works, and with it signed links and the stored gateway code. On another server it cannot be read: each owner enters the merchant code again.
 
 ## 7. Monitoring and alerting
 
 | Signal | Implementation | Alert |
 |---|---|---|
-| Liveness/readiness | `/health/live`, `/health/ready` (DB reachable, storage writable, migrations current) on both apps | External uptime probe every 1 min from a different network → alert after 3 failures |
+| Liveness/readiness | `/health/live`, `/health/ready` (DB reachable, storage writable, migrations current) on both apps; the CMS also when the payment worker has finished no run for 10 minutes | External uptime probe every 1 min from a different network → alert after 3 failures |
 | Per-tenant synthetic check | Probe for one reference tenant per live vertical (Bakery at launch) incl. a custom domain | Same |
 | Logs | Serilog JSON files, rotation daily, 30-day retention; fields: time, level, `TenantId`, `CorrelationId`, host, route | Error rate threshold; any `TenantIsolationException` → **immediate alert (Sev-1)** |
 | Metrics | MVP: periodic structured log snapshots (request count, p95 latency, 5xx, memory, circuits) every 5 min. OpenTelemetry/Prometheus is post-MVP | p95 latency, 5xx rate, GC/memory, SignalR circuits count |
@@ -148,6 +150,8 @@ Patch cadence: OS and .NET runtime monthly (LTS servicing), dependency scan on e
 ~500 tenants, ≤ 50 req/s peak on Public (output-cached), ≤ 30 concurrent editors in CMS. 2 vCPU/4 GB RAM per app + SQL Server 4 GB is a starting estimate, not a commitment. Media growth estimate: plan quotas × tenants (needs Q-01).
 
 ## 11. Go-live checklist
+
+From the review of 2026-12-23 ([REVIEW-QUEUE.md](../07-project-management/REVIEW-QUEUE.md)): `web.config` of both apps says `Production` · the log has no "This is a test site" · the first row of `DataProtectionKeys` contains `encryptedSecret` · the request log of IIS is off for `/order` (§12) · a new, empty database, not the one of the test site.
 
 Hosting + TLS decided (Q-06/07) · backups verified · monitoring live · security checklist signed · legal pages (Q-08) · pilot tenants onboarded · support contact published · rollback tested once in staging.
 
@@ -190,6 +194,12 @@ The upload takes the app offline (`app_offline.htm`), sends the changed files, c
 **Schema:** the workflow does not touch the database. Each run puts an idempotent script, `migrations.sql`, in the CMS folder on the host (also attached to the run as `migrations-sql`). After a deployment that has new migrations, back up the database and run the script with a login that may change the schema: in SSMS, or `sqlcmd -I -b -f 65001 -i migrations.sql` (without `-I` the filtered indexes fail). Then, in the CMS folder on the host, set `$env:ASPNETCORE_ENVIRONMENT = "Staging"` (`web.config` does not reach a command line; without it the commands miss the settings file) and run the operator commands of §4 with `.\Orak.Web.Cms.exe` in place of `dotnet Orak.Web.Cms.dll`: `seed` every time, `create-superadmin` and `create-tenant` the first time.
 
 **Trying the sign-in of buyers without SMS:** the owner of the shop turns on "code on the page" in the shop settings; it needs no setting on the server and is there only on a test site ([SECURITY.md](../02-architecture/SECURITY.md) §2a).
+
+**Request log of IIS:** the address of an order opens it, with name and address, and our own log masks it. IIS writes it in full. Switch that log off for this path, on the public site only, in an elevated PowerShell; `web.config` cannot do it, because the section is locked:
+
+```powershell
+& $env:windir\system32\inetsrv\appcmd.exe set config "<public site>/order" /section:system.webServer/httpLogging /dontLog:true /commit:apphost
+```
 
 **Trying SMS codes without Kavenegar:** set `Sms:FakeFile` (§3) in `appsettings.Staging.json` of the CMS and recycle its pool. The last line of the file ends with the code.
 

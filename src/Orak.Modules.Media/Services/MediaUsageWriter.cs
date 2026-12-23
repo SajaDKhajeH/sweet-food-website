@@ -19,14 +19,15 @@ internal sealed class MediaUsageWriter(OrakDbContext db) : IMediaUsageWriter
             .ToListAsync(ct);
 
         // An image that is recorded already cannot have been deleted.
-        var added = wanted.Except(stored.Select(u => u.MediaAssetId)).ToList();
-        if (added.Count > 0)
+        var added = wanted.Except(stored.Select(u => u.MediaAssetId)).Order().ToList();
+        foreach (var id in added)
         {
-            // Changes nothing, but locks the images until the commit: a deletion waits, and then finds the usage.
+            // Changes nothing, but locks the image until the commit: a deletion waits, and then finds the usage. One by
+            // one in the sequence of their ids, so that two saves cannot block each other.
             var locked = await db.Set<MediaAsset>()
-                .Where(a => added.Contains(a.Id) && a.Status == MediaStatus.Ready && !a.IsDeleted)
+                .Where(a => a.Id == id && a.Status == MediaStatus.Ready && !a.IsDeleted)
                 .ExecuteUpdateAsync(s => s.SetProperty(a => a.IsDeleted, a => a.IsDeleted), ct);
-            if (locked != added.Count)
+            if (locked == 0)
             {
                 return false;
             }
