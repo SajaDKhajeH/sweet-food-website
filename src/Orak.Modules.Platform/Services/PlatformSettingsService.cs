@@ -83,7 +83,9 @@ public sealed class PlatformSettingsService(
             "PlatformSettings.FooterCreditChanged",
             nameof(PlatformSettings),
             settings.Id,
-            new Dictionary<string, string> { ["from"] = before ?? "-", ["to"] = text, ["link"] = link ?? "-" }));
+            before == text
+                ? new Dictionary<string, string> { ["name"] = text, ["link"] = link ?? "-" }
+                : new Dictionary<string, string> { ["from"] = before ?? "-", ["to"] = text, ["link"] = link ?? "-" }));
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         try

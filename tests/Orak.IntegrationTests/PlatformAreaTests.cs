@@ -307,10 +307,11 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
         });
 
         var entries = await cms.Query(db => db.Set<AuditLog>()
-            .Where(a => a.Action == "PlatformSettings.FooterCreditChanged").OrderBy(a => a.Id).ToListAsync(Ct));
-        entries.Count.ShouldBe(2);
+            .Where(a => a.Action == "PlatformSettings.FooterCreditChanged").ToListAsync(Ct));
         entries.ShouldAllBe(e => e.TenantId == null && e.ActorUserId == cms.SuperAdminId);
-        entries[0].DetailsJson.ShouldBe("""{"from":"-","to":"Made by ORAK","link":"https://example.ir/"}""");
+        entries.Select(e => e.DetailsJson).ShouldBe(
+            ["""{"from":"-","to":"Made by ORAK","link":"https://example.ir/"}""", """{"name":"Made by ORAK","link":"-"}"""],
+            ignoreOrder: true);
 
         static Task<List<Guid>> ToldSites(IServiceProvider services) => services.GetRequiredService<OrakDbContext>()
             .Set<CacheInvalidation>().IgnoreQueryFilters().Where(c => c.Tag == CacheTags.Pages).Select(c => c.TenantId).ToListAsync(Ct);
