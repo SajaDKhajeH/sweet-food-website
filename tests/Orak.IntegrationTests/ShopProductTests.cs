@@ -348,8 +348,12 @@ public sealed class ShopProductTests(PlatformEntitiesTests.Database database, Sq
         ];
         await Add(published);
 
-        async Task<ShopProductPage> List(ShopProductFilter filter, int page = 1) =>
-            (await Run(s => s.ListAsync(filter, page, Ct))).Value;
+        async Task<ShopProductPage> List(ShopProductFilter filter, int page = 1)
+        {
+            var found = (await Run(s => s.ListAsync(filter, page, Ct))).Value;
+            (await Run(s => s.CountAsync(filter, Ct))).Value.ShouldBe(found.TotalCount);
+            return found;
+        }
 
         var first = await List(new());
         (first.TotalCount, first.Items.Count).ShouldBe((27, 25));
@@ -409,6 +413,7 @@ public sealed class ShopProductTests(PlatformEntitiesTests.Database database, Sq
         (await Save(input, id, other)).Error.ShouldNotBeNull().Code.ShouldBe("shop.product.not_found");
         (await Run(s => s.DeleteAsync(id, Ct), other)).Error.ShouldNotBeNull().Code.ShouldBe("shop.product.not_found");
         (await Run(s => s.ListAsync(new(), 1, Ct), other)).Value.TotalCount.ShouldBe(0);
+        (await Run(s => s.CountAsync(new(), Ct), other)).Value.ShouldBe(0);
 
         // Nor can a product go into the category of another tenant.
         (await Save(Input("Other"), tenant: other)).Error.ShouldNotBeNull().Code.ShouldBe("shop.category.not_found");

@@ -14,6 +14,7 @@ builder.Services.AddSingleton<CodeAttempts>();
 builder.Services.AddScoped<CurrentSite>();
 builder.Services.AddScoped<CurrentBuyer>();
 builder.Services.AddPageCache();
+builder.AddTenantCache();
 
 // Compressing over HTTPS is safe here: no page shows a secret beside something a visitor typed.
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);

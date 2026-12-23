@@ -4,6 +4,7 @@ using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Persistence;
 using Orak.Persistence;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Text;
 
@@ -13,7 +14,7 @@ namespace Orak.Modules.Shop.Services;
 /// What visitors see of the catalogue: published products in published categories (SHOP.md §3). Every method takes the
 /// same number of queries, however many products there are.
 /// </summary>
-public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, DiscountReader discounts)
+public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, DiscountReader discounts, ITenantCache cache)
 {
     public const int PageSize = 24;
     private const int HomeCount = 8;
@@ -27,9 +28,9 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
 
     private const int HomeUsages = 8;
 
-    private readonly Dictionary<Guid, List<TextRow>> _texts = [];
-    private readonly Dictionary<Guid, List<ColorRow>> _colors = [];
-    private List<CategoryRow>? _categories;
+    private readonly Dictionary<Guid, IReadOnlyList<TextRow>> _texts = [];
+    private readonly Dictionary<Guid, IReadOnlyList<ColorRow>> _colors = [];
+    private IReadOnlyList<CategoryRow>? _categories;
 
     private IQueryable<ShopCategory> Categories => PublishedCategories(db);
 
@@ -48,7 +49,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
         var hero = await db.Set<ShopSettings>().AsNoTracking().SingleOrDefaultAsync(ct);
         var categories = await CategoryRowsAsync(ct);
         var available = Available(Products);
-        var live = await discounts.LiveAsync(ct);
+        var live = await discounts.ShownAsync(ct);
         var onSale = await RowsAsync(
             [.. (await PricedAsync(Sorted(available, ShopProductSort.Newest), live, ct)).Where(p => p.Price.IsOnSale).Take(HomeRow).Select(p => p.Id)], ct);
         var saleIds = onSale.Select(p => p.Id).ToList();
@@ -70,7 +71,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
             Cards(onSale, images, live),
             Cards(featured, images, live),
             Cards(newest, images, live),
-            Frequent(await TextsAsync(available, ct), r => FabricUsages.Of(r.UsageText), atLeast: 2).Take(HomeUsages).ToList());
+            Frequent(await cache.GetOrReadAsync("texts-available", token => TextsAsync(available, token), ct), r => FabricUsages.Of(r.UsageText), atLeast: 2).Take(HomeUsages).ToList());
     }
 
     /// <returns>In the order of the staff.</returns>
@@ -112,7 +113,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
     public async Task<ShopProductCards> ListProductsAsync(
         ShopCatalogFilter filter, ShopProductSort sort, int page, CancellationToken ct)
     {
-        var live = await discounts.LiveAsync(ct);
+        var live = await discounts.ShownAsync(ct);
         var skip = (Math.Max(page, 1) - 1L) * PageSize;
         var words = sort == ShopProductSort.Newest ? SearchText.Words(filter.Search) : [];
         var isByPrice = filter.MinPriceToman is not null || filter.MaxPriceToman is not null
@@ -164,7 +165,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
         var others = Products.Where(p => p.CategoryId == product.CategoryId && p.Id != product.Id);
         var related = await Rows(Sorted(others, ShopProductSort.Arranged).Take(RelatedCount)).ToListAsync(ct);
 
-        var live = await discounts.LiveAsync(ct);
+        var live = await discounts.ShownAsync(ct);
         var images = await FindImagesAsync(
             [.. gallery, .. variants.Select(v => v.ImageMediaId), .. related.Select(r => r.ImageId)], ct);
         return new ShopProductDetails(
@@ -339,31 +340,36 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
             .Select(x => x.Name);
 
     /// <summary>The form and the filter itself both need them, so they are read once; so are the texts.</summary>
-    private async Task<List<ColorRow>> ColorsAsync(Guid? categoryId, CancellationToken ct)
+    private async Task<IReadOnlyList<ColorRow>> ColorsAsync(Guid? categoryId, CancellationToken ct)
     {
         if (!_colors.TryGetValue(categoryId ?? Guid.Empty, out var colors))
         {
-            var rows = await InCategory(categoryId).SelectMany(p => p.Variants)
-                .Where(v => v.IsActive && v.ColorName != null)
-                .GroupBy(v => v.ColorName!)
-                .OrderBy(g => g.Key)
-                .Select(g => new { Name = g.Key, Hex = g.Max(v => v.ColorHex), Count = g.Count() })
-                .ToListAsync(ct);
-
-            // The same colour can be spelled in more than one way, and not every spelling has a code.
-            var codes = rows.Where(r => r.Hex != null).GroupBy(r => SearchText.Fold(r.Name)).ToDictionary(g => g.Key, g => g.First().Hex);
-            colors = [.. rows.Select(r => new ColorRow(r.Name, ColorFamilies.Of(codes.GetValueOrDefault(SearchText.Fold(r.Name))), r.Count))];
+            colors = await cache.GetOrReadAsync($"colors:{categoryId:N}", token => ReadColorsAsync(categoryId, token), ct);
             _colors[categoryId ?? Guid.Empty] = colors;
         }
 
         return colors;
     }
 
-    private async Task<List<TextRow>> TextsAsync(Guid? categoryId, CancellationToken ct)
+    private async Task<List<ColorRow>> ReadColorsAsync(Guid? categoryId, CancellationToken ct)
+    {
+        var rows = await InCategory(categoryId).SelectMany(p => p.Variants)
+            .Where(v => v.IsActive && v.ColorName != null)
+            .GroupBy(v => v.ColorName!)
+            .OrderBy(g => g.Key)
+            .Select(g => new { Name = g.Key, Hex = g.Max(v => v.ColorHex), Count = g.Count() })
+            .ToListAsync(ct);
+
+        // The same colour can be spelled in more than one way, and not every spelling has a code.
+        var codes = rows.Where(r => r.Hex != null).GroupBy(r => SearchText.Fold(r.Name)).ToDictionary(g => g.Key, g => g.First().Hex);
+        return [.. rows.Select(r => new ColorRow(r.Name, ColorFamilies.Of(codes.GetValueOrDefault(SearchText.Fold(r.Name))), r.Count))];
+    }
+
+    private async Task<IReadOnlyList<TextRow>> TextsAsync(Guid? categoryId, CancellationToken ct)
     {
         if (!_texts.TryGetValue(categoryId ?? Guid.Empty, out var texts))
         {
-            texts = await TextsAsync(InCategory(categoryId), ct);
+            texts = await cache.GetOrReadAsync($"texts:{categoryId:N}", token => TextsAsync(InCategory(categoryId), token), ct);
             _texts[categoryId ?? Guid.Empty] = texts;
         }
 
@@ -408,9 +414,12 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
             p.Variants.Where(v => v.IsActive && v.ColorName != null).OrderBy(v => v.SortOrder).Select(v => v.ColorHex).ToList()));
 
     /// <summary>Read once: the menu and the page itself both need them.</summary>
-    private async Task<List<CategoryRow>> CategoryRowsAsync(CancellationToken ct) =>
-        _categories ??= await Categories.OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
-            .Select(c => new CategoryRow(c.Id, c.Name, c.Slug, c.ImageMediaId)).ToListAsync(ct);
+    private async Task<IReadOnlyList<CategoryRow>> CategoryRowsAsync(CancellationToken ct) =>
+        _categories ??= await cache.GetOrReadAsync(
+            "categories",
+            token => Categories.OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
+                .Select(c => new CategoryRow(c.Id, c.Name, c.Slug, c.ImageMediaId)).ToListAsync(token),
+            ct);
 
     private Task<IReadOnlyDictionary<Guid, MediaImage>> FindImagesAsync(IEnumerable<Guid?> ids, CancellationToken ct) =>
         media.FindAsync([.. ids.OfType<Guid>().Distinct()], ct);
@@ -418,7 +427,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
     private static MediaImage? Image(IReadOnlyDictionary<Guid, MediaImage> images, Guid? id) =>
         id is { } value ? images.GetValueOrDefault(value) : null;
 
-    private static List<ShopCategoryCard> Cards(List<CategoryRow> rows, IReadOnlyDictionary<Guid, MediaImage> images) =>
+    private static List<ShopCategoryCard> Cards(IReadOnlyList<CategoryRow> rows, IReadOnlyDictionary<Guid, MediaImage> images) =>
         [.. rows.Select(r => new ShopCategoryCard(r.Name, r.Slug, Image(images, r.ImageId)))];
 
     private static List<ShopProductCard> Cards(

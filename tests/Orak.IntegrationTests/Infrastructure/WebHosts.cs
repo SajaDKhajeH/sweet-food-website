@@ -34,6 +34,7 @@ internal static class WebHosts
 
             // Tests change something and look at the page at once.
             builder.UseSetting("Features:PageCache", "false");
+            builder.UseSetting("Features:DataCache", "false");
             configure?.Invoke(builder);
         });
 }

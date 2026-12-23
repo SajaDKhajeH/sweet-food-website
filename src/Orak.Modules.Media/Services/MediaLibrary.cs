@@ -169,6 +169,7 @@ internal sealed class MediaLibrary(
         }
 
         audit.Record(new AuditEntry("MediaAsset.Deleted", nameof(MediaAsset), id));
+        cache.Publish(CacheTags.Pages);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Result.Success();

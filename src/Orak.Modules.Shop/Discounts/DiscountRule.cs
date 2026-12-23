@@ -13,7 +13,7 @@ internal sealed record DiscountRule(
     decimal? MaxAmountToman,
     decimal? MinGoodsToman,
     DiscountScope Scope,
-    IReadOnlySet<Guid> TargetIds,
+    HashSet<Guid> TargetIds,
     SaleUnit? SaleUnit,
     IReadOnlyList<(decimal From, decimal Percent)> Tiers,
     DateTimeOffset? StartsAt,

@@ -6,7 +6,7 @@ using Orak.SharedKernel.Caching;
 
 namespace Orak.Web.Public;
 
-/// <summary>Reads every 2 seconds what was changed, mostly by the CMS, and forgets the pages of that tenant (ADR-0014).</summary>
+/// <summary>Reads every 2 seconds what was changed, mostly by the CMS, and forgets the pages and data of that tenant (ADR-0014).</summary>
 internal sealed class CacheInvalidationPoller(
     IServiceScopeFactory scopes, PageCache pages, TimeProvider clock, ILogger<CacheInvalidationPoller> logger) : BackgroundService
 {
@@ -36,8 +36,9 @@ internal sealed class CacheInvalidationPoller(
         var log = scope.ServiceProvider.GetRequiredService<OrakDbContext>().Set<CacheInvalidation>().IgnoreQueryFilters().AsNoTracking();
         if (_settled is null)
         {
-            // Nothing is remembered yet. What is younger may have neighbours that are not visible yet.
-            var limit = clock.GetUtcNow() - SettlesAfter;
+            // No page is remembered yet, but Redis may hold data from before the start. What is younger than the limit may
+            // have neighbours that are not visible yet.
+            var limit = clock.GetUtcNow() - SettlesAfter - TenantCache.Lifetime;
             _settled = await log.Where(c => c.CreatedAt < limit).MaxAsync(c => (long?)c.Id, ct) ?? 0;
         }
 
@@ -77,7 +78,7 @@ internal sealed class CacheInvalidationPoller(
                 if (_isFailing)
                 {
                     _isFailing = false;
-                    logger.LogInformation("The page cache is in use again");
+                    logger.LogInformation("The caches are in use again");
                 }
             }
             catch (Exception e) when (!stoppingToken.IsCancellationRequested)
@@ -86,7 +87,7 @@ internal sealed class CacheInvalidationPoller(
                 if (!_isFailing)
                 {
                     _isFailing = true;
-                    logger.LogError(e, "Changes cannot be read, so the page cache is not used");
+                    logger.LogError(e, "Changes cannot be read, so the caches are not used");
                 }
             }
         }

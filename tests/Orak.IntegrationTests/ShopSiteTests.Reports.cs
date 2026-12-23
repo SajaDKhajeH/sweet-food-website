@@ -114,6 +114,17 @@ public sealed partial class ShopSiteTests
         all.ValueToman.ShouldBe(all.Items.Sum(i => i.ValueToman));
         all.ValueToman!.Value.ShouldBeGreaterThan(0);
 
+        (await LowOnStock()).Value.ShouldBe(0, "no limit is set");
+        await Change(async db =>
+        {
+            var settings = new ShopSettings();
+            db.Add(settings);
+            db.Entry(settings).Property(s => s.LowStockQuantity).CurrentValue = 5;
+            await db.SaveChangesAsync(Ct);
+        });
+        (await LowOnStock()).Value.ShouldBe((await StockLeft(new())).Value.Low);
+        (await StockLeft(new(State: StockState.Low))).Value.Items.ShouldHaveSingleItem().ProductName.ShouldBe("Buttons");
+
         (await StockLeft(new(category, StockState.SoldOut))).Value.Items.ShouldHaveSingleItem().ColorName.ShouldBe("Blue");
         await AsEditor(async () =>
         {
@@ -134,6 +145,7 @@ public sealed partial class ShopSiteTests
         {
             (await Sales(today)).Error!.Code.ShouldBe("identity.access.denied");
             (await Payments(today)).Error!.Code.ShouldBe("identity.access.denied");
+            (await LowOnStock()).IsSuccess.ShouldBe((await StockLeft(new())).IsSuccess);
             (await Use<SalesReportService, Result<(decimal, decimal)>>(s => s.GetTotalsAsync(Ct))).IsSuccess.ShouldBeFalse();
         });
 
@@ -141,6 +153,7 @@ public sealed partial class ShopSiteTests
         (await Sales(today)).Value.IsEmpty.ShouldBeTrue();
         (await Payments(today)).Value.Items.ShouldBeEmpty();
         (await StockLeft(new())).Value.TotalCount.ShouldBe(0);
+        (await LowOnStock()).Value.ShouldBe(0);
     }
 
     /// <summary>Far from midnight, so that a test stays on one day.</summary>
@@ -165,4 +178,6 @@ public sealed partial class ShopSiteTests
 
     private Task<Result<StockReport>> StockLeft(StockReportFilter filter) =>
         Use<StockReportService, Result<StockReport>>(s => s.GetAsync(filter, 1, Ct));
+
+    private Task<Result<int>> LowOnStock() => Use<StockReportService, Result<int>>(s => s.CountLowAsync(Ct));
 }

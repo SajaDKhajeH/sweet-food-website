@@ -2,20 +2,29 @@ using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Content.Domain;
 using Orak.Modules.Media.Services;
 using Orak.Persistence;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Content.Services;
 
 internal sealed class SiteProfileReader(
-    OrakDbContext db, ITenantContext tenantContext, IMediaReader media, TimeProvider clock) : ISiteProfileReader
+    OrakDbContext db, ITenantContext tenantContext, IMediaReader media, ITenantCache cache, TimeProvider clock) : ISiteProfileReader
 {
     public async Task<SiteProfile> GetAsync(CancellationToken ct)
     {
-        var settings = await db.Set<SiteSettings>().AsNoTracking().SingleOrDefaultAsync(ct);
+        var profile = await cache.GetOrReadAsync("site-profile", ReadAsync, ct) ?? new SiteProfile(tenantContext.Tenant!.Name);
 
+        // Ends by the clock, not by a change.
+        return profile.Announcement?.EndsAt <= clock.GetUtcNow() ? profile with { Announcement = null } : profile;
+    }
+
+    /// <returns>Null while the site has no settings; with its announcement, even when that is over.</returns>
+    private async Task<SiteProfile?> ReadAsync(CancellationToken ct)
+    {
+        var settings = await db.Set<SiteSettings>().AsNoTracking().SingleOrDefaultAsync(ct);
         if (settings is null)
         {
-            return new SiteProfile(tenantContext.Tenant!.Name);
+            return null;
         }
 
         var links = SiteSettingsJson.SocialLinks(settings.SocialLinksJson);
@@ -34,7 +43,7 @@ internal sealed class SiteProfileReader(
             settings.LogoMediaId is { } logo ? images.GetValueOrDefault(logo) : null,
             settings.DefaultSeoTitle,
             settings.DefaultSeoDescription,
-            settings.AnnouncementText is { } text && !(settings.AnnouncementEndsAt <= clock.GetUtcNow())
+            settings.AnnouncementText is { } text
                 ? new Announcement(text, settings.AnnouncementLink, settings.AnnouncementEndsAt)
                 : null);
     }

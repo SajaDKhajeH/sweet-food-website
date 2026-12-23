@@ -2,12 +2,13 @@ using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.StarterContent;
 using Orak.Persistence;
+using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Publishing;
 
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>What visitors see of the text pages: the published ones.</summary>
-public sealed class StorePageReader(OrakDbContext db)
+public sealed class StorePageReader(OrakDbContext db, ITenantCache cache)
 {
     /// <summary>The addresses of the pages a shop needs before it takes orders; both are in the starter template.</summary>
     public const string TermsSlug = "terms";
@@ -43,9 +44,12 @@ public sealed class StorePageReader(OrakDbContext db)
 
     /// <summary>Read once, however many parts of a page have links.</summary>
     private async Task<IReadOnlyList<PageRow>> RowsAsync(CancellationToken ct) =>
-        _pages ??= await Pages.OrderBy(p => p.SortOrder).ThenBy(p => p.Id)
-            .Select(p => new PageRow(new StorePageLink(p.Title, p.Slug), p.ShowInFooter))
-            .ToListAsync(ct);
+        _pages ??= await cache.GetOrReadAsync(
+            "store-pages",
+            token => Pages.OrderBy(p => p.SortOrder).ThenBy(p => p.Id)
+                .Select(p => new PageRow(new StorePageLink(p.Title, p.Slug), p.ShowInFooter))
+                .ToListAsync(token),
+            ct);
 
     private sealed record PageRow(StorePageLink Link, bool ShowInFooter);
 }

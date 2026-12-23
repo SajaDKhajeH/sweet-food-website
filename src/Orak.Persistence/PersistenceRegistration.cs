@@ -34,6 +34,7 @@ public static class PersistenceRegistration
         services.TryAddScoped<IPlatformOperationScope, PlatformOperationScope>();
 
         services.AddScoped<ICacheInvalidationPublisher, CacheInvalidationPublisher>();
+        services.TryAddScoped<ITenantCache, NoTenantCache>();
 
         services.AddScoped<AuditStampInterceptor>();
         services.AddScoped<TenantGuardInterceptor>();

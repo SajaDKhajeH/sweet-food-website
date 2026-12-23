@@ -3,11 +3,12 @@ using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
+using Orak.SharedKernel.Caching;
 
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>Reads prices, stock and names for a cart; nothing in the cart itself is trusted.</summary>
-public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, DiscountReader discounts)
+public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, DiscountReader discounts, ITenantCache cache)
 {
     private bool? _isOrderingEnabled;
     private IReadOnlyList<string>? _shippingNames;
@@ -33,8 +34,11 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, Discoun
     /// <returns>The names of the ways to send an order, in the order of the checkout; none while the shop takes no orders.</returns>
     public async Task<IReadOnlyList<string>> ListShippingNamesAsync(CancellationToken ct) =>
         _shippingNames ??= await IsOrderingEnabledAsync(ct)
-            ? await db.Set<ShippingMethod>().Where(m => m.IsActive)
-                .OrderBy(m => m.SortOrder).ThenBy(m => m.Id).Select(m => m.Name).ToListAsync(ct)
+            ? await cache.GetOrReadAsync(
+                "shipping-names",
+                token => db.Set<ShippingMethod>().Where(m => m.IsActive)
+                    .OrderBy(m => m.SortOrder).ThenBy(m => m.Id).Select(m => m.Name).ToListAsync(token),
+                ct)
             : [];
 
     /// <returns>

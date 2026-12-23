@@ -141,6 +141,42 @@ public sealed partial class ShopSiteTests
         await Change(db => db.Set<Order>().Where(o => o.Id == refund)
             .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, OrderStatus.Paid), Ct));
         (await Handle(s => s.CountAsync(Ct))).Value.NeedsAction.ShouldBe(2, "an order that waits for two things is one order");
+        (await Handle(s => s.CountOpenAsync(Ct))).Value.ShouldBe(2);
+        (await Handle(s => s.ListLatestAsync(2, Ct))).Value.Select(i => i.ReferenceCode).ShouldBe([last, middle], "whatever is due");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-09")]
+    public async Task List_PagesGoOnFromTheRefundsToTheOthers()
+    {
+        var variant = await AddOrderable();
+        await Change(db => db.Set<ShopProductVariant>().ExecuteUpdateAsync(s => s.SetProperty(v => v.StockQuantity, 100m), Ct));
+        for (var i = 0; i < 28; i++)
+        {
+            await SellInStore(variant, "1");
+            site.Clock.Advance(TimeSpan.FromSeconds(1));
+        }
+
+        Guid[] newestFirst = [.. (await Orders()).OrderByDescending(o => o.CreatedAt).Select(o => o.Id)];
+        Guid[] oldestFirst = [.. newestFirst.Reverse()];
+        await Change(async db =>
+        {
+            db.AddRange(oldestFirst.Select(id => new OrderPayment(id, "Fake", $"{id:N}", 1000, site.Clock.GetUtcNow())));
+            await db.SaveChangesAsync(Ct);
+        });
+        foreach (var refunds in new[] { 3, 25, 26, 28 })
+        {
+            Guid[] due = [.. oldestFirst.Take(refunds)];
+            await Change(db => db.Set<OrderPayment>().Where(p => due.Contains(p.OrderId))
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, true), Ct));
+
+            var first = (await Handle(s => s.ListAsync(new(), 1, Ct))).Value;
+            var second = (await Handle(s => s.ListAsync(new(), 2, Ct))).Value;
+
+            (first.TotalCount, first.Items.Count, second.Items.Count).ShouldBe((28, 25, 3));
+            first.Items.Concat(second.Items).Select(i => i.Id).ShouldBe(
+                [.. newestFirst.Where(due.Contains), .. newestFirst.Except(due)], $"{refunds} refunds");
+        }
     }
 
     [Fact]
@@ -159,6 +195,8 @@ public sealed partial class ShopSiteTests
                 await Handle(s => s.RecordRefundAsync(payment, "1", null, Ct)),
                 await Handle(s => s.CorrectTrackingCodeAsync(order.Id, "1", false, Ct)),
                 await Handle<Result>(async s => await s.CountAsync(Ct)),
+                await Handle<Result>(async s => await s.CountOpenAsync(Ct)),
+                await Handle<Result>(async s => await s.ListLatestAsync(5, Ct)),
                 await Handle(s => s.ChangeRecipientAsync(order.Id, new() { FullName = "x", Mobile = "09120000000", Province = "x", City = "x", Address = "x", PostalCode = "1234567890" }, Ct)),
                 await Handle(s => s.AddNoteAsync(order.Id, "x", Ct)),
                 await Handle(s => s.RetryMessageAsync(order.Id, order.Id, Ct)),
@@ -167,8 +205,10 @@ public sealed partial class ShopSiteTests
 
         var tenant = _tenant;
         (_, _tenant) = await AddTenant(Vertical.Shop);
-        (await Codes()).ShouldBe(["shop.order.not_found", "shop.order.not_found", "shop.order.not_found", "shop.order.conflict", "shop.order.not_found", "ok", "shop.order.not_found", "shop.order.not_found", "shop.order.not_found"]);
+        (await Codes()).ShouldBe(["shop.order.not_found", "shop.order.not_found", "shop.order.not_found", "shop.order.conflict", "shop.order.not_found", "ok", "ok", "ok", "shop.order.not_found", "shop.order.not_found", "shop.order.not_found"]);
         (await Handle(s => s.CountAsync(Ct))).Value.Total.ShouldBe(0);
+        (await Handle(s => s.CountOpenAsync(Ct))).Value.ShouldBe(0);
+        (await Handle(s => s.ListLatestAsync(5, Ct))).Value.ShouldBeEmpty();
         (await Handle(s => s.ListAsync(new(), 1, Ct))).Value.TotalCount.ShouldBe(0);
         _tenant = tenant;
 
@@ -178,7 +218,7 @@ public sealed partial class ShopSiteTests
             user.Role = null;
             (await Codes()).ShouldAllBe(c => c == "identity.access.denied");
             user.Role = Roles.TenantEditor;
-            (await Codes()).ShouldBe(["ok", "ok", "identity.access.denied", "identity.access.denied", "shop.order.conflict", "ok", "ok", "ok", "shop.order.message_not_retried"]);
+            (await Codes()).ShouldBe(["ok", "ok", "identity.access.denied", "identity.access.denied", "shop.order.conflict", "ok", "ok", "ok", "ok", "ok", "shop.order.message_not_retried"]);
         }
         finally
         {

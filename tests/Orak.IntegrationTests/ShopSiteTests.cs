@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Orak.IntegrationTests.Infrastructure;
@@ -794,6 +795,9 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
         public string ConnectionString { get; } = sql.ConnectionString(SqlServerFixture.UniqueName("shopsite"));
 
+        /// <summary>Where <see cref="App"/> keeps its files; each host would else have a folder of its own.</summary>
+        public string StorageRoot => App.Services.GetRequiredService<IConfiguration>()["Storage:Root"]!;
+
         internal CommandCounter Commands { get; } = new();
 
         public async ValueTask InitializeAsync()
@@ -814,6 +818,8 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
             await scope.ServiceProvider.GetRequiredService<OrakDbContext>().Database.MigrateAsync();
             CachedApp = App.WithWebHostBuilder(builder => builder
                 .UseSetting("Features:PageCache", "true")
+                .UseSetting("Features:DataCache", "true")
+                .UseSetting("Storage:Root", StorageRoot)
                 .ConfigureTestServices(services => services.AddSingleton(TimeProvider.System)));
             CachedClient = CachedApp.CreateClient(
                 new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
