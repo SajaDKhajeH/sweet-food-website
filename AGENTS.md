@@ -45,6 +45,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Design problems of the CMS and the state of their fixes | [CMS-UX-REVIEW.md](docs/07-project-management/CMS-UX-REVIEW.md) |
 | Features and reports proposed for the CMS, their priority and state | [CMS-PRODUCT-REVIEW.md](docs/07-project-management/CMS-PRODUCT-REVIEW.md) |
 | Kinds and rules of the discounts, and the choices behind them | [DISCOUNT-PRODUCT-PLAN.md](docs/07-project-management/DISCOUNT-PRODUCT-PLAN.md) |
+| Help inside the CMS: topics, how they are written, order of building | [PANEL-HELP-PLAN.md](docs/07-project-management/PANEL-HELP-PLAN.md) |
 | Problems of and features proposed for the buyer's account, their priority and state | [ACCOUNT-PRODUCT-REVIEW.md](docs/07-project-management/ACCOUNT-PRODUCT-REVIEW.md) |
 | Design of those changes to the buyer's account | [ACCOUNT-UX-PLAN.md](docs/07-project-management/ACCOUNT-UX-PLAN.md) |
 
