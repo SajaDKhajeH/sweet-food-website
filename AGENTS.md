@@ -4,7 +4,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 
 ## Current status
 
-**Implementation started 2026-12-12** (product owner asked to begin). Phase 0 (Foundation) is mostly done; see [ROADMAP, Progress](docs/07-project-management/ROADMAP.md#progress). Continue **one feature id at a time** ([FEATURES.md](docs/07-project-management/FEATURES.md)).
+**Implementation started 2026-12-12** (product owner asked to begin). The Shop vertical, the CMS and the platform panel are built and run on a test host; production is not installed yet. See [ROADMAP, Progress](docs/07-project-management/ROADMAP.md#progress). Continue **one feature id at a time** ([FEATURES.md](docs/07-project-management/FEATURES.md)).
 
 ## Read order for a new session
 
@@ -39,6 +39,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Code style & patterns | [CODING-STANDARDS.md](docs/06-development/CODING-STANDARDS.md) |
 | Testing | [TESTING-STRATEGY.md](docs/06-development/TESTING-STRATEGY.md) |
 | Deploy/ops/backups/monitoring | [DEPLOYMENT.md](docs/06-development/DEPLOYMENT.md) |
+| Overview for people, in Persian: architecture, implementation, migrations, releases (a summary; the owners win) | [PROJECT-GUIDE.fa.md](docs/PROJECT-GUIDE.fa.md) |
 | Done checklist | [DEFINITION-OF-DONE.md](docs/06-development/DEFINITION-OF-DONE.md) |
 | Feature IDs & acceptance criteria | [FEATURES.md](docs/07-project-management/FEATURES.md) |
 | Phases, risks | [ROADMAP.md](docs/07-project-management/ROADMAP.md) |

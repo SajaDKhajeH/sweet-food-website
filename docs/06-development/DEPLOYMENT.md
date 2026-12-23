@@ -36,20 +36,22 @@ SQL Server (same host or private network)    Media storage root (local disk, bac
 
 ## 4. CI/CD pipeline
 
-The PR gate is GitHub Actions (`.github/workflows/ci.yml`), assumed because the repository is on GitHub; the deployment provider is still TBD. Before the first deployment of an environment, run `deploy/sql/create-database.sql`. Stages:
+What exists today:
 
-1. **Build & test** on every PR ([TESTING-STRATEGY.md](TESTING-STRATEGY.md) §5).
-2. **Publish** artifacts on `main`: `dotnet publish -c Release` for both apps (framework-dependent or self-contained per host), EF **migration bundle**, version stamp (`yyyy.MM.dd.build`).
-3. **Deploy to Staging** automatically (today: the test host of §12, on a push to `stage`); smoke tests (`/health/ready`, sample tenant pages, login).
-4. **Deploy to Production** on manual approval: backup DB (differential) → apply migration bundle → deploy Public and CMS (stop/replace/start; app starts fail-fast on bad config) → `seed` → smoke tests → keep previous release dir for rollback.
-5. **Rollback:** switch back to previous build; DB rollback = restore from pre-deploy backup only if migration was not backward-compatible → hence **expand/contract migrations** ([DATABASE.md](../02-architecture/DATABASE.md) §3), so the previous app version runs on the new schema.
+| Branch | Workflow | What it does |
+|---|---|---|
+| `dev` | none | All work goes here without a pull request. Run the tests locally before a push |
+| `stage` | `deploy-stage.yml` | Publishes both apps for the test host (§12). It does **not** run the tests |
+| `main`, pull requests | `ci.yml` | Build, format, all suites, vulnerable packages ([TESTING-STRATEGY.md](TESTING-STRATEGY.md) §5). Moves only when the product owner says so |
 
-Downtime: brief restart acceptable in MVP (A-11). Zero-downtime blue/green is post-MVP.
+There is no workflow for production yet. Its release is done by hand with the steps of §13, and a later workflow must keep their order: backup, schema, apps, `seed`, checks. It starts only after a manual approval.
+
+The database is changed with an idempotent SQL script, not with a migration bundle ([DATABASE.md](../02-architecture/DATABASE.md) §3). Downtime: a short stop is acceptable in the MVP (A-11). Zero-downtime blue/green is post-MVP.
 
 **Operator commands.** Run them from the CMS publish directory, with the CMS configuration (environment variables or `appsettings`), after the migrations:
 
 ```bash
-dotnet Orak.Web.Cms.dll seed                 # idempotent; after every migration bundle
+dotnet Orak.Web.Cms.dll seed                 # idempotent; after every migration
 dotnet Orak.Web.Cms.dll create-superadmin --mobile 09xxxxxxxxx --name "<display name>"   # first deployment
 dotnet Orak.Web.Cms.dll create-tenant --name "<business name>" --slug <slug> --vertical Shop --owner-name "<name>" --owner-mobile 09xxxxxxxxx
 dotnet Orak.Web.Cms.dll set-domain --slug <slug> --domain www.customer.ir       # DNS and certificate first
@@ -66,14 +68,14 @@ dotnet Orak.Web.Cms.dll reset-superadmin-password --mobile 09xxxxxxxxx   # the o
 
 | Worker | Host app | Schedule | Purpose |
 |---|---|---|---|
-| `OutboxDispatcher` | CMS | every 10 s | Send emails and SMS, retries with back-off (max 8 attempts) |
+| `OutboxWorker` | CMS | every 10 s | Send SMS (email is not built), retries with back-off (max 8 attempts) |
 | `OutboxCleanupWorker` | CMS | hourly | Remove messages sent 30 days ago or given up 90 days ago: they hold mobile numbers |
-| `PaymentReconciliation` | CMS | every minute | Ask the gateway about open payments, expire unpaid orders ([SHOP.md](../04-modules/SHOP.md) §4) |
-| `CacheInvalidationPoller` | **Public** | every 2 s | Evict Public caches from `CacheInvalidations` ([ADR-0014](../02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md)); CMS deletes rows older than 24 h daily |
-| `DomainVerificationWorker` | CMS | 5 min | DNS checks/lifecycle ([DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md)) |
-| `SubscriptionStatusWorker` | CMS | daily + startup | Status transitions ([BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md)) |
+| `PaymentReconciliationWorker` | CMS | every minute | Ask the gateway about open payments, expire unpaid orders ([SHOP.md](../04-modules/SHOP.md) §4) |
+| `CacheInvalidationPoller` | **Public** | every 2 s | Evict Public caches from `CacheInvalidations` ([ADR-0014](../02-architecture/adr/ADR-0014-cross-app-cache-invalidation.md)); `CacheInvalidationCleanupJob` in the CMS deletes old rows every hour |
+| `DomainVerificationWorker` (not built) | CMS | 5 min | DNS checks/lifecycle ([DOMAIN-MANAGEMENT.md](../04-modules/DOMAIN-MANAGEMENT.md)) |
+| `SubscriptionStatusWorker` (not built) | CMS | daily + startup | Status transitions ([BUSINESS-MODEL.md](../01-product/BUSINESS-MODEL.md)) |
 | `MediaCleanupWorker` | CMS | hourly (IIS restarts the app too often for a daily timer) | Purge assets deleted 30 days ago, and what interrupted uploads left behind as long ago |
-| `RetentionWorker` | CMS | daily | Apply Q-15 policy (disabled until decided) |
+| `RetentionWorker` (not built) | CMS | daily | Apply Q-15 policy (disabled until decided) |
 
 Running workers only in the CMS app (single instance, A-11) avoids double execution. With multiple instances later, add DB-based leases.
 
@@ -94,6 +96,8 @@ Running workers only in the CMS app (single instance, A-11) avoids double execut
 **On the Windows host** `deploy/windows/backup.ps1` does the daily part: a full backup that SQL Server checks after writing it, the media files that are new, removal of backups older than 14 days, and a copy to a second place (`-SecondTarget`) kept for 30 days. If `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set for the account that runs it, a failure is sent there; a run that never starts sends nothing, so look at the folder now and then. It makes no differential or log backups yet, which means that up to a day of orders can be lost, and it does not encrypt the second copy: that place must be one only the operator can open.
 
 **For now there is one place** (product owner, 2026-12-22): one folder on the server, without `-SecondTarget`, which the product owner downloads every night. That download is the only copy that survives the loss of the server, so take the media folder too, and not only the database file. The files hold names, mobile numbers and addresses of buyers: keep the folder outside every site, and do not download over plain FTP.
+
+**The log file of the database.** A new database of SQL Server is in the full recovery model (Express: simple). There the log file grows without end until somebody backs up the log, and a full backup does not free it (tried on 2026-12-24). `backup.ps1` makes no log backups, so choose one per database: `ALTER DATABASE [<database>] SET RECOVERY SIMPLE;`, where up to a day of orders can be lost, or a scheduled `BACKUP LOG` every 15 minutes, which also brings the loss down to minutes. See what a database has with `SELECT name, recovery_model_desc, log_reuse_wait_desc FROM sys.databases`.
 
 To run it every night, in an elevated PowerShell with the folders of the host:
 
@@ -156,6 +160,8 @@ Patch cadence: OS and .NET runtime monthly (LTS servicing), dependency scan on e
 From the review of 2026-12-23 ([REVIEW-QUEUE.md](../07-project-management/REVIEW-QUEUE.md)): `web.config` of both apps says `Production` · the log has no "This is a test site" · the first row of `DataProtectionKeys` contains `encryptedSecret` · the request log of IIS is off for the whole public site, and an order page opens (§12) · a new, empty database, not the one of the test site.
 
 From the [security review](../02-architecture/SECURITY-REVIEW.md) of 2026-12-23: `Security:RequireHttps` is on in both apps, and `http://` of both sites leads to `https://` · `Security:SuperAdminAddresses` is set · files are uploaded over an encrypted connection (`FTP_TLS` is not `off`), with an account that sees only the two app folders · the database login of the apps is no `sysadmin` and not used by another site · SQL Server cannot be reached from outside.
+
+From the rehearsal of 2026-12-24: `Sms:Provider` is `Kavenegar` in both apps (`Fake` starts in Production without a word and sends nothing) and one real message arrived · the recovery model is chosen (§6) · certificates renew by themselves: with HSTS an expired one closes the site · one update and one way back rehearsed with the order of §13.
 
 Hosting + TLS decided (Q-06/07) · backups verified · monitoring live · security checklist signed · legal pages (Q-08) · pilot tenants onboarded · support contact published · rollback tested once in staging.
 
@@ -221,3 +227,82 @@ Never set it for the path alone (`appcmd set config "<public site>/order" …`):
 **Trying SMS codes without Kavenegar:** set `Sms:FakeFile` (§3) in `appsettings.Staging.json` of the CMS and recycle its pool. The last line of the file ends with the code.
 
 **Check:** `/health/ready` of both sites.
+
+## 13. Production on the Windows host
+
+Not installed yet. Everything but IIS itself was rehearsed on 2026-12-24 with SQL Server 2022 and `Production` packages: an empty database, all migrations twice, the restricted login, a first shop, a backup and a restore.
+
+Production shares the server with the test site and with sites of others, and nothing else: its own two IIS sites and pools, database, login, media folder, settings files, `IpHashSalt` and FTP account. Never run `iisreset`, and ask before a restart of the server.
+
+### 13.1 The package
+
+From the commit that is released, on a machine with the SDK:
+
+```bash
+dotnet publish src/Orak.Web.Cms    -c Release -r win-x64 --self-contained false -p:EnvironmentName=Production -o out/cms
+dotnet publish src/Orak.Web.Public -c Release -r win-x64 --self-contained false -p:EnvironmentName=Production -o out/public
+dotnet ef migrations script --idempotent -p src/Orak.Persistence -s src/Orak.Web.Cms -o out/migrations.sql
+```
+
+`web.config` in both folders must say `Production`. `libSkiaSharp.pdb` (about 100 MB) need not be sent. Keep the package of every release until two later ones are out: it is the way back, since an upload overwrites the files in place.
+
+### 13.2 The first installation
+
+1. **Database**, empty and under a name of its own. The script has the name `OrakWeb` in it and does nothing, without a message, where that database exists, so on a server with the test database a forgotten name leads production into the test data:
+
+   ```powershell
+   (Get-Content deploy\sql\create-database.sql -Raw).Replace('OrakWeb', 'OrakProd') | Set-Content create-prod.sql -Encoding UTF8
+   sqlcmd -S <server> -E -C -b -i create-prod.sql
+   ```
+2. **Schema** (§13.3, step 5), with a Windows administrator.
+3. **Login of the apps**, which can neither change the schema nor rewrite the audit log:
+
+   ```sql
+   CREATE LOGIN orak_prod WITH PASSWORD = '<long random password>', CHECK_POLICY = ON;
+   USE [OrakProd];
+   CREATE USER orak_prod FOR LOGIN orak_prod;
+   ALTER ROLE db_datareader ADD MEMBER orak_prod;
+   ALTER ROLE db_datawriter ADD MEMBER orak_prod;
+   DENY UPDATE, DELETE ON platform.AuditLogs TO orak_prod;
+   DENY INSERT, UPDATE, DELETE ON dbo.__EFMigrationsHistory TO orak_prod;
+   ```
+4. **Folders, sites and pools** as in §12, "Once on the host", steps 1 to 3 and 6, and its request log rule. The media folder is a new one.
+5. **Settings:** `appsettings.Production.json` in both app folders, from `deploy/iis/appsettings.example.json`: `Payments:Provider` `Zarinpal`, `Sms:Provider` `Kavenegar` with its key, a new `Security:IpHashSalt`, `Security:SuperAdminAddresses`, and `Security:RequireHttps` once HTTPS works.
+6. **Apps:** the two packages.
+7. **First data**, in the CMS folder with `$env:ASPNETCORE_ENVIRONMENT = "Production"`: `seed`, `create-superadmin`, `create-tenant`, `set-domain`, and at the end `activate-tenant` (§4). Nothing moves over from the test site: products, texts and settings are entered here.
+8. **Backup and watch tasks** (§6, §7), one restore, then the list of §11.
+
+### 13.3 Every update
+
+The test host gets the apps first and the schema later, so pages fail in between. Production does it the other way round, with both sites closed: new code on an old schema fails, and old code on a new schema is not always safe either ([DATABASE.md](../02-architecture/DATABASE.md) §3).
+
+1. The same commit was tried on the test host, is on `main` with a green CI, and has a tag.
+2. Build the package (§13.1).
+3. In a quiet hour put `app_offline.htm` into the public folder, then into the CMS folder. From now on no order comes in.
+4. Back up and check, in a folder outside every site:
+
+   ```powershell
+   sqlcmd -S <server> -E -C -b -Q "BACKUP DATABASE [OrakProd] TO DISK = N'<folder>\before-update.bak' WITH COPY_ONLY, CHECKSUM, INIT; RESTORE VERIFYONLY FROM DISK = N'<folder>\before-update.bak' WITH CHECKSUM"
+   ```
+5. Run the schema script, also when it seems to bring nothing new:
+
+   ```powershell
+   sqlcmd -S <server> -d OrakProd -E -C -I -b -f 65001 -i migrations.sql
+   ```
+
+   Every migration has its own transaction. An error takes back that one, keeps the ones before it and stops.
+6. Copy the CMS package, then the public one, over the old files. Leave `appsettings.Production.json`, `logs` and the media folder alone.
+7. Remove `app_offline.htm` from the CMS folder, open the CMS once, run `seed`, then open the public site.
+8. Check: `/health/ready` of both, home, a product, the cart, `/order/00000000000000000000000000000000` (the 404 of the shop, not of IIS), sign-in to the CMS, new errors in both logs.
+
+A payment made during these minutes is not lost: the CMS asks the gateway about it afterwards.
+
+### 13.4 The way back
+
+| Situation | What to do |
+|---|---|
+| The fault shows before the sites are open again | Restore the backup of step 4 and copy the previous package. Nothing is lost |
+| The sites were open, and the previous version runs on the new schema | Copy the previous package only; leave the database |
+| The sites were open, and it does not | Restoring would delete the orders taken since. Mend the fault and release again |
+
+Never use the `Down` of a migration on a host: it drops columns and tables with their data.

@@ -112,8 +112,8 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 ## 3. Migrations
 
 - Single migration history in `Orak.Persistence`; one migration per feature PR that changes schema; migration names `YYYYMMDD_Feature`.
-- **Expand/contract** for any breaking change (add nullable → backfill → switch code → drop in a later release).
-- Production applies a **migration bundle** (`dotnet ef migrations bundle`) in the deployment pipeline before the new app version starts; app startup never migrates in Staging/Production (Development may).
+- **Expand/contract** for any breaking change (add nullable → backfill → switch code → drop in a later release). A new required column needs a default that the CHECK constraints of its table accept, or the previous version cannot insert any more. `20261223154247_Discounts` breaks this: `OrderLines.ListPriceRial` defaults to 0 and must not be below the price, so the version before it takes no orders on the new schema. Until every migration keeps the rule, an update closes the sites ([DEPLOYMENT.md](../06-development/DEPLOYMENT.md) §13.3).
+- Hosts get an **idempotent SQL script** (`dotnet ef migrations script --idempotent`), run with `sqlcmd -I -b -f 65001` after a backup ([DEPLOYMENT.md](../06-development/DEPLOYMENT.md) §12 and §13). It skips what is applied, and each migration has its own transaction. The apps never migrate at their start; with a pending migration `/health/ready` answers 503.
 - Seed data (roles, default `Plan`) via idempotent `IDataSeeder`s run by a CLI command, not migrations. Themes are code, and so are the reserved tenant slugs (a constant following [ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)), not seed data.
 - Every migration is reviewed for: tenant column, composite keys, indexes prefixed with `TenantId`, CHECK constraints.
 
