@@ -1,0 +1,46 @@
+{
+  "title": "هزینه و روش ارسال را تعیین کنم",
+  "permission": "EditShopSettings",
+  "href": "/shop/shipping",
+  "page": "Cms.Shipping.Title",
+  "words": [
+    "هزینه ارسال",
+    "پول پست",
+    "کرایه",
+    "پست پیشتاز",
+    "تیپاکس",
+    "پیک",
+    "باربری",
+    "پس‌کرایه",
+    "ارسال رایگان",
+    "رایگان",
+    "قیمت ارسال",
+    "روش ارسال"
+  ],
+  "steps": [
+    {
+      "text": "در {Cms.Shipping.Title}، {Cms.Shipping.Add} را بزنید، یا یکی از روش‌ها را باز کنید.",
+      "image": "shipping-list"
+    },
+    {
+      "text": "نام روش را بنویسید؛ مثلاً «پست پیشتاز» یا «پیک در تهران»."
+    },
+    {
+      "text": "{Cms.Shipping.Price} را به تومان بنویسید. اگر خریدار کرایه را موقع تحویل می‌دهد، گزینه پس‌کرایه را روشن کنید.",
+      "image": "shipping-price"
+    },
+    {
+      "text": "{Cms.Shipping.ActiveLabel} را روشن کنید و {Cms.Form.Save} را بزنید."
+    }
+  ],
+  "notes": [
+    {
+      "when": "برای خریدهای بزرگ ارسال رایگان می‌خواهید؟",
+      "text": "مبلغ را در {Cms.Shipping.FreeFrom} بنویسید."
+    },
+    {
+      "when": "خریدار روش را نمی‌بیند؟",
+      "text": "روش باید {Cms.Shipping.Active} باشد."
+    }
+  ]
+}

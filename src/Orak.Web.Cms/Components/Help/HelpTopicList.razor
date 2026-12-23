@@ -1,0 +1,27 @@
+@using Orak.Web.Cms.Help
+
+@* Questions to choose from. On a page they are links; in the help sheet, which is no page, they are buttons. *@
+<ul class="help-topics">
+  @foreach (var topic in Topics)
+  {
+    <li @key="topic.Slug">
+      @if (OnPick.HasDelegate)
+      {
+        <button type="button" class="help-topic" @onclick="@(() => OnPick.InvokeAsync(topic))">@topic.Title<MudIcon Icon="@Icons.Material.Filled.ChevronLeft" /></button>
+      }
+      else
+      {
+        <a class="help-topic" href="@($"/help/{topic.Slug}")">@topic.Title<MudIcon Icon="@Icons.Material.Filled.ChevronLeft" /></a>
+      }
+    </li>
+  }
+</ul>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<HelpTopic> Topics { get; set; } = [];
+
+  /// <summary>What happens instead of opening the page of the topic.</summary>
+  [Parameter]
+  public EventCallback<HelpTopic> OnPick { get; set; }
+}

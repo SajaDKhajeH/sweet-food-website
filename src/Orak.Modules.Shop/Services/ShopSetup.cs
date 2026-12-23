@@ -1,6 +1,7 @@
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>How far a shop is on its way to the first order.</summary>
+/// <param name="HasCategory">One that visitors can see; a product needs it.</param>
 /// <param name="HasProduct">One that visitors can see.</param>
 /// <param name="HasShipping">An active method.</param>
 /// <param name="Terms">The page with the terms of the shop.</param>
@@ -12,6 +13,7 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="HasLogo">The site has its own logo; it works without one.</param>
 /// <param name="HasOrders">At least one order was placed.</param>
 public sealed record ShopSetup(
+    bool HasCategory,
     bool HasProduct,
     bool HasShipping,
     ShopSetupPage Terms,
@@ -25,9 +27,11 @@ public sealed record ShopSetup(
 {
     private bool[] Needed =>
     [
-        HasProduct, HasShipping, Terms.IsPublished, Returns.IsPublished, HasMerchantCode, IsOnlineOrderingEnabled, HasContact,
-        HasNotificationMobile,
+        HasContact, HasNotificationMobile, HasCategory, HasProduct, HasShipping, HasTexts, HasMerchantCode, IsOnlineOrderingEnabled,
     ];
+
+    /// <summary>What a buyer agrees to and may return is written down.</summary>
+    public bool HasTexts => Terms.IsPublished && Returns.IsPublished;
 
     /// <summary>Without the logo, which a shop can do without.</summary>
     public int StepCount => Needed.Length;

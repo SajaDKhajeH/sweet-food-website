@@ -84,7 +84,7 @@ public sealed partial class CmsForm
 
     private async Task AskAsync(LocationChangingContext context)
     {
-        if (!IsDirty)
+        if (!IsDirty || Help.Takes(context))
         {
             return;
         }

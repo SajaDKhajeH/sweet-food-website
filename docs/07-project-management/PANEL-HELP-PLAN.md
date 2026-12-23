@@ -1,6 +1,6 @@
 # PANEL-HELP-PLAN: help inside the panel for shop owners
 
-> Owner of: **what help the CMS gives its users, the list of topics, how they are written, and the order of building** (proposed features F-CNT-20 to F-CNT-23). Status: **waiting for the approval of the product owner; nothing is built.** The rows of [FEATURES.md](FEATURES.md) are added with the approval. Behaviour of the CMS: [CMS-UX.md](../03-design/CMS-UX.md). Written in Persian because the product owner reads it and decides with it.
+> Owner of: **what help the CMS gives its users, the list of topics, how they are written, and the order of building** (features F-CNT-20 to F-CNT-23). Status: **approved by the product owner on 2026-12-23, with the support button.** What is built: [ROADMAP.md](ROADMAP.md#progress). Behaviour of the CMS: [CMS-UX.md](../03-design/CMS-UX.md). Written in Persian because the product owner reads it and decides with it.
 
 <div dir="rtl">
 
@@ -196,11 +196,11 @@
 ## Technical notes
 
 - **Content:** one embedded file per topic in the CMS, like `StarterContent` of the Shop module; read once, never per tenant, so no table and no migration for F-CNT-20 to 22. The words of the interface itself stay in `SharedResource.resx`.
-- **Button names:** a topic refers to a resource key and not to typed text, so a renamed button is renamed in the topic too. `ResourceTests` has to learn to read these keys.
-- **Who sees what:** each topic names a `Permission` and, when needed, a `Vertical`; the same matrix as the menu. The address of a topic one may not see answers "not found".
-- **Where:** the button is in `CmsShell`, only for the CMS of a tenant and not for `/platform`. The account page (`/account`) has a static layout of its own, so there it is a link to its topic. The page and its topics are matched by route. The sheet does not navigate, so the unsaved-changes guard stays as it is.
+- **Button names:** a topic refers to a resource key and not to typed text, so a renamed button is renamed in the topic too. `HelpTests` of the architecture tests reads these keys.
+- **Who sees what:** each topic names a `Permission`, the same matrix as the menu; where the page of the topic does not exist for a vertical, neither does the topic. The address of a topic one may not see answers "not found".
+- **Where:** the button is in `CmsShell`, only for the CMS of a tenant and not for `/platform`. The account page (`/account`) has a static layout of its own, so there it is a link to its topic. The page and its topics are matched by route. The sheet does not navigate. The back button of a phone closes the sheet first; the guard of a form lets it.
 - **Search:** in memory with `SearchText`, plus words of the same meaning per topic.
 - **Setup:** `ShopSetup` gets `HasCategory`; terms and returns count as one step. Still derived from data, never stored.
-- **Pictures:** WebP under `wwwroot`, lazy, same origin (the CSP stays unchanged), taken by a Playwright script from the demo shop.
+- **Pictures:** WebP under `wwwroot`, lazy, same origin (the CSP stays unchanged), taken by [tools/panel-help](../../tools/panel-help/README.md) from a demo shop.
 - **F-CNT-23:** new nullable columns in `PlatformSettings`, therefore a migration, a row in [REVIEW-QUEUE.md](REVIEW-QUEUE.md) and a server prompt.
 - **With the building:** rows in FEATURES.md and ROADMAP.md, CMS-UX §2, §3.2 and a new section for the help.

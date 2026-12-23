@@ -1,0 +1,46 @@
+{
+  "title": "ببینم چقدر فروخته‌ام",
+  "permission": "ViewSalesReports",
+  "href": "/shop/reports/sales",
+  "page": "Cms.Reports.Sales",
+  "words": [
+    "گزارش",
+    "فروش امروز",
+    "فروش ماه",
+    "درآمد",
+    "سود",
+    "پرفروش",
+    "آمار",
+    "حساب کتاب",
+    "اکسل",
+    "چقدر فروختم",
+    "بیشترین فروش"
+  ],
+  "steps": [
+    {
+      "text": "فروش امروز و این ماه در {Cms.Nav.Home} نوشته شده است.",
+      "image": "home-sales"
+    },
+    {
+      "text": "برای جزئیات، در {Cms.Reports.Title}، {Cms.Reports.Sales} را باز کنید."
+    },
+    {
+      "text": "بالای گزارش، بازه را انتخاب کنید؛ مثلاً {Cms.Report.ThisMonth} یا {Cms.Report.LastMonth}.",
+      "image": "sales-report"
+    }
+  ],
+  "notes": [
+    {
+      "when": "فایل اکسل می‌خواهید؟",
+      "text": "بالای همان گزارش {Cms.Export.Button} را بزنید."
+    },
+    {
+      "when": "می‌خواهید بدانید چه چیزی بیشتر فروش رفته؟",
+      "text": "در {Cms.Reports.Title}، {Cms.Reports.BestSellers} را باز کنید."
+    },
+    {
+      "when": "سود را نمی‌بینید؟",
+      "text": "پنل قیمت خرید شما را نمی‌داند، پس فقط فروش را نشان می‌دهد."
+    }
+  ]
+}

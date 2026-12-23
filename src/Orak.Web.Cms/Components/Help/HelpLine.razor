@@ -1,0 +1,20 @@
+@using Orak.Web.Cms.Help
+@inject IStringLocalizer<SharedResource> L
+
+@* A text of the help, with the words on a button marked as such. *@
+@foreach (var (text, isName) in HelpText.Parts(Text, L))
+{
+  @if (isName)
+  {
+    <b class="help-name">@text</b>
+  }
+  else
+  {
+    @text
+  }
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public string Text { get; set; } = string.Empty;
+}

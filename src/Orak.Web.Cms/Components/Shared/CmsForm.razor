@@ -1,6 +1,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject IDialogService Dialogs
 @inject IJSRuntime Js
+@inject HelpSheet Help
 
 @* What every form of the panel needs: nothing typed is lost, and everything that is wrong is shown at once. *@
 <NavigationLock ConfirmExternalNavigation="IsDirty" OnBeforeInternalNavigation="AskAsync" />

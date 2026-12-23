@@ -1,0 +1,51 @@
+@page "/help"
+@page "/help/{Slug}"
+@using Orak.Web.Cms.Help
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject HelpLibrary Library
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+@* All of the help. Every topic has an address, which can be sent to somebody who asks. *@
+@if (_user is null)
+{
+  return;
+}
+@if (Slug is null)
+{
+  <PageHeader Title="@L["Cms.Help.Title"]" Narrow="true" />
+  <div class="help-page help-text">
+    <HelpFinder User="_user" Search="@Search" SearchChanged="Find" />
+  </div>
+}
+else if (Library.Find(Slug, _user) is { } topic)
+{
+  <PageHeader Title="@topic.Title" Back="/help" BackText="@L["Cms.Help.All"]" Narrow="true" />
+  <div class="help-page help-text">
+    <HelpTopicView Topic="topic" />
+  </div>
+}
+else
+{
+  <NotFoundPanel />
+}
+
+@code {
+  private System.Security.Claims.ClaimsPrincipal? _user;
+
+  [CascadingParameter]
+  private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+  /// <summary>The name of a topic.</summary>
+  [Parameter]
+  public string? Slug { get; set; }
+
+  // In the address, so that the way back from an answer leads to the others.
+  [SupplyParameterFromQuery(Name = "q")]
+  private string? Search { get; set; }
+
+  protected override async Task OnInitializedAsync() => _user = (await Authentication).User;
+
+  private void Find(string? search) =>
+    Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("q", string.IsNullOrWhiteSpace(search) ? null : search.Trim()), replace: true);
+}

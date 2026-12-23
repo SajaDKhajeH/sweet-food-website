@@ -104,20 +104,20 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
         Task<Result<ShopSetup>> Read() => AsTenant<ShopSetupReader, Result<ShopSetup>>(s => s.GetAsync(Ct));
 
         var none = new ShopSetupPage(null, false);
-        (await Read()).Value.ShouldBe(new ShopSetup(false, false, none, none, false, false, false, false, false, false));
+        (await Read()).Value.ShouldBe(new ShopSetup(false, false, false, none, none, false, false, false, false, false, false));
 
         await Save(s => s.MerchantCode = Secret);
         await AddShipping("Post");
         var terms = (await SavePage(null, "terms", PublishStatus.Published)).Value;
         var returns = (await SavePage(null, "returns", PublishStatus.Draft)).Value;
         (await Read()).Value.ShouldBe(new ShopSetup(
-            false, true, new ShopSetupPage(terms, true), new ShopSetupPage(returns, false), true, false, false, false, false, false));
+            false, false, true, new ShopSetupPage(terms, true), new ShopSetupPage(returns, false), true, false, false, false, false, false));
         await SavePage(returns, "returns", PublishStatus.Published);
         await Save(s => s.IsOnlineOrderingEnabled = true);
         var setup = (await Read()).Value;
         setup.ShouldBe(new ShopSetup(
-            false, true, new ShopSetupPage(terms, true), new ShopSetupPage(returns, true), true, true, false, false, false, false));
-        (setup.DoneCount, setup.StepCount, setup.IsComplete).ShouldBe((5, 8, false));
+            false, false, true, new ShopSetupPage(terms, true), new ShopSetupPage(returns, true), true, true, false, false, false, false));
+        (setup.DoneCount, setup.StepCount, setup.IsComplete).ShouldBe((4, 8, false));
 
         (await AsTenant<SiteSettingsService, Result<SiteSettingsInput>>(async s =>
         {
@@ -126,7 +126,7 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
             return await s.SaveAsync(site, Ct);
         })).IsSuccess.ShouldBeTrue();
         setup = (await Read()).Value;
-        (setup.HasContact, setup.HasNotificationMobile, setup.DoneCount).ShouldBe((true, true, 7));
+        (setup.HasContact, setup.HasNotificationMobile, setup.DoneCount).ShouldBe((true, true, 6));
 
         database.Host.User.Role = Roles.TenantEditor;
         (await Read()).IsSuccess.ShouldBeFalse();

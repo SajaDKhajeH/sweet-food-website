@@ -1,0 +1,12 @@
+@inject HelpSheet Sheet
+@inject IStringLocalizer<SharedResource> L
+
+@* Always at the same place, and with its name: a question mark alone is not understood by everybody. *@
+<MudButton Class="app-bar__help" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.HelpOutline" OnClick="ShowAsync">@L["Cms.Help.Button"]</MudButton>
+
+@code {
+  [CascadingParameter]
+  private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+  private async Task ShowAsync() => await Sheet.ShowAsync((await Authentication).User);
+}

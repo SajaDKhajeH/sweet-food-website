@@ -1,0 +1,58 @@
+{
+  "title": "سفارش آمد، حالا چه کنم؟",
+  "permission": "HandleOrders",
+  "href": "/shop/orders",
+  "page": "Cms.Orders.Title",
+  "words": [
+    "سفارش جدید",
+    "سفارش تازه",
+    "ارسال کنم",
+    "بفرستم",
+    "پست کنم",
+    "کد پستی",
+    "کد رهگیری",
+    "کد پیگیری پست",
+    "بسته",
+    "بسته‌بندی",
+    "آماده کردن",
+    "پیک",
+    "تیپاکس",
+    "برگه",
+    "چاپ",
+    "آدرس مشتری"
+  ],
+  "steps": [
+    {
+      "text": "در {Cms.Orders.Title}، سفارش را باز کنید و {Cms.Order.Prepare} را بزنید.",
+      "image": "order-prepare"
+    },
+    {
+      "text": "کالا را آماده و بسته‌بندی کنید. اگر خریدار یادداشتی گذاشته باشد، بالای {Cms.Order.Lines} نوشته شده است."
+    },
+    {
+      "text": "نشانی را با {Cms.Order.CopyAddress} بردارید، یا {Cms.Order.Slip} را چاپ کنید و روی بسته بچسبانید.",
+      "image": "order-address"
+    },
+    {
+      "text": "بسته را که فرستادید، {Cms.Order.Ship} را بزنید و کد رهگیری را بنویسید. کد برای خریدار پیامک می‌شود.",
+      "image": "order-ship"
+    },
+    {
+      "text": "وقتی بسته به دست خریدار رسید، {Cms.Order.Deliver} را بزنید."
+    }
+  ],
+  "notes": [
+    {
+      "when": "با پیک فرستادید و کد ندارید؟",
+      "text": "گزینه {Cms.Order.NoTrackingCode} را بزنید."
+    },
+    {
+      "when": "کد را اشتباه نوشتید؟",
+      "text": "در همان سفارش {Cms.Order.CorrectCode} را بزنید."
+    },
+    {
+      "when": "هنوز {Shop.Order.PendingPayment} است؟",
+      "text": "کالا را نفرستید. تا پول نرسد، دکمه {Cms.Order.Prepare} دیده نمی‌شود."
+    }
+  ]
+}

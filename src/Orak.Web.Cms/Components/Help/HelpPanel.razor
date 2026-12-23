@@ -1,0 +1,116 @@
+@using System.Security.Claims
+@using Orak.Web.Cms.Help
+@inject HelpLibrary Library
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+@* The help beside the page that is open (HelpSheet). It never leaves that page by itself. *@
+<NavigationLock OnBeforeInternalNavigation="StepBack" />
+<MudDialog Class="help-sheet">
+  <TitleContent>
+    <div class="help-sheet__bar">
+      @if (_topic is not null || _isAll)
+      {
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowForward" aria-label="@L["Cms.Help.Back"]" OnClick="Back" />
+      }
+      <h1 id="help-title" tabindex="-1" @ref="_title">@(_topic?.Title ?? (_isAll ? L["Cms.Help.All"] : L["Cms.Help.Button"]))</h1>
+      <MudIconButton Icon="@Icons.Material.Filled.Close" aria-label="@L["Cms.Help.Close"]" OnClick="Dialog.Cancel" />
+    </div>
+  </TitleContent>
+  <DialogContent>
+    <div class="help-text" @key="@(_topic?.Slug ?? "list")">
+      @if (_topic is not null)
+      {
+        <HelpTopicView Topic="_topic" />
+      }
+      else
+      {
+        <HelpFinder User="User" @bind-Search="_search" OnPick="Open" ChildContent="@(_isAll ? null : OfThisPage)" />
+      }
+    </div>
+  </DialogContent>
+</MudDialog>
+
+@code {
+  private ElementReference _title;
+  private HelpPage? _page;
+  private HelpTopic? _topic;
+  private string? _search;
+  private bool _isAll;
+  private bool _isMoved;
+
+  [CascadingParameter]
+  private IMudDialogInstance Dialog { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public ClaimsPrincipal User { get; set; } = null!;
+
+  /// <summary>The name of the topic to open at once.</summary>
+  [Parameter]
+  public string? Slug { get; set; }
+
+  private RenderFragment OfThisPage =>
+    @<text>
+      @if (_page is not null)
+      {
+        <p class="help-intro">@_page.Intro</p>
+        <HelpTopicList Topics="Library.TopicsOf(_page, User)" OnPick="Open" />
+      }
+      <button type="button" class="help-all" @onclick="ShowAll">@L["Cms.Help.All"]</button>
+    </text>;
+
+  protected override void OnInitialized()
+  {
+    _page = HelpCatalog.PageAt(new Uri(Navigation.Uri).AbsolutePath);
+    _topic = Library.Find(Slug, User);
+    _isAll = _page is null;
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    // What was pressed is gone, and the new text begins at its top.
+    if (_isMoved)
+    {
+      _isMoved = false;
+      await _title.FocusAsync();
+    }
+  }
+
+  private void Open(HelpTopic topic) => (_topic, _isMoved) = (topic, true);
+
+  private void ShowAll() => (_isAll, _isMoved) = (true, true);
+
+  private void Back()
+  {
+    if (_topic is not null)
+    {
+      _topic = null;
+    }
+    else
+    {
+      _isAll = false;
+    }
+
+    _isMoved = true;
+  }
+
+  // The back button of a phone closes what is open on top; a link in the help is followed.
+  private void StepBack(LocationChangingContext context)
+  {
+    if (context.IsNavigationIntercepted)
+    {
+      return;
+    }
+
+    context.PreventNavigation();
+    if (_topic is not null && Slug is null)
+    {
+      Back();
+      StateHasChanged();
+    }
+    else
+    {
+      Dialog.Cancel();
+    }
+  }
+}

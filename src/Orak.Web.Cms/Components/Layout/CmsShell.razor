@@ -26,6 +26,7 @@
           @L["Cms.Site.View"]
         </MudButton>
       }
+      @Tools
       <details class="user-menu">
         <summary>
           <span class="visually-hidden">@L["Cms.Account.Menu"]</span>
@@ -90,6 +91,10 @@
   /// <summary>The public site, when there is one.</summary>
   [Parameter]
   public string? SiteHref { get; set; }
+
+  /// <summary>What stands in the bar on every page.</summary>
+  [Parameter]
+  public RenderFragment? Tools { get; set; }
 
   [Parameter, EditorRequired]
   public RenderFragment? Menu { get; set; }

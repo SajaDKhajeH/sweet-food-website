@@ -11,9 +11,11 @@ using Orak.SharedKernel.Configuration;
 using Orak.Web.Cms;
 using Orak.Web.Cms.Cli;
 using Orak.Web.Cms.Components;
+using Orak.Web.Cms.Components.Help;
 using Orak.Web.Cms.Components.Layout;
 using Orak.Web.Cms.Components.Shared;
 using Orak.Web.Cms.Export;
+using Orak.Web.Cms.Help;
 using Orak.Web.Common;
 
 // Operator commands are not configuration, so they are kept away from the host builder.
@@ -40,6 +42,8 @@ builder.Services.AddScoped<ListAddresses>();
 builder.Services.AddScoped<SiteAddress>();
 builder.Services.AddScoped<OpenWork>();
 builder.Services.AddScoped<PageProgress>();
+builder.Services.AddScoped<HelpLibrary>();
+builder.Services.AddScoped<HelpSheet>();
 builder.Services.AddMudServices(options =>
 {
     // Above the buttons of a form, where the menu and the title of the page stay readable.

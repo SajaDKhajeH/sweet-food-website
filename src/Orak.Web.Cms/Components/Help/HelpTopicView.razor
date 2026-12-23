@@ -1,0 +1,43 @@
+@using Orak.Web.Cms.Help
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+@* The answer to one question: what to press, one step after the other, with pictures of the panel as on a phone. *@
+<ol class="help-steps">
+  @foreach (var step in Topic.Steps)
+  {
+    <li @key="step">
+      <p><HelpLine Text="@step.Text" /></p>
+      @if (step.Image is { } image && HelpCatalog.Images.TryGetValue(image, out var size))
+      {
+        @* The step says it in words, so the picture has no text of its own. *@
+        <img class="help-picture" src="@Assets[$"help/{image}.webp"]" width="@size.Width" height="@size.Height" loading="lazy" alt="" />
+      }
+    </li>
+  }
+</ol>
+@if (!IsHere)
+{
+  <MudButton Class="help-go" Href="@Topic.Href" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large">@L["Cms.Help.GoTo", L[Topic.Page]]</MudButton>
+}
+@if (Topic.Notes.Count > 0)
+{
+  <section class="help-notes">
+    <h2 class="help-group">@L["Cms.Help.IfNot"]</h2>
+    <dl>
+      @foreach (var note in Topic.Notes)
+      {
+        <dt><HelpLine Text="@note.When" /></dt>
+        <dd><HelpLine Text="@note.Text" /></dd>
+      }
+    </dl>
+  </section>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public HelpTopic Topic { get; set; } = null!;
+
+  // Leaving the order that is open for the list of orders would not help.
+  private bool IsHere => HelpCatalog.PageAt(new Uri(Navigation.Uri).AbsolutePath) is { } page && page == HelpCatalog.PageAt(Topic.Href);
+}

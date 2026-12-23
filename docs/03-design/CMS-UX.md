@@ -36,12 +36,13 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Users ("کارمندان") | `/users`, `/users/new` | owner | all |
 | Subscription | `/subscription` | owner | all |
 | Activity log | `/users/activity` | owner | all |
+| Help ([PANEL-HELP-PLAN](../07-project-management/PANEL-HELP-PLAN.md)) | `/help`, `/help/{slug}` | staff | all; the topics follow the permission and the vertical |
 | Account (profile, password) | `/account` | every signed-in user | all, and the platform area; an icon in the top bar |
 | Change temporary password | `/account/change-password` | any user with a temporary password | not in the menu; the only page such a user can open |
 
 **Super Admin** (`/platform/...`): Tenants (list/create/detail/suspend), Plans, Subscriptions & payments, Domain certificate activation (F-DOM-06), Audit log, System status. Post-MVP: support access, cross-tenant domains overview. Visually distinct (colored top bar "مدیریت پلتفرم"). Built so far: tenants (`/platform`, `/platform/tenants/new`, `/platform/tenants/{id}`) the health of the shops (`/platform/health`), the audit log (`/platform/audit`) and the settings of the platform (`/platform/settings`: the last line of every site); the menu shows only what exists.
 
-The menu has groups: "فروش" (orders, with the number that wait for the shop), "محصول" (products, categories, images), "سایت" (pages, site settings) and "مدیریت" (shipping, shop settings, users). The top bar shows the name of the shop, a link to its site, and the menu of the user (name, role, account, logout). A page that does not exist, one of another tenant and one the user may not see give the same page "این صفحه پیدا نشد", with status 404 and a way back.
+The menu has groups: "فروش" (orders, with the number that wait for the shop), "محصول" (products, categories, images), "سایت" (pages, site settings) and "مدیریت" (shipping, shop settings, users). The top bar shows the name of the shop, a link to its site, the help button (§3.9) and the menu of the user (name, role, account, logout). A page that does not exist, one of another tenant and one the user may not see give the same page "این صفحه پیدا نشد", with status 404 and a way back.
 
 Menu items for modules not enabled by `Vertical` are not rendered ([ADR-0006](../02-architecture/adr/ADR-0006-one-vertical-per-tenant.md)).
 
@@ -56,7 +57,7 @@ The page of a tenant shows its addresses, its owner with mobile and last login, 
 Login page has a "فراموشی رمز عبور" link → enter mobile → "اگر این شماره ثبت شده باشد، کد ارسال شد" → enter 6-digit code (2-minute countdown, resend after countdown) → set new password → back to login. Rules: [SECURITY.md](../02-architecture/SECURITY.md) §2.
 
 ### 3.2 First-time owner experience
-Login → forced password change (temporary password, new password, new password again; a logout button; no other navigation) → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags. Built so far, for the Shop vertical and its owner only: published product, active shipping method, the pages `terms` and `returns`, merchant code, online ordering, contact data, mobile for notifications, and the logo, which is optional and does not count. The list says how many steps are done, each step links to the field or page itself, and it gives way to "ready to sell" until the first order. A `PendingSetup` tenant gets a notice that visitors see "coming soon". The start page of the Super Admin is the list of tenants.
+Login → forced password change (temporary password, new password, new password again; a logout button; no other navigation) → dashboard with a **setup checklist** (business info, logo, theme colors, contact info, first products/courses, review home page, publish, connect domain). Checklist items are derived from data, not stored flags. Built so far, for the Shop vertical and its owner only, in this order: contact data, mobile for notifications, published category, published product, active shipping method, the pages `terms` and `returns` (one step), merchant code, online ordering; the logo is optional and does not count. The first step that is open stands above the others in a card with one sentence, "شروع" and "چطور؟", which opens its help (F-CNT-21). Each step links to the field or page itself, and the list gives way to "ready to sell" with the suggestion of a trial purchase until the first order. A `PendingSetup` tenant gets a notice that visitors see "coming soon". The start page of the Super Admin is the list of tenants.
 
 ### 3.3 Page editing
 Page list (title, status chip `پیش‌نویس/منتشر شده/لغو انتشار`, "unpublished changes" dot, updated at). Editor layout:
@@ -85,6 +86,13 @@ Add custom domain → shows required DNS records (TXT verification + A/CNAME tar
 
 ### 3.8 Appearance
 Pick theme (cards with previews), edit tokens (color pickers with contrast feedback, font select, radius), upload logo/favicon, header/footer variant. Live preview before saving; "Reset to theme defaults".
+
+### 3.9 Help
+The users are shop owners without knowledge of software who work on a phone (F-CNT-20). What the help says, and how it is written: [PANEL-HELP-PLAN](../07-project-management/PANEL-HELP-PLAN.md).
+- **Help button:** icon and word, at the same place on every page of a tenant. It opens a sheet over the page, from below on a phone and at the side on a wider screen: what the page is for, the questions of the page, a search, all topics. A topic opens inside the sheet. The sheet never navigates, so a form keeps what was typed; the back button of a phone goes one step back in it and then closes it. Only the button that leads to the page of a topic leaves the page, and it is missing when the page is already the right one.
+- **Page `/help`:** the same topics by subject, with the same search. Every topic has an address of its own, to be sent to a customer who asks.
+- **Anywhere else:** a part of the panel can open one topic with `HelpSheet.ShowAsync(user, slug)`, as the setup steps do.
+- **Files:** `src/Orak.Web.Cms/Help/Topics/{slug}.json` for a topic, `Help/index.json` for the subjects, the help of each page and the words that a search ignores. `{Cms.Form.Save}` in a text stands for the words on that button. **A new page of a tenant needs an entry in `index.json`**, a renamed resource or a moved page an update of the topic: the architecture tests fail otherwise. Pictures: [tools/panel-help](../../tools/panel-help/README.md).
 
 ## 4. Standard UX behaviours
 

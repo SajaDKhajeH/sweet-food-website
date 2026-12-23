@@ -22,6 +22,7 @@
   <ItemGroup>
     <Compile Include="../Common.Web/**/*.cs" LinkBase="Common" />
     <EmbeddedResource Include="../Common.Web/SharedResource.resx" Link="Common/SharedResource.resx" LogicalName="Orak.Web.Common.SharedResource.resources" />
+    <EmbeddedResource Include="Help/**/*.json" LogicalName="Orak.Web.Cms.Help.$([System.String]::Copy('%(RecursiveDir)').Replace('/', '.').Replace('\', '.'))%(Filename)%(Extension)" />
     <!-- For IIS itself (web.config), so outside wwwroot. -->
     <Content Include="../Common.Web/Iis/*.htm" LinkBase="iis" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

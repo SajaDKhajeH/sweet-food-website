@@ -50,10 +50,10 @@
   <data name="Cms.Setup.Title" xml:space="preserve"><value>راه‌اندازی فروشگاه</value></data>
   <data name="Cms.Setup.Done" xml:space="preserve"><value>انجام شده</value></data>
   <data name="Cms.Setup.Open" xml:space="preserve"><value>مانده</value></data>
-  <data name="Cms.Setup.Product" xml:space="preserve"><value>انتشار دست‌کم یک محصول</value></data>
-  <data name="Cms.Setup.Shipping" xml:space="preserve"><value>فعال کردن یک روش ارسال</value></data>
-  <data name="Cms.Setup.MerchantCode" xml:space="preserve"><value>وارد کردن کد پذیرنده درگاه پرداخت</value></data>
-  <data name="Cms.Setup.Ordering" xml:space="preserve"><value>روشن کردن سفارش آنلاین</value></data>
+  <data name="Cms.Setup.Product" xml:space="preserve"><value>اولین محصول</value></data>
+  <data name="Cms.Setup.Shipping" xml:space="preserve"><value>روش ارسال</value></data>
+  <data name="Cms.Setup.MerchantCode" xml:space="preserve"><value>درگاه پرداخت</value></data>
+  <data name="Cms.Setup.Ordering" xml:space="preserve"><value>روشن کردن فروش آنلاین</value></data>
   <data name="Cms.Setup.NotActive" xml:space="preserve"><value>این سایت هنوز فعال نشده است و بازدیدکننده‌ها فقط صفحه «به‌زودی» را می‌بینند. فعال کردن آن کار مدیر سامانه است.</value></data>
   <data name="Cms.Platform.Title" xml:space="preserve"><value>مدیریت پلتفرم</value></data>
   <data name="Identity.Password.SameAsTemporary" xml:space="preserve"><value>گذرواژه جدید باید با گذرواژه موقت متفاوت باشد.</value></data>
@@ -1015,13 +1015,11 @@
   <data name="Cms.Home.SoldOut" xml:space="preserve"><value>محصول ناموجود در سایت</value></data>
   <data name="Cms.Home.LatestOrders" xml:space="preserve"><value>آخرین سفارش‌ها</value></data>
   <data name="Cms.Products.OnlySoldOut" xml:space="preserve"><value>فقط ناموجودها</value></data>
-  <data name="Cms.Setup.Progress" xml:space="preserve"><value>{0} از {1} انجام شد. هر مورد شما را به همان قسمت می‌برد.</value></data>
-  <data name="Cms.Setup.Contact" xml:space="preserve"><value>نوشتن شماره تماس و نشانی فروشگاه</value></data>
-  <data name="Cms.Setup.Terms" xml:space="preserve"><value>انتشار صفحه قوانین</value></data>
-  <data name="Cms.Setup.Returns" xml:space="preserve"><value>انتشار صفحه شرایط بازگشت کالا</value></data>
-  <data name="Cms.Setup.NotificationMobile" xml:space="preserve"><value>موبایلی که خبر سفارش تازه به آن پیامک شود</value></data>
-  <data name="Cms.Setup.Logo" xml:space="preserve"><value>گذاشتن لوگو (اختیاری)</value></data>
-  <data name="Cms.Setup.Complete" xml:space="preserve"><value>فروشگاه آماده فروش است. سفارش‌های تازه همین‌جا و در «سفارش‌ها» دیده می‌شوند.</value></data>
+  <data name="Cms.Setup.Progress" xml:space="preserve"><value>{0} قدم از {1} قدم انجام شد. هر قدم را می‌توانید زودتر هم انجام دهید.</value></data>
+  <data name="Cms.Setup.Contact" xml:space="preserve"><value>شماره تماس و نشانی</value></data>
+  <data name="Cms.Setup.NotificationMobile" xml:space="preserve"><value>موبایل برای خبر سفارش</value></data>
+  <data name="Cms.Setup.Logo" xml:space="preserve"><value>لوگو هم دارید؟ اینجا بگذارید (اختیاری)</value></data>
+  <data name="Cms.Setup.Complete" xml:space="preserve"><value>فروشگاه آماده فروش است</value></data>
   <data name="Cms.Media.UploadShort" xml:space="preserve"><value>بارگذاری عکس تازه</value></data>
   <data name="Cms.Media.OnlyUndescribed" xml:space="preserve"><value>فقط بدون توضیح</value></data>
   <data name="Cms.Media.PickNone" xml:space="preserve"><value>عکسی انتخاب کنید</value></data>
@@ -1700,4 +1698,28 @@
   <data name="Public.Wait.Pay" xml:space="preserve"><value>در حال رفتن به درگاه پرداخت. لطفاً این صفحه را نبندید.</value></data>
   <data name="Public.Wait.Gateway" xml:space="preserve"><value>در حال بررسی نتیجه پرداخت. لطفاً این صفحه را نبندید.</value></data>
   <data name="Cms.Wait.Starting" xml:space="preserve"><value>پنل در حال آماده شدن است.</value></data>
+  <data name="Cms.Help.Title" xml:space="preserve"><value>آموزش</value></data>
+  <data name="Cms.Help.Button" xml:space="preserve"><value>راهنما</value></data>
+  <data name="Cms.Help.Search" xml:space="preserve"><value>چه کاری می‌خواهید انجام دهید؟</value></data>
+  <data name="Cms.Help.NotFound" xml:space="preserve"><value>چیزی پیدا نشد. با یک کلمه ساده‌تر امتحان کنید؛ مثلاً «قیمت» یا «ارسال».</value></data>
+  <data name="Cms.Help.All" xml:space="preserve"><value>همه آموزش‌ها</value></data>
+  <data name="Cms.Help.Back" xml:space="preserve"><value>برگشت</value></data>
+  <data name="Cms.Help.Close" xml:space="preserve"><value>بستن</value></data>
+  <data name="Cms.Help.GoTo" xml:space="preserve"><value>رفتن به {0}</value></data>
+  <data name="Cms.Help.IfNot" xml:space="preserve"><value>سؤال‌های دیگر</value></data>
+  <data name="Cms.Help.How" xml:space="preserve"><value>چطور؟</value></data>
+  <data name="Cms.Setup.Next" xml:space="preserve"><value>قدم بعدی</value></data>
+  <data name="Cms.Setup.Start" xml:space="preserve"><value>شروع</value></data>
+  <data name="Cms.Setup.Category" xml:space="preserve"><value>اولین دسته</value></data>
+  <data name="Cms.Setup.Texts" xml:space="preserve"><value>قوانین و شرایط بازگشت</value></data>
+  <data name="Cms.Setup.ContactText" xml:space="preserve"><value>خریدار باید بداند شما کجا هستید و چطور زنگ بزند.</value></data>
+  <data name="Cms.Setup.NotificationMobileText" xml:space="preserve"><value>خبر هر سفارش تازه به این شماره پیامک می‌شود.</value></data>
+  <data name="Cms.Setup.CategoryText" xml:space="preserve"><value>مثلاً «پارچه پرده‌ای». هر محصول داخل یک دسته می‌رود.</value></data>
+  <data name="Cms.Setup.ProductText" xml:space="preserve"><value>یک عکس، قیمت و موجودی کافی است. بقیه را بعداً کامل کنید.</value></data>
+  <data name="Cms.Setup.ShippingText" xml:space="preserve"><value>مثلاً پست یا پیک، و هزینه آن.</value></data>
+  <data name="Cms.Setup.TextsText" xml:space="preserve"><value>متن آماده است. جاهای خالی را پر کنید و «انتشار» را بزنید.</value></data>
+  <data name="Cms.Setup.MerchantCodeText" xml:space="preserve"><value>کدی که شرکت درگاه به شما می‌دهد. گرفتنش زمان می‌برد؛ زودتر اقدام کنید.</value></data>
+  <data name="Cms.Setup.OrderingText" xml:space="preserve"><value>از این لحظه خریدار می‌تواند سفارش بدهد.</value></data>
+  <data name="Cms.Setup.Trial" xml:space="preserve"><value>پیشنهاد: یک بار از سایت خودتان خرید کنید تا ببینید سفارش چطور می‌رسد. پول این خرید واقعی است؛ بعدش سفارش را لغو کنید و پول را به خودتان برگردانید.</value></data>
+  <data name="Cms.Setup.TrialHelp" xml:space="preserve"><value>با سفارش چه کنم؟</value></data>
 </root>

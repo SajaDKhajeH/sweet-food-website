@@ -14,6 +14,7 @@
 
 <CmsShell Title="@(_profile?.BusinessName ?? L["App.Brand.Name"])" Logo="@_logo" Policy="@Policies.RequireTenantStaff" BarColor="@CmsTheme.Primary"
           UserName="@_userName" RoleName="@_roleName" SiteHref="@Site.Of("/")">
+  <Tools><HelpButton /></Tools>
   <Menu>
     <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">@L["Cms.Nav.Home"]</MudNavLink>
     @if (Existing.Exists("/shop"))
@@ -58,6 +59,7 @@
       }
       <MudNavLink Href="/users" Icon="@Icons.Material.Filled.People">@L["Cms.Nav.Users"]</MudNavLink>
     </AuthorizeView>
+    <MudNavLink Class="main-menu__help" Href="/help" Icon="@Icons.Material.Filled.School">@L["Cms.Help.Title"]</MudNavLink>
   </Menu>
   <ChildContent>
     @* After the bar has read its part: both use one database context. *@

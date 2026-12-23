@@ -1,42 +1,80 @@
+@inject HelpSheet Help
 @inject IStringLocalizer<SharedResource> L
 
-@* The way to the first order. When everything is there it says so, until that order comes. *@
+@* The way to the first order, one step after the other. When everything is there it says so, until that order comes. *@
 @if (!Setup.IsComplete)
 {
+  var steps = Steps();
+  var next = steps.First(s => !s.IsDone);
   <MudPaper Class="form-section setup">
     <h2 class="section-title">@L["Cms.Setup.Title"]</h2>
     <p>@L["Cms.Setup.Progress", FaDigits.ToPersian(Setup.DoneCount), FaDigits.ToPersian(Setup.StepCount)]</p>
-    <MudProgressLinear Color="Color.Primary" Value="@(100.0 * Setup.DoneCount / Setup.StepCount)" aria-label="@L["Cms.Setup.Title"]" />
-    <ol class="item-list">
-      @Step(Setup.HasContact, "/settings#section-contact", L["Cms.Setup.Contact"])
-      @Step(Setup.HasProduct, "/shop/products", L["Cms.Setup.Product"])
-      @Step(Setup.HasShipping, "/shop/shipping", L["Cms.Setup.Shipping"])
-      @Step(Setup.Terms.IsPublished, AddressOf(Setup.Terms), L["Cms.Setup.Terms"])
-      @Step(Setup.Returns.IsPublished, AddressOf(Setup.Returns), L["Cms.Setup.Returns"])
-      @Step(Setup.HasNotificationMobile, "/settings#section-notifications", L["Cms.Setup.NotificationMobile"])
-      @Step(Setup.HasMerchantCode, "/shop/settings#section-gateway", L["Cms.Setup.MerchantCode"])
-      @Step(Setup.IsOnlineOrderingEnabled, "/shop/settings#section-ordering", L["Cms.Setup.Ordering"])
-      @if (!Setup.HasLogo)
+    <MudProgressLinear Color="Color.Primary" Value="@(100.0 * Setup.DoneCount / Setup.StepCount)" Rounded="true" Size="Size.Medium" aria-label="@L["Cms.Setup.Title"]" />
+    <section class="setup__next" aria-labelledby="setup-next">
+      <p class="setup__label">@L["Cms.Setup.Next"]</p>
+      <h3 id="setup-next">@next.Name</h3>
+      <p>@next.Text</p>
+      <div class="setup__actions">
+        <MudButton Href="@next.Address" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large">@L["Cms.Setup.Start"]</MudButton>
+        <MudButton OnClick="@(() => ShowHelpAsync(next.Topic))" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Filled.HelpOutline">@L["Cms.Help.How"]</MudButton>
+      </div>
+    </section>
+    <ol class="setup__steps">
+      @foreach (var step in steps)
       {
-        @Step(false, "/settings#section-business", L["Cms.Setup.Logo"])
+        <li @key="step.Name" class="@(step.IsDone ? "setup__step setup__step--done" : "setup__step")" aria-current="@(step == next ? "step" : null)">
+          <a href="@step.Address">
+            <MudIcon Icon="@(step.IsDone ? Icons.Material.Filled.CheckCircle : Icons.Material.Outlined.Circle)" />
+            <span>@step.Name</span>
+            <span class="visually-hidden">@(step.IsDone ? L["Cms.Setup.Done"] : L["Cms.Setup.Open"])</span>
+          </a>
+        </li>
       }
     </ol>
+    @if (!Setup.HasLogo)
+    {
+      <p class="setup__more"><a class="text-link" href="/settings#section-business">@L["Cms.Setup.Logo"]</a></p>
+    }
   </MudPaper>
 }
 else if (!Setup.HasOrders)
 {
-  <MudAlert Severity="Severity.Success" Class="mb-4">@L["Cms.Setup.Complete"]</MudAlert>
+  <MudPaper Class="form-section setup setup--complete">
+    <h2 class="section-title"><MudIcon Icon="@Icons.Material.Filled.CheckCircle" />@L["Cms.Setup.Complete"]</h2>
+    <p>@L["Cms.Setup.Trial"]</p>
+    <div class="setup__actions">
+      <SiteLink Path="/" />
+      <MudButton OnClick="@(() => ShowHelpAsync("new-order"))" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.HelpOutline">@L["Cms.Setup.TrialHelp"]</MudButton>
+    </div>
+  </MudPaper>
 }
 
 @code {
   [Parameter, EditorRequired]
   public ShopSetup Setup { get; set; } = null!;
 
+  [CascadingParameter]
+  private Task<AuthenticationState> Authentication { get; set; } = null!;
+
   private static string AddressOf(ShopSetupPage page) => page.Id is { } id ? $"/shop/pages/{id}" : "/shop/pages";
 
-  private RenderFragment Step(bool isDone, string address, string text) =>
-    @<li class="item-list__item">
-      <a class="item-list__name" href="@address">@text</a>
-      <StatusChip Text="@(isDone ? L["Cms.Setup.Done"] : L["Cms.Setup.Open"])" Tone="@(isDone ? StatusTone.Done : StatusTone.Waiting)" />
-    </li>;
+  // The gateway late, because it takes days; what it says about that is seen in the list from the first day.
+  private IReadOnlyList<SetupStep> Steps() =>
+  [
+    new(Setup.HasContact, L["Cms.Setup.Contact"], L["Cms.Setup.ContactText"], "/settings#section-contact", "contact-and-logo"),
+    new(Setup.HasNotificationMobile, L["Cms.Setup.NotificationMobile"], L["Cms.Setup.NotificationMobileText"], "/settings#section-notifications", "contact-and-logo"),
+    new(Setup.HasCategory, L["Cms.Setup.Category"], L["Cms.Setup.CategoryText"], "/shop/categories", "new-product"),
+    new(Setup.HasProduct, L["Cms.Setup.Product"], L["Cms.Setup.ProductText"], "/shop/products", "new-product"),
+    new(Setup.HasShipping, L["Cms.Setup.Shipping"], L["Cms.Setup.ShippingText"], "/shop/shipping", "shipping-price"),
+    new(Setup.HasTexts, L["Cms.Setup.Texts"], L["Cms.Setup.TextsText"], AddressOf(Setup.Terms.IsPublished ? Setup.Returns : Setup.Terms), "terms-and-returns"),
+    new(Setup.HasMerchantCode, L["Cms.Setup.MerchantCode"], L["Cms.Setup.MerchantCodeText"], "/shop/settings#section-gateway", "payment-gateway"),
+    new(Setup.IsOnlineOrderingEnabled, L["Cms.Setup.Ordering"], L["Cms.Setup.OrderingText"], "/shop/settings#section-ordering", "payment-gateway"),
+  ];
+
+  private async Task ShowHelpAsync(string topic) => await Help.ShowAsync((await Authentication).User, topic);
+
+  /// <param name="Text">Why, or what is enough.</param>
+  /// <param name="Address">Where it is done.</param>
+  /// <param name="Topic">The name of the help for it.</param>
+  private sealed record SetupStep(bool IsDone, string Name, string Text, string Address, string Topic);
 }

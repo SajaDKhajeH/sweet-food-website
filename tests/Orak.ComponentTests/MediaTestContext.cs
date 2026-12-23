@@ -1,11 +1,18 @@
 using Bunit;
+using Bunit.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using MudBlazor;
 using MudBlazor.Services;
 using Orak.Modules.Media.Services;
+using Orak.SharedKernel.Tenancy;
 using Orak.SharedKernel.Time;
+using Orak.SharedKernel.Verticals;
+using Orak.Web.Cms;
+using Orak.Web.Cms.Components.Help;
 using Orak.Web.Cms.Components.Layout;
+using Orak.Web.Cms.Components.Shared;
+using Orak.Web.Cms.Help;
 
 namespace Orak.ComponentTests;
 
@@ -22,11 +29,24 @@ internal sealed class MediaTestContext : BunitContext
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton<IDateFormatter, JalaliDateFormatter>();
         Services.AddScoped<PageProgress>();
-        AddAuthorization().SetAuthorized("editor");
+        Services.AddSingleton<ITenantContext>(Tenants);
+        Services.AddSingleton<IVerticalCatalog, FakeVerticals>();
+        Services.AddScoped<CmsRoutes>();
+        Services.AddScoped<HelpLibrary>();
+        Services.AddScoped<HelpSheet>();
+        Services.AddScoped<SiteAddress>();
+        User = AddAuthorization();
+        User.SetAuthorized("editor");
         Dialogs = Render<MudDialogProvider>();
     }
 
     public FakeMedia Media { get; } = new();
+
+    /// <summary>Without a role at first.</summary>
+    public BunitAuthorizationContext User { get; }
+
+    /// <summary>None is set at first, and then every page exists.</summary>
+    public TenantContext Tenants { get; } = new();
 
     public FakeTimeProvider Clock { get; } = new();
 
@@ -34,4 +54,10 @@ internal sealed class MediaTestContext : BunitContext
     public IRenderedComponent<MudDialogProvider> Dialogs { get; }
 
     public IDialogService DialogService => Services.GetRequiredService<IDialogService>();
+
+    private sealed class FakeVerticals : IVerticalCatalog
+    {
+        public VerticalDefinition Get(Vertical vertical) =>
+            new(vertical, [VerticalModule.Core], ["theme"], [], vertical == Vertical.Shop ? [] : ["shop"]);
+    }
 }

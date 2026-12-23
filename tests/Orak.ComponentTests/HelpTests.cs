@@ -1,0 +1,178 @@
+using System.Security.Claims;
+using AngleSharp.Dom;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Orak.SharedKernel.Security;
+using Orak.SharedKernel.Tenancy;
+using Orak.Web.Cms.Components.Help;
+using Orak.Web.Cms.Components.Shared;
+using Orak.Web.Cms.Help;
+using Orak.Web.Common;
+
+namespace Orak.ComponentTests;
+
+/// <summary>The help of the panel: what is found, who sees it, and that it leaves the page below it alone.</summary>
+[Trait("Feature", "F-CNT-20")]
+[Trait("Feature", "F-CNT-22")]
+public sealed class HelpTests : IAsyncDisposable
+{
+    private readonly MediaTestContext _context = new();
+
+    // As people type it on a phone.
+    public static TheoryData<string, string[]> Questions => new()
+    {
+        { "new-order", ["سفارش جدید اومده", "کد رهگیری پست", "چطور بفرستم"] },
+        { "phone-order", ["سفارش تلفنی", "مشتری حضوری خرید", "کارت به کارت"] },
+        { "buyer-says-paid", ["پول از حساب مشتری کم شده", "پرداخت ناموفق", "مشتری میگه واریز کرده"] },
+        { "cancel-and-refund", ["لغو سفارش", "پس دادن پول", "کنسل کردن"] },
+        { "returned-goods", ["مرجوعی", "کالا رو پس آورده", "پارچه خراب بود"] },
+        { "new-product", ["اضافه کردن محصول", "کالای جدید", "دسته‌بندی بسازم"] },
+        { "price-and-stock", ["گرون کردن", "تغییر قیمت", "موجودی تموم شد"] },
+        { "product-not-visible", ["محصول نشون نمیده", "پیش‌نویس", "محصولم توی سایت نیست"] },
+        { "good-photo", ["عکس بذارم", "آپلود عکس", "عکاسی"] },
+        { "hide-product", ["حذف محصول", "پاک کردن کالا", "دیگه نمیفروشم"] },
+        { "raise-all-prices", ["همه قیمت‌ها", "افزایش قیمت", "درصد گرون کنم"] },
+        { "new-discount", ["کد تخفیف", "حراج", "فروش ویژه"] },
+        { "announcement", ["تعطیلی", "اطلاعیه", "عید تعطیلیم"] },
+        { "sales-report", ["چقدر فروختم", "گزارش فروش", "درآمد این ماه"] },
+        { "contact-and-logo", ["لوگو", "آدرس مغازه", "شماره تماس"] },
+        { "shipping-price", ["هزینه پست", "ارسال رایگان", "پیک"] },
+        { "terms-and-returns", ["قوانین", "شرایط بازگشت", "درباره ما"] },
+        { "payment-gateway", ["درگاه زرین پال", "اینماد", "کد پذیرنده"] },
+        { "staff-account", ["کارمند", "شاگرد", "دسترسی به فروشنده بدم"] },
+        { "change-password", ["رمز", "پسورد عوض کنم", "فراموشی رمز"] },
+    };
+
+    [Fact]
+    public void Questions_AreThereForEveryTopic() =>
+        Questions.Select(q => q.Data.Item1).ShouldBe(HelpCatalog.Topics.Keys, ignoreOrder: true);
+
+    [Theory]
+    [MemberData(nameof(Questions))]
+    public void Search_EverydayWords_FindsTheTopicAmongTheFirstThree(string slug, string[] questions)
+    {
+        foreach (var question in questions)
+        {
+            Library().Search(question, Owner).Take(3).Select(t => t.Slug).ShouldContain(slug, question);
+        }
+    }
+
+    [Fact]
+    public void Search_NonsenseOrNothing_FindsNothing()
+    {
+        Library().Search("ققققق", Owner).ShouldBeEmpty();
+        Library().Search("  ", Owner).ShouldBeEmpty();
+        Library().Search(null, Owner).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Topics_OfTheOwner_AreHiddenFromTheStaff()
+    {
+        var editor = UserIn(Roles.TenantEditor);
+
+        Library().Find("staff-account", editor).ShouldBeNull();
+        Library().Find("staff-account", Owner).ShouldNotBeNull();
+        Library().Search("کارمند", editor).ShouldNotContain(t => t.Slug == "staff-account");
+        Library().GroupsFor(editor).SelectMany(g => g.Topics).Select(t => t.Slug).ShouldContain("new-order");
+        Library().GroupsFor(Owner).SelectMany(g => g.Topics).Count().ShouldBe(HelpCatalog.Topics.Count);
+    }
+
+    [Fact]
+    public void Topics_OfAnotherVertical_DoNotExist()
+    {
+        _context.Tenants.Set(new TenantInfo(Guid.NewGuid(), "bakery", "Bakery", Vertical.Bakery, TenantStatus.Active, null));
+
+        var slugs = Library().GroupsFor(Owner).SelectMany(g => g.Topics).Select(t => t.Slug).ToList();
+
+        slugs.ShouldContain("change-password");
+        slugs.ShouldNotContain("new-order");
+    }
+
+    [Fact]
+    public void Text_WithTheNameOfAButton_ShowsItsWords()
+    {
+        var line = _context.Render<HelpLine>(p => p.Add(l => l.Text, "a {Cms.Form.Save} b"));
+
+        line.Find("b").TextContent.ShouldBe(Text("Cms.Form.Save"));
+        line.Markup.ShouldNotContain("{");
+    }
+
+    [Fact]
+    public async Task Sheet_OpensTheQuestionsOfThePage_AndAnswersThere()
+    {
+        Go("/shop/orders");
+        var shown = Show();
+
+        Links().First().TextContent.ShouldBe(HelpCatalog.Topics["new-order"].Title);
+        await Links().First().ClickAsync(new MouseEventArgs());
+
+        _context.Dialogs.FindAll(".help-steps > li").Count.ShouldBe(HelpCatalog.Topics["new-order"].Steps.Count);
+        // It is the page of the topic already.
+        _context.Dialogs.FindAll(".help-go").ShouldBeEmpty();
+        Path.ShouldBe("/shop/orders");
+
+        await _context.Dialogs.FindAll(".help-sheet__bar button")[^1].ClickAsync(new MouseEventArgs());
+        await shown;
+    }
+
+    [Fact]
+    public async Task Sheet_BackButtonOfThePhone_ClosesItStepByStep_WithoutTheQuestionOfTheForm()
+    {
+        _context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        Go("/shop/products/new");
+        var form = _context.Render<CmsForm>(p => p.Add(f => f.Model, new object()).Add(f => f.Errors, new FormErrors(_context.Services.GetRequiredService<IStringLocalizer<SharedResource>>())));
+        await _context.Renderer.Dispatcher.InvokeAsync(form.Instance.Touch);
+        var shown = Show();
+        await Links().First().ClickAsync(new MouseEventArgs());
+
+        Go("/shop/products");
+        Path.ShouldBe("/shop/products/new");
+        _context.Dialogs.FindAll(".help-steps").ShouldBeEmpty();
+        Links().ShouldNotBeEmpty();
+
+        Go("/shop/products");
+        await shown;
+        Path.ShouldBe("/shop/products/new");
+        _context.Dialogs.FindAll(".mud-dialog").ShouldBeEmpty();
+        form.Instance.IsDirty.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Sheet_OpenedForATopic_ShowsItAndTheWayToItsPage()
+    {
+        Go("/");
+        _ = Show("terms-and-returns");
+
+        _context.Dialogs.Find("#help-title").TextContent.ShouldBe(HelpCatalog.Topics["terms-and-returns"].Title);
+        _context.Dialogs.Find("a.help-go").GetAttribute("href").ShouldBe("/shop/pages");
+    }
+
+    public ValueTask DisposeAsync() => _context.DisposeAsync();
+
+    private static ClaimsPrincipal Owner => UserIn(Roles.TenantOwner);
+
+    private string Path => new Uri(Navigation.Uri).AbsolutePath;
+
+    private NavigationManager Navigation => _context.Services.GetRequiredService<NavigationManager>();
+
+    private static ClaimsPrincipal UserIn(string role) => new(new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "test"));
+
+    private void Go(string path) => Navigation.NavigateTo(path);
+
+    private HelpLibrary Library() => _context.Services.GetRequiredService<HelpLibrary>();
+
+    private string Text(string key) => _context.Services.GetRequiredService<IStringLocalizer<SharedResource>>()[key];
+
+    private IReadOnlyList<IElement> Links() => _context.Dialogs.FindAll("button.help-topic");
+
+    private Task Show(string? slug = null)
+    {
+        var sheet = _context.Services.GetRequiredService<HelpSheet>();
+        var shown = _context.Renderer.Dispatcher.InvokeAsync(() => sheet.ShowAsync(Owner, slug));
+        _context.Dialogs.WaitForElement(".help-sheet");
+        return shown;
+    }
+}

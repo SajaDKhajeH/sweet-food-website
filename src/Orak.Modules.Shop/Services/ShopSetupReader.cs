@@ -32,6 +32,7 @@ public sealed class ShopSetupReader(
         var profile = await profiles.GetAsync(ct);
         var contact = await contacts.FindAsync(ct);
         return Result.Success(new ShopSetup(
+            await ShopCatalogReader.PublishedCategories(db).AnyAsync(ct),
             await ShopCatalogReader.Published(db).AnyAsync(ct),
             await db.Set<ShippingMethod>().AnyAsync(m => m.IsActive, ct),
             PageAt(StorePageReader.TermsSlug),

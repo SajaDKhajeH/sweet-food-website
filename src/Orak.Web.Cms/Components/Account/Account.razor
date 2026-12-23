@@ -1,4 +1,5 @@
 @page "/account"
+@using Orak.SharedKernel.Security
 @attribute [Authorize]
 @attribute [ExcludeFromInteractiveRouting]
 @layout ProfileLayout
@@ -36,6 +37,10 @@
 <section class="login__card">
   <h2>@L["Cms.ChangePassword.Title"]</h2>
   <p>@L["Cms.Account.PasswordHelp"]</p>
+  @if (HttpContext.User.IsInRole(Roles.TenantOwner) || HttpContext.User.IsInRole(Roles.TenantEditor))
+  {
+    <a class="login__link" href="/help/change-password">@L["Cms.Help.Button"]</a>
+  }
   <EditForm Model="PasswordForm" FormName="account-password" method="post" OnSubmit="ChangePasswordAsync" class="login__form">
     <PasswordField Id="current-password" Label="@L["Cms.Account.CurrentPassword"]" Autocomplete="current-password"
                    MaxLength="@PasswordChangeService.PasswordInputMaxLength" @bind-Value="PasswordForm.Current" />

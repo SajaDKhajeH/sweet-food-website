@@ -1,0 +1,56 @@
+@using System.Security.Claims
+@using Orak.Web.Cms.Help
+@inject HelpLibrary Library
+@inject IStringLocalizer<SharedResource> L
+
+@* Every topic of the user, by subject; once something is typed, what answers it. *@
+<SearchField Value="@Search" ValueChanged="SearchChanged" Label="@L["Cms.Help.Search"]" />
+<div class="help-found" aria-live="polite">
+  @if (!string.IsNullOrWhiteSpace(Search))
+  {
+    @if (Library.Search(Search, User) is { Count: > 0 } found)
+    {
+      <HelpTopicList Topics="found" OnPick="OnPick" />
+    }
+    else
+    {
+      <p>@L["Cms.Help.NotFound"]</p>
+    }
+  }
+</div>
+@if (string.IsNullOrWhiteSpace(Search))
+{
+  if (ChildContent is not null)
+  {
+    @ChildContent
+  }
+  else
+  {
+    @foreach (var group in Library.GroupsFor(User))
+    {
+      <section @key="group.Title">
+        <h2 class="help-group">@group.Title</h2>
+        <HelpTopicList Topics="group.Topics" OnPick="OnPick" />
+      </section>
+    }
+  }
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public ClaimsPrincipal User { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string? Search { get; set; }
+
+  [Parameter, EditorRequired]
+  public EventCallback<string?> SearchChanged { get; set; }
+
+  /// <summary>See <see cref="HelpTopicList.OnPick"/>.</summary>
+  [Parameter]
+  public EventCallback<HelpTopic> OnPick { get; set; }
+
+  /// <summary>Instead of all topics, as long as nothing is typed.</summary>
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,307 @@
+{
+  "groups": [
+    {
+      "title": "سفارش‌ها",
+      "topics": [
+        "new-order",
+        "phone-order",
+        "buyer-says-paid",
+        "cancel-and-refund",
+        "returned-goods"
+      ]
+    },
+    {
+      "title": "محصول و قیمت",
+      "topics": [
+        "new-product",
+        "price-and-stock",
+        "product-not-visible",
+        "good-photo",
+        "hide-product",
+        "raise-all-prices"
+      ]
+    },
+    {
+      "title": "فروش بیشتر",
+      "topics": [
+        "new-discount",
+        "announcement",
+        "sales-report"
+      ]
+    },
+    {
+      "title": "تنظیمات و حساب",
+      "topics": [
+        "contact-and-logo",
+        "shipping-price",
+        "terms-and-returns",
+        "payment-gateway",
+        "staff-account",
+        "change-password"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "name": "Cms.Nav.Home",
+      "intro": "اول هر روز اینجا را ببینید: چه سفارشی منتظر شماست و چه چیزی تمام شده است.",
+      "topics": [
+        "new-order",
+        "price-and-stock",
+        "new-product",
+        "sales-report"
+      ]
+    },
+    {
+      "path": "/shop/orders/new",
+      "name": "Cms.ManualOrder.Title",
+      "intro": "برای فروشی که از سایت نیامده است: تلفنی، پیام‌رسان یا داخل مغازه.",
+      "topics": [
+        "phone-order"
+      ]
+    },
+    {
+      "path": "/shop/orders/tracking",
+      "name": "Cms.Tracking.Title",
+      "intro": "وقتی چند بسته را با هم پست کرده‌اید، کد همه را پشت سر هم اینجا بنویسید.",
+      "topics": [
+        "new-order"
+      ]
+    },
+    {
+      "path": "/shop/orders/*/return",
+      "name": "Cms.Return.Title",
+      "intro": "برای کالایی که خریدار پس آورده یا مشکلی داشته است.",
+      "topics": [
+        "returned-goods",
+        "cancel-and-refund"
+      ]
+    },
+    {
+      "path": "/shop/orders",
+      "name": "Cms.Orders.Title",
+      "intro": "همه سفارش‌ها اینجاست. آنچه منتظر شماست در «نیاز به اقدام» دیده می‌شود.",
+      "topics": [
+        "new-order",
+        "phone-order",
+        "buyer-says-paid",
+        "cancel-and-refund",
+        "returned-goods"
+      ]
+    },
+    {
+      "path": "/shop/buyers",
+      "name": "Cms.Buyers.Title",
+      "intro": "هر کسی که از شما خرید کرده، با شماره و سفارش‌هایش. روی نام بزنید تا خریدهای قبلی‌اش را ببینید.",
+      "topics": [
+        "buyer-says-paid",
+        "phone-order"
+      ]
+    },
+    {
+      "path": "/shop/discounts",
+      "name": "Cms.Discounts.Title",
+      "intro": "تخفیف‌ها و کدهای تخفیف را اینجا می‌سازید و می‌بینید هر کدام چند سفارش آورده است.",
+      "topics": [
+        "new-discount",
+        "raise-all-prices"
+      ]
+    },
+    {
+      "path": "/shop/reports/sales",
+      "name": "Cms.Reports.Sales",
+      "intro": "جمع فروش در بازه‌ای که انتخاب می‌کنید، در مقایسه با قبل.",
+      "topics": [
+        "sales-report"
+      ]
+    },
+    {
+      "path": "/shop/reports",
+      "name": "Cms.Reports.Title",
+      "intro": "هر گزارش جواب یک سؤال است؛ زیر نامش نوشته شده کدام سؤال.",
+      "topics": [
+        "sales-report",
+        "price-and-stock"
+      ]
+    },
+    {
+      "path": "/shop/products/prices",
+      "name": "Cms.Prices.Title",
+      "intro": "قیمت همه محصولات یا یک دسته را یک‌جا عوض می‌کند. اول قیمت‌های تازه را می‌بینید، بعد تأیید می‌کنید.",
+      "topics": [
+        "raise-all-prices",
+        "price-and-stock",
+        "new-discount"
+      ]
+    },
+    {
+      "path": "/shop/products/*",
+      "name": "Cms.Product.Main",
+      "intro": "مشخصات یک محصول. نام، دسته، قیمت و موجودی لازم است و بقیه را می‌توانید بعداً کامل کنید.",
+      "topics": [
+        "new-product",
+        "good-photo",
+        "product-not-visible",
+        "hide-product"
+      ]
+    },
+    {
+      "path": "/shop/products",
+      "name": "Cms.Products.Title",
+      "intro": "همه محصول‌های شما، چه روی سایت باشند چه پیش‌نویس.",
+      "topics": [
+        "new-product",
+        "price-and-stock",
+        "product-not-visible",
+        "hide-product",
+        "raise-all-prices"
+      ]
+    },
+    {
+      "path": "/shop/categories",
+      "name": "Cms.Categories.Title",
+      "intro": "هر محصول داخل یک دسته می‌رود، مثل «پارچه پرده‌ای». خریدار در سایت از روی دسته‌ها جستجو می‌کند.",
+      "topics": [
+        "new-product",
+        "product-not-visible"
+      ]
+    },
+    {
+      "path": "/shop/length-guide",
+      "name": "Cms.LengthGuide.Title",
+      "intro": "عددهایی که به خریدار می‌گوید برای هر لباس چند متر پارچه لازم دارد. اگر مطمئن نیستید، دست نزنید.",
+      "topics": [
+        "new-product"
+      ]
+    },
+    {
+      "path": "/shop/pages",
+      "name": "Cms.Pages.Title",
+      "intro": "نوشته‌های ثابت سایت، مثل قوانین و درباره ما. پیوندشان در پایین سایت دیده می‌شود.",
+      "topics": [
+        "terms-and-returns"
+      ]
+    },
+    {
+      "path": "/shop/shipping",
+      "name": "Cms.Shipping.Title",
+      "intro": "خریدار موقع سفارش یکی از این روش‌ها را انتخاب می‌کند.",
+      "topics": [
+        "shipping-price"
+      ]
+    },
+    {
+      "path": "/shop/settings",
+      "name": "Cms.ShopSettings.Title",
+      "intro": "روشن و خاموش کردن فروش آنلاین، کد درگاه پرداخت و عکس بالای صفحه اول.",
+      "topics": [
+        "payment-gateway",
+        "shipping-price"
+      ]
+    },
+    {
+      "path": "/media",
+      "name": "Cms.Media.Title",
+      "intro": "همه عکس‌هایی که گذاشته‌اید. لازم نیست یک عکس را دو بار بفرستید.",
+      "topics": [
+        "good-photo"
+      ]
+    },
+    {
+      "path": "/announcement",
+      "name": "Cms.Announcement.Title",
+      "intro": "یک خط کوتاه بالای همه صفحه‌های سایت، برای خبرهای مهم.",
+      "topics": [
+        "announcement"
+      ]
+    },
+    {
+      "path": "/settings",
+      "name": "Cms.Settings.Title",
+      "intro": "نام، شماره تماس، نشانی، لوگو و رنگ سایت شما.",
+      "topics": [
+        "contact-and-logo"
+      ]
+    },
+    {
+      "path": "/users/activity",
+      "name": "Cms.Activity.Title",
+      "intro": "نشان می‌دهد چه کسی چه چیزی را و کی عوض کرده است.",
+      "topics": [
+        "staff-account"
+      ]
+    },
+    {
+      "path": "/users",
+      "name": "Cms.Users.Title",
+      "intro": "کسانی که می‌توانند وارد این پنل شوند.",
+      "topics": [
+        "staff-account",
+        "change-password"
+      ]
+    },
+    {
+      "path": "/help",
+      "name": "Cms.Help.Title",
+      "intro": "جواب سؤال‌های پرتکرار. کاری را که می‌خواهید در جستجو بنویسید.",
+      "topics": [
+        "new-order",
+        "new-product",
+        "price-and-stock"
+      ]
+    }
+  ],
+  "ignoredWords": [
+    "چطور",
+    "چطوری",
+    "چگونه",
+    "چجوری",
+    "چجور",
+    "چه",
+    "چی",
+    "چیه",
+    "را",
+    "رو",
+    "از",
+    "به",
+    "با",
+    "در",
+    "تو",
+    "توی",
+    "که",
+    "و",
+    "یا",
+    "یک",
+    "یه",
+    "من",
+    "ما",
+    "شما",
+    "این",
+    "آن",
+    "اون",
+    "برای",
+    "واسه",
+    "کنم",
+    "کنیم",
+    "کن",
+    "کردن",
+    "کرد",
+    "میخواهم",
+    "میخوام",
+    "می‌خواهم",
+    "می‌خوام",
+    "خواهم",
+    "خوام",
+    "باید",
+    "است",
+    "هست",
+    "هستم",
+    "شود",
+    "شده",
+    "میشه",
+    "بشه",
+    "نمی",
+    "می"
+  ]
+}
