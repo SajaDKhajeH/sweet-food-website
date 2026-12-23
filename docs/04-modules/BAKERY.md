@@ -65,7 +65,7 @@ Common fields (fixed columns): `FullName` (required, 2–100), `Mobile` (require
 Product detail pages pre-fill one line via query `?product={slug}`.
 
 ### 5.3 After submission
-Visitor sees success message (tenant-configurable in `FormSettings`) with `ReferenceCode`; when the contact bar has a messenger (F-CNT-14), the success view also shows "ارسال عکس نمونه در {messenger}" with the reference code to quote, which replaces visitor image upload (§5.1 note); submission stored `New`; outbox SMS to `SiteSettings.NotificationMobile` (if `NotifyBySms`) and email to `SiteSettings.NotificationEmail` (if `NotifyByEmail`); CMS inbox badge. No automatic confirmation SMS/email to the visitor in MVP.
+Visitor sees success message (tenant-configurable in `FormSettings`) with `ReferenceCode`; when the site settings have a messenger (F-CNT-14), the success view also shows "ارسال عکس نمونه در {messenger}" with the reference code to quote, which replaces visitor image upload (§5.1 note); submission stored `New`; outbox SMS to `SiteSettings.NotificationMobile` (if `NotifyBySms`) and email to `SiteSettings.NotificationEmail` (if `NotifyByEmail`); CMS inbox badge. No automatic confirmation SMS/email to the visitor in MVP.
 
 ## 6. Blocks provided
 

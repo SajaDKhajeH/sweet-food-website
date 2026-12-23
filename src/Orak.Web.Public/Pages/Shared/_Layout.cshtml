@@ -127,6 +127,10 @@
     }
   </main>
   <partial name="_Footer" model="new FooterModel(site, isShop, categories, hasAccount)" />
+  @if (isReady)
+  {
+    <partial name="_ContactButton" />
+  }
   @if (isShop)
   {
     <script src="~/js/install.js" asp-append-version="true" defer></script>

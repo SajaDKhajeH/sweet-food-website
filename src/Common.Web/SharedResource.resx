@@ -722,6 +722,9 @@
   <data name="Public.HowToBuy.Pay" xml:space="preserve"><value>آنلاین پرداخت کنید.</value></data>
   <data name="Public.HowToBuy.PayHelp" xml:space="preserve"><value>روش ارسال و مبلغ کل را پیش از پرداخت می‌بینید.</value></data>
   <data name="Public.Home.Guides" xml:space="preserve"><value>راهنما</value></data>
+  <data name="Public.Contact.Button" xml:space="preserve"><value>راه‌های تماس با ما</value></data>
+  <data name="Public.Contact.Call" xml:space="preserve"><value>تماس با {0}</value></data>
+  <data name="Public.Contact.Email" xml:space="preserve"><value>ایمیل</value></data>
   <data name="Public.Home.Contact" xml:space="preserve"><value>سؤالی دارید؟ از ما بپرسید</value></data>
   <data name="Public.Gallery.Number" xml:space="preserve"><value>عکس {0} از {1}</value></data>
   <data name="Public.Gallery.Zoom" xml:space="preserve"><value>بزرگ کردن عکس</value></data>

@@ -75,7 +75,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         html.ShouldContain($"/media/{cover:N}/md");
         html.ShouldNotContain("Inactive");
         html.ShouldNotContain(" style=");
-        Regex.Matches(html, "<script src=\"/js/([a-z]+)").Select(m => m.Groups[1].Value).ShouldBe(["gallery", "install"]);
+        Regex.Matches(html, "<script src=\"/js/([a-z]+)").Select(m => m.Groups[1].Value).ShouldBe(["gallery", "contact", "install"]);
         Regex.Count(html, "<h1").ShouldBe(1);
 
         // Without a gateway the shop is a catalogue.

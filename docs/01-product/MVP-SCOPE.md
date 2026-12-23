@@ -15,7 +15,7 @@ The MVP (launch) is **Bakery-first**: it is reached when a Super Admin can provi
 | Tenancy | Shared-DB isolation (3 layers), host-based resolution, tenant provisioning by Super Admin, suspend/archive |
 | Auth | Identity login (mobile + password), roles `SuperAdmin`/`TenantOwner`/`TenantEditor`, lockout, password change/reset by admin, **self-service password reset via SMS OTP** ([ADR-0013](../02-architecture/adr/ADR-0013-sms-notifications-and-otp.md)), user management for owners |
 | Super Admin | Tenant list/create/edit/suspend, plans, manual subscriptions/payments, platform audit log viewer, manual certificate activation for custom domains |
-| Content | Pages (Home + Standard), block builder (MVP block set in [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md)), draft/publish/unpublish/restore previous version, menus (header/footer), automatic redirects on slug change, site settings, mobile contact bar (call + one messenger), announcement bar |
+| Content | Pages (Home + Standard), block builder (MVP block set in [BLOCK-SYSTEM.md](../03-design/BLOCK-SYSTEM.md)), draft/publish/unpublish/restore previous version, menus (header/footer), automatic redirects on slug change, site settings, floating contact button, announcement bar |
 | Themes | Code-defined themes (`orak-base` + `orak-bakery` at launch; `orak-chef` in R1.1), token overrides (colors, font choice among bundled fonts, radius, logo), live preview |
 | Media | Upload, validation, variants (WebP), library with search, alt text, usage tracking, quota |
 | Forms | Contact form + vertical request forms, inbox, status workflow, notes, **SMS notification to the owner** + optional email, anti-spam |

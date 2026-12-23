@@ -1,0 +1,50 @@
+@* Floats over every page. With one way to reach the business it is that way; with more it opens them (contact.js). *@
+@inject CurrentSite Sites
+@{
+  var choices = ContactChoice.Of(await Sites.GetAsync(Context.RequestAborted));
+}
+@if (choices.Count == 1)
+{
+  <div class="contact @ClassOf(choices[0])" data-contact>
+    <a class="contact__circle contact__button" href="@choices[0].Address" rel="noopener" aria-label="@NameOf(choices[0])">
+      <partial name="_ContactLogo" model="choices[0]" />
+    </a>
+  </div>
+}
+else if (choices.Count > 1)
+{
+  @* Without the script it stays hidden; the footer has the same ways. *@
+  <div class="contact" data-contact hidden>
+    <button class="contact__circle contact__button" type="button" aria-label="@L["Public.Contact.Button"]" aria-expanded="false" aria-controls="contact-choices">
+      <partial name="_Icon" model="Icon.Phone" />
+      <partial name="_Icon" model="Icon.Remove" />
+    </button>
+    <ul class="contact__choices" id="contact-choices">
+      @foreach (var choice in choices)
+      {
+        <li>
+          <a class="contact__choice @ClassOf(choice)" href="@choice.Address" rel="noopener">
+            <span class="contact__circle"><partial name="_ContactLogo" model="choice" /></span>
+            <span class="contact__name">@NameOf(choice)</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+}
+@if (choices.Count > 0)
+{
+  <script src="~/js/contact.js" asp-append-version="true" defer></script>
+}
+@functions {
+  // The colour of the network.
+  private static string? ClassOf(ContactChoice choice) =>
+    choice.Network is { } network ? $"contact--{network.ToString().ToLowerInvariant()}" : null;
+
+  private string NameOf(ContactChoice choice) => choice switch
+  {
+    { Phone: { } phone } => L["Public.Contact.Call", FaDigits.ToPersian(phone)],
+    { Network: { } network } => SocialNetworkNames.For(L, network),
+    _ => L["Public.Contact.Email"],
+  };
+}
