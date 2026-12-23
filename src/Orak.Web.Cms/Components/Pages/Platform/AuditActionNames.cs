@@ -25,6 +25,7 @@ internal static class AuditActionNames
         ["Tenant.Archived"] = localizer => localizer["Cms.Audit.Tenant.Archived"],
         ["TenantDomain.MadePrimary"] = localizer => localizer["Cms.Audit.TenantDomain.MadePrimary"],
         ["PlatformSettings.FooterCreditChanged"] = localizer => localizer["Cms.Audit.PlatformSettings.FooterCreditChanged"],
+        ["PlatformSettings.SupportContactChanged"] = localizer => localizer["Cms.Audit.PlatformSettings.SupportContactChanged"],
         ["MediaAsset.Deleted"] = localizer => localizer["Cms.Audit.MediaAsset.Deleted"],
         ["SiteSettings.Updated"] = localizer => localizer["Cms.Audit.SiteSettings.Updated"],
         ["Announcement.Saved"] = localizer => localizer["Cms.Audit.Announcement.Saved"],

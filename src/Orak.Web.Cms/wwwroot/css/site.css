@@ -1517,6 +1517,30 @@ ol.item-list,
   margin: 0 0 1rem;
 }
 
+.help-support {
+  margin-block-start: 1.5rem;
+  padding: 1rem;
+  background: #eef0fb;
+  border-radius: 12px;
+}
+
+.help-support .help-group {
+  margin-block-start: 0;
+}
+
+.help-support__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+.help-support__ways .mud-button-root {
+  min-block-size: 48px;
+  font-size: 1rem;
+  background: #fff;
+}
+
 .mud-dialog.help-sheet {
   position: fixed;
   inset-block: 0;

@@ -8,6 +8,8 @@ internal sealed class PlatformSettings : Entity, IPlatformOwned
 {
     internal const int FooterCreditTextMaxLength = 80;
     internal const int FooterCreditLinkMaxLength = 300;
+    internal const int SupportPhoneMaxLength = 11;
+    internal const int SupportLinkMaxLength = 300;
 
     /// <summary>The same for every row, so that a second one breaks a unique index.</summary>
     internal const byte TheOnlyKey = 1;
@@ -24,6 +26,12 @@ internal sealed class PlatformSettings : Entity, IPlatformOwned
     /// <summary>Where that line leads: an https address, or null for nowhere.</summary>
     public string? FooterCreditLink { get; private set; }
 
+    /// <summary>Digits only; the staff of every tenant sees it in the help. Null while there is none.</summary>
+    public string? SupportPhone { get; private set; }
+
+    /// <summary>An https address in a messenger, for the same purpose.</summary>
+    public string? SupportLink { get; private set; }
+
     public byte[] RowVersion { get; private set; } = [];
 
     internal static PlatformSettings Create(string footerCreditText, string? footerCreditLink)
@@ -39,5 +47,11 @@ internal sealed class PlatformSettings : Entity, IPlatformOwned
 
         FooterCreditText = text;
         FooterCreditLink = link;
+    }
+
+    internal void Support(string? phone, string? link)
+    {
+        SupportPhone = phone;
+        SupportLink = link;
     }
 }

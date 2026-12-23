@@ -33,6 +33,12 @@ internal static class PlatformErrors
     public static readonly Error FooterCreditLinkInvalid =
         new Error("platform.settings.footer_credit_link_invalid", "Platform.Settings.FooterCreditLinkInvalid");
 
+    public static readonly Error SupportPhoneInvalid =
+        new Error("platform.settings.support_phone_invalid", "Platform.Settings.SupportPhoneInvalid");
+
+    public static readonly Error SupportLinkInvalid =
+        new Error("platform.settings.support_link_invalid", "Platform.Settings.SupportLinkInvalid");
+
     public static readonly Error SettingsConflict = new Error("platform.settings.conflict", "Platform.Settings.Conflict");
 
     public static readonly Error SubscriptionInvalidTransition =

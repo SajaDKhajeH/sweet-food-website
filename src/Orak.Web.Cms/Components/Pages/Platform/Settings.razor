@@ -22,6 +22,15 @@ else
                 Help="@L["Cms.PlatformSettings.FooterCreditLinkHelp"]" MaxLength="PlatformSettingsInput.FooterCreditLinkMaxLength"
                 InputMode="InputMode.url" Direction="ltr" />
     </MudPaper>
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.PlatformSettings.Support"]</h2>
+      <p class="help">@L["Cms.PlatformSettings.SupportHelp"]</p>
+      <FormText @bind-Value="_input.SupportPhone" Field="@nameof(_input.SupportPhone)" Label="@L["Cms.PlatformSettings.SupportPhone"]"
+                InputType="InputType.Telephone" Direction="ltr" MaxLength="20" />
+      <FormText @bind-Value="_input.SupportLink" Field="@nameof(_input.SupportLink)" Label="@L["Cms.PlatformSettings.SupportLink"]"
+                Help="@L["Cms.PlatformSettings.SupportLinkHelp"]" MaxLength="PlatformSettingsInput.SupportLinkMaxLength"
+                InputMode="InputMode.url" Direction="ltr" />
+    </MudPaper>
     <SaveBar IsBusy="IsBusy" IsSaving="IsSaving" />
   </CmsForm>
 }

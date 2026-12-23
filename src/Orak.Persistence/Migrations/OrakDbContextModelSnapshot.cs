@@ -834,6 +834,15 @@ namespace Orak.Persistence.Migrations
                     b.Property<byte>("SingletonKey")
                         .HasColumnType("tinyint");
 
+                    b.Property<string>("SupportLink")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("SupportPhone")
+                        .HasMaxLength(11)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(11)");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2(3)");
 

@@ -1,0 +1,31 @@
+@using Orak.Modules.Platform.Services
+@inject ISupportContactReader Contacts
+@inject IStringLocalizer<SharedResource> L
+
+@* For whoever has not found the answer; nothing as long as the SuperAdmin has not entered where to ask. *@
+@if (_contact is not null)
+{
+  <section class="help-support">
+    <h2 class="help-group">@L["Cms.Help.Support"]</h2>
+    <p>@L["Cms.Help.SupportText"]</p>
+    <div class="help-support__ways">
+      @if (_contact.Phone is { } phone)
+      {
+        <MudButton Href="@($"tel:{phone}")" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Filled.Call">
+          @L["Cms.Help.SupportCall"]&nbsp;<bdi dir="ltr">@FaDigits.ToPersian(phone)</bdi>
+        </MudButton>
+      }
+      @if (_contact.Link is { } link)
+      {
+        <MudButton Href="@link" Target="_blank" rel="noopener noreferrer" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large"
+                   StartIcon="@Icons.Material.Filled.Chat">@L["Cms.Help.SupportWrite"]</MudButton>
+      }
+    </div>
+  </section>
+}
+
+@code {
+  private SupportContact? _contact;
+
+  protected override async Task OnInitializedAsync() => _contact = await Contacts.FindAsync(CancellationToken.None);
+}

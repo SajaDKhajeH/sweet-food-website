@@ -11,7 +11,9 @@ using Orak.SharedKernel.Text;
 
 namespace Orak.Modules.Platform.Services;
 
-/// <summary>What the SuperAdmin decides for all sites, in the CMS. The sites follow within seconds.</summary>
+/// <summary>
+/// What the SuperAdmin decides for all sites, in the CMS. The sites follow within seconds, the help of the CMS at once.
+/// </summary>
 public sealed class PlatformSettingsService(
     OrakDbContext db,
     ITenantContext tenantContext,
@@ -38,7 +40,9 @@ public sealed class PlatformSettingsService(
         }
 
         var text = PersianText.Normalize(input.FooterCreditText);
-        var link = PersianText.Normalize(input.FooterCreditLink) is { Length: > 0 } typed ? typed : null;
+        var link = Typed(input.FooterCreditLink);
+        var supportPhone = Typed(input.SupportPhone);
+        var supportLink = Typed(input.SupportLink);
         List<Error> problems = [];
         if (text.Length is 0 or > PlatformSettings.FooterCreditTextMaxLength)
         {
@@ -48,6 +52,16 @@ public sealed class PlatformSettingsService(
         if (link is not null && (link.Length > PlatformSettings.FooterCreditLinkMaxLength || !WebAddress.IsHttps(link)))
         {
             problems.Add(About(PlatformErrors.FooterCreditLinkInvalid, nameof(input.FooterCreditLink)));
+        }
+
+        if (supportPhone is not null && !TryReadPhone(ref supportPhone))
+        {
+            problems.Add(About(PlatformErrors.SupportPhoneInvalid, nameof(input.SupportPhone)));
+        }
+
+        if (supportLink is not null && (supportLink.Length > PlatformSettings.SupportLinkMaxLength || !WebAddress.IsHttps(supportLink)))
+        {
+            problems.Add(About(PlatformErrors.SupportLinkInvalid, nameof(input.SupportLink)));
         }
 
         if (problems is [var first, .. var others])
@@ -64,6 +78,13 @@ public sealed class PlatformSettingsService(
         }
 
         var before = settings?.FooterCreditText;
+        var isCreditChanged = before != text || settings?.FooterCreditLink != link;
+        var isSupportChanged = settings?.SupportPhone != supportPhone || settings?.SupportLink != supportLink;
+        if (!isCreditChanged && !isSupportChanged)
+        {
+            return Result.Success(ToInput(settings));
+        }
+
         if (settings is null)
         {
             settings = PlatformSettings.Create(text, link);
@@ -74,18 +95,27 @@ public sealed class PlatformSettingsService(
             settings.Credit(text, link);
         }
 
-        if (db.Entry(settings).State == EntityState.Unchanged)
+        settings.Support(supportPhone, supportLink);
+        if (isCreditChanged)
         {
-            return Result.Success(ToInput(settings));
+            audit.Record(new AuditEntry(
+                "PlatformSettings.FooterCreditChanged",
+                nameof(PlatformSettings),
+                settings.Id,
+                before == text
+                    ? new Dictionary<string, string> { ["name"] = text, ["link"] = link ?? "-" }
+                    : new Dictionary<string, string> { ["from"] = before ?? "-", ["to"] = text, ["link"] = link ?? "-" }));
         }
 
-        audit.Record(new AuditEntry(
-            "PlatformSettings.FooterCreditChanged",
-            nameof(PlatformSettings),
-            settings.Id,
-            before == text
-                ? new Dictionary<string, string> { ["name"] = text, ["link"] = link ?? "-" }
-                : new Dictionary<string, string> { ["from"] = before ?? "-", ["to"] = text, ["link"] = link ?? "-" }));
+        if (isSupportChanged)
+        {
+            // Without the number: it may be the private one of a person.
+            audit.Record(new AuditEntry(
+                "PlatformSettings.SupportContactChanged",
+                nameof(PlatformSettings),
+                settings.Id,
+                new Dictionary<string, string> { ["link"] = supportLink ?? "-" }));
+        }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         try
@@ -98,7 +128,11 @@ public sealed class PlatformSettingsService(
             return Result.Failure<PlatformSettingsInput>(PlatformErrors.SettingsConflict);
         }
 
-        await ForgetPagesOfAllSitesAsync(ct);
+        if (isCreditChanged)
+        {
+            await ForgetPagesOfAllSitesAsync(ct);
+        }
+
         await transaction.CommitAsync(ct);
 
         logger.LogInformation("Platform settings changed");
@@ -116,6 +150,22 @@ public sealed class PlatformSettingsService(
         }
     }
 
+    private static string? Typed(string? value) => PersianText.Normalize(value) is { Length: > 0 } text ? text : null;
+
+    // A mobile, or a landline with the code of its city.
+    private static bool TryReadPhone(ref string phone)
+    {
+        if (MobileNumber.TryNormalize(phone, out var mobile))
+        {
+            phone = mobile;
+            return true;
+        }
+
+        var digits = new string([.. phone.Where(c => !char.IsWhiteSpace(c) && c is not ('-' or '(' or ')'))]);
+        phone = digits.StartsWith("+98", StringComparison.Ordinal) ? $"0{digits[3..]}" : digits;
+        return phone.Length == PlatformSettings.SupportPhoneMaxLength && phone[0] == '0' && phone.All(char.IsAsciiDigit);
+    }
+
     private static Error About(Error problem, string field) =>
         problem with { Details = new Dictionary<string, string> { [ErrorField] = field } };
 
@@ -123,6 +173,8 @@ public sealed class PlatformSettingsService(
     {
         FooterCreditText = settings?.FooterCreditText,
         FooterCreditLink = settings?.FooterCreditLink,
+        SupportPhone = settings?.SupportPhone,
+        SupportLink = settings?.SupportLink,
         Version = settings?.RowVersion,
     };
 }

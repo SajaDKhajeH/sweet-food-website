@@ -339,6 +339,51 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
     }
 
     [Fact]
+    [Trait("Feature", "F-CNT-23")]
+    public async Task SupportContact_IsForEveryTenant_AndLeavesThePagesOfTheSitesAlone()
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        await cms.CreateTenant();
+        await As(cms, probe, Mobile, async services =>
+        {
+            var settings = services.GetRequiredService<PlatformSettingsService>();
+            var reader = services.GetRequiredService<ISupportContactReader>();
+            (await reader.FindAsync(Ct)).ShouldBeNull();
+            var saved = (await settings.SaveAsync(new() { FooterCreditText = "ORAK" }, Ct)).Value;
+            (await reader.FindAsync(Ct)).ShouldBeNull();
+            var told = await Told(services);
+
+            (saved.SupportPhone, saved.SupportLink) = ("+98 (912) 345-6789", " https://example.ir/chat ");
+            saved = (await settings.SaveAsync(saved, Ct)).Value;
+
+            (await reader.FindAsync(Ct)).ShouldBe(new SupportContact("09123456789", "https://example.ir/chat"));
+            (await services.GetRequiredService<IFooterCreditReader>().FindAsync(Ct)).ShouldBe(new FooterCredit("ORAK", null));
+            (await Told(services)).ShouldBe(told);
+
+            (saved.SupportPhone, saved.SupportLink) = ("021-12345678", null);
+            saved = (await settings.SaveAsync(saved, Ct)).Value;
+            (await reader.FindAsync(Ct)).ShouldBe(new SupportContact("02112345678", null));
+
+            (saved.SupportPhone, saved.SupportLink) = ("12345", "javascript:alert(1)");
+            var error = (await settings.SaveAsync(saved, Ct)).Error.ShouldNotBeNull();
+            error.Others.Prepend(error).Select(e => e.Details!["field"]).ShouldBe(["SupportPhone", "SupportLink"]);
+
+            (saved.SupportPhone, saved.SupportLink) = (" ", null);
+            (await settings.SaveAsync(saved, Ct)).IsSuccess.ShouldBeTrue();
+            (await reader.FindAsync(Ct)).ShouldBeNull();
+        });
+
+        // Never with the number.
+        var entries = await cms.Query(db => db.Set<AuditLog>()
+            .Where(a => a.Action == "PlatformSettings.SupportContactChanged").Select(a => a.DetailsJson).ToListAsync(Ct));
+        entries.ShouldBe(["""{"link":"https://example.ir/chat"}""", """{"link":"-"}""", """{"link":"-"}"""], ignoreOrder: true);
+
+        static Task<int> Told(IServiceProvider services) => services.GetRequiredService<OrakDbContext>()
+            .Set<CacheInvalidation>().IgnoreQueryFilters().CountAsync(Ct);
+    }
+
+    [Fact]
     [Trait("Feature", "F-PLT-10")]
     public async Task ActivityOfASite_HasWhatPeopleDidThereAndNothingElse()
     {

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Time.Testing;
 using MudBlazor;
 using MudBlazor.Services;
 using Orak.Modules.Media.Services;
+using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Tenancy;
 using Orak.SharedKernel.Time;
 using Orak.SharedKernel.Verticals;
@@ -31,6 +32,7 @@ internal sealed class MediaTestContext : BunitContext
         Services.AddScoped<PageProgress>();
         Services.AddSingleton<ITenantContext>(Tenants);
         Services.AddSingleton<IVerticalCatalog, FakeVerticals>();
+        Services.AddSingleton<ISupportContactReader>(Support);
         Services.AddScoped<CmsRoutes>();
         Services.AddScoped<HelpLibrary>();
         Services.AddScoped<HelpSheet>();
@@ -48,12 +50,22 @@ internal sealed class MediaTestContext : BunitContext
     /// <summary>None is set at first, and then every page exists.</summary>
     public TenantContext Tenants { get; } = new();
 
+    /// <summary>None is entered at first.</summary>
+    public FakeSupport Support { get; } = new();
+
     public FakeTimeProvider Clock { get; } = new();
 
     /// <summary>Where open dialogs appear.</summary>
     public IRenderedComponent<MudDialogProvider> Dialogs { get; }
 
     public IDialogService DialogService => Services.GetRequiredService<IDialogService>();
+
+    internal sealed class FakeSupport : ISupportContactReader
+    {
+        public SupportContact? Contact { get; set; }
+
+        public Task<SupportContact?> FindAsync(CancellationToken ct) => Task.FromResult(Contact);
+    }
 
     private sealed class FakeVerticals : IVerticalCatalog
     {

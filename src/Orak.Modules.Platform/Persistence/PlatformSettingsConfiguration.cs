@@ -15,6 +15,8 @@ internal sealed class PlatformSettingsConfiguration : IEntityTypeConfiguration<P
 
         builder.Property(s => s.FooterCreditText).HasMaxLength(PlatformSettings.FooterCreditTextMaxLength).IsRequired();
         builder.Property(s => s.FooterCreditLink).HasMaxLength(PlatformSettings.FooterCreditLinkMaxLength);
+        builder.Property(s => s.SupportPhone).HasMaxLength(PlatformSettings.SupportPhoneMaxLength).IsUnicode(false);
+        builder.Property(s => s.SupportLink).HasMaxLength(PlatformSettings.SupportLinkMaxLength);
         builder.Property(s => s.RowVersion).IsRowVersion();
 
         builder.HasIndex(s => s.SingletonKey).IsUnique();

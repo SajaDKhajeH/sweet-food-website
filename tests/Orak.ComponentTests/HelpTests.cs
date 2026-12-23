@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
 using Orak.Web.Cms.Components.Help;
@@ -148,6 +149,23 @@ public sealed class HelpTests : IAsyncDisposable
 
         _context.Dialogs.Find("#help-title").TextContent.ShouldBe(HelpCatalog.Topics["terms-and-returns"].Title);
         _context.Dialogs.Find("a.help-go").GetAttribute("href").ShouldBe("/shop/pages");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-CNT-23")]
+    public void Support_IsOfferedOnlyWhenThereIsSomewhereToAsk()
+    {
+        _context.Render<HelpSupport>().Markup.Trim().ShouldBeEmpty();
+
+        _context.Support.Contact = new SupportContact("02112345678", null);
+        _context.Render<HelpSupport>().FindAll("a").Select(a => a.GetAttribute("href")).ShouldBe(["tel:02112345678"]);
+
+        _context.Support.Contact = new SupportContact("02112345678", "https://example.ir/chat");
+        Go("/shop/orders");
+        _ = Show();
+        var write = _context.Dialogs.FindAll(".help-support a")[1];
+        write.GetAttribute("href").ShouldBe("https://example.ir/chat");
+        write.GetAttribute("rel").ShouldBe("noopener noreferrer");
     }
 
     public ValueTask DisposeAsync() => _context.DisposeAsync();

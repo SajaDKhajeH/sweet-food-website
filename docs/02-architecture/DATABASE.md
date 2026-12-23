@@ -30,7 +30,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 | `SubscriptionPayments` | IX `(SubscriptionId, PaidAt)` |
 | `AuditLogs` | IX `(TenantId, At DESC)`, IX `(ActorUserId, At DESC)`; append-only (no UPDATE/DELETE permission for app login — enforced via DB role in prod) |
 | `CacheInvalidations` | PK `Id` bigint identity (read by the poller of the public app); IX `(CreatedAt)` for the hourly cleanup of rows older than 24 h; tenant-prefixed IX `(T, Id)`; [ADR-0014](adr/ADR-0014-cross-app-cache-invalidation.md) |
-| `PlatformSettings` | `SingletonKey` UQ with CHECK `= 1`, so there is one row at most; `FooterCreditText` 80, `FooterCreditLink` 300 |
+| `PlatformSettings` | `SingletonKey` UQ with CHECK `= 1`, so there is one row at most; `FooterCreditText` 80, `FooterCreditLink` 300, `SupportPhone` varchar 11, `SupportLink` 300 |
 
 ### identity
 | Table | Notes |

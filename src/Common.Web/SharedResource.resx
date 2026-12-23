@@ -1522,7 +1522,7 @@
   <data name="Cms.PlatformSettings.FooterCreditText" xml:space="preserve"><value>متن</value></data>
   <data name="Cms.PlatformSettings.FooterCreditLink" xml:space="preserve"><value>نشانی لینک (اختیاری)</value></data>
   <data name="Cms.PlatformSettings.FooterCreditLinkHelp" xml:space="preserve"><value>نشانی کامل که با https شروع می‌شود. با کلیک روی متن، این صفحه باز می‌شود. اگر خالی باشد، متن لینک ندارد.</value></data>
-  <data name="Cms.PlatformSettings.Saved" xml:space="preserve"><value>ذخیره شد. همه سایت‌ها تا چند ثانیه دیگر به‌روز می‌شوند.</value></data>
+  <data name="Cms.PlatformSettings.Saved" xml:space="preserve"><value>ذخیره شد. تغییر تا چند ثانیه دیگر در همه سایت‌ها و پنل‌ها دیده می‌شود.</value></data>
   <data name="Cms.Audit.PlatformSettings.FooterCreditChanged" xml:space="preserve"><value>نوشته پایین سایت‌ها تغییر کرد</value></data>
   <data name="Cms.Audit.Link" xml:space="preserve"><value>لینک</value></data>
   <data name="Platform.Settings.FooterCreditTextInvalid" xml:space="preserve"><value>متن را بنویسید؛ حداکثر ۸۰ نویسه.</value></data>
@@ -1722,4 +1722,16 @@
   <data name="Cms.Setup.OrderingText" xml:space="preserve"><value>از این لحظه خریدار می‌تواند سفارش بدهد.</value></data>
   <data name="Cms.Setup.Trial" xml:space="preserve"><value>پیشنهاد: یک بار از سایت خودتان خرید کنید تا ببینید سفارش چطور می‌رسد. پول این خرید واقعی است؛ بعدش سفارش را لغو کنید و پول را به خودتان برگردانید.</value></data>
   <data name="Cms.Setup.TrialHelp" xml:space="preserve"><value>با سفارش چه کنم؟</value></data>
+  <data name="Cms.Help.Support" xml:space="preserve"><value>جوابتان را پیدا نکردید؟</value></data>
+  <data name="Cms.Help.SupportText" xml:space="preserve"><value>از پشتیبانی بپرسید.</value></data>
+  <data name="Cms.Help.SupportCall" xml:space="preserve"><value>تماس</value></data>
+  <data name="Cms.Help.SupportWrite" xml:space="preserve"><value>پیام به پشتیبانی</value></data>
+  <data name="Cms.PlatformSettings.Support" xml:space="preserve"><value>پشتیبانی مشتری‌ها</value></data>
+  <data name="Cms.PlatformSettings.SupportHelp" xml:space="preserve"><value>در پایین «راهنما»ی همه پنل‌ها دیده می‌شود تا مشتری اگر جوابش را پیدا نکرد، با شما تماس بگیرد. فقط کسانی که وارد پنل شده‌اند آن را می‌بینند. تا وقتی هر دو خالی باشد، چیزی نشان داده نمی‌شود.</value></data>
+  <data name="Cms.PlatformSettings.SupportPhone" xml:space="preserve"><value>شماره تماس (اختیاری)</value></data>
+  <data name="Cms.PlatformSettings.SupportLink" xml:space="preserve"><value>لینک گفتگو در پیام‌رسان (اختیاری)</value></data>
+  <data name="Cms.PlatformSettings.SupportLinkHelp" xml:space="preserve"><value>نشانی کامل که با https شروع می‌شود؛ مانند https://eitaa.com/example در ایتا یا https://ble.ir/example در بله.</value></data>
+  <data name="Cms.Audit.PlatformSettings.SupportContactChanged" xml:space="preserve"><value>راه تماس با پشتیبانی تغییر کرد</value></data>
+  <data name="Platform.Settings.SupportPhoneInvalid" xml:space="preserve"><value>شماره درست نیست. موبایل را با ۰۹ و تلفن ثابت را با کد شهر بنویسید؛ هر دو ۱۱ رقم دارند.</value></data>
+  <data name="Platform.Settings.SupportLinkInvalid" xml:space="preserve"><value>نشانی باید کامل باشد، با https شروع شود و فاصله نداشته باشد؛ مانند https://eitaa.com/example</value></data>
 </root>

@@ -16,6 +16,7 @@
   <PageHeader Title="@L["Cms.Help.Title"]" Narrow="true" />
   <div class="help-page help-text">
     <HelpFinder User="_user" Search="@Search" SearchChanged="Find" />
+    <HelpSupport />
   </div>
 }
 else if (Library.Find(Slug, _user) is { } topic)
@@ -23,6 +24,7 @@ else if (Library.Find(Slug, _user) is { } topic)
   <PageHeader Title="@topic.Title" Back="/help" BackText="@L["Cms.Help.All"]" Narrow="true" />
   <div class="help-page help-text">
     <HelpTopicView Topic="topic" />
+    <HelpSupport />
   </div>
 }
 else
