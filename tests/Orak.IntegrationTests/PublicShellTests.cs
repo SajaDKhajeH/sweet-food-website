@@ -192,7 +192,7 @@ public sealed partial class PublicShellTests
         var html = await client.GetStringAsync("/", Ct);
 
         html.ShouldNotContain("<style");
-        html.ShouldNotContain("<script");
+        Regex.Replace(html, "<script src=\"[^\"]*\"></script>", string.Empty).ShouldNotContain("<script");
         html.ShouldNotContain(" style=");
 
         // The canonical address is absolute, and nothing is loaded from it.

@@ -282,7 +282,7 @@ public sealed class SiteSettingsTests(PlatformEntitiesTests.Database database, S
 
         var other = await client.GetStringAsync($"{plain}/", Ct);
         other.ShouldContain("Tenant plain</title>");
-        other.ShouldNotContain("/theme.css?v=");
+        other.ShouldNotContain("\"/theme.css");
         other.ShouldNotContain("t.me");
         (await client.GetAsync(plain + stylesheet, Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
