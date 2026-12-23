@@ -13,9 +13,7 @@ internal static class SaleEntryReader
     public static async Task<IReadOnlyList<SaleEntry>> ReadAsync(
         OrakDbContext db, DateTimeOffset from, DateTimeOffset until, CancellationToken ct)
     {
-        var paid = await db.Set<Order>().AsNoTracking().AsSplitQuery().Include(o => o.Lines)
-            .Where(o => o.PaidAt >= from && o.PaidAt < until)
-            .ToListAsync(ct);
+        var paid = await Read(db.Set<Order>().Where(o => o.PaidAt >= from && o.PaidAt < until)).ToListAsync(ct);
         var entries = paid
             .Select(o => new SaleEntry(
                 o.PaidAt!.Value, o, IsReturn: false, o.ItemsTotalRial - o.DiscountRial, o.ShippingPriceRial, [.. o.Lines.Select(Whole)]))
@@ -76,13 +74,27 @@ internal static class SaleEntryReader
         });
     }
 
-    private static async Task<Dictionary<Guid, Order>> ReadOrdersAsync(OrakDbContext db, IQueryable<Guid> ids, CancellationToken ct) =>
-        await db.Set<Order>().AsNoTracking().AsSplitQuery().Include(o => o.Lines)
-            .Where(o => ids.Contains(o.Id))
-            .ToDictionaryAsync(o => o.Id, ct);
+    private static Task<Dictionary<Guid, SaleOrder>> ReadOrdersAsync(OrakDbContext db, IQueryable<Guid> ids, CancellationToken ct) =>
+        Read(db.Set<Order>().Where(o => ids.Contains(o.Id))).ToDictionaryAsync(o => o.Id, ct);
 
-    private static SaleEntryLine Whole(OrderLine line) => Part(line, line.Quantity, line.NetRial);
+    // Without the address and the texts of an order: a report of a year has tens of thousands of them.
+    private static IQueryable<SaleOrder> Read(IQueryable<Order> orders) => orders.AsSplitQuery().Select(o => new SaleOrder(
+        o.Id,
+        o.ReferenceCode,
+        o.Source,
+        o.Province,
+        o.City,
+        o.ShippingMethodName,
+        o.PaidAt,
+        o.ItemsTotalRial,
+        o.DiscountRial,
+        o.ShippingPriceRial,
+        o.TotalRial,
+        o.Lines.Select(l => new SaleOrderLine(
+            l.Id, l.ProductId, l.VariantId, l.ProductName, l.ColorName, l.SaleUnit, l.Quantity, l.LineTotalRial - l.OrderDiscountRial)).ToList()));
 
-    private static SaleEntryLine Part(OrderLine line, decimal quantity, decimal amountRial) =>
+    private static SaleEntryLine Whole(SaleOrderLine line) => Part(line, line.Quantity, line.NetRial);
+
+    private static SaleEntryLine Part(SaleOrderLine line, decimal quantity, decimal amountRial) =>
         new(line.ProductId, line.VariantId, line.ProductName, line.ColorName, line.SaleUnit, quantity, amountRial);
 }

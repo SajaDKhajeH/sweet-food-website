@@ -25,6 +25,6 @@ internal sealed class OrderEventConfiguration : IEntityTypeConfiguration<OrderEv
         builder.HasIndex(e => new { e.TenantId, e.OrderId });
 
         // For the reports: what was cancelled or shipped in a period.
-        builder.HasIndex(e => new { e.TenantId, e.Kind, e.CreatedAt });
+        builder.HasIndex(e => new { e.TenantId, e.Kind, e.CreatedAt }).IncludeProperties(e => e.OrderId);
     }
 }

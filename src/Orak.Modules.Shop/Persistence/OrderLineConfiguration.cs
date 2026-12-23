@@ -56,7 +56,21 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
             .IsRequired(false)
             .OnDelete(DeleteBehavior.NoAction);
 
-        builder.HasIndex(l => new { l.TenantId, l.OrderId, l.LineNumber });
-        builder.HasIndex(l => new { l.TenantId, l.DiscountId }).HasFilter("[DiscountId] IS NOT NULL");
+
+        // What the reports read of every line of a year. A line is never changed, so this costs only space.
+        builder.HasIndex(l => new { l.TenantId, l.OrderId, l.LineNumber })
+            .IncludeProperties(l => new
+            {
+                l.ProductId,
+                l.VariantId,
+                l.ProductName,
+                l.ColorName,
+                l.SaleUnit,
+                l.Quantity,
+                l.LineTotalRial,
+                l.OrderDiscountRial,
+            });
+        builder.HasIndex(l => new { l.TenantId, l.DiscountId }).HasFilter("[DiscountId] IS NOT NULL")
+            .IncludeProperties(l => new { l.OrderId, l.LineTotalRial, l.OrderDiscountRial });
     }
 }

@@ -183,9 +183,9 @@ public sealed partial class OrderView
             if (await action())
             {
                 await LoadAsync();
-                if (await OrderService.CountAsync(CancellationToken.None) is { IsSuccess: true } counts)
+                if (await OrderService.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } open)
                 {
-                    Work.Report(counts.Value.NeedsAction);
+                    Work.Report(open.Value);
                 }
             }
         }

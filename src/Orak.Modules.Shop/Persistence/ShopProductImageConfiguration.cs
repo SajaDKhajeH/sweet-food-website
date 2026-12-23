@@ -19,6 +19,7 @@ internal sealed class ShopProductImageConfiguration : IEntityTypeConfiguration<S
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(i => new { i.TenantId, i.ProductId, i.SortOrder });
-        builder.HasIndex(i => new { i.TenantId, i.ProductId }).IsUnique().HasFilter("[IsCover] = 1");
+        builder.HasIndex(i => new { i.TenantId, i.ProductId }).IsUnique().HasFilter("[IsCover] = 1")
+            .IncludeProperties(i => i.MediaAssetId);
     }
 }

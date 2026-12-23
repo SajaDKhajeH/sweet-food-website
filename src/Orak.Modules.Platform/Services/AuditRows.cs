@@ -32,7 +32,7 @@ internal static class AuditRows
         }
 
         var rows = await entries
-            .OrderByDescending(a => a.At).ThenByDescending(a => a.Id)
+            .OrderByDescending(a => a.At).ThenBy(a => a.Id)
             .Skip((int)skip).Take(PageSize)
             .Select(a => new
             {

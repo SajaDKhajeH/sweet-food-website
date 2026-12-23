@@ -45,5 +45,21 @@ internal sealed class ShopProductConfiguration : IEntityTypeConfiguration<ShopPr
 
         builder.HasIndex(p => new { p.TenantId, p.Slug }).IsUnique();
         builder.HasIndex(p => new { p.TenantId, p.CategoryId, p.Status, p.SortOrder });
+
+        // The lists and filters of the site look at every published product, but not at its long texts.
+        builder.HasIndex(p => new { p.TenantId, p.Status, p.CreatedAt }).IsDescending(false, false, true)
+            .IncludeProperties(p => new
+            {
+                p.CategoryId,
+                p.SaleUnit,
+                p.UnitPriceRial,
+                p.MinQuantity,
+                p.LowStockQuantity,
+                p.IsFeatured,
+                p.SortOrder,
+                p.Name,
+                p.Composition,
+                p.UsageText,
+            });
     }
 }

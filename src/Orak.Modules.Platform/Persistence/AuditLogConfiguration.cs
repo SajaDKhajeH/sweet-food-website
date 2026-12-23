@@ -20,6 +20,7 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.Property(a => a.IpHash).HasMaxLength(AuditLog.IpHashMaxLength);
 
         builder.HasIndex(a => new { a.TenantId, a.At }).IsDescending(false, true);
+        builder.HasIndex(a => a.At).IsDescending(true);
         builder.HasIndex(a => new { a.ActorUserId, a.At }).IsDescending(false, true);
     }
 }

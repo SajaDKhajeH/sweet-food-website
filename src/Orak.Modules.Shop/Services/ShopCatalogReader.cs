@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Persistence;
 using Orak.Persistence;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Text;
@@ -23,9 +24,6 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
     /// <summary>The colours a card shows; it only counts the rest.</summary>
     private const int CardColors = 5;
     private const int RelatedCount = 4;
-
-    // Compares code by code. The collation of the database gives a half-space no weight, so it could not be replaced.
-    private const string BinaryCollation = "Latin1_General_100_BIN2";
 
     private const int HomeUsages = 8;
 
@@ -323,7 +321,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
 
     /// <summary>Products with all the words in the name, as <see cref="SearchText.Fold"/> spells it; it is stored in the normal form already.</summary>
     private IQueryable<ShopProduct> Named(IReadOnlyList<string> words) =>
-        words.Aggregate(db.Set<ShopProduct>().AsQueryable(), (products, word) => products.Where(p => EF.Functions.Collate(p.Name, BinaryCollation)
+        words.Aggregate(db.Set<ShopProduct>().AsQueryable(), (products, word) => products.Where(p => EF.Functions.Collate(p.Name, Collations.Binary)
             .Replace(" ", "").Replace("\u00A0", "").Replace("\u200C", "").Replace("\u0640", "").Replace("-", "")
             .Replace("\u0622", "\u0627").Replace("\u0623", "\u0627").Replace("\u0625", "\u0627")
             .Replace("\u0624", "\u0648").Replace("\u0626", "\u06CC")

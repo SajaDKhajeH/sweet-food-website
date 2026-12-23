@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Persistence;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
@@ -40,6 +41,14 @@ public sealed class OrderService(
     private IQueryable<Guid> UnclearPayments => db.Set<OrderPayment>()
         .Where(OrderPayment.IsUnclear).Select(p => p.OrderId);
 
+    /// <summary>
+    /// Those of <see cref="OrderQueue.NeedsAction"/>, maybe more than once. Put together from three short lists: with
+    /// conditions that are joined by "or", the database looks at every order of the shop.
+    /// </summary>
+    private IQueryable<Guid> NeedingAction => db.Set<Order>()
+        .Where(o => o.Status == OrderStatus.Paid).Select(o => o.Id)
+        .Concat(RefundsDue).Concat(UnclearPayments);
+
     /// <param name="filter">What to show.</param>
     /// <param name="page">Counted from 1.</param>
     /// <param name="ct">Cancels the operation.</param>
@@ -59,12 +68,28 @@ public sealed class OrderService(
             return Result.Success(new OrderPage([], total));
         }
 
-        var items = await ItemsOf(
-                orders.OrderByDescending(o => RefundsDue.Contains(o.Id)).ThenByDescending(o => o.CreatedAt).ThenBy(o => o.Id)
-                    .Skip((int)skip).Take(PageSize))
-            .ToListAsync(ct);
+        // Two lists after each other: one order for both would make the database sort every order of the shop.
+        var first = orders.Where(o => RefundsDue.Contains(o.Id));
+        var firstCount = await first.CountAsync(ct);
+        var items = skip < firstCount ? await ItemsOf(Newest(first).Skip((int)skip).Take(PageSize)).ToListAsync(ct) : [];
+        if (items.Count < PageSize)
+        {
+            var others = orders.Where(o => !RefundsDue.Contains(o.Id));
+            items.AddRange(await ItemsOf(
+                    Newest(others).Skip((int)Math.Max(0, skip - firstCount)).Take(PageSize - items.Count))
+                .ToListAsync(ct));
+        }
+
         return Result.Success(new OrderPage(items, total));
     }
+
+    /// <returns>The newest orders, whatever is to be done about them.</returns>
+    public async Task<Result<IReadOnlyList<OrderItem>>> ListLatestAsync(int count, CancellationToken ct) =>
+        guard.Require(Permission.HandleOrders) is { IsSuccess: false } denied
+            ? Result.Failure<IReadOnlyList<OrderItem>>(denied.Error!)
+            : Result.Success<IReadOnlyList<OrderItem>>(
+                await ItemsOf(Newest(db.Set<Order>().AsNoTracking()).Take(count)).ToListAsync(ct));
+
     /// <returns>
     /// Orders that are being prepared and leave with a carrier, the oldest first, at most <see cref="MaxToShip"/>.
     /// </returns>
@@ -106,6 +131,9 @@ public sealed class OrderService(
         return Result.Success(done);
     }
 
+    private static IQueryable<Order> Newest(IQueryable<Order> orders) =>
+        orders.OrderByDescending(o => o.CreatedAt).ThenBy(o => o.Id);
+
     private IQueryable<OrderItem> ItemsOf(IQueryable<Order> orders) => orders.Select(o => new OrderItem(
         o.Id,
         o.ReferenceCode,
@@ -132,8 +160,7 @@ public sealed class OrderService(
         var failed = filter.Queue == OrderQueue.MessageFailed ? await messages.ListOrdersWithFailedAsync(clock.GetUtcNow(), ct) : [];
         orders = filter.Queue switch
         {
-            OrderQueue.NeedsAction => orders.Where(
-                o => o.Status == OrderStatus.Paid || RefundsDue.Contains(o.Id) || UnclearPayments.Contains(o.Id)),
+            OrderQueue.NeedsAction => orders.Where(o => NeedingAction.Contains(o.Id)),
             OrderQueue.MessageFailed => orders.Where(o => failed.Contains(o.Id)),
             OrderQueue.Preparing => orders.Where(o => o.Status == OrderStatus.Preparing),
             OrderQueue.Shipped => orders.Where(o => o.Status == OrderStatus.Shipped),
@@ -154,7 +181,7 @@ public sealed class OrderService(
         else if (search.Length > 0)
         {
             var code = search.ToUpperInvariant();
-            orders = orders.Where(o => o.ReferenceCode.Contains(code));
+            orders = orders.Where(o => EF.Functions.Collate(o.ReferenceCode, Collations.Binary).Contains(code));
         }
 
         return orders;
@@ -167,23 +194,29 @@ public sealed class OrderService(
             return Result.Failure<OrderCounts>(denied.Error!);
         }
 
-        var groups = await db.Set<Order>().AsNoTracking()
-            .Select(o => new { o.Status, IsRefundDue = RefundsDue.Contains(o.Id), IsUnclear = UnclearPayments.Contains(o.Id) })
-            .GroupBy(o => o)
-            .Select(g => new { g.Key.Status, g.Key.IsRefundDue, g.Key.IsUnclear, Count = g.Count() })
-            .ToListAsync(ct);
+        var byStatus = await db.Set<Order>().GroupBy(o => o.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Status, g => g.Count, ct);
         return Result.Success(new OrderCounts(
-            groups.Where(g => g.IsRefundDue || g.IsUnclear || g.Status == OrderStatus.Paid).Sum(g => g.Count),
+            await CountNeedingActionAsync(ct),
             Of(OrderStatus.Paid),
             Of(OrderStatus.Preparing),
             Of(OrderStatus.Shipped),
-            groups.Where(g => g.IsRefundDue).Sum(g => g.Count),
-            groups.Where(g => g.IsUnclear).Sum(g => g.Count),
+            await RefundsDue.Distinct().CountAsync(ct),
+            await UnclearPayments.Distinct().CountAsync(ct),
             (await messages.ListOrdersWithFailedAsync(clock.GetUtcNow(), ct)).Count,
-            groups.Sum(g => g.Count)));
+            byStatus.Values.Sum()));
 
-        int Of(OrderStatus status) => groups.Where(g => g.Status == status).Sum(g => g.Count);
+        int Of(OrderStatus status) => byStatus.GetValueOrDefault(status);
     }
+
+    /// <returns>Only <see cref="OrderCounts.NeedsAction"/>, for the menu on every page.</returns>
+    public async Task<Result<int>> CountOpenAsync(CancellationToken ct) =>
+        guard.Require(Permission.HandleOrders) is { IsSuccess: false } denied
+            ? Result.Failure<int>(denied.Error!)
+            : Result.Success(await CountNeedingActionAsync(ct));
+
+    private Task<int> CountNeedingActionAsync(CancellationToken ct) => NeedingAction.Distinct().CountAsync(ct);
 
     /// <summary>Whether a visitor can order on the site now.</summary>
     public Task<bool> IsTakingOrdersAsync(CancellationToken ct) => OnlineOrdering.IsEnabledAsync(db, ct);

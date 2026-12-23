@@ -92,9 +92,9 @@
       _logo = _profile.Logo is { } logo ? MediaEndpoint.AddressOf(logo.Id, "thumb") : null;
       _userName = await Accounts.GetAsync(user) is { IsSuccess: true } account ? account.Value.Name : null;
       _roleName = user.IsInRole(Roles.TenantOwner) ? L["Cms.Tenant.Owner"] : L["Cms.Users.Editor"];
-      if (tenant.Vertical == Vertical.Shop && await Orders.CountAsync(CancellationToken.None) is { IsSuccess: true } counts)
+      if (tenant.Vertical == Vertical.Shop && await Orders.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } open)
       {
-        Work.Report(counts.Value.NeedsAction);
+        Work.Report(open.Value);
       }
     }
 

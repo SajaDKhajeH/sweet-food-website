@@ -31,5 +31,6 @@ internal sealed class OrderReturnConfiguration : IEntityTypeConfiguration<OrderR
 
         builder.HasIndex(r => new { r.TenantId, r.OrderId });
         builder.HasIndex(r => new { r.TenantId, r.CreatedAt });
+        builder.HasIndex(r => new { r.TenantId, r.RefundedAt, r.OrderId }).IncludeProperties(r => r.AmountRial);
     }
 }

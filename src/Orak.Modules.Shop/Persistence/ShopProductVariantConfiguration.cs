@@ -24,6 +24,7 @@ internal sealed class ShopProductVariantConfiguration : IEntityTypeConfiguration
             .HasPrincipalKey(p => new { p.TenantId, p.Id })
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(v => new { v.TenantId, v.ProductId, v.SortOrder });
+        builder.HasIndex(v => new { v.TenantId, v.ProductId, v.SortOrder })
+            .IncludeProperties(v => new { v.IsActive, v.StockQuantity, v.ColorName, v.ColorHex });
     }
 }

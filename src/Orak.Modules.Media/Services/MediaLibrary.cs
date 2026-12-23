@@ -53,7 +53,7 @@ internal sealed class MediaLibrary(
         }
 
         var items = await assets
-            .OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id)
+            .OrderByDescending(a => a.CreatedAt).ThenBy(a => a.Id)
             .Skip((int)skip).Take(MediaLibraryLimits.PageSize)
             .Select(a => new MediaItem(
                 a.Id,

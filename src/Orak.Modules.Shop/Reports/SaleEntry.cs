@@ -1,5 +1,3 @@
-using Orak.Modules.Shop.Domain;
-
 namespace Orak.Modules.Shop.Reports;
 
 /// <summary>Money of an order that came in or went back, on its own day.</summary>
@@ -11,7 +9,7 @@ namespace Orak.Modules.Shop.Reports;
 /// <param name="Lines">The goods.</param>
 internal sealed record SaleEntry(
     DateTimeOffset At,
-    Order Order,
+    SaleOrder Order,
     bool IsReturn,
     decimal GoodsRial,
     decimal ShippingRial,

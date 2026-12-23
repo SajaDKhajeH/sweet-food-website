@@ -99,15 +99,15 @@ else
 
     if (counts.Value.Total > 0)
     {
-      var orders = await OrderService.ListAsync(new OrderFilter(), 1, CancellationToken.None);
-      _orders = orders.IsSuccess ? [.. orders.Value.Items.OrderByDescending(o => o.PlacedAt).Take(LatestCount)] : [];
+      var orders = await OrderService.ListLatestAsync(LatestCount, CancellationToken.None);
+      _orders = orders.IsSuccess ? orders.Value : [];
     }
 
-    var soldOut = await ProductService.ListAsync(
-      new ShopProductFilter(Status: PublishStatus.Published, OnlySoldOut: true), 1, CancellationToken.None);
-    _soldOut = soldOut.IsSuccess ? soldOut.Value.TotalCount : 0;
-    var stock = await StockService.GetAsync(new StockReportFilter(State: StockState.Low), 1, CancellationToken.None);
-    _lowStock = stock.IsSuccess ? stock.Value.TotalCount : 0;
+    var soldOut = await ProductService.CountAsync(
+      new ShopProductFilter(Status: PublishStatus.Published, OnlySoldOut: true), CancellationToken.None);
+    _soldOut = soldOut.IsSuccess ? soldOut.Value : 0;
+    var lowStock = await StockService.CountLowAsync(CancellationToken.None);
+    _lowStock = lowStock.IsSuccess ? lowStock.Value : 0;
     _counts = counts.Value;
     Work.Report(_counts.NeedsAction);
   }

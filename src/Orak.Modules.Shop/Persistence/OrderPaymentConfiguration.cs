@@ -33,6 +33,16 @@ internal sealed class OrderPaymentConfiguration : IEntityTypeConfiguration<Order
             .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasIndex(p => new { p.TenantId, p.GatewayReference }).IsUnique();
+
+        // Few of all payments, but looked for by every page of the panel: what has to go back, and what nobody answered.
+        builder.HasIndex(p => new { p.TenantId, p.RefundedAt, p.OrderId }).HasFilter("[RequiresRefund] = 1")
+            .IncludeProperties(p => new { p.AmountRial, p.RefundAmountRial });
+        builder.HasIndex(p => new { p.TenantId, p.OrderId }, "IX_OrderPayments_GivenUp").HasFilter("[GivenUpAt] IS NOT NULL")
+            .IncludeProperties(p => new { p.Status, p.GivenUpAt, p.ReviewedAt });
+
+        // For the report about the payments of a period.
+        builder.HasIndex(p => new { p.TenantId, p.VerifiedAt }).HasFilter("[VerifiedAt] IS NOT NULL")
+            .IncludeProperties(p => new { p.OrderId, p.Status, p.Gateway, p.BankReference, p.AmountRial });
         builder.HasIndex(p => new { p.TenantId, p.NextCheckAt }).HasFilter("[NextCheckAt] IS NOT NULL");
 
         // The database, too, lets one payment only pay an order.

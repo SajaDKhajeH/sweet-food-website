@@ -27,7 +27,9 @@ public sealed class AuditLogReader(OrakDbContext db, IPermissionGuard guard, Tim
         var slug = PersianText.Normalize(filter.TenantSlug).ToLowerInvariant();
         if (slug.Length > 0)
         {
-            entries = entries.Where(a => db.Set<Tenant>().Any(t => t.Slug == slug && t.Id == a.TenantId));
+            // Looked up first, so that the database can go straight to the entries of the tenant.
+            var tenantId = await db.Set<Tenant>().Where(t => t.Slug == slug).Select(t => t.Id).SingleOrDefaultAsync(ct);
+            entries = entries.Where(a => a.TenantId == tenantId);
         }
 
         if (filter.UserId is { } user)

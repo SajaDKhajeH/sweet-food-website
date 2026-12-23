@@ -29,9 +29,9 @@ internal static class PurchaseReader
         OrakDbContext db, IReadOnlyCollection<string> mobiles, CancellationToken ct) =>
         (await db.Set<Order>().AsNoTracking()
             .Where(o => mobiles.Contains(o.Mobile) && o.PaidAt != null && o.Status != OrderStatus.Cancelled)
-            .Select(o => new { o.Mobile, o.Id, o.FullName, o.City, o.PaidAt })
+            .GroupBy(o => o.Mobile)
+            .Select(g => g.OrderByDescending(o => o.PaidAt).ThenBy(o => o.Id)
+                .Select(o => new { o.Mobile, o.Id, o.FullName, o.City }).First())
             .ToListAsync(ct))
-        .GroupBy(o => o.Mobile)
-        .ToDictionary(g => g.Key, g => g.MaxBy(o => o.PaidAt)!)
-        .ToDictionary(o => o.Key, o => (o.Value.Id, o.Value.FullName, o.Value.City));
+        .ToDictionary(o => o.Mobile, o => (o.Id, o.FullName, o.City));
 }

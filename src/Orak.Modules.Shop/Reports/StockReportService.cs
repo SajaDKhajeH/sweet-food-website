@@ -24,22 +24,8 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
         }
 
         var seesMoney = guard.IsAllowed(Permission.ViewSalesReports);
-        var limit = await db.Set<ShopSettings>().Select(s => s.LowStockQuantity).SingleOrDefaultAsync(ct);
-        var rows =
-            from v in db.Set<ShopProductVariant>().AsNoTracking()
-            join p in db.Set<ShopProduct>() on v.ProductId equals p.Id
-            join c in db.Set<ShopCategory>() on p.CategoryId equals c.Id
-            where v.IsActive && p.Status == PublishStatus.Published && (filter.CategoryId == null || c.Id == filter.CategoryId)
-            select new
-            {
-                Variant = v,
-                Product = p,
-                CategoryName = c.Name,
-                State = v.StockQuantity == 0 ? StockState.SoldOut
-                    : v.StockQuantity <= (p.LowStockQuantity ?? limit) ? StockState.Low
-                    : StockState.Available,
-            };
-
+        var limit = await LimitAsync(ct);
+        var rows = Rows(filter.CategoryId, limit);
         var totals = await rows.GroupBy(r => r.Product.SaleUnit)
             .Select(g => new
             {
@@ -67,13 +53,55 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
                 r.State,
                 seesMoney ? r.Variant.StockQuantity * r.Product.UnitPriceRial / ShopProductValidator.RialPerToman : null))
             .ToListAsync(ct);
+        var (all, soldOut, low) = (totals.Sum(t => t.Count), totals.Sum(t => t.SoldOut), totals.Sum(t => t.Low));
         return Result.Success(new StockReport(
             items,
-            await shown.CountAsync(ct),
-            totals.Sum(t => t.SoldOut),
-            totals.Sum(t => t.Low),
+            filter.State switch
+            {
+                StockState.SoldOut => soldOut,
+                StockState.Low => low,
+                StockState.Available => all - soldOut - low,
+                _ => all,
+            },
+            soldOut,
+            low,
             totals.Where(t => t.Unit == SaleUnit.Metre).Sum(t => t.Stock),
             totals.Where(t => t.Unit == SaleUnit.Piece).Sum(t => t.Stock),
             seesMoney ? totals.Sum(t => t.ValueRial) / ShopProductValidator.RialPerToman : null));
+    }
+
+    /// <returns>Of how many colours little is left, but not nothing.</returns>
+    public async Task<Result<int>> CountLowAsync(CancellationToken ct) =>
+        guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied
+            ? Result.Failure<int>(denied.Error!)
+            : Result.Success(await Rows(null, await LimitAsync(ct)).CountAsync(r => r.State == StockState.Low, ct));
+
+    private Task<decimal?> LimitAsync(CancellationToken ct) =>
+        db.Set<ShopSettings>().Select(s => s.LowStockQuantity).SingleOrDefaultAsync(ct);
+
+    private IQueryable<Row> Rows(Guid? categoryId, decimal? limit) =>
+        from v in db.Set<ShopProductVariant>().AsNoTracking()
+        join p in db.Set<ShopProduct>() on v.ProductId equals p.Id
+        join c in db.Set<ShopCategory>() on p.CategoryId equals c.Id
+        where v.IsActive && p.Status == PublishStatus.Published && (categoryId == null || c.Id == categoryId)
+        select new Row
+        {
+            Variant = v,
+            Product = p,
+            CategoryName = c.Name,
+            State = v.StockQuantity == 0 ? StockState.SoldOut
+                : v.StockQuantity <= (p.LowStockQuantity ?? limit) ? StockState.Low
+                : StockState.Available,
+        };
+
+    private sealed class Row
+    {
+        public required ShopProductVariant Variant { get; init; }
+
+        public required ShopProduct Product { get; init; }
+
+        public required string CategoryName { get; init; }
+
+        public required StockState State { get; init; }
     }
 }

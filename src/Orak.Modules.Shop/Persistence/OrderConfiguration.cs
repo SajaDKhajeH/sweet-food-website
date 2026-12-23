@@ -70,10 +70,16 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(o => new { o.TenantId, o.AccessToken }).IsUnique();
         builder.HasIndex(o => new { o.TenantId, o.CheckoutId }).IsUnique();
         builder.HasIndex(o => new { o.TenantId, o.Status, o.CreatedAt }).IsDescending(false, false, true);
-        builder.HasIndex(o => new { o.TenantId, o.PaidAt }).HasFilter("[PaidAt] IS NOT NULL");
-        builder.HasIndex(o => new { o.TenantId, o.Mobile });
+        builder.HasIndex(o => new { o.TenantId, o.CreatedAt }).IsDescending(false, true)
+            .IncludeProperties(o => o.ReferenceCode);
+        builder.HasIndex(o => new { o.TenantId, o.PaidAt }).HasFilter("[PaidAt] IS NOT NULL")
+            .IncludeProperties(o => new { o.Status, o.Source, o.ItemsTotalRial, o.DiscountRial });
+        builder.HasIndex(o => new { o.TenantId, o.Mobile })
+            .IncludeProperties(o => new { o.PaidAt, o.Status, o.ItemsTotalRial, o.DiscountRial });
         builder.HasIndex(o => new { o.TenantId, o.BuyerId });
-        builder.HasIndex(o => new { o.TenantId, o.CodeDiscountId }).HasFilter("[CodeDiscountId] IS NOT NULL");
-        builder.HasIndex(o => new { o.TenantId, o.CartDiscountId }).HasFilter("[CartDiscountId] IS NOT NULL");
+        builder.HasIndex(o => new { o.TenantId, o.CodeDiscountId }).HasFilter("[CodeDiscountId] IS NOT NULL")
+            .IncludeProperties(o => new { o.Status, o.PaidAt, o.ItemsTotalRial, o.DiscountRial });
+        builder.HasIndex(o => new { o.TenantId, o.CartDiscountId }).HasFilter("[CartDiscountId] IS NOT NULL")
+            .IncludeProperties(o => new { o.Status, o.PaidAt, o.ItemsTotalRial, o.DiscountRial });
     }
 }

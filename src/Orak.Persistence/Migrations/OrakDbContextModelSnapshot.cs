@@ -589,6 +589,8 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId", "IsDeleted", "CreatedAt")
                         .IsDescending(false, false, true);
 
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "IsDeleted", "CreatedAt"), new[] { "Status", "SizeBytes" });
+
                     b.ToTable("MediaAssets", "media", t =>
                         {
                             t.HasCheckConstraint("CK_MediaAssets_Status", "[Status] IN (1, 2)");
@@ -745,6 +747,9 @@ namespace Orak.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("At")
+                        .IsDescending();
 
                     b.HasIndex("ActorUserId", "At")
                         .IsDescending(false, true);
@@ -1589,16 +1594,29 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId", "CartDiscountId")
                         .HasFilter("[CartDiscountId] IS NOT NULL");
 
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "CartDiscountId"), new[] { "Status", "PaidAt", "ItemsTotalRial", "DiscountRial" });
+
                     b.HasIndex("TenantId", "CheckoutId")
                         .IsUnique();
 
                     b.HasIndex("TenantId", "CodeDiscountId")
                         .HasFilter("[CodeDiscountId] IS NOT NULL");
 
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "CodeDiscountId"), new[] { "Status", "PaidAt", "ItemsTotalRial", "DiscountRial" });
+
+                    b.HasIndex("TenantId", "CreatedAt")
+                        .IsDescending(false, true);
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "CreatedAt"), new[] { "ReferenceCode" });
+
                     b.HasIndex("TenantId", "Mobile");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "Mobile"), new[] { "PaidAt", "Status", "ItemsTotalRial", "DiscountRial" });
 
                     b.HasIndex("TenantId", "PaidAt")
                         .HasFilter("[PaidAt] IS NOT NULL");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "PaidAt"), new[] { "Status", "Source", "ItemsTotalRial", "DiscountRial" });
 
                     b.HasIndex("TenantId", "ReferenceCode")
                         .IsUnique();
@@ -1657,6 +1675,8 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId", "OrderId");
 
                     b.HasIndex("TenantId", "Kind", "CreatedAt");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "Kind", "CreatedAt"), new[] { "OrderId" });
 
                     b.ToTable("OrderEvents", "shop", t =>
                         {
@@ -1738,11 +1758,15 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId", "DiscountId")
                         .HasFilter("[DiscountId] IS NOT NULL");
 
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "DiscountId"), new[] { "OrderId", "LineTotalRial", "OrderDiscountRial" });
+
                     b.HasIndex("TenantId", "ProductId");
 
                     b.HasIndex("TenantId", "VariantId");
 
                     b.HasIndex("TenantId", "OrderId", "LineNumber");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "OrderId", "LineNumber"), new[] { "ProductId", "VariantId", "ProductName", "ColorName", "SaleUnit", "Quantity", "LineTotalRial", "OrderDiscountRial" });
 
                     b.ToTable("OrderLines", "shop", t =>
                         {
@@ -1846,6 +1870,21 @@ namespace Orak.Persistence.Migrations
 
                     b.HasIndex("TenantId", "OrderId");
 
+                    b.HasIndex("TenantId", "VerifiedAt")
+                        .HasFilter("[VerifiedAt] IS NOT NULL");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "VerifiedAt"), new[] { "OrderId", "Status", "Gateway", "BankReference", "AmountRial" });
+
+                    b.HasIndex("TenantId", "RefundedAt", "OrderId")
+                        .HasFilter("[RequiresRefund] = 1");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "RefundedAt", "OrderId"), new[] { "AmountRial", "RefundAmountRial" });
+
+                    b.HasIndex(new[] { "TenantId", "OrderId" }, "IX_OrderPayments_GivenUp")
+                        .HasFilter("[GivenUpAt] IS NOT NULL");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex(new[] { "TenantId", "OrderId" }, "IX_OrderPayments_GivenUp"), new[] { "Status", "GivenUpAt", "ReviewedAt" });
+
                     b.HasIndex(new[] { "TenantId", "OrderId" }, "UX_OrderPayments_Paid")
                         .IsUnique()
                         .HasFilter("[Status] = 2 AND [RequiresRefund] = 0");
@@ -1904,6 +1943,10 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId", "CreatedAt");
 
                     b.HasIndex("TenantId", "OrderId");
+
+                    b.HasIndex("TenantId", "RefundedAt", "OrderId");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "RefundedAt", "OrderId"), new[] { "AmountRial" });
 
                     b.ToTable("OrderReturns", "shop", t =>
                         {
@@ -2197,6 +2240,11 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId", "Slug")
                         .IsUnique();
 
+                    b.HasIndex("TenantId", "Status", "CreatedAt")
+                        .IsDescending(false, false, true);
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "Status", "CreatedAt"), new[] { "CategoryId", "SaleUnit", "UnitPriceRial", "MinQuantity", "LowStockQuantity", "IsFeatured", "SortOrder", "Name", "Composition", "UsageText" });
+
                     b.HasIndex("TenantId", "CategoryId", "Status", "SortOrder");
 
                     b.ToTable("ShopProducts", "shop", t =>
@@ -2255,6 +2303,8 @@ namespace Orak.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("[IsCover] = 1");
 
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "ProductId"), new[] { "MediaAssetId" });
+
                     b.HasIndex("TenantId", "ProductId", "SortOrder");
 
                     b.ToTable("ShopProductImages", "shop");
@@ -2309,6 +2359,8 @@ namespace Orak.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("TenantId", "ProductId", "SortOrder");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "ProductId", "SortOrder"), new[] { "IsActive", "StockQuantity", "ColorName", "ColorHex" });
 
                     b.ToTable("ShopProductVariants", "shop", t =>
                         {

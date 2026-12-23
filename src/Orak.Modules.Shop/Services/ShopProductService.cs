@@ -44,6 +44,38 @@ public sealed class ShopProductService(
             return Result.Failure<ShopProductPage>(denied.Error!);
         }
 
+        var products = Filtered(filter);
+        var total = await products.CountAsync(ct);
+        var skip = (Math.Max(page, 1) - 1L) * PageSize;
+        if (skip >= total)
+        {
+            return Result.Success(new ShopProductPage([], total));
+        }
+
+        var items = await products
+            .OrderByDescending(p => p.CreatedAt).ThenBy(p => p.Id)
+            .Skip((int)skip).Take(PageSize)
+            .Select(p => new ShopProductItem(
+                p.Id,
+                p.Name,
+                db.Set<ShopCategory>().Where(c => c.Id == p.CategoryId).Select(c => c.Name).First(),
+                p.Status,
+                p.UnitPriceRial / ShopProductValidator.RialPerToman,
+                p.SaleUnit,
+                p.Variants.Where(v => v.IsActive).Sum(v => v.StockQuantity),
+                p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault()))
+            .ToListAsync(ct);
+        return Result.Success(new ShopProductPage(items, total));
+    }
+
+    /// <returns>How many products <see cref="ListAsync"/> would list.</returns>
+    public async Task<Result<int>> CountAsync(ShopProductFilter filter, CancellationToken ct) =>
+        guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied
+            ? Result.Failure<int>(denied.Error!)
+            : Result.Success(await Filtered(filter).CountAsync(ct));
+
+    private IQueryable<ShopProduct> Filtered(ShopProductFilter filter)
+    {
         var products = db.Set<ShopProduct>().AsNoTracking();
         if (filter.CategoryId is { } category)
         {
@@ -66,27 +98,7 @@ public sealed class ShopProductService(
             products = products.Where(p => p.Name.Contains(search));
         }
 
-        var total = await products.CountAsync(ct);
-        var skip = (Math.Max(page, 1) - 1L) * PageSize;
-        if (skip >= total)
-        {
-            return Result.Success(new ShopProductPage([], total));
-        }
-
-        var items = await products
-            .OrderByDescending(p => p.CreatedAt).ThenBy(p => p.Id)
-            .Skip((int)skip).Take(PageSize)
-            .Select(p => new ShopProductItem(
-                p.Id,
-                p.Name,
-                db.Set<ShopCategory>().Where(c => c.Id == p.CategoryId).Select(c => c.Name).First(),
-                p.Status,
-                p.UnitPriceRial / ShopProductValidator.RialPerToman,
-                p.SaleUnit,
-                p.Variants.Where(v => v.IsActive).Sum(v => v.StockQuantity),
-                p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault()))
-            .ToListAsync(ct);
-        return Result.Success(new ShopProductPage(items, total));
+        return products;
     }
 
     public async Task<Result<ShopProductInput>> GetAsync(Guid id, CancellationToken ct)
