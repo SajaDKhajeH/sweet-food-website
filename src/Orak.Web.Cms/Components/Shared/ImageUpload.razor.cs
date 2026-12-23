@@ -37,6 +37,17 @@ public sealed partial class ImageUpload : IDisposable
     [Parameter, EditorRequired]
     public string Field { get; set; } = string.Empty;
 
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>What the site shows while no image is chosen.</summary>
+    [Parameter]
+    public RenderFragment? Default { get; set; }
+
+    /// <summary>For the button that goes back to that.</summary>
+    [Parameter]
+    public string? RemoveText { get; set; }
+
     /// <summary>For the form to say that something else is going on: uploads share its database context.</summary>
     [Parameter]
     public bool Disabled { get; set; }

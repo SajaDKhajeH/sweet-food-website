@@ -26,6 +26,12 @@ public sealed class SiteSettingsInput
     /// <summary>A handle or an address per network; a missing or empty one means no link.</summary>
     public Dictionary<SocialNetwork, string?> SocialLinks { get; init; } = [];
 
+    /// <summary>
+    /// Images uploaded through the media module, in place of the logos of the networks. One for a network without a link
+    /// is not stored.
+    /// </summary>
+    public Dictionary<SocialNetwork, Guid?> SocialIcons { get; init; } = [];
+
     public string? DefaultSeoTitle { get; set; }
 
     public string? DefaultSeoDescription { get; set; }

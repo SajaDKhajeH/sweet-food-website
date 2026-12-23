@@ -130,6 +130,10 @@ internal static partial class SiteSettingsValidator
                 if (SocialLinks.Normalize(network, text) is { } url)
                 {
                     links.Add(network.ToString(), url);
+                    if (input.SocialIcons.GetValueOrDefault(network) is { } icon)
+                    {
+                        links.Add(SiteSettingsJson.IconKey(network), icon.ToString());
+                    }
                 }
                 else
                 {

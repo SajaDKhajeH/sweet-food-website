@@ -95,6 +95,26 @@ public sealed class SiteSettingsValidatorTests
         SiteSettingsJson.SocialLinks(Valid(i => i.SocialLinks[network] = typed).SocialLinksJson)
             .ShouldBe([new SocialLink(network, stored)]);
 
+    [Fact]
+    [Trait("Feature", "F-CNT-18")]
+    public void Validate_OwnIcon_IsStoredOnlyBesideALink()
+    {
+        var icon = Guid.CreateVersion7();
+
+        var values = Valid(i =>
+        {
+            i.SocialLinks[SocialNetwork.Eitaa] = "parche";
+            i.SocialIcons[SocialNetwork.Eitaa] = icon;
+            i.SocialLinks[SocialNetwork.Telegram] = "parche";
+            i.SocialIcons[SocialNetwork.Telegram] = null;
+            i.SocialIcons[SocialNetwork.Rubika] = icon;
+        });
+
+        values.SocialLinksJson.ShouldNotContain("Rubika");
+        SiteSettingsJson.SocialLinks(values.SocialLinksJson).ShouldBe(
+            [new(SocialNetwork.Telegram, "https://t.me/parche"), new(SocialNetwork.Eitaa, "https://eitaa.com/parche", icon)]);
+    }
+
     [Theory]
     [InlineData(SocialNetwork.Instagram, "https://example.com/parche")]
     [InlineData(SocialNetwork.Instagram, "https://instagram.com.example.com/parche")]

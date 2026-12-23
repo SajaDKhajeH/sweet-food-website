@@ -93,7 +93,9 @@
             <ul class="site-footer__social" aria-label="@L["Public.Footer.Social"]">
               @foreach (var link in social)
               {
-                <li><a href="@link.Url" rel="noopener">@SocialNetworkNames.For(L, link.Network)</a></li>
+                var choice = ContactChoice.Of(link);
+                var name = SocialNetworkNames.For(L, link.Network);
+                <li><a class="@choice.CssClass" href="@link.Url" rel="noopener" aria-label="@name" title="@name"><partial name="_ContactLogo" model="choice" /></a></li>
               }
             </ul>
           }

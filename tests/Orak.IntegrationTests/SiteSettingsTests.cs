@@ -181,6 +181,36 @@ public sealed class SiteSettingsTests(PlatformEntitiesTests.Database database, S
         site.Logo.ShouldBe(new MediaImage(mine, 300, 100, string.Empty));
     }
 
+    [Fact]
+    [Trait("Feature", "F-CNT-18")]
+    public async Task Save_IconOfANetwork_IsKeptOnlyIfItIsAnImageOfTheTenant()
+    {
+        var other = _tenant with { Id = Guid.CreateVersion7(), Slug = "other" };
+        database.Host.User.UserId = Guid.CreateVersion7();
+        Task<Result<Guid>> Upload(TenantInfo tenant) => InTenant(tenant, s => s.GetRequiredService<IMediaService>()
+            .UploadAsync("icon.png", new MemoryStream(TestImages.Png(64, 64)), Ct));
+        var (mine, foreign) = ((await Upload(_tenant)).Value, (await Upload(other)).Value);
+        var input = (await Load()).Value;
+        input.LogoMediaId = mine;
+        input.SocialLinks[SocialNetwork.Telegram] = "parche";
+
+        foreach (var wrong in new[] { foreign, Guid.CreateVersion7() })
+        {
+            input.SocialIcons[SocialNetwork.Telegram] = wrong;
+            var error = (await Save(input)).Error.ShouldNotBeNull();
+            error.Code.ShouldBe("content.site_settings.social_icon_not_found");
+            error.Details.ShouldNotBeNull()[SiteSettingsService.ErrorField].ShouldBe("TelegramIcon");
+        }
+
+        // The same image twice, as the logo and as an icon.
+        input.SocialIcons[SocialNetwork.Telegram] = mine;
+        (await Save(input)).IsSuccess.ShouldBeTrue();
+
+        (await Load()).Value.SocialIcons.ShouldHaveSingleItem().Value.ShouldBe(mine);
+        var site = await InTenant(_tenant, s => s.GetRequiredService<ISiteProfileReader>().GetAsync(Ct));
+        site.SocialLinks.ShouldBe([new SocialLink(SocialNetwork.Telegram, "https://t.me/parche", mine)]);
+    }
+
     [Theory]
     [InlineData(Roles.TenantEditor)]
     [InlineData(Roles.SuperAdmin)]

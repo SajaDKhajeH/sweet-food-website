@@ -76,6 +76,7 @@
   <data name="Content.SiteSettings.ColorInvalid" xml:space="preserve"><value>این رنگ معتبر نیست.</value></data>
   <data name="Content.SiteSettings.ColorUnreadable" xml:space="preserve"><value>این رنگ روی زمینه سفید خوانا نیست. رنگ تیره‌تری انتخاب کنید.</value></data>
   <data name="Content.SiteSettings.LogoNotFound" xml:space="preserve"><value>عکس لوگو پیدا نشد. آن را دوباره انتخاب کنید.</value></data>
+  <data name="Content.SiteSettings.SocialIconNotFound" xml:space="preserve"><value>عکس این آیکن پیدا نشد. آن را دوباره انتخاب کنید.</value></data>
   <data name="Cms.Settings.Logo" xml:space="preserve"><value>لوگو</value></data>
   <data name="Cms.Image.Preview" xml:space="preserve"><value>عکس انتخاب‌شده</value></data>
   <data name="Cms.Image.Choose" xml:space="preserve"><value>بارگذاری عکس</value></data>
@@ -162,6 +163,9 @@
   <data name="Cms.Settings.Address" xml:space="preserve"><value>نشانی</value></data>
   <data name="Cms.Settings.Social" xml:space="preserve"><value>شبکه‌های اجتماعی</value></data>
   <data name="Cms.Settings.SocialHelp" xml:space="preserve"><value>شناسه یا نشانی کامل صفحه را بنویسید. برای واتساپ شماره موبایل کافی است.</value></data>
+  <data name="Cms.Settings.SocialIcon" xml:space="preserve"><value>آیکن {0}</value></data>
+  <data name="Cms.Settings.SocialIconDefault" xml:space="preserve"><value>برگشت به آیکن اصلی</value></data>
+  <data name="Cms.Settings.SocialIconHelp" xml:space="preserve"><value>آیکن هر شبکه در پایین سایت و در دکمه تماس دیده می‌شود. می‌توانید به‌جای آن عکس خودتان را بگذارید؛ عکس مربعی بهتر است، چون داخل دایره می‌آید.</value></data>
   <data name="Cms.Settings.Appearance" xml:space="preserve"><value>ظاهر سایت</value></data>
   <data name="Cms.Settings.PrimaryColor" xml:space="preserve"><value>رنگ اصلی</value></data>
   <data name="Cms.Settings.ResetColor" xml:space="preserve"><value>برگشت به رنگ پیش‌فرض</value></data>

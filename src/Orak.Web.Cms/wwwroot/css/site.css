@@ -1968,6 +1968,65 @@ ol.item-list,
   gap: 0.5rem;
 }
 
+/* The icon of a social network: as on the site, with its buttons beside it. */
+.image-upload--icon {
+  grid-template-columns: 2.75rem 1fr;
+  gap: 0 0.75rem;
+  align-items: center;
+  margin-block: 0.25rem 2rem;
+}
+
+.image-upload--icon > :is(.field-title, .help, .field-error) {
+  grid-column: 1 / -1;
+}
+
+.image-upload--icon > .field-title {
+  margin-block-end: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.image-upload--icon > :is(img, .network-logo) {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  background: var(--contact-fill, var(--contact-color, #ffffff));
+}
+
+.image-upload--icon > :is(img, .contact--rubika) {
+  box-shadow: 0 0 0 1px var(--mud-palette-lines-inputs);
+}
+
+.image-upload--icon > img {
+  object-fit: contain;
+}
+
+/* The same colours as in the theme of the site. */
+.network-logo {
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+}
+
+.network-logo.contact--whatsapp { --contact-color: #25d366; }
+.network-logo.contact--telegram { --contact-color: #26a5e4; }
+.network-logo.contact--eitaa { --contact-color: #ee7f22; }
+.network-logo.contact--rubika { --contact-color: #ffffff; }
+.network-logo.contact--aparat { --contact-color: #ed145b; }
+
+.network-logo.contact--instagram {
+  --contact-fill: linear-gradient(45deg, #feda75, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5);
+}
+
+.network-logo .contact__logo {
+  inline-size: 55%;
+  block-size: 55%;
+}
+
+.network-logo .contact__logo--full {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
 .rich-text {
   margin-block-start: 1rem;
 }

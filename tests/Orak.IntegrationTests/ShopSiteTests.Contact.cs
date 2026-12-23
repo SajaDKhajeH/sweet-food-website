@@ -1,5 +1,8 @@
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
+using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Content.Services;
+using Orak.Modules.Media.Services;
 
 namespace Orak.IntegrationTests;
 
@@ -61,6 +64,57 @@ public sealed partial class ShopSiteTests
             "href=\"mailto:shop@example.com\"",
             ">ایمیل<");
         button.Split("<li>").Length.ShouldBe(6);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-CNT-18")]
+    public async Task Footer_ShowsTheLogoOfEveryNetworkWithItsName()
+    {
+        await SaveContact(null, i =>
+        {
+            foreach (var network in Enum.GetValues<SocialNetwork>())
+            {
+                i.SocialLinks[network] = network == SocialNetwork.WhatsApp ? "09121234567" : "shop";
+            }
+        });
+
+        var social = SocialLinks(await Html("/"));
+
+        Regex.Count(social, "<li>").ShouldBe(6);
+        Regex.Count(social, "<svg ").ShouldBe(6);
+        social.ShouldContain("<a class=\"contact--telegram\" href=\"https://t.me/shop\" rel=\"noopener\" aria-label=\"تلگرام\"");
+        social.ShouldContain("<a class=\"contact--aparat\" href=\"https://aparat.com/shop\" rel=\"noopener\" aria-label=\"آپارات\"");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-CNT-18")]
+    public async Task IconOfTheOwner_ReplacesTheLogoInTheFooterAndTheContactButton()
+    {
+        var icon = await InTenant(s => s.GetRequiredService<IMediaService>()
+            .UploadAsync("icon.png", new MemoryStream(TestImages.Png(64, 64)), Ct));
+        var before = await SaveContact(null, i => i.SocialLinks[SocialNetwork.Eitaa] = "shop");
+        (await Html("/")).ShouldNotContain($"/media/{icon:N}/");
+
+        await SaveContact(before, i =>
+        {
+            i.SocialLinks[SocialNetwork.Eitaa] = "shop";
+            i.SocialIcons[SocialNetwork.Eitaa] = icon;
+        });
+
+        var html = await Html("/");
+        foreach (var part in new[] { SocialLinks(html), ContactButton(html) })
+        {
+            part.ShouldContain($"src=\"/media/{icon:N}/thumb\" alt=\"\"");
+            part.ShouldContain("contact--own");
+            part.ShouldContain("aria-label=\"ایتا\"");
+            part.ShouldNotContain("<svg");
+        }
+    }
+
+    private static string SocialLinks(string html)
+    {
+        var from = html.IndexOf("<ul class=\"site-footer__social\"", StringComparison.Ordinal);
+        return html[from..html.IndexOf("</ul>", from, StringComparison.Ordinal)];
     }
 
     private static string ContactButton(string html)

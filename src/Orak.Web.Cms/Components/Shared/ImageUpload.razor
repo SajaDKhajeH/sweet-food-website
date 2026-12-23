@@ -2,11 +2,15 @@
 @inject IMediaService MediaService
 @inject IDialogService Dialogs
 
-<div class="image-upload" data-field="@Field" role="group" aria-label="@Label">
+<div class="image-upload @Class" data-field="@Field" role="group" aria-label="@Label">
   <p class="field-title">@Label</p>
   @if (Value is { } image)
   {
     <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="@L["Cms.Image.Preview"]" />
+  }
+  else
+  {
+    @Default
   }
   <div class="image-upload__actions">
     <MudFileUpload T="IBrowserFile" Accept="image/jpeg,image/png,image/webp" FilesChanged="UploadAsync" Disabled="IsBusy">
@@ -21,7 +25,7 @@
     <MudButton Variant="Variant.Text" Disabled="IsBusy" OnClick="PickAsync">@L["Cms.Image.Library"]</MudButton>
     @if (Value is not null)
     {
-      <MudButton Variant="Variant.Text" Disabled="IsBusy" OnClick="RemoveAsync">@L["Cms.Image.Remove"]</MudButton>
+      <MudButton Variant="Variant.Text" Disabled="IsBusy" OnClick="RemoveAsync">@(RemoveText ?? L["Cms.Image.Remove"])</MudButton>
     }
     @if (_uploading)
     {

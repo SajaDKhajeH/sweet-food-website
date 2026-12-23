@@ -5,7 +5,7 @@
 }
 @if (choices.Count == 1)
 {
-  <div class="contact @ClassOf(choices[0])" data-contact>
+  <div class="contact @choices[0].CssClass" data-contact>
     <a class="contact__circle contact__button" href="@choices[0].Address" rel="noopener" aria-label="@NameOf(choices[0])">
       <partial name="_ContactLogo" model="choices[0]" />
     </a>
@@ -23,7 +23,7 @@ else if (choices.Count > 1)
       @foreach (var choice in choices)
       {
         <li>
-          <a class="contact__choice @ClassOf(choice)" href="@choice.Address" rel="noopener">
+          <a class="contact__choice @choice.CssClass" href="@choice.Address" rel="noopener">
             <span class="contact__circle"><partial name="_ContactLogo" model="choice" /></span>
             <span class="contact__name">@NameOf(choice)</span>
           </a>
@@ -37,10 +37,6 @@ else if (choices.Count > 1)
   <script src="~/js/contact.js" asp-append-version="true" defer></script>
 }
 @functions {
-  // The colour of the network.
-  private static string? ClassOf(ContactChoice choice) =>
-    choice.Network is { } network ? $"contact--{network.ToString().ToLowerInvariant()}" : null;
-
   private string NameOf(ContactChoice choice) => choice switch
   {
     { Phone: { } phone } => L["Public.Contact.Call", FaDigits.ToPersian(phone)],

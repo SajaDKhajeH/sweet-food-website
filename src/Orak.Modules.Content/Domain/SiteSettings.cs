@@ -29,7 +29,10 @@ internal sealed class SiteSettings : Entity, ITenantOwned
 
     public string? Address { get; private set; }
 
-    /// <summary>Canonical URLs by <see cref="Services.SocialNetwork"/> name.</summary>
+    /// <summary>
+    /// Canonical URLs by <see cref="Services.SocialNetwork"/> name, and beside them, as "{name}Icon", the ids of the
+    /// owner's own icons.
+    /// </summary>
     public string SocialLinksJson { get; private set; } = EmptyJson;
 
     public string? DefaultSeoTitle { get; private set; }

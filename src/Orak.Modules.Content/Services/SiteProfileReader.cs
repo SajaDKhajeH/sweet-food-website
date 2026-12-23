@@ -18,7 +18,9 @@ internal sealed class SiteProfileReader(
             return new SiteProfile(tenantContext.Tenant!.Name);
         }
 
-        var logo = settings.LogoMediaId is { } id ? (await media.FindAsync([id], ct)).GetValueOrDefault(id) : null;
+        var links = SiteSettingsJson.SocialLinks(settings.SocialLinksJson);
+        var ids = links.Select(l => l.IconMediaId).Append(settings.LogoMediaId).OfType<Guid>().Distinct().ToList();
+        var images = ids.Count == 0 ? new Dictionary<Guid, MediaImage>() : await media.FindAsync(ids, ct);
         return new SiteProfile(
             settings.BusinessName,
             settings.Tagline,
@@ -26,9 +28,10 @@ internal sealed class SiteProfileReader(
             settings.Mobile,
             settings.Email,
             settings.Address,
-            SiteSettingsJson.SocialLinks(settings.SocialLinksJson),
+            // Without its image a network shows its own logo.
+            [.. links.Select(l => l.IconMediaId is { } icon && !images.ContainsKey(icon) ? l with { IconMediaId = null } : l)],
             SiteSettingsJson.PrimaryColor(settings.ThemeTokensJson),
-            logo,
+            settings.LogoMediaId is { } logo ? images.GetValueOrDefault(logo) : null,
             settings.DefaultSeoTitle,
             settings.DefaultSeoDescription,
             settings.AnnouncementText is { } text && !(settings.AnnouncementEndsAt <= clock.GetUtcNow())

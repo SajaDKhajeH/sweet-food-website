@@ -31,6 +31,9 @@ internal static class ContentErrors
     public static readonly Error LogoNotFound =
         new Error("content.site_settings.logo_not_found", "Content.SiteSettings.LogoNotFound");
 
+    public static readonly Error SocialIconNotFound =
+        new Error("content.site_settings.social_icon_not_found", "Content.SiteSettings.SocialIconNotFound");
+
     public static readonly Error AnnouncementLinkInvalid =
         new Error("content.announcement.link_invalid", "Content.Announcement.LinkInvalid");
 

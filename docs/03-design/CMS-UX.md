@@ -29,7 +29,7 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Media library | `/media` | staff | all |
 | Menus | `/menus` | staff | all |
 | Appearance (theme, tokens, logo) | `/appearance` | owner | all |
-| Site settings (business info, SEO defaults, social) | `/settings` | owner | all |
+| Site settings (business info, SEO defaults, social networks and their icons) | `/settings` | owner | all |
 | Domains | `/domains` | owner | all |
 | Users ("کارمندان") | `/users`, `/users/new` | owner | all |
 | Subscription | `/subscription` | owner | all |

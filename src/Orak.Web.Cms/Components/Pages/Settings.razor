@@ -17,7 +17,7 @@ else
       <FormText @bind-Value="_input.BusinessName" Field="@nameof(_input.BusinessName)" Label="@L["Cms.Settings.BusinessName"]" Required="true"
                 MaxLength="SiteSettingsInput.NameMaxLength" />
       <FormText @bind-Value="_input.Tagline" Field="@nameof(_input.Tagline)" Label="@L["Cms.Settings.Tagline"]" MaxLength="SiteSettingsInput.NameMaxLength" />
-      <ImageUpload @bind-Value="_input.LogoMediaId" UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsSaving"
+      <ImageUpload @bind-Value="_input.LogoMediaId" UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsBusy"
                    Label="@L["Cms.Settings.Logo"]" Help="@L["Cms.Settings.LogoHelp"]" Field="@nameof(_input.LogoMediaId)" />
     </MudPaper>
 
@@ -53,10 +53,22 @@ else
     <MudPaper Class="form-section">
       <h2 class="section-title">@L["Cms.Settings.Social"]</h2>
       <p class="help">@L["Cms.Settings.SocialHelp"]</p>
+      <p class="help">@L["Cms.Settings.SocialIconHelp"]</p>
       @foreach (var network in Enum.GetValues<SocialNetwork>())
       {
         <FormText Value="@_input.SocialLinks.GetValueOrDefault(network)" ValueChanged="@(text => _input.SocialLinks[network] = text)"
                   Field="@network.ToString()" Label="@SocialNetworkNames.For(L, network)" Direction="ltr" />
+        @* The icon is only seen with a link. *@
+        @if (!string.IsNullOrWhiteSpace(_input.SocialLinks.GetValueOrDefault(network)))
+        {
+          <ImageUpload @key="network" Class="image-upload--icon" Value="@_input.SocialIcons.GetValueOrDefault(network)" ValueChanged="@(icon => _input.SocialIcons[network] = icon)"
+                       UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsBusy" RemoveText="@L["Cms.Settings.SocialIconDefault"]"
+                       Label="@L["Cms.Settings.SocialIcon", SocialNetworkNames.For(L, network)]" Field="@SiteSettingsService.IconField(network)">
+            <Default>
+              <span class="network-logo @SocialNetworkLogos.ClassOf(network, hasOwnIcon: false)">@SafeHtml.LogoMarkup(network)</span>
+            </Default>
+          </ImageUpload>
+        }
       }
     </MudPaper>
 

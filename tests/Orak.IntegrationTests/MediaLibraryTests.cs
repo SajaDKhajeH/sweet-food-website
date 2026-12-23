@@ -245,9 +245,17 @@ public sealed class MediaLibraryTests(PlatformEntitiesTests.Database database, S
     [Trait("Feature", "F-MED-06")]
     public async Task SettingsAndPages_UseTheirImages()
     {
-        var (logo, hero, inText) = (await AddImage(), await AddImage(), await AddImage());
+        var (logo, icon, hero, inText) = (await AddImage(), await AddImage(), await AddImage(), await AddImage());
         (await Run<SiteSettingsService, Result<SiteSettingsInput>>(
-            s => s.SaveAsync(new SiteSettingsInput { BusinessName = "Shop", LogoMediaId = logo }, Ct))).Error.ShouldBeNull();
+            s => s.SaveAsync(
+                new SiteSettingsInput
+                {
+                    BusinessName = "Shop",
+                    LogoMediaId = logo,
+                    SocialLinks = { [SocialNetwork.Eitaa] = "shop" },
+                    SocialIcons = { [SocialNetwork.Eitaa] = icon },
+                },
+                Ct))).Error.ShouldBeNull();
         (await Run<ShopSettingsService, Result<ShopSettingsInput>>(
             s => s.SaveAsync(new ShopSettingsInput { HeroMediaId = hero }, Ct))).Error.ShouldBeNull();
         var page = await Run<StorePageService, Result<Guid>>(
@@ -256,9 +264,10 @@ public sealed class MediaLibraryTests(PlatformEntitiesTests.Database database, S
 
         (await Uses(logo)).ShouldHaveSingleItem().ShouldSatisfyAllConditions(
             u => u.OwnerType.ShouldBe(nameof(SiteSettings)), u => u.Name.ShouldBeNull());
+        (await Uses(icon)).ShouldHaveSingleItem().OwnerType.ShouldBe(nameof(SiteSettings));
         (await Uses(hero)).ShouldHaveSingleItem().OwnerType.ShouldBe(nameof(ShopSettings));
         (await Uses(inText)).ShouldBe([new MediaUse(nameof(StorePage), page.Value, "About")]);
-        foreach (var image in new[] { logo, hero, inText })
+        foreach (var image in new[] { logo, icon, hero, inText })
         {
             (await Delete(image)).ShouldBe(MediaErrors.InUse);
         }

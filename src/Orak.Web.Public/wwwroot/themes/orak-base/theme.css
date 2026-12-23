@@ -1457,12 +1457,19 @@ main {
   margin-block-start: var(--space-3);
 }
 
-.site-footer__social a {
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius);
-  background: var(--color-bg);
-  font-size: var(--font-size-s);
+/* Circles like those of the contact button. */
+.site-footer .site-footer__social a {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--contact-fill, var(--contact-color));
+}
+
+.site-footer__social :is(.contact--rubika, .contact--own) {
+  box-shadow: 0 0 0 1px var(--color-line);
 }
 
 .site-footer__end {
@@ -1962,7 +1969,7 @@ main {
   block-size: 3rem;
   border-radius: 50%;
   color: #ffffff;
-  background: var(--contact-color);
+  background: var(--contact-fill, var(--contact-color));
   box-shadow: 0 2px 6px rgb(34 38 42 / 14%), 0 6px 18px rgb(34 38 42 / 16%);
   transition: transform 0.3s var(--contact-ease);
 }
@@ -2013,6 +2020,7 @@ button.contact__button > .icon:last-child,
   inline-size: 100%;
   block-size: 100%;
   border-radius: 50%;
+  object-fit: contain;
 }
 
 .contact__choices {
@@ -2074,16 +2082,25 @@ button.contact__button > .icon:last-child,
 .contact--telegram { --contact-color: #26a5e4; }
 .contact--eitaa { --contact-color: #ee7f22; }
 .contact--rubika { --contact-color: #ffffff; }
-.contact--instagram { --contact-color: #d62976; }
+.contact--aparat { --contact-color: #ed145b; }
 
-.contact--instagram .contact__circle {
-  background: linear-gradient(45deg, #feda75, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5);
+.contact--instagram {
+  --contact-color: #d62976;
+  --contact-fill: linear-gradient(45deg, #feda75, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5);
 }
 
-/* Its own colour is white, and a white wave is not seen. */
+/* An icon of the owner, which may have no background of its own. */
+.contact--own { --contact-color: #ffffff; }
+
+/* A white wave is not seen. */
 .contact--rubika::before,
 .contact--rubika::after {
   background: #d9246c;
+}
+
+.contact--own::before,
+.contact--own::after {
+  background: var(--color-primary);
 }
 
 /* Room for the button at the end of the page. */
@@ -2426,6 +2443,11 @@ body:has(.contact) .site-footer {
 }
 
 @media (min-width: 64rem) {
+  /* Six beside each other would leave one alone in the next line. */
+  .site-footer__social:has(li:nth-child(6)) {
+    max-inline-size: 10rem;
+  }
+
   .site-footer__main {
     flex-wrap: nowrap;
     gap: var(--space-6);

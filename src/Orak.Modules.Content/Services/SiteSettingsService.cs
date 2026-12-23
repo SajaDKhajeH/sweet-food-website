@@ -23,6 +23,9 @@ public sealed class SiteSettingsService(
     /// <summary>Key in the details of a validation error: the property or social network that caused it.</summary>
     public const string ErrorField = "field";
 
+    /// <summary>The <see cref="ErrorField"/> of the icon of a network.</summary>
+    public static string IconField(SocialNetwork network) => SiteSettingsJson.IconKey(network);
+
     /// <summary>Shown in the form while the owner has not chosen a colour.</summary>
     public const string DefaultPrimaryColor = ThemeColor.DefaultPrimary;
 
@@ -57,9 +60,9 @@ public sealed class SiteSettingsService(
             return Result.Failure<SiteSettingsInput>(values.Error!);
         }
 
-        if (values.Value.LogoMediaId is { } logo && (await media.FindAsync([logo], ct)).Count == 0)
+        if (await FindMissingImageAsync(values.Value, ct) is { } missing)
         {
-            return LogoNotFound();
+            return Result.Failure<SiteSettingsInput>(missing);
         }
 
         // A circuit keeps one context for its whole life: without this, a row read earlier or a save that failed
@@ -98,11 +101,11 @@ public sealed class SiteSettingsService(
             new Dictionary<string, string> { ["fields"] = changed }));
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        Guid[] images = settings.LogoMediaId is { } shown ? [shown] : [];
-        if (!await mediaUsage.SetAsync(nameof(SiteSettings), settings.Id, images, ct))
+        if (!await mediaUsage.SetAsync(nameof(SiteSettings), settings.Id, Images(values.Value).Select(i => i.Id).Distinct(), ct))
         {
             // Deleted since that was checked.
-            return LogoNotFound();
+            return Result.Failure<SiteSettingsInput>(
+                await FindMissingImageAsync(values.Value, ct) ?? ContentErrors.SiteSettingsConflict);
         }
 
         cache.Publish(CacheTags.Pages);
@@ -119,11 +122,39 @@ public sealed class SiteSettingsService(
         return Result.Success(ToInput(settings));
     }
 
-    private static Result<SiteSettingsInput> LogoNotFound() =>
-        Result.Failure<SiteSettingsInput>(ContentErrors.LogoNotFound with
+    /// <returns>The problem with the first image that the tenant does not have.</returns>
+    private async Task<Error?> FindMissingImageAsync(SiteSettingsValues values, CancellationToken ct)
+    {
+        var images = Images(values).ToList();
+        if (images.Count == 0)
         {
-            Details = new Dictionary<string, string> { [ErrorField] = nameof(SiteSettingsInput.LogoMediaId) },
-        });
+            return null;
+        }
+
+        var found = await media.FindAsync([.. images.Select(i => i.Id).Distinct()], ct);
+        return images.Find(i => !found.ContainsKey(i.Id)) is { Field: { } field }
+            ? (field == nameof(SiteSettingsInput.LogoMediaId) ? ContentErrors.LogoNotFound : ContentErrors.SocialIconNotFound) with
+            {
+                Details = new Dictionary<string, string> { [ErrorField] = field },
+            }
+            : null;
+    }
+
+    private static IEnumerable<(string Field, Guid Id)> Images(SiteSettingsValues values)
+    {
+        if (values.LogoMediaId is { } logo)
+        {
+            yield return (nameof(SiteSettingsInput.LogoMediaId), logo);
+        }
+
+        foreach (var link in SiteSettingsJson.SocialLinks(values.SocialLinksJson))
+        {
+            if (link.IconMediaId is { } icon)
+            {
+                yield return (IconField(link.Network), icon);
+            }
+        }
+    }
 
     private static SiteSettingsInput ToInput(SiteSettings settings) => new()
     {
@@ -136,6 +167,8 @@ public sealed class SiteSettingsService(
         Address = settings.Address,
         SocialLinks = SiteSettingsJson.SocialLinks(settings.SocialLinksJson)
             .ToDictionary(link => link.Network, string? (link) => link.Url),
+        SocialIcons = SiteSettingsJson.SocialLinks(settings.SocialLinksJson)
+            .ToDictionary(link => link.Network, link => link.IconMediaId),
         DefaultSeoTitle = settings.DefaultSeoTitle,
         DefaultSeoDescription = settings.DefaultSeoDescription,
         PrimaryColor = SiteSettingsJson.PrimaryColor(settings.ThemeTokensJson),
