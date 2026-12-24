@@ -1968,14 +1968,15 @@
   <data name="Cms.StudioSettings.AboutImage" xml:space="preserve"><value>عکس صفحه درباره ما</value></data>
   <data name="Cms.StudioSettings.AboutText" xml:space="preserve"><value>متن درباره ما</value></data>
   <data name="Cms.StudioSettings.Automation" xml:space="preserve"><value>اتصال به سامانه مدیریت آتلیه</value></data>
-  <data name="Cms.StudioSettings.AutomationHelp" xml:space="preserve"><value>درخواست‌ها همیشه در همین پنل ثبت و پیگیری می‌شوند. با این اتصال، هر درخواست به سامانه مدیریت شما هم فرستاده می‌شود.</value></data>
+  <data name="Cms.StudioSettings.AutomationHelp" xml:space="preserve"><value>درخواست‌ها همیشه در همین پنل ثبت و پیگیری می‌شوند. با این اتصال، هر درخواست به سامانه مدیریت شما هم فرستاده می‌شود و نشانی سایت نوبت‌دهی از آن خوانده می‌شود.</value></data>
   <data name="Cms.StudioSettings.AutomationKey" xml:space="preserve"><value>کلید اتصال</value></data>
   <data name="Cms.StudioSettings.AutomationKeyMissing" xml:space="preserve"><value>کلید را از پشتیبانی سامانه مدیریت بگیرید.</value></data>
   <data name="Cms.StudioSettings.AutomationKeyStored" xml:space="preserve"><value>کلید ثبت شده است و نمایش داده نمی‌شود. برای عوض کردن، کلید تازه را بنویسید.</value></data>
   <data name="Cms.StudioSettings.AutomationOff" xml:space="preserve"><value>این اتصال هنوز روی سرور راه‌اندازی نشده است. برای راه‌اندازی با پشتیبانی تماس بگیرید.</value></data>
   <data name="Cms.StudioSettings.Booking" xml:space="preserve"><value>نوبت‌دهی آنلاین</value></data>
   <data name="Cms.StudioSettings.BookingAddress" xml:space="preserve"><value>نشانی سایت نوبت‌دهی</value></data>
-  <data name="Cms.StudioSettings.BookingHelp" xml:space="preserve"><value>اگر بخش نوبت‌دهی دارید، نشانی آن را بنویسید (با https). در سایت دکمه «رزرو آنلاین» دیده می‌شود.</value></data>
+  <data name="Cms.StudioSettings.BookingHelp" xml:space="preserve"><value>اگر سایت نوبت‌دهی دارید، نشانی آن را بنویسید (با https). در سایت دکمه «ثبت نوبت» دیده می‌شود. اگر سایت به سامانه مدیریت وصل باشد، نشانی از همان‌جا خوانده می‌شود.</value></data>
+  <data name="Cms.StudioSettings.BookingFromSystem" xml:space="preserve"><value>این نشانی از سامانه مدیریت آتلیه خوانده می‌شود و دکمه «ثبت نوبت» سایت به آن می‌رود. اگر آن‌جا عوض شود، تا ۱۰ دقیقه بعد این‌جا هم عوض می‌شود.</value></data>
   <data name="Cms.StudioSettings.FigureLabel" xml:space="preserve"><value>توضیح عدد {0}</value></data>
   <data name="Cms.StudioSettings.FigureNumber" xml:space="preserve"><value>عدد {0}</value></data>
   <data name="Cms.StudioSettings.Figures" xml:space="preserve"><value>آتلیه در چند عدد</value></data>
@@ -1988,6 +1989,7 @@
   <data name="Cms.StudioSettings.LinkDays" xml:space="preserve"><value>مهلت لینک</value></data>
   <data name="Cms.StudioSettings.LinkDaysHelp" xml:space="preserve"><value>هنگام ساختن هر لینک می‌توانید عدد دیگری بنویسید. بین ۱ تا ۹۰ روز.</value></data>
   <data name="Cms.StudioSettings.Links" xml:space="preserve"><value>لینک‌های اختصاصی</value></data>
+  <data name="Cms.StudioSettings.NoBookingInSystem" xml:space="preserve"><value>در سامانه مدیریت آتلیه برای شما سایت نوبت‌دهی باز نیست یا نشانی آن ثبت نشده است؛ پس دکمه «ثبت نوبت» در سایت دیده نمی‌شود. بعد از ثبت نشانی در آن‌جا، دکمه تا ۱۰ دقیقه بعد خودش می‌آید.</value></data>
   <data name="Cms.StudioSettings.RemoveAutomationKey" xml:space="preserve"><value>کلید فعلی پاک شود</value></data>
   <data name="Cms.StudioSettings.SendsToAutomation" xml:space="preserve"><value>درخواست‌های تازه خودکار فرستاده شوند</value></data>
   <data name="Cms.StudioSettings.ShowCode" xml:space="preserve"><value>کد ورود در خود صفحه نشان داده شود (فقط برای آزمایش)</value></data>
@@ -2100,7 +2102,7 @@
   <data name="Public.Studio.Services" xml:space="preserve"><value>خدمات</value></data>
   <data name="Public.Studio.About" xml:space="preserve"><value>درباره ما</value></data>
   <data name="Public.Studio.Contact" xml:space="preserve"><value>تماس</value></data>
-  <data name="Public.Studio.Booking" xml:space="preserve"><value>رزرو آنلاین نوبت</value></data>
+  <data name="Public.Studio.Booking" xml:space="preserve"><value>ثبت نوبت</value></data>
   <data name="Public.Studio.Studio" xml:space="preserve"><value>آتلیه</value></data>
   <data name="Public.Studio.SeeWorks" xml:space="preserve"><value>دیدن نمونه‌کارها</value></data>
   <data name="Public.Studio.WorksTitle" xml:space="preserve"><value>کارهای برگزیده</value></data>

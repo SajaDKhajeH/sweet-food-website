@@ -78,6 +78,7 @@ dotnet Orak.Web.Cms.dll reset-superadmin-password --mobile 09xxxxxxxxx   # the o
 | `MediaCleanupWorker` | CMS | hourly (IIS restarts the app too often for a daily timer) | Purge assets deleted 30 days ago, and what interrupted uploads left behind as long ago |
 | `FilmCleanupWorker` | CMS | hourly | Remove film files of studios that no film uses for 24 hours |
 | `AutomationWorker` | CMS | every minute | Send requests of studios to their automation system, if `Studio:AutomationAddress` is set |
+| `BookingAddressWorker` | CMS | every 10 minutes | Read from the same system where each studio books its appointments ([STUDIO.md](../04-modules/STUDIO.md) §6) |
 | `RetentionWorker` (not built) | CMS | daily | Apply Q-15 policy (disabled until decided) |
 
 Running workers only in the CMS app (single instance, A-11) avoids double execution. With multiple instances later, add DB-based leases.

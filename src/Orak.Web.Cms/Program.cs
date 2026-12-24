@@ -62,6 +62,7 @@ builder.Services.AddHostedService<OutboxCleanupWorker>();
 builder.Services.AddHostedService<MediaCleanupWorker>();
 builder.Services.AddHostedService<FilmCleanupWorker>();
 builder.Services.AddHostedService<AutomationWorker>();
+builder.Services.AddHostedService<BookingAddressWorker>();
 builder.Services.AddHostedService<CacheInvalidationCleanupJob>();
 
 var app = builder.Build();

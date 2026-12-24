@@ -226,6 +226,7 @@ Rules: [STUDIO.md](../04-modules/STUDIO.md), [ADR-0023](../02-architecture/adr/A
 | F-STU-05 | Private samples by link | PILOT | 03, 04 | Code to the number of the request; the number over the film; end, extension, revocation at once also for the file; another link, tenant or browser gets 404; wrong codes close the door; views counted |
 | F-STU-06 | Hand-over to the automation system | PILOT | 04 | Contract of STUDIO §6; key encrypted and write-only; tries again, then gives up visibly; never blocks a request |
 | F-STU-07 | Player of a video service (Negavid) | PILOT | 03 | Address or embed code accepted for allowed hosts only; number filled in; frame allowed on those pages only |
+| F-STU-08 | Button to the booking site | PILOT | 02, 06 | Header, opening, menu of a phone, closing call and footer lead to the address the automation system gives (STUDIO §6); it follows a change within 10 minutes and stays while that system is away; "none" there removes the button; an address typed by hand counts only without an answer of that system; one studio never gets the address of another; no button to the site itself |
 
 ## F-DOM — Domains
 

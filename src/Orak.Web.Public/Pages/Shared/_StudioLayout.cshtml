@@ -36,11 +36,16 @@
         @if (frame is not null && header != StudioHeader.NameOnly)
         {
           <nav class="top__nav" aria-label="@L["Public.Layout.MainMenu"]">
-            <partial name="_StudioMenu" model="frame" />
+            @* The button beside it leads there. *@
+            <partial name="_StudioMenu" model="@(frame with { BookingAddress = null })" />
           </nav>
           <div class="top__end">
             <partial name="_ThemeSwitch" />
-            <a class="button top__cta" href="@StudioPath.Request">@L["Public.Studio.AskForSamples"]</a>
+            <a class="button top__cta @(frame.BookingAddress is null ? null : "button--quiet")" href="@StudioPath.Request">@L["Public.Studio.AskForSamples"]</a>
+            @if (frame.BookingAddress is { } booking)
+            {
+              <a class="button top__book" href="@booking" rel="noopener">@L["Public.Studio.Booking"]</a>
+            }
             <details class="top__menu">
               <summary aria-label="@L["Public.Layout.Menu"]"><partial name="_Icon" model="Icon.Menu" /></summary>
               <nav aria-label="@L["Public.Layout.MainMenu"]">

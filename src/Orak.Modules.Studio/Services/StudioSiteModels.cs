@@ -3,7 +3,7 @@ using Orak.Modules.Media.Services;
 namespace Orak.Modules.Studio.Services;
 
 /// <summary>What nearly every page of the site needs.</summary>
-/// <param name="BookingAddress">On another site; null when appointments are not booked online.</param>
+/// <param name="BookingAddress">On another site; null when there is nowhere to book an appointment.</param>
 public sealed record StudioFrame(string? BookingAddress, IReadOnlyList<StudioLinkTo> Offerings, bool HasPortfolio, bool HasAbout);
 
 public sealed record StudioLinkTo(string Title, string Slug);

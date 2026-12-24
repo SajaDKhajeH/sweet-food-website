@@ -4,11 +4,12 @@ using Orak.Modules.Studio.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Publishing;
+using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Studio.Services;
 
 /// <summary>What visitors see of a studio: what is published or shown, and films only when they are public.</summary>
-public sealed class StudioSiteReader(OrakDbContext db, IMediaReader media, FilmStore files, ITenantCache cache)
+public sealed class StudioSiteReader(OrakDbContext db, IMediaReader media, FilmStore files, ITenantCache cache, ITenantContext tenantContext)
 {
     public const int PageSize = 12;
     private const int HomeOfferings = 6;
@@ -32,11 +33,19 @@ public sealed class StudioSiteReader(OrakDbContext db, IMediaReader media, FilmS
     public async Task<StudioFrame> GetFrameAsync(CancellationToken ct) => _frame ??= await cache.GetOrReadAsync(
         "studio-frame",
         async token => new StudioFrame(
-            await db.Set<StudioSettings>().Select(s => s.BookingAddress).SingleOrDefaultAsync(token),
+            Elsewhere(await db.Set<StudioSettings>().Select(s => s.IsBookingFromSystem ? s.SystemBookingAddress : s.BookingAddress).SingleOrDefaultAsync(token)),
             await StudioStore.Ordered(Offerings).Select(o => new StudioLinkTo(o.Title, o.Slug)).ToListAsync(token),
             await Works.AnyAsync(token),
             await db.Set<StudioSettings>().AnyAsync(s => s.AboutHtml != null, token) || await db.Set<TeamMember>().AnyAsync(m => m.IsShown, token)),
         ct);
+
+    /// <returns>Null for an address of this site: its button would lead back to where the visitor is.</returns>
+    private string? Elsewhere(string? address) =>
+        address is not null && tenantContext.Tenant?.PrimaryHost is { } own && WithoutWww(new Uri(address).IdnHost).Equals(WithoutWww(own), StringComparison.OrdinalIgnoreCase)
+            ? null
+            : address;
+
+    private static string WithoutWww(string host) => host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? host[4..] : host;
 
     /// <returns>Null while there is neither a service nor a work to show.</returns>
     public async Task<StudioHome?> GetHomeAsync(CancellationToken ct)

@@ -10,7 +10,7 @@
 | Films | `Film`: a file on our server or the player of a video service |
 | Requests | `StudioRequest`, `StudioRequestEvent`: status, person in charge, follow-up day, notes, Excel file |
 | Samples for one customer | `ViewingLink`, `ViewingLinkFilm`: end, code by SMS, number over the film, count of views |
-| Automation system | `IAutomationSystem`, `AutomationWorker` (§6) |
+| Automation system | `IAutomationSystem`, `AutomationWorker`; address of the booking site: `BookingAddressWorker` (§6) |
 
 Not part of it: booking (a button leads to the studio's booking site), contracts, invoices, delivery of finished albums, payment.
 
@@ -35,6 +35,8 @@ Own style sheet `studio.css` on the tokens of the design system: warm paper by d
 - An offering, a work or a film that is published needs what the site shows of it: a published work needs a picture, a film of the home page or of a work has to be public and then cannot be made private.
 - Order is chosen by the staff (up and down). `PriceText` is only a text.
 - Structured data: `ProfessionalService` on the home page, `FAQPage` with the questions; services and works are in the sitemap.
+
+- **Button «ثبت نوبت»** (F-STU-08): in the header, also on a phone, in the opening of the home page, in the menu of a phone, in the closing call and in the footer. It opens the studio's booking site in the same tab and is then the main button; the one for samples stays beside it. Without an address, or with one on the site's own domain, there is no button. Where the address comes from: §6.
 
 ## 4. Requests
 
@@ -93,6 +95,16 @@ Any 2xx means "taken"; `data.id` or `id` of the answer is kept as its number the
 What the receiver has to do: treat the same `id` as one request, answer a failure with a real status and never with 2xx, and accept the key of that studio only.
 
 The receiver of the first customer is built in their management system (repository NextManageStudio, `Features/Site/Leads`): a request becomes a customer, unless one has the mobile already, and a follow-up of that day with a person in charge; `data.id` is the number of the follow-up. It answers 400 to bad data, 403 to a wrong or guessable key (the old keys there follow from the domain, so the studio needs a new random one), 409 when no active staff member is left and 429 over its limit. It works once that system has been released with it.
+
+**Address of the booking site.** `GET {AutomationAddress}/api/site/booking-address` with the same `x-api-key`, every 10 minutes for each studio with a key and at once after a new key was saved; whether requests are sent there does not matter.
+
+| Answer | Effect |
+|---|---|
+| 200, `data.url` an `https` address | The button goes there |
+| 200, `data.url` null | No button: the studio has no booking site or closed it |
+| anything else, or none | What was known stays |
+
+The answer is kept in `StudioSettings` (`IsBookingFromSystem`, `SystemBookingAddress`), so the button works while that system is away. From the first answer on it counts instead of the address the owner typed (`BookingAddress`), which is only for a studio without the connection; another key, or none, forgets it. In NextManageStudio it is `Tenant.BookingUrl`; `Tenant.WebsiteUrl` there is the studio's own website.
 
 ## 7. Server settings (section `Studio`)
 

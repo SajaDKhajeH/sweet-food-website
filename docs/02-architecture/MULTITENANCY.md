@@ -48,7 +48,7 @@ Exactly these call sites may bypass the filter; an architecture test greps for `
 | `SubscriptionStatusWorker`, `DomainVerificationWorker` | Platform tables only |
 | `AuditLogReader`, `TenantAuditReader` | Read `AuditLog` with explicit predicate; the second always with the tenant of the context |
 
-`MediaCleanup`, `ShopHealthService` (F-PLT-13), `FilmCleanup` and `AutomationDispatcher` (studio) need no exception: they get the tenant ids from `ITenantDirectory` and open a scope for each.
+`MediaCleanup`, `ShopHealthService` (F-PLT-13), `FilmCleanup`, `AutomationDispatcher` and `BookingAddressRefresh` (studio) need no exception: they get the tenant ids from `ITenantDirectory` and open a scope for each.
 
 ## 5. Lifecycle of a request
 

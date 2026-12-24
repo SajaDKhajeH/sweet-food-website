@@ -29,8 +29,17 @@ internal sealed class StudioSettings : Entity, ITenantOwned
     /// <summary>Such as years of work: up to four pairs of a number and a label, as JSON.</summary>
     public string FiguresJson { get; private set; } = "[]";
 
-    /// <summary>Where appointments are booked, on another site.</summary>
+    /// <summary>Where appointments are booked, on another site: typed by the owner, for a studio without <see cref="IsBookingFromSystem"/>.</summary>
     public string? BookingAddress { get; private set; }
+
+    /// <summary>
+    /// The automation system has answered where appointments are booked: <see cref="SystemBookingAddress"/> counts,
+    /// not <see cref="BookingAddress"/>.
+    /// </summary>
+    public bool IsBookingFromSystem { get; private set; }
+
+    /// <summary>Its last answer; null when nothing can be booked there.</summary>
+    public string? SystemBookingAddress { get; private set; }
 
     /// <summary>How long a new viewing link works unless the staff says otherwise.</summary>
     public int LinkDays { get; private set; } = DefaultLinkDays;
@@ -49,7 +58,7 @@ internal sealed class StudioSettings : Entity, ITenantOwned
 
     public byte[] RowVersion { get; private set; } = [];
 
-    /// <summary>Everything except the key.</summary>
+    /// <summary>Everything except the key and what the automation system says.</summary>
     internal void Apply(StudioSettingsValues values)
     {
         HeroTitle = values.HeroTitle;
@@ -65,5 +74,13 @@ internal sealed class StudioSettings : Entity, ITenantOwned
         SendsToAutomation = values.SendsToAutomation;
     }
 
-    internal void SetAutomationKey(string? encrypted) => AutomationKeyProtected = encrypted;
+    /// <summary>What the system said belongs to the old key, which may have been the one of another studio.</summary>
+    internal void SetAutomationKey(string? encrypted)
+    {
+        AutomationKeyProtected = encrypted;
+        (IsBookingFromSystem, SystemBookingAddress) = (false, null);
+    }
+
+    /// <param name="address">Null when nothing can be booked.</param>
+    internal void SystemSaysBookingIsAt(string? address) => (IsBookingFromSystem, SystemBookingAddress) = (true, address);
 }

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
+using Orak.Modules.Studio.Automation;
 using Orak.Modules.Studio.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
@@ -26,7 +27,8 @@ public sealed class StudioSettingsService(
     IDataProtectionProvider protection,
     ViewingCodeDelivery codes,
     IOptions<StudioOptions> options,
-    ICacheInvalidationPublisher cache)
+    ICacheInvalidationPublisher cache,
+    BookingAddressRefresh booking)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = StudioErrors.Field;
@@ -106,6 +108,13 @@ public sealed class StudioSettingsService(
         catch (DbUpdateConcurrencyException)
         {
             return Result.Failure<StudioSettingsInput>(StudioErrors.Conflict);
+        }
+
+        if (values.AutomationKey is not null)
+        {
+            // At once, so that the owner sees what the new key gives, and their next save does not meet the change of a later run.
+            await booking.RunAsync(settings.TenantId, ct);
+            settings = await db.Set<StudioSettings>().AsNoTracking().SingleAsync(ct);
         }
 
         return Result.Success(ToInput(settings));
@@ -201,6 +210,8 @@ public sealed class StudioSettingsService(
                 }),
             ],
             BookingAddress = settings?.BookingAddress,
+            IsBookingFromSystem = settings?.IsBookingFromSystem ?? false,
+            SystemBookingAddress = settings?.SystemBookingAddress,
             LinkDays = FaDigits.ToPersian((settings?.LinkDays ?? StudioSettings.DefaultLinkDays).ToString(CultureInfo.InvariantCulture)),
             ShowsViewingCode = codes.CanBeShown && settings?.ShowsViewingCode == true,
             CanShowViewingCode = codes.CanBeShown,

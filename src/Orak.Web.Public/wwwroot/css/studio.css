@@ -180,8 +180,15 @@
 }
 
 .top .site-name {
+  min-inline-size: 0;
   color: var(--color-text);
   font-weight: 800;
+}
+
+/* Gives way to the buttons beside it on a narrow phone. */
+.top .site-name__logo {
+  max-inline-size: 100%;
+  object-fit: contain;
 }
 
 .top__nav {
@@ -214,6 +221,7 @@
 
 .top__end {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-2);
   margin-inline-start: auto;
@@ -233,6 +241,35 @@
 
 .top__cta {
   display: none;
+}
+
+/* The way to an appointment stays in sight on a phone, unlike the request beside it. */
+.top__book {
+  flex: none;
+}
+
+@media (max-width: 29.99rem) {
+  .top__row {
+    gap: var(--space-2);
+  }
+
+  .top__end {
+    gap: 0;
+  }
+
+  .top__book {
+    padding-inline: var(--space-3);
+  }
+}
+
+.studio .top--on-picture .button--quiet {
+  border-color: rgb(255 255 255 / 60%);
+  color: var(--film-ink);
+}
+
+.studio .top--on-picture .button--quiet:hover {
+  color: var(--film-dark);
+  background: var(--film-ink);
 }
 
 .top__menu summary {

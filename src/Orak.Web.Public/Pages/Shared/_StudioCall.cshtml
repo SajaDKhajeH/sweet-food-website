@@ -13,12 +13,12 @@
       <p>@L["Public.Studio.CallText"]</p>
     </div>
     <div class="actions">
-      <a class="button button--main" href="@StudioAddress.Request(Model)">@L["Public.Studio.SendRequest"]</a>
       @if (frame.BookingAddress is { } booking)
       {
-        <a class="button button--main button--quiet" href="@booking" rel="noopener">@L["Public.Studio.Booking"]</a>
+        <a class="button button--main" href="@booking" rel="noopener">@L["Public.Studio.Booking"]</a>
       }
-      else if (contact.Phone is { } phone)
+      <a class="button button--main @(frame.BookingAddress is null ? null : "button--quiet")" href="@StudioAddress.Request(Model)">@L["Public.Studio.SendRequest"]</a>
+      @if (frame.BookingAddress is null && contact.Phone is { } phone)
       {
         <a class="button button--main button--quiet" href="tel:@phone">@L["Public.Product.Call"] <bdi dir="ltr">@FaDigits.ToPersian(phone)</bdi></a>
       }

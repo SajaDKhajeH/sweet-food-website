@@ -18,7 +18,11 @@
       <p>@FaDigits.ToPersian(text)</p>
     }
     <div class="actions">
-      <a class="button button--main" href="@StudioPath.Request">@L["Public.Studio.AskForSamples"]</a>
+      @if (frame.BookingAddress is { } booking)
+      {
+        <a class="button button--main" href="@booking" rel="noopener">@L["Public.Studio.Booking"]</a>
+      }
+      <a class="button button--main @(frame.BookingAddress is null ? null : "button--glass")" href="@StudioPath.Request">@L["Public.Studio.AskForSamples"]</a>
       @if (frame.HasPortfolio)
       {
         <a class="button button--main button--glass" href="@StudioPath.Portfolio">@L["Public.Studio.SeeWorks"]</a>

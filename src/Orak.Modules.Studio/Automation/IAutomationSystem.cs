@@ -8,4 +8,9 @@ internal interface IAutomationSystem
     /// <param name="lead">The request.</param>
     /// <param name="ct">Cancels the operation.</param>
     Task<AutomationAnswer> SendAsync(string key, AutomationLead lead, CancellationToken ct);
+
+    /// <summary>Asks where customers of the studio book their appointments.</summary>
+    /// <param name="key">What it knows the studio by.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    Task<BookingAnswer> GetBookingAsync(string key, CancellationToken ct);
 }

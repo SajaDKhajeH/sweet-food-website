@@ -21,6 +21,7 @@ internal sealed class StudioSettingsConfiguration : IEntityTypeConfiguration<Stu
         builder.Property(s => s.HeroText).HasMaxLength(StudioText.TextMaxLength);
         builder.Property(s => s.FiguresJson).HasMaxLength(StudioText.LongTextMaxLength).IsRequired();
         builder.Property(s => s.BookingAddress).HasMaxLength(StudioText.AddressMaxLength);
+        builder.Property(s => s.SystemBookingAddress).HasMaxLength(StudioText.AddressMaxLength);
         builder.Property(s => s.AutomationKeyProtected).HasMaxLength(2000);
         builder.Property(s => s.RowVersion).IsRowVersion();
 

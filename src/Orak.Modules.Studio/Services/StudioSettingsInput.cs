@@ -23,7 +23,14 @@ public sealed class StudioSettingsInput
     /// <summary>Always <see cref="FigureCount"/>; empty ones are left out.</summary>
     public IReadOnlyList<StudioFigureInput> Figures { get; set; } = [.. Enumerable.Range(0, FigureCount).Select(_ => new StudioFigureInput())];
 
+    /// <summary>Counts only without <see cref="IsBookingFromSystem"/>.</summary>
     public string? BookingAddress { get; set; }
+
+    /// <summary>The automation system says where appointments are booked.</summary>
+    public bool IsBookingFromSystem { get; set; }
+
+    /// <summary>What it says; null when nothing can be booked there. Not saved from here.</summary>
+    public string? SystemBookingAddress { get; set; }
 
     /// <summary>As typed.</summary>
     public string? LinkDays { get; set; }

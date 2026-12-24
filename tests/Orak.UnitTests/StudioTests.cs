@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -121,12 +122,57 @@ public sealed class StudioTests
     public async Task Automation_Away_IsTriedAgain() =>
         (await Send(new Handler(() => throw new HttpRequestException("away")))).IsTaken.ShouldBeFalse();
 
-    private static Task<AutomationAnswer> Send(Handler handler) =>
-        new HttpAutomationSystem(
+    [Fact]
+    [Trait("Feature", "F-STU-08")]
+    public async Task Booking_IsAskedForWithTheKey()
+    {
+        var handler = new Handler(() => Json("""{"success":true,"data":{"url":"https://book.example.test"}}"""));
+
+        (await AskForBooking(handler)).ShouldBe(new BookingAnswer(true, "https://book.example.test"));
+
+        handler.Requests.ShouldHaveSingleItem().ShouldBe(("https://api.example.test/api/site/booking-address", "secret", string.Empty));
+    }
+
+    [Theory]
+    [Trait("Feature", "F-STU-08")]
+    [InlineData("""{"success":true,"data":{"url":null}}""", true)]
+    [InlineData("""{"success":true,"data":{}}""", false)]
+    [InlineData("""{"success":true,"data":null}""", false)]
+    [InlineData("""{"data":{"url":"http://book.example.test"}}""", false)]
+    [InlineData("""{"data":{"url":"javascript:alert(1)"}}""", false)]
+    [InlineData("""{"data":{"url":7}}""", false)]
+    [InlineData("""[]""", false)]
+    [InlineData("""<html>""", false)]
+    public async Task Booking_WithoutAnAddress_IsKnownOnlyWhenTheSystemSaysSo(string body, bool isKnown) =>
+        (await AskForBooking(new Handler(() => Json(body)))).ShouldBe(new BookingAnswer(isKnown));
+
+    [Theory]
+    [Trait("Feature", "F-STU-08")]
+    [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.Redirect)]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    public async Task Booking_Refused_SaysNothing(HttpStatusCode status) =>
+        (await AskForBooking(new Handler(() => new HttpResponseMessage(status) { Content = Json("""{"data":{"url":null}}""").Content })))
+            .ShouldBe(new BookingAnswer(false));
+
+    [Fact]
+    [Trait("Feature", "F-STU-08")]
+    public async Task Booking_Away_SaysNothing() =>
+        (await AskForBooking(new Handler(() => throw new HttpRequestException("away")))).ShouldBe(new BookingAnswer(false));
+
+    private static HttpResponseMessage Json(string body) => new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+
+    private static Task<BookingAnswer> AskForBooking(Handler handler) => System(handler).GetBookingAsync("secret", TestContext.Current.CancellationToken);
+
+    private static HttpAutomationSystem System(Handler handler) =>
+        new(
             HttpAutomationSystem.CreateClient(handler),
             Options.Create(new StudioOptions { AutomationAddress = "https://api.example.test/" }),
-            NullLogger<HttpAutomationSystem>.Instance)
-        .SendAsync(
+            NullLogger<HttpAutomationSystem>.Instance);
+
+    private static Task<AutomationAnswer> Send(Handler handler) =>
+        System(handler).SendAsync(
             "secret",
             new AutomationLead(Guid.CreateVersion7(), "ST-1", "Samples", "Site", "Sara", "09121234567", "Wedding", null, null, null, DateTimeOffset.UnixEpoch),
             TestContext.Current.CancellationToken);
@@ -138,7 +184,8 @@ public sealed class StudioTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Requests.Add((
-                request.RequestUri!.AbsoluteUri, request.Headers.GetValues("x-api-key").Single(), await request.Content!.ReadAsStringAsync(cancellationToken)));
+                request.RequestUri!.AbsoluteUri, request.Headers.GetValues("x-api-key").Single(),
+                request.Content is { } content ? await content.ReadAsStringAsync(cancellationToken) : string.Empty));
             return answer();
         }
     }

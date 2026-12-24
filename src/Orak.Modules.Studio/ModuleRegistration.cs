@@ -41,6 +41,8 @@ public static class StudioModuleRegistration
         services.AddScoped<StudioSiteReader>();
         services.AddScoped<StudioSitemapReader>();
         services.AddSingleton<AutomationDispatcher>();
+        services.AddScoped<BookingAddressReader>();
+        services.AddSingleton<BookingAddressRefresh>();
         services.AddSingleton<IAutomationSystem>(sp => new HttpAutomationSystem(
             HttpAutomationSystem.CreateClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5), AllowAutoRedirect = false }),
             sp.GetRequiredService<IOptions<StudioOptions>>(),

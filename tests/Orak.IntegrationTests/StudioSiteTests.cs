@@ -589,6 +589,84 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
         (file.Automation, file.AutomationReference).ShouldBe((AutomationState.Sent, "4711"));
     }
 
+    [Fact]
+    [Trait("Feature", "F-STU-08")]
+    public async Task Booking_FollowsTheAutomationSystem_AndOutlivesIt()
+    {
+        const string Typed = "https://typed.example.ir/";
+        var refresh = site.App.Services.GetRequiredService<BookingAddressRefresh>();
+        await AddOffering("Wedding");
+        BookingLinks(await Html("/")).ShouldBeEmpty();
+        await SaveSettings(s => s.BookingAddress = Typed);
+        BookingLinks(await Html("/")).Distinct().ShouldBe([Typed]);
+
+        // A key that the system does not know yet changes nothing.
+        await SaveSettings(s => s.AutomationKey = "booking-key");
+        BookingLinks(await Html("/")).Distinct().ShouldBe([Typed]);
+
+        // The owner sees the answer to a new key at once, and can go on saving.
+        site.Automation.Booking["other-key"] = new BookingAnswer(true, "https://book.example.ir");
+        var saved = await SaveSettings(s => s.AutomationKey = "other-key");
+        (saved.IsBookingFromSystem, saved.SystemBookingAddress, saved.SendsToAutomation).ShouldBe((true, "https://book.example.ir", false));
+        (await InTenant(s => s.GetRequiredService<StudioSettingsService>().SaveAsync(saved, Ct))).BookingAddress.ShouldBe(Typed);
+        var home = BookingLinks(await Html("/"));
+        home.Count.ShouldBe(5); // header, menu of a phone, opening, closing call, footer
+        home.ShouldAllBe(a => a == "https://book.example.ir");
+        BookingLinks(await Html("/services")).Count.ShouldBe(4);
+
+        // Away: the last address stays.
+        site.Automation.Booking["other-key"] = new BookingAnswer(false);
+        await refresh.RunAsync(Ct);
+        BookingLinks(await Html("/")).Distinct().ShouldBe(["https://book.example.ir"]);
+
+        // Moved, then closed: the address typed by hand does not come back.
+        site.Automation.Booking["other-key"] = new BookingAnswer(true, "https://new.example.ir");
+        await refresh.RunAsync(Ct);
+        BookingLinks(await Html("/")).Distinct().ShouldBe(["https://new.example.ir"]);
+        site.Automation.Booking["other-key"] = new BookingAnswer(true);
+        await refresh.RunAsync(Ct);
+        BookingLinks(await Html("/")).ShouldBeEmpty();
+
+        // Without the connection the owner types it again.
+        await SaveSettings(s => s.RemoveAutomationKey = true);
+        await refresh.RunAsync(Ct);
+        BookingLinks(await Html("/")).Distinct().ShouldBe([Typed]);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-STU-08")]
+    public async Task Booking_AnswerOfAnotherStudio_ReachesOnlyThatStudio()
+    {
+        await AddOffering("Wedding");
+        site.Automation.Booking["key-one"] = new BookingAnswer(true, "https://one.example.ir");
+        await SaveSettings(s => s.AutomationKey = "key-one");
+        var (address, tenant) = (_address, _tenant);
+        (_address, _tenant) = await AddTenant(Vertical.Studio);
+        await AddOffering("Portrait");
+        site.Automation.Booking["key-two"] = new BookingAnswer(true, "https://two.example.ir");
+        await SaveSettings(s => s.AutomationKey = "key-two");
+
+        await site.App.Services.GetRequiredService<BookingAddressRefresh>().RunAsync(Ct);
+
+        BookingLinks(await Html("/")).Distinct().ShouldBe(["https://two.example.ir"]);
+        (_address, _tenant) = (address, tenant);
+        BookingLinks(await Html("/")).Distinct().ShouldBe(["https://one.example.ir"]);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-STU-08")]
+    public async Task Booking_OnThisVerySite_HasNoButton()
+    {
+        await AddOffering("Wedding");
+        await SaveSettings(s => s.BookingAddress = $"https://www.{new Uri(_address).Host}/book");
+
+        (await Html("/")).ShouldNotContain("/book\"");
+    }
+
+    /// <returns>Where each booking button leads: no other link goes to these hosts.</returns>
+    private static List<string> BookingLinks(string html) =>
+        [.. Regex.Matches(html, "href=\"(https://[^\"]*example\\.ir[^\"]*)\"").Select(m => m.Groups[1].Value)];
+
     private static string TokenOf(string html) => Regex.Match(html, "name=\"token\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
 
     private static string ShownCode(string html)
@@ -779,6 +857,9 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
 
         public AutomationAnswer Answer { get; set; } = new(true);
 
+        /// <summary>By key; an unknown key gets no answer.</summary>
+        public Dictionary<string, BookingAnswer> Booking { get; } = [];
+
         public IReadOnlyList<string> Taken(Guid id) => [.. _calls.Where(c => c.Id == id).Select(c => c.Key)];
 
         public Task<AutomationAnswer> SendAsync(string key, AutomationLead lead, CancellationToken ct)
@@ -786,6 +867,9 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
             _calls.Add((lead.Id, key));
             return Task.FromResult(Answer);
         }
+
+        public Task<BookingAnswer> GetBookingAsync(string key, CancellationToken ct) =>
+            Task.FromResult(Booking.GetValueOrDefault(key) ?? new BookingAnswer(false));
     }
 
     private sealed class FakeStaff : IStaffDirectory, IStaffNames
