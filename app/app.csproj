@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><ImplicitUsings>enable</ImplicitUsings><TargetFramework>net8.0</TargetFramework></PropertyGroup><ItemGroup><Content Update="iis/**" CopyToPublishDirectory="Always"/><None Include="iis/**" CopyToPublishDirectory="Always"/></ItemGroup></Project>
