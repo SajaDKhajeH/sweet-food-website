@@ -108,6 +108,7 @@
           <p class="sold-out">@L["Shop.Stock.SoldOut"]</p>
         }
       </form>
+      <partial name="_StockAlertLink" model="Model" />
       @if (isMeasured && canBuy)
       {
         <script src="~/js/tape.js" asp-append-version="true" defer></script>
@@ -141,6 +142,7 @@
       {
         <p class="sold-out">@L["Shop.Stock.SoldOut"]</p>
       }
+      <partial name="_StockAlertLink" model="Model" />
     }
     @if (Model.Sizes.Count > 0)
     {

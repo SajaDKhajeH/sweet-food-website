@@ -10,6 +10,8 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="RefundDueToman">What the shop still has to give back.</param>
 /// <param name="RefundedToman">What it gave back.</param>
 /// <param name="IsSent">False for a sale over the counter, which has no address and no steps.</param>
+/// <param name="RestDueToman">What is owed now after a deposit (ADR-0026).</param>
+/// <param name="KeptToman">Of an order that was cancelled, what the shop kept for its work.</param>
 public sealed record BuyerOrderState(
     OrderStatus Status,
     DateTimeOffset? Since,
@@ -17,4 +19,6 @@ public sealed record BuyerOrderState(
     bool CanBePaid,
     decimal RefundDueToman,
     decimal RefundedToman,
-    bool IsSent);
+    bool IsSent,
+    decimal RestDueToman,
+    decimal KeptToman);

@@ -22,9 +22,13 @@
   var isShippingFirst = firstWrong is null && shippingProblem is not null;
   var isTermsFirst = firstWrong is null && shippingProblem is null && termsProblem is not null;
   var chosenShipping = Model.Quote.ShippingMethods.FirstOrDefault(m => m.Id == input.ShippingMethodId);
+  var amount = Model.Quote.Price.GoodsToman + (chosenShipping?.PriceToman ?? 0);
+  var rest = Model.Quote.Price.RestToman;
   var total = new CheckoutTotal(
-    PersianNumber.Format(Model.Quote.Price.GoodsToman + (chosenShipping?.PriceToman ?? 0)),
-    chosenShipping is null ? L["Public.Checkout.PlusShipping"].Value : chosenShipping.IsPaidToCarrier ? L["Public.Checkout.PlusCarrier"].Value : null);
+    PersianNumber.Format(amount),
+    chosenShipping is null ? L["Public.Checkout.PlusShipping"].Value : chosenShipping.IsPaidToCarrier ? L["Public.Checkout.PlusCarrier"].Value : null,
+    rest > 0 ? PersianNumber.Format(amount - rest) : null,
+    PersianNumber.Format(rest));
 }
 
 <h1>@L["Public.Checkout.Title"]</h1>
@@ -56,7 +60,7 @@
 }
 
 @* The server says what is wrong, in Persian and with everything at once; the browser would do it one by one. *@
-<form class="checkout" method="post" action="@ShopAddress.Checkout" asp-antiforgery="false" novalidate data-wait="@L["Public.Wait.Checkout"]" data-checkout data-subtotal="@Model.Quote.Price.GoodsToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+<form class="checkout" method="post" action="@ShopAddress.Checkout" asp-antiforgery="false" novalidate data-wait="@L["Public.Wait.Checkout"]" data-checkout data-subtotal="@Model.Quote.Price.GoodsToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-rest="@rest.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
   <input type="hidden" name="token" value="@Model.Token">
   <input type="hidden" name="seen" value="@Model.Quote.Fingerprint">
   @* Enter in a field presses the first button of a form, which would be the one of the code. *@

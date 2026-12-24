@@ -8,9 +8,11 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="IsOfSignedInBuyer">It stands in the list of whoever looks at it.</param>
 /// <param name="Times">When it came to a step, as far as that was noted.</param>
 /// <param name="Products">By the variant of a line. One that was deleted is missing.</param>
+/// <param name="RestPaidToman">What the buyer paid after the deposit (ADR-0026).</param>
 public sealed record BuyerOrder(
     OrderDetails Details,
     BuyerOrderState State,
     bool IsOfSignedInBuyer,
     IReadOnlyDictionary<OrderStatus, DateTimeOffset> Times,
-    IReadOnlyDictionary<Guid, BoughtProduct> Products);
+    IReadOnlyDictionary<Guid, BoughtProduct> Products,
+    decimal RestPaidToman);

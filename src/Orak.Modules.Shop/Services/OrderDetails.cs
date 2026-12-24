@@ -37,6 +37,18 @@ public sealed record OrderDetails(
 
     public string? CartDiscountName { get; init; }
 
+    /// <summary>What is paid after the deposit, as long as it is not (ADR-0026).</summary>
+    public decimal RestToman { get; init; }
+
+    /// <summary>The rest is owed now: the deposit is paid, and the order was not cancelled.</summary>
+    public bool OwesRest { get; init; }
+
+    /// <summary>Of an order that was cancelled, what the shop kept for its work.</summary>
+    public decimal KeptToman { get; init; }
+
+    /// <summary>What makes it a paid order.</summary>
+    public decimal FirstPaymentToman => TotalToman - RestToman;
+
     /// <summary>What the code took off the shipping.</summary>
     public decimal ShippingDiscountToman { get; init; }
 

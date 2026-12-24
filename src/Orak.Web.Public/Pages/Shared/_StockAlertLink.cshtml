@@ -1,0 +1,7 @@
+@model Orak.Web.Public.Pages.Shop.ProductModel
+@if (Model.Product is { Garment.OffersStockAlerts: true, SoldOut.Count: > 0 } product)
+{
+  // The colour that is looked at, if there is only one thing of it to wait for.
+  var ofColor = product.SoldOut.Where(v => v.Name == Model.Color?.Name).ToList();
+  <p class="stock-alert-link"><a href="@ShopAddress.StockAlert(product.Slug, ofColor is [var only] ? only.Id : null)" rel="nofollow">@(Model.Sizes.Count > 0 ? L["Public.StockAlert.Link"] : L["Public.StockAlert.LinkShort"])</a></p>
+}

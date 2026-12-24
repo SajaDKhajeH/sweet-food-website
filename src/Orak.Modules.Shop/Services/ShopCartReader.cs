@@ -75,6 +75,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, Discoun
                     p.QuantityStep,
                     p.AskedMeasures,
                     p.PreparationDays,
+                    p.SewingExtraRial,
                     ImageId = v.ImageMediaId
                         ?? p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault(),
                 })
@@ -99,7 +100,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, Discoun
                    row.ImageId is { } image ? images.GetValueOrDefault(image) : null,
                    row.SaleUnit,
                    DiscountMath.PriceOf(
-                       row.UnitPriceRial / ShopProductValidator.RialPerToman, row.ProductId, row.CategoryId, row.SaleUnit, live),
+                       Deposit.ListPriceRial(row.UnitPriceRial, row.SewingExtraRial, row.SizeName) / ShopProductValidator.RialPerToman, row.ProductId, row.CategoryId, row.SaleUnit, live),
                    row.MinQuantity,
                    row.QuantityStep,
                    SaleQuantity.Available(row.StockQuantity, row.MinQuantity, row.QuantityStep),

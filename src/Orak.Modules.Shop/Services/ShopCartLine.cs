@@ -39,6 +39,8 @@ public sealed record ShopCartLine(
     IReadOnlyList<BodyMeasure> AskedMeasures,
     int? PreparationDays)
 {
+    public bool IsMadeToMeasure => SizeName == SizeNames.MadeToMeasure;
+
     public SaleQuantityProblem Problem => SaleQuantity.Check(Quantity, MinQuantity, QuantityStep, Available);
 
     /// <summary>For one unit, with the discount of this quantity.</summary>

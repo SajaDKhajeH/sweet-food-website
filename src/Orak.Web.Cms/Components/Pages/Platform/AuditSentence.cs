@@ -60,6 +60,7 @@ internal static class AuditSentence
         "fields" => localizer["Cms.Audit.Fields"],
         "slug" => localizer["Cms.TenantNew.Slug"],
         "vertical" => localizer["Cms.Tenants.Vertical"],
+        "keptRial" => localizer["Cms.Audit.KeptRial"],
         "wasPaid" => localizer["Cms.Audit.WasPaid"],
         "priceRial" => localizer["Cms.Audit.PriceRial"],
         "freeFromRial" => localizer["Cms.Audit.FreeFromRial"],
@@ -88,7 +89,7 @@ internal static class AuditSentence
         Roles.SuperAdmin => localizer["Cms.Users.SuperAdmin"],
         _ when action == "Order.Placed" && Enum.TryParse<OrderSource>(value, out var source) && Enum.IsDefined(source) =>
             OrderTexts.For(localizer, source),
-        _ when action == "Order.Paid" && Enum.TryParse<ManualPaymentMethod>(value, out var method) && Enum.IsDefined(method) =>
+        _ when action is "Order.Paid" or "Order.RestPaid" && Enum.TryParse<ManualPaymentMethod>(value, out var method) && Enum.IsDefined(method) =>
             OrderTexts.For(localizer, method),
         _ when action.StartsWith("Order.", StringComparison.Ordinal) && Enum.TryParse<OrderStatus>(value, out var order) && Enum.IsDefined(order) =>
             OrderStatusNames.For(localizer, order),

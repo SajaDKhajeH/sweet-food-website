@@ -58,6 +58,8 @@
     <FormText @bind-Value="Input.PreparationDays" Field="@nameof(Input.PreparationDays)" Label="@L["Cms.Garment.PreparationDays"]"
               Help="@L["Cms.Garment.PreparationDaysHelp"]" Unit="@L["Cms.Unit.WorkingDay"]" InputMode="InputMode.numeric"
               MaxLength="ProductEdit.NumberMaxLength" Required="true" />
+    <FormText @bind-Value="Input.SewingExtraToman" Field="@nameof(Input.SewingExtraToman)" Label="@L["Cms.Garment.SewingExtra"]"
+              Help="@SewnPriceHelp" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="ProductEdit.NumberMaxLength" />
   </div>
 }
 
@@ -130,6 +132,12 @@
   public EventCallback Changed { get; set; }
 
   private IReadOnlyList<string> Ready => [.. Stock.Sizes.Where(s => s != SizeNames.MadeToMeasure)];
+
+  // Said as it will stand on the site, because the field takes only what comes on top.
+  private string SewnPriceHelp =>
+    PersianNumber.TryParse(Input.SewingExtraToman, out var extra) && extra > 0 && PersianNumber.TryParse(Input.PriceToman, out var price)
+      ? L["Cms.Garment.SewnPrice", PersianNumber.Format(price + extra)]
+      : L["Cms.Garment.SewingExtraHelp"];
 
   private static string VariantsPrefix => $"{nameof(ShopProductInput.Variants)}-";
 
@@ -215,6 +223,7 @@
       Stock.RemoveSize(SizeNames.MadeToMeasure);
       Errors.Clear(nameof(Input.AskedMeasures));
       Errors.Clear(nameof(Input.PreparationDays));
+      Errors.Clear(nameof(Input.SewingExtraToman));
     }
 
     return ChangedAsync();

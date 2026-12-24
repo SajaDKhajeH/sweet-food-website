@@ -213,7 +213,8 @@ public sealed class CheckoutService(
                 code,
                 discount is { Code: null } ? discount.Id : null,
                 discount is { Code: null } ? discount.Name : null,
-                shipping.DiscountToman * rial));
+                shipping.DiscountToman * rial),
+            restRial: quote.Price.RestToman * rial);
     }
 
     private async Task<CheckoutOutcome?> FindPlacedAsync(Guid checkoutId, CancellationToken ct) =>
@@ -225,7 +226,7 @@ public sealed class CheckoutService(
     private static string Fingerprint(CartPrice price, IEnumerable<CheckoutShipping> methods)
     {
         var parts = price.Lines.Select(l => string.Create(CultureInfo.InvariantCulture, $"{l.VariantId:N}:{l.Quantity:0.##}:{l.PriceToman:0}"))
-            .Append(string.Create(CultureInfo.InvariantCulture, $"{price.Discount?.Id:N}:{price.Discount?.AmountToman:0}"))
+            .Append(string.Create(CultureInfo.InvariantCulture, $"{price.Discount?.Id:N}:{price.Discount?.AmountToman:0}:{price.RestToman:0}"))
             .Concat(methods.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.Id:N}:{m.PriceToman:0}:{m.IsPaidToCarrier}")));
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('|', parts))));
     }

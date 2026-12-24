@@ -103,9 +103,17 @@ else
     <MudPaper Class="form-section">
       <h2 class="section-title">@L["Cms.Order.StepPaid"]</h2>
       <p><strong>@L["Public.Checkout.Total"] @L["Shop.Price.Amount", PersianNumber.Format(Total)]</strong></p>
+      @if (Rest > 0)
+      {
+        <MudSwitch T="bool" @bind-Value="_input.TakesDeposit" Label="@L["Cms.ManualOrder.TakesDeposit"]" Color="Color.Primary" />
+        @if (_input.TakesDeposit)
+        {
+          <p>@L["Cms.ManualOrder.Deposit", PersianNumber.Format(Total - Rest), PersianNumber.Format(Rest)]</p>
+        }
+      }
       @if (!IsInStore)
       {
-        <MudSwitch T="bool" @bind-Value="_input.IsPaid" Label="@L["Cms.ManualOrder.IsPaid"]" Color="Color.Primary" />
+        <MudSwitch T="bool" @bind-Value="_input.IsPaid" Label="@(Rest > 0 && _input.TakesDeposit ? L["Cms.ManualOrder.IsDepositPaid"] : L["Cms.ManualOrder.IsPaid"])" Color="Color.Primary" />
       }
       @if (IsInStore || _input.IsPaid)
       {

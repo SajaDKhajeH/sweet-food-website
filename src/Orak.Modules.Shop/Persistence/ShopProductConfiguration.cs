@@ -23,6 +23,7 @@ internal sealed class ShopProductConfiguration : IEntityTypeConfiguration<ShopPr
             table.HasCheckConstraint("CK_ShopProducts_Stretch", "[Stretch] IN (1, 2, 3)");
             table.HasCheckConstraint("CK_ShopProducts_Sheerness", "[Sheerness] IN (1, 2, 3)");
             table.HasCheckConstraint("CK_ShopProducts_AskedMeasures", "[AskedMeasures] BETWEEN 0 AND 255");
+            table.HasCheckConstraint("CK_ShopProducts_SewingExtraRial", "[SewingExtraRial] > 0");
         });
         builder.HasKey(p => p.Id);
         builder.HasAlternateKey(p => new { p.TenantId, p.Id });
@@ -31,6 +32,7 @@ internal sealed class ShopProductConfiguration : IEntityTypeConfiguration<ShopPr
         builder.Property(p => p.Slug).HasMaxLength(Slug.MaxLength).IsRequired();
         builder.Property(p => p.ShortDescription).HasMaxLength(ShopProductInput.TextMaxLength);
         builder.Property(p => p.UnitPriceRial).HasPrecision(18, 0);
+        builder.Property(p => p.SewingExtraRial).HasPrecision(18, 0);
         builder.Property(p => p.MinQuantity).HasPrecision(9, 2);
         builder.Property(p => p.QuantityStep).HasPrecision(9, 2);
         builder.Property(p => p.LowStockQuantity).HasPrecision(9, 2);

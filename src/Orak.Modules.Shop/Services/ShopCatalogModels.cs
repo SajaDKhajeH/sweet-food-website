@@ -95,7 +95,12 @@ public sealed record ShopProductDetails(
     IReadOnlyList<MediaImage> Images,
     IReadOnlyList<ShopProductColor> Variants,
     IReadOnlyList<ShopProductCard> Related,
-    ShopGarmentDetails? Garment);
+    ShopGarmentDetails? Garment)
+{
+    /// <summary>What a visitor can wait for; not sewing to measure, which is no size of its own.</summary>
+    public IReadOnlyList<ShopProductColor> SoldOut { get; } =
+        [.. Variants.Where(v => !v.IsAvailable && v.SizeName != SizeNames.MadeToMeasure)];
+}
 
 /// <param name="Id">The variant.</param>
 /// <param name="Name">Null for the single variant of a product without colours.</param>

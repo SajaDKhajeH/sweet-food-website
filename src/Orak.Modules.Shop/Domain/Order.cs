@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Orak.SharedKernel.Entities;
 using Orak.SharedKernel.Tenancy;
 
@@ -71,6 +72,15 @@ internal sealed class Order : Entity, ITenantOwned
 
     public decimal TotalRial { get; private set; }
 
+    /// <summary>
+    /// What is paid after the first payment (ADR-0026): zero without a deposit, and again as soon as it is paid. Less goes
+    /// back to the buyer first out of this, and only then as money.
+    /// </summary>
+    public decimal RestRial { get; private set; }
+
+    /// <summary>What the shop kept of the money of an order that was cancelled; the rest went back.</summary>
+    public decimal KeptRial { get; private set; }
+
     public DateTimeOffset ReservedUntil { get; private set; }
 
     public DateTimeOffset? PaidAt { get; private set; }
@@ -83,6 +93,10 @@ internal sealed class Order : Entity, ITenantOwned
     public byte[] RowVersion { get; private set; } = [];
 
     public ICollection<OrderLine> Lines { get; } = [];
+
+    /// <summary>Paid in part, and the other part is owed now: <see cref="OwesRest"/> for a query.</summary>
+    public static readonly Expression<Func<Order, bool>> IsRestDue = o => o.RestRial > 0
+        && (o.Status == OrderStatus.Paid || o.Status == OrderStatus.Preparing || o.Status == OrderStatus.Shipped || o.Status == OrderStatus.Delivered);
 
     /// <summary>The one step the staff can take from here.</summary>
     public OrderStatus? NextStatus => Status switch
@@ -100,6 +114,12 @@ internal sealed class Order : Entity, ITenantOwned
     /// <summary>The buyer paid, and the order was not cancelled.</summary>
     public bool CanBeReturned => Status is OrderStatus.Paid or OrderStatus.Preparing or OrderStatus.Shipped or OrderStatus.Delivered;
 
+    /// <summary>What makes it a paid order: everything, or the deposit.</summary>
+    public decimal FirstPaymentRial => TotalRial - RestRial;
+
+    /// <summary>It was paid in part, and the other part is owed now.</summary>
+    public bool OwesRest => RestRial > 0 && CanBeReturned;
+
     /// <summary>An order of the site is paid by the gateway only (ADR-0020).</summary>
     public bool CanBePaidByHand =>
         Source != OrderSource.Site && Status is (OrderStatus.PendingPayment or OrderStatus.Expired);
@@ -116,7 +136,8 @@ internal sealed class Order : Entity, ITenantOwned
         string? ipHash,
         Guid? buyerId,
         OrderSource source = OrderSource.Site,
-        OrderDiscounts? discounts = null)
+        OrderDiscounts? discounts = null,
+        decimal restRial = 0)
     {
         var order = new Order
         {
@@ -143,6 +164,7 @@ internal sealed class Order : Entity, ITenantOwned
             DiscountCode = discounts?.Code,
             CartDiscountId = discounts?.CartId,
             CartDiscountName = discounts?.CartName,
+            RestRial = restRial,
         };
         foreach (var line in lines)
         {
@@ -203,7 +225,9 @@ internal sealed class Order : Entity, ITenantOwned
         return true;
     }
 
-    public bool TryCancel(OrderCancelReason reason)
+    /// <param name="reason">Counted in the reports.</param>
+    /// <param name="keptRial">Of the money that arrived, what does not go back.</param>
+    public bool TryCancel(OrderCancelReason reason, decimal keptRial = 0)
     {
         if (!CanBeCancelled)
         {
@@ -212,6 +236,7 @@ internal sealed class Order : Entity, ITenantOwned
 
         Status = OrderStatus.Cancelled;
         CancelReason = reason;
+        KeptRial = keptRial;
         return true;
     }
 }

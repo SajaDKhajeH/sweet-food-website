@@ -28,6 +28,10 @@ else
     {
       @Tile("/shop/orders", L["Cms.Orders.PaymentUnclear"], _counts.PaymentUnclear, isUrgent: true)
     }
+    @if (_counts.RestDue > 0)
+    {
+      @Tile("/shop/orders?queue=5", L["Cms.Orders.RestDue"], _counts.RestDue)
+    }
     @if (_counts.MessageFailed > 0)
     {
       @Tile("/shop/orders?queue=4", L["Cms.Orders.MessageFailed"], _counts.MessageFailed, isUrgent: true)

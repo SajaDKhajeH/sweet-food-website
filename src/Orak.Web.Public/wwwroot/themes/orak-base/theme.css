@@ -664,6 +664,52 @@ main {
   font-size: var(--font-size-xl);
 }
 
+.checkout__now {
+  margin-block-start: var(--space-1);
+}
+
+.checkout__now span {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--font-size-s);
+}
+
+.stock-alert {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 32rem;
+}
+
+.stock-alert .button {
+  justify-self: start;
+}
+
+.stock-alert fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trap {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.order-rest {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-l);
+}
+
+.order-rest h2 {
+  margin-block-start: 0;
+  font-size: var(--font-size-l);
+}
+
 .option {
   display: flex;
   gap: var(--space-3);
@@ -2735,6 +2781,10 @@ main {
   color: var(--color-muted);
   font-size: var(--font-size-s);
   font-weight: 400;
+}
+
+.size__price {
+  display: block;
 }
 
 .sizes .field__error {

@@ -13,4 +13,7 @@ public enum OrderQueue
 
     /// <summary>An SMS about it did not arrive lately.</summary>
     MessageFailed = 4,
+
+    /// <summary>The buyer still owes what was left after the deposit (ADR-0026).</summary>
+    RestDue = 5,
 }

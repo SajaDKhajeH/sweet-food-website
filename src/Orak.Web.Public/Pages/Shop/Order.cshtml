@@ -32,7 +32,7 @@
 @if (order.Status == OrderStatus.Paid)
 {
   <div class="notice notice--good" role="status">
-    <p><strong>@L["Public.Order.PaidTitle"] <bdi dir="ltr">@order.ReferenceCode</bdi></strong></p>
+    <p><strong>@(state.RestDueToman > 0 ? L["Public.Deposit.PaidTitle"] : L["Public.Order.PaidTitle"]) <bdi dir="ltr">@order.ReferenceCode</bdi></strong></p>
     @if (Model.HasMessage || !Model.IsInAccount)
     {
       <p>@(Model.HasMessage ? L["Public.Order.KeepAddressOrMessage"] : L["Public.Order.KeepAddress"])</p>
@@ -46,7 +46,7 @@
 @switch (Model.Notice)
 {
   case PaymentNotice.NotPaid:
-    <p class="notice" role="status">@L["Public.Order.NotPaid"]</p>
+    <p class="notice" role="status">@(state.RestDueToman > 0 ? L["Public.Deposit.NotPaid"] : L["Public.Order.NotPaid"])</p>
     break;
   case PaymentNotice.Waiting:
     <p class="notice" role="status">@L["Public.Order.Waiting"]</p>
@@ -65,8 +65,12 @@
   @if (order.CanBePaid && Model.Notice != PaymentNotice.Waiting)
   {
     <form method="post" action="@ShopAddress.Pay(Model.AccessToken)" asp-antiforgery="false" data-wait="@L["Public.Wait.Pay"]">
-      <button class="button button--main">@L["Public.Order.PayAmount", PersianNumber.Format(order.TotalToman)]</button>
+      <button class="button button--main">@L["Public.Order.PayAmount", PersianNumber.Format(order.FirstPaymentToman)]</button>
     </form>
+    if (order.RestToman > 0)
+    {
+      <p>@L["Public.Deposit.RestLater", PersianNumber.Format(order.RestToman)]</p>
+    }
   }
   @if (order.TrackingCode is not null)
   {
@@ -77,6 +81,27 @@
     <p class="order-state__placed">@L["Public.Order.PlacedAt"]: @Dates.FormatDateTime(order.PlacedAt)</p>
   }
 </div>
+@if (state.RestDueToman > 0)
+{
+  <section class="order-rest" aria-labelledby="rest">
+    <h2 id="rest">@L["Public.Deposit.Due", PersianNumber.Format(state.RestDueToman)]</h2>
+    @if (Model.Notice != PaymentNotice.Waiting)
+    {
+      <p>@(order.Status is OrderStatus.Paid or OrderStatus.Preparing ? L["Public.Deposit.DueHelp"] : L["Public.Deposit.DueSent"])</p>
+      <form method="post" action="@ShopAddress.Pay(Model.AccessToken)" asp-antiforgery="false" data-wait="@L["Public.Wait.Pay"]">
+        <button class="button button--main">@L["Public.Order.PayAmount", PersianNumber.Format(state.RestDueToman)]</button>
+      </form>
+    }
+  </section>
+}
+@if (Model.Order.RestPaidToman > 0 && order.Status is OrderStatus.Paid or OrderStatus.Preparing)
+{
+  <p class="notice notice--good" role="status">@L["Public.Deposit.RestPaid", PersianNumber.Format(Model.Order.RestPaidToman)]</p>
+}
+@if (state.KeptToman > 0)
+{
+  <p class="notice" role="status">@L["Public.Deposit.Kept", PersianNumber.Format(state.KeptToman)]</p>
+}
 @if (state.RefundDueToman > 0)
 {
   <p class="notice" role="status">@L["Public.Order.RefundDue", PersianNumber.Format(state.RefundDueToman)]</p>
@@ -163,6 +188,10 @@
         </li>
       }
       <li><strong>@L["Public.Checkout.Total"]</strong> <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong></li>
+      @if (state.RestDueToman > 0)
+      {
+        <li><span>@L["Public.Deposit.Left"]</span> <span>@L["Shop.Price.Amount", PersianNumber.Format(state.RestDueToman)]</span></li>
+      }
     </ul>
     @if (order.SavedToman > 0)
     {

@@ -58,7 +58,8 @@ public sealed class OrderReturnService(
                     }),
                 ],
             },
-            left.AmountRial / rial));
+            left.AmountRial / rial,
+            left.RestRial / rial));
     }
 
     /// <returns>Every problem of the form, each with its <see cref="ErrorField"/>.</returns>
@@ -116,7 +117,15 @@ public sealed class OrderReturnService(
             return Result.Failure(CheckoutValidator.Join(errors));
         }
 
-        if (back.AmountRial > 0 && reference.Length > 0)
+        // What is owed gets less before money goes back.
+        back.SettleWith(left.RestRial);
+        if (back.OffRestRial > 0)
+        {
+            await db.Set<Order>().Where(o => o.Id == orderId)
+                .ExecuteUpdateAsync(s => s.SetProperty(o => o.RestRial, o => o.RestRial - back.OffRestRial), ct);
+        }
+
+        if (back.RefundRial > 0 && reference.Length > 0)
         {
             back.MarkRefunded(clock.GetUtcNow(), reference);
         }
@@ -159,7 +168,7 @@ public sealed class OrderReturnService(
         db.ChangeTracker.Clear();
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var recorded = await db.Set<OrderReturn>()
-            .Where(r => r.Id == returnId && r.AmountRial > 0 && r.RefundedAt == null)
+            .Where(r => r.Id == returnId && r.AmountRial > r.OffRestRial && r.RefundedAt == null)
             .ExecuteUpdateAsync(
                 s => s.SetProperty(r => r.RefundedAt, clock.GetUtcNow()).SetProperty(r => r.RefundReference, number), ct);
         if (recorded == 0)
@@ -257,14 +266,15 @@ public sealed class OrderReturnService(
         var returns = await db.Set<OrderReturn>().AsNoTracking().Include(r => r.Lines).Where(r => r.OrderId == orderId).ToListAsync(ct);
         var back = returns.SelectMany(r => r.Lines).ToLookup(l => l.OrderLineId);
         return new Left(
-            paid - returns.Sum(r => r.AmountRial),
+            paid - returns.Sum(r => r.RefundRial) + order.RestRial,
+            order.RestRial,
             [
                 .. order.Lines.OrderBy(l => l.LineNumber).Select(l => new LineLeft(
                     l, l.Quantity - back[l.Id].Sum(b => b.Quantity), l.NetRial - back[l.Id].Sum(b => b.AmountRial))),
             ]);
     }
 
-    private sealed record Left(decimal AmountRial, IReadOnlyList<LineLeft> Lines);
+    private sealed record Left(decimal AmountRial, decimal RestRial, IReadOnlyList<LineLeft> Lines);
 
     private sealed record LineLeft(OrderLine Line, decimal Quantity, decimal AmountRial);
 }

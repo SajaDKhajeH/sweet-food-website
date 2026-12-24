@@ -1515,6 +1515,10 @@ namespace Orak.Persistence.Migrations
                         .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
+                    b.Property<decimal>("KeptRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
                     b.Property<string>("Mobile")
                         .IsRequired()
                         .HasMaxLength(11)
@@ -1540,6 +1544,10 @@ namespace Orak.Persistence.Migrations
 
                     b.Property<DateTime>("ReservedUntil")
                         .HasColumnType("datetime2(3)");
+
+                    b.Property<decimal>("RestRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -1624,11 +1632,20 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId", "Status", "CreatedAt")
                         .IsDescending(false, false, true);
 
+                    b.HasIndex(new[] { "TenantId", "Status" }, "IX_Orders_Rest")
+                        .HasFilter("[RestRial] > 0");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex(new[] { "TenantId", "Status" }, "IX_Orders_Rest"), new[] { "RestRial" });
+
                     b.ToTable("Orders", "shop", t =>
                         {
                             t.HasCheckConstraint("CK_Orders_CancelReason", "[CancelReason] BETWEEN 1 AND 4");
 
                             t.HasCheckConstraint("CK_Orders_DiscountRial", "[DiscountRial] >= 0 AND [DiscountRial] <= [ItemsTotalRial] AND [ShippingDiscountRial] >= 0");
+
+                            t.HasCheckConstraint("CK_Orders_KeptRial", "[KeptRial] >= 0 AND [KeptRial] <= [TotalRial]");
+
+                            t.HasCheckConstraint("CK_Orders_RestRial", "[RestRial] >= 0 AND ([RestRial] = 0 OR [RestRial] < [TotalRial])");
 
                             t.HasCheckConstraint("CK_Orders_Source", "[Source] BETWEEN 1 AND 3");
 
@@ -1680,7 +1697,7 @@ namespace Orak.Persistence.Migrations
 
                     b.ToTable("OrderEvents", "shop", t =>
                         {
-                            t.HasCheckConstraint("CK_OrderEvents_Kind", "[Kind] BETWEEN 1 AND 14");
+                            t.HasCheckConstraint("CK_OrderEvents_Kind", "[Kind] BETWEEN 1 AND 16");
                         });
                 });
 
@@ -1821,6 +1838,9 @@ namespace Orak.Persistence.Migrations
                     b.Property<DateTime?>("GivenUpAt")
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<bool>("IsRest")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("NextCheckAt")
                         .HasColumnType("datetime2(3)");
 
@@ -1893,7 +1913,7 @@ namespace Orak.Persistence.Migrations
 
                     SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex(new[] { "TenantId", "OrderId" }, "IX_OrderPayments_GivenUp"), new[] { "Status", "GivenUpAt", "ReviewedAt" });
 
-                    b.HasIndex(new[] { "TenantId", "OrderId" }, "UX_OrderPayments_Paid")
+                    b.HasIndex(new[] { "TenantId", "OrderId", "IsRest" }, "UX_OrderPayments_Paid")
                         .IsUnique()
                         .HasFilter("[Status] = 2 AND [RequiresRefund] = 0");
 
@@ -1922,6 +1942,10 @@ namespace Orak.Persistence.Migrations
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("OffRestRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
 
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uniqueidentifier");
@@ -1954,11 +1978,13 @@ namespace Orak.Persistence.Migrations
 
                     b.HasIndex("TenantId", "RefundedAt", "OrderId");
 
-                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "RefundedAt", "OrderId"), new[] { "AmountRial" });
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "RefundedAt", "OrderId"), new[] { "AmountRial", "OffRestRial" });
 
                     b.ToTable("OrderReturns", "shop", t =>
                         {
                             t.HasCheckConstraint("CK_OrderReturns_AmountRial", "[AmountRial] >= 0");
+
+                            t.HasCheckConstraint("CK_OrderReturns_OffRestRial", "[OffRestRial] >= 0 AND [OffRestRial] <= [AmountRial]");
 
                             t.HasCheckConstraint("CK_OrderReturns_Reason", "[Reason] BETWEEN 1 AND 6");
                         });
@@ -2223,6 +2249,10 @@ namespace Orak.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<decimal?>("SewingExtraRial")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
                     b.Property<int?>("Sheerness")
                         .HasColumnType("int");
 
@@ -2295,6 +2325,8 @@ namespace Orak.Persistence.Migrations
                             t.HasCheckConstraint("CK_ShopProducts_QuantityStep", "[QuantityStep] > 0");
 
                             t.HasCheckConstraint("CK_ShopProducts_SaleUnit", "[SaleUnit] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_ShopProducts_SewingExtraRial", "[SewingExtraRial] > 0");
 
                             t.HasCheckConstraint("CK_ShopProducts_Sheerness", "[Sheerness] IN (1, 2, 3)");
 
@@ -2472,6 +2504,9 @@ namespace Orak.Persistence.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("DepositPercent")
+                        .HasColumnType("int");
+
                     b.Property<string>("ENamadCode")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -2502,6 +2537,9 @@ namespace Orak.Persistence.Migrations
                         .HasPrecision(9, 2)
                         .HasColumnType("decimal(9,2)");
 
+                    b.Property<bool>("OffersStockAlerts")
+                        .HasColumnType("bit");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -2528,6 +2566,8 @@ namespace Orak.Persistence.Migrations
 
                     b.ToTable("ShopSettings", "shop", t =>
                         {
+                            t.HasCheckConstraint("CK_ShopSettings_DepositPercent", "[DepositPercent] BETWEEN 10 AND 90");
+
                             t.HasCheckConstraint("CK_ShopSettings_LowStockQuantity", "[LowStockQuantity] > 0");
                         });
                 });
@@ -2588,6 +2628,54 @@ namespace Orak.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_SizeCharts_RowsJson", "ISJSON([RowsJson]) = 1");
                         });
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.StockAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IpHash")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Mobile")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(11)");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("VariantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "CreatedAt");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "CreatedAt"), new[] { "Mobile", "IpHash" });
+
+                    b.HasIndex("TenantId", "VariantId", "Mobile")
+                        .IsUnique();
+
+                    b.ToTable("StockAlerts", "shop");
                 });
 
             modelBuilder.Entity("Orak.Modules.Shop.Domain.StorePage", b =>
@@ -3771,6 +3859,16 @@ namespace Orak.Persistence.Migrations
                     b.HasOne("Orak.Modules.Shop.Domain.ShopProduct", null)
                         .WithMany("Variants")
                         .HasForeignKey("TenantId", "ProductId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.StockAlert", b =>
+                {
+                    b.HasOne("Orak.Modules.Shop.Domain.ShopProductVariant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "VariantId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

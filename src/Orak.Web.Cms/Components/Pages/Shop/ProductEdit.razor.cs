@@ -155,7 +155,8 @@ public sealed partial class ProductEdit
             or nameof(ShopProductInput.Status) => "main",
         nameof(ShopProductInput.SaleUnit) or nameof(ShopProductInput.PriceToman) or nameof(ShopProductInput.MinQuantity)
             or nameof(ShopProductInput.QuantityStep) or nameof(ShopProductInput.LowStockQuantity) => "sale",
-        nameof(ShopProductInput.Variants) or nameof(ShopProductInput.AskedMeasures) or nameof(ShopProductInput.PreparationDays) => "colors",
+        nameof(ShopProductInput.Variants) or nameof(ShopProductInput.AskedMeasures) or nameof(ShopProductInput.PreparationDays)
+            or nameof(ShopProductInput.SewingExtraToman) => "colors",
         nameof(ShopProductInput.SizeChartId) or nameof(ShopProductInput.Fit) or nameof(ShopProductInput.Stretch)
             or nameof(ShopProductInput.Sheerness) or nameof(ShopProductInput.ModelHeightCm) or nameof(ShopProductInput.ModelSize) => "garment",
         nameof(ShopProductInput.MatchIds) => "matches",

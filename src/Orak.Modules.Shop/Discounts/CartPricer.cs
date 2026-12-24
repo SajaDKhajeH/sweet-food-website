@@ -42,7 +42,10 @@ public sealed class CartPricer(OrakDbContext db, DiscountReader discounts, TimeP
             }
         }
 
-        return new CartPrice(lines, best, typed, OfferOf(rules, lines, best?.AmountToman ?? 0));
+        var deposit = lines.Any(l => l.IsMadeToMeasure)
+            ? await db.Set<ShopSettings>().Select(s => s.DepositPercent).SingleOrDefaultAsync(ct)
+            : null;
+        return new CartPrice(lines, best, typed, OfferOf(rules, lines, best?.AmountToman ?? 0), deposit);
     }
 
     /// <summary>

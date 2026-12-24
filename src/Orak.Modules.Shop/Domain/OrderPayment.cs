@@ -4,7 +4,8 @@ using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Shop.Domain;
 
-/// <summary>One visit of the buyer to the gateway. An order can have several, of which one pays it.</summary>
+/// <summary>One visit of the buyer to the gateway. An order can have several, of which one pays it
+/// and one what was left after a deposit (ADR-0026).</summary>
 internal sealed class OrderPayment : Entity, ITenantOwned
 {
     /// <summary>The gateway never said what became of it, and nobody has looked it up yet.</summary>
@@ -15,7 +16,7 @@ internal sealed class OrderPayment : Entity, ITenantOwned
     {
     }
 
-    public OrderPayment(Guid orderId, string gateway, string gatewayReference, decimal amountRial, DateTimeOffset nextCheckAt)
+    public OrderPayment(Guid orderId, string gateway, string gatewayReference, decimal amountRial, DateTimeOffset nextCheckAt, bool isRest = false)
     {
         OrderId = orderId;
         Gateway = gateway;
@@ -23,13 +24,15 @@ internal sealed class OrderPayment : Entity, ITenantOwned
         AmountRial = amountRial;
         Status = OrderPaymentStatus.Pending;
         NextCheckAt = nextCheckAt;
+        IsRest = isRest;
     }
 
     /// <summary>
-    /// Money the staff got outside the gateway, for an order it made itself (ADR-0020). Nobody can be asked about it.
+    /// Money the staff got outside the gateway, for an order it made itself (ADR-0020) or as the rest of any order
+    /// (ADR-0026). Nobody can be asked about it.
     /// </summary>
     public static OrderPayment ByHand(
-        Guid orderId, ManualPaymentMethod method, string? reference, decimal amountRial, DateTimeOffset at) => new()
+        Guid orderId, ManualPaymentMethod method, string? reference, decimal amountRial, DateTimeOffset at, bool isRest = false) => new()
         {
             OrderId = orderId,
             Gateway = method.ToString(),
@@ -38,6 +41,7 @@ internal sealed class OrderPayment : Entity, ITenantOwned
             Status = OrderPaymentStatus.Succeeded,
             VerifiedAt = at,
             BankReference = reference,
+            IsRest = isRest,
         };
 
     public Guid TenantId { get; private set; }
@@ -51,6 +55,9 @@ internal sealed class OrderPayment : Entity, ITenantOwned
 
     /// <summary>What the gateway was asked for and is verified with.</summary>
     public decimal AmountRial { get; private set; }
+
+    /// <summary>For what was left after a deposit, and not for the order itself.</summary>
+    public bool IsRest { get; private set; }
 
     public OrderPaymentStatus Status { get; private set; }
 

@@ -58,7 +58,7 @@ public sealed class OrderModel(
         IsSignedIn = buyer is not null;
         AccessToken = accessToken;
         Returns = order.State.Status == OrderStatus.Delivered ? await pages.FindReturnsAsync(ct) : null;
-        Notice = order.State.Status == OrderStatus.PendingPayment ? payment : PaymentNotice.None;
+        Notice = order.State is { Status: OrderStatus.PendingPayment } or { RestDueToman: > 0 } ? payment : PaymentNotice.None;
         return Page();
     }
 }

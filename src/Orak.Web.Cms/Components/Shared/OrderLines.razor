@@ -50,6 +50,13 @@
         <th scope="row" colspan="2">@L["Public.Checkout.Total"]</th>
         <th>@L["Shop.Price.Amount", PersianNumber.Format(Order.TotalToman)]</th>
       </tr>
+      @if (Order.OwesRest)
+      {
+        <tr>
+          <td colspan="2">@L["Public.Deposit.Left"]</td>
+          <td>@L["Shop.Price.Amount", PersianNumber.Format(Order.RestToman)]</td>
+        </tr>
+      }
     }
   </tbody>
 </table>

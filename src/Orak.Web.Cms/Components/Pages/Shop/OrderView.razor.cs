@@ -49,7 +49,12 @@ public sealed partial class OrderView
         {
             case OrderStatus.Shipped:
                 return await ShowAsync<ShipDialog>(
-                    L["Cms.Order.ShipTitle", _file!.Details.ReferenceCode], new() { { d => d.Id, Id } }, L["Cms.Order.Changed"]);
+                    L["Cms.Order.ShipTitle", _file!.Details.ReferenceCode], new()
+                    {
+                        { d => d.Id, Id },
+                        { d => d.RestToman, _file.Details.OwesRest ? _file.Details.RestToman : 0 },
+                    },
+                    L["Cms.Order.Changed"]);
             case OrderStatus.Delivered when !await ConfirmDialog.AskAsync(
                 Dialogs, L["Cms.Order.Deliver"], L["Cms.Order.DeliverQuestion", _file!.Details.FullName], L["Cms.Order.Deliver"]):
                 return false;
@@ -71,13 +76,36 @@ public sealed partial class OrderView
 
     private Task RefundReturnAsync(OrderFileReturn back) => RunAsync(() => ShowAsync<ReturnRefundDialog>(
         L["Cms.Order.RefundSave"],
-        new() { { d => d.Id, back.Id }, { d => d.AmountToman, back.AmountToman } },
+        new() { { d => d.Id, back.Id }, { d => d.AmountToman, back.RefundToman } },
         L["Cms.Order.RefundSaved"]));
 
     private Task RecordPaymentAsync() => RunAsync(() => ShowAsync<RecordPaymentDialog>(
         L["Cms.Order.RecordPayment"],
-        new() { { d => d.Id, Id }, { d => d.AmountToman, _file!.Details.TotalToman } },
+        new() { { d => d.Id, Id }, { d => d.AmountToman, _file!.Details.FirstPaymentToman } },
         L["Cms.Order.PaymentRecorded"]));
+
+    private Task RecordRestAsync() => RunAsync(() => ShowAsync<RecordPaymentDialog>(
+        L["Cms.Order.RecordRest"],
+        new() { { d => d.Id, Id }, { d => d.AmountToman, _file!.Details.RestToman }, { d => d.IsRest, true } },
+        L["Cms.Order.PaymentRecorded"]));
+
+    private Task AskForRestAsync() => RunAsync(async () =>
+    {
+        if (!await ConfirmDialog.AskAsync(
+                Dialogs,
+                L["Cms.Order.AskForRest"],
+                L["Cms.Order.AskForRestQuestion", FaDigits.ToPersian(_file!.Mobile), PersianNumber.Format(_file.Details.RestToman)],
+                L["Cms.Order.AskForRestSend"]))
+        {
+            return false;
+        }
+
+        var result = await OrderService.AskForRestAsync(Id, CancellationToken.None);
+        Snackbar.Add(
+            result.IsSuccess ? L["Cms.Order.Message.Retried"].Value : L[result.Error!.MessageKey].Value,
+            result.IsSuccess ? Severity.Success : Severity.Warning);
+        return true;
+    });
 
     private Task ReviewAsync(OrderFileAttempt attempt) => RunAsync(() => ShowAsync<PaymentReviewDialog>(
         L["Cms.Order.UnclearReviewed"], new() { { d => d.Id, attempt.Id } }, L["Cms.Form.Saved"]));
@@ -130,11 +158,23 @@ public sealed partial class OrderView
     private Task CancelAsync() => RunAsync(async () =>
     {
         var order = _file!.Details;
+        var refundable = _file.RefundableToman;
+
+        // Work that is done for one buyer is lost to the shop; what lies on a shelf is not (ADR-0026).
+        var canKeep = refundable > 0 && order.Lines.Any(l => l.SizeName == SizeNames.MadeToMeasure);
         var question = _file.PaidAt is null
             ? L["Cms.Order.CancelQuestion", order.ReferenceCode]
-            : L["Cms.Order.CancelPaidQuestion", order.ReferenceCode, PersianNumber.Format(order.TotalToman - _file.Returns.Sum(r => r.AmountToman))];
+            : canKeep
+                ? L["Cms.Order.CancelSewnQuestion", order.ReferenceCode, PersianNumber.Format(refundable)]
+                : L["Cms.Order.CancelPaidQuestion", order.ReferenceCode, PersianNumber.Format(refundable)];
         return await ShowAsync<CancelDialog>(
-            L["Cms.Order.Cancel"], new() { { d => d.Id, Id }, { d => d.Question, question } }, L["Cms.Order.Changed"]);
+            L["Cms.Order.Cancel"], new()
+            {
+                { d => d.Id, Id },
+                { d => d.Question, question },
+                { d => d.RefundableToman, canKeep ? refundable : null },
+            },
+            L["Cms.Order.Changed"]);
     });
 
     private static string SourceIcon(OrderSource source) =>

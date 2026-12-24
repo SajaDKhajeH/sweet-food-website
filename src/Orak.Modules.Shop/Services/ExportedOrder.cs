@@ -12,6 +12,7 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="DiscountName">The code or the name of the discount of the cart; null without one.</param>
 /// <param name="ShippingToman">For the shipping.</param>
 /// <param name="ReturnedToman">What goes back to the buyer for returned goods.</param>
+/// <param name="KeptToman">Of an order that was cancelled, what the shop kept for its work.</param>
 /// <param name="TrackingCode">Of the parcel.</param>
 /// <param name="Lines">The goods.</param>
 public sealed record ExportedOrder(
@@ -26,5 +27,6 @@ public sealed record ExportedOrder(
     string? DiscountName,
     decimal ShippingToman,
     decimal ReturnedToman,
+    decimal KeptToman,
     string? TrackingCode,
     IReadOnlyList<OrderDetailsLine> Lines);

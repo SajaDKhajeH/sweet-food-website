@@ -47,7 +47,8 @@ public sealed class ShopExportService(
                     o.ShippingMethodName,
                     o.Lines.Count,
                     o.TotalRial / rial,
-                    o.CreatedAt),
+                    o.CreatedAt,
+                    o.PaidAt != null && o.Status != OrderStatus.Cancelled ? o.RestRial / rial : 0),
                 o.Mobile,
                 o.Province,
                 o.Address,
@@ -58,6 +59,7 @@ public sealed class ShopExportService(
                 o.DiscountCode ?? o.CartDiscountName,
                 o.ShippingPriceRial / rial,
                 db.Set<OrderReturn>().Where(r => r.OrderId == o.Id).Sum(r => r.AmountRial) / rial,
+                o.KeptRial / rial,
                 o.TrackingCode,
                 o.Lines.OrderBy(l => l.LineNumber)
                     .Select(l => new OrderDetailsLine(
@@ -90,7 +92,7 @@ public sealed class ShopExportService(
                 p.Status,
                 v.IsActive,
                 p.SaleUnit,
-                p.UnitPriceRial / ShopProductValidator.RialPerToman,
+                (p.UnitPriceRial + (v.SizeName == SizeNames.MadeToMeasure ? p.SewingExtraRial ?? 0 : 0)) / ShopProductValidator.RialPerToman,
                 v.StockQuantity,
                 p.LowStockQuantity ?? limit)).ToListAsync(ct));
     }

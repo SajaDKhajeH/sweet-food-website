@@ -8,5 +8,13 @@ namespace Orak.Modules.Shop.Reports;
 /// <param name="Metres">Of everything that is sold by the metre.</param>
 /// <param name="Pieces">Of everything that is sold by the piece.</param>
 /// <param name="ValueToman">At the prices of today; null for somebody who may not see money.</param>
+/// <param name="Waiting">What most people wait for, of all categories, at most <see cref="StockReportService.MaxWaiting"/>.</param>
 public sealed record StockReport(
-    IReadOnlyList<StockReportItem> Items, int TotalCount, int SoldOut, int Low, decimal Metres, decimal Pieces, decimal? ValueToman);
+    IReadOnlyList<StockReportItem> Items,
+    int TotalCount,
+    int SoldOut,
+    int Low,
+    decimal Metres,
+    decimal Pieces,
+    decimal? ValueToman,
+    IReadOnlyList<StockWaiting> Waiting);

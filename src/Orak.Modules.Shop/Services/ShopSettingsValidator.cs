@@ -1,13 +1,16 @@
 using System.Text.RegularExpressions;
 using Orak.Modules.Shop.Domain;
 using Orak.SharedKernel.Results;
+using Orak.SharedKernel.Text;
 
 namespace Orak.Modules.Shop.Services;
 
 internal static partial class ShopSettingsValidator
 {
+    /// <param name="input">The form.</param>
+    /// <param name="hasSizes">Whether the shop sells clothing; any other one sews nothing and has no sizes.</param>
     /// <returns>The values to store, or the first problem with its <see cref="ShopErrors.Field"/>.</returns>
-    public static Result<ShopSettingsValues> Validate(ShopSettingsInput input)
+    public static Result<ShopSettingsValues> Validate(ShopSettingsInput input, bool hasSizes = false)
     {
         var fields = new CatalogFields();
         var heroTitle = fields.Text(input.HeroTitle, ShopSettingsInput.NameMaxLength, nameof(input.HeroTitle));
@@ -45,6 +48,21 @@ internal static partial class ShopSettingsValidator
             }
         }
 
+        int? deposit = null;
+        if (hasSizes && input.TakesDeposit)
+        {
+            if (PersianNumber.TryParse(input.DepositPercent, out var percent)
+                && percent is >= Deposit.MinPercent and <= Deposit.MaxPercent
+                && decimal.IsInteger(percent))
+            {
+                deposit = (int)percent;
+            }
+            else
+            {
+                fields.Fail(ShopErrors.DepositPercentInvalid, nameof(input.DepositPercent));
+            }
+        }
+
         var values = new ShopSettingsValues(
             heroTitle,
             heroText,
@@ -54,6 +72,8 @@ internal static partial class ShopSettingsValidator
             input.IsOnlineOrderingEnabled,
             input.ShowsLoginCode,
             lowStock,
+            deposit,
+            !hasSizes || input.OffersStockAlerts,
             merchantCode);
         return fields.Error is { } error ? Result.Failure<ShopSettingsValues>(error) : Result.Success(values);
     }

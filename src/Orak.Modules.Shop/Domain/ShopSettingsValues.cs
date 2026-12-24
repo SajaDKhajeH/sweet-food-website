@@ -9,6 +9,8 @@ namespace Orak.Modules.Shop.Domain;
 /// <param name="IsOnlineOrderingEnabled">What the owner wants; the service checks whether it is possible.</param>
 /// <param name="ShowsLoginCode">What the owner wants; the service checks whether this server allows it.</param>
 /// <param name="LowStockQuantity">Null for no warning.</param>
+/// <param name="DepositPercent">Null while everything is paid at once.</param>
+/// <param name="OffersStockAlerts">Whether visitors can leave their number for a size that is sold out.</param>
 /// <param name="MerchantCode">A new one, not encrypted; null keeps the stored one.</param>
 internal sealed record ShopSettingsValues(
     string? HeroTitle,
@@ -19,6 +21,8 @@ internal sealed record ShopSettingsValues(
     bool IsOnlineOrderingEnabled,
     bool ShowsLoginCode,
     decimal? LowStockQuantity,
+    int? DepositPercent,
+    bool OffersStockAlerts,
     string? MerchantCode)
 {
     /// <summary>The secret stays out of logs.</summary>

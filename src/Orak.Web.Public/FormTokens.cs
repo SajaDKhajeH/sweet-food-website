@@ -15,6 +15,8 @@ internal sealed class FormTokens(IDataProtectionProvider protection, ITenantCont
 
     public const string StudioRequest = "studio-request";
 
+    public const string StockAlert = "stock-alert";
+
     private const string Purpose = "Orak.FormToken";
 
     private static readonly TimeSpan Lifetime = TimeSpan.FromHours(2);

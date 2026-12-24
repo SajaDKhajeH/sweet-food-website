@@ -8,6 +8,7 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="RefundDue">Money has to be given back.</param>
 /// <param name="PaymentUnclear">A payment has to be looked up at the gateway.</param>
 /// <param name="MessageFailed">A message about it did not arrive lately. Not a part of <paramref name="NeedsAction"/>.</param>
+/// <param name="RestDue">The buyer still owes a part. Not a part of <paramref name="NeedsAction"/>: the shop waits.</param>
 /// <param name="Total">Every order there is.</param>
 public sealed record OrderCounts(
-    int NeedsAction, int ToPrepare, int Preparing, int Shipped, int RefundDue, int PaymentUnclear, int MessageFailed, int Total);
+    int NeedsAction, int ToPrepare, int Preparing, int Shipped, int RefundDue, int PaymentUnclear, int MessageFailed, int RestDue, int Total);

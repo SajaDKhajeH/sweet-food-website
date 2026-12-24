@@ -28,4 +28,10 @@ public enum OrderEventKind
 
     /// <summary>Only a note of the staff.</summary>
     Note = 14,
+
+    /// <summary>What was left after the deposit (ADR-0026).</summary>
+    RestPaid = 15,
+
+    /// <summary>The buyer was asked for it by SMS.</summary>
+    RestAsked = 16,
 }

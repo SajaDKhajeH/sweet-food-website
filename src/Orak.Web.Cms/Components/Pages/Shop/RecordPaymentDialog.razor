@@ -2,7 +2,7 @@
 @inject ManualOrderService ManualOrders
 @inject IStringLocalizer<SharedResource> L
 
-<ActionDialog ConfirmText="@L["Cms.Order.RecordPayment"]" Save="SaveAsync">
+<ActionDialog ConfirmText="@L[IsRest ? "Cms.Order.RecordRest" : "Cms.Order.RecordPayment"]" Save="SaveAsync">
   <p class="dialog-text">@L["Cms.Order.RecordPaymentQuestion", PersianNumber.Format(AmountToman)]</p>
   <ManualPaymentFields @bind-Method="_method" @bind-Reference="_reference" />
 </ActionDialog>
@@ -18,6 +18,12 @@
   [Parameter, EditorRequired]
   public decimal AmountToman { get; set; }
 
+  /// <summary>It is what was left after the deposit (ADR-0026).</summary>
+  [Parameter]
+  public bool IsRest { get; set; }
+
   // Finished even if the page is closed meanwhile: the user has pressed the button.
-  private Task<Result> SaveAsync() => ManualOrders.RecordPaymentAsync(Id, _method, _reference, CancellationToken.None);
+  private Task<Result> SaveAsync() => IsRest
+    ? ManualOrders.RecordRestAsync(Id, AmountToman, _method, _reference, CancellationToken.None)
+    : ManualOrders.RecordPaymentAsync(Id, _method, _reference, CancellationToken.None);
 }

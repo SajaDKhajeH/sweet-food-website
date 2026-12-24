@@ -149,6 +149,26 @@ internal static class ShopErrors
     public static readonly Error AskedMeasuresRequired =
         new Error("shop.garment.asked_measures_required", "Shop.Garment.AskedMeasuresRequired");
 
+    public static readonly Error SewingExtraInvalid =
+        new Error("shop.garment.sewing_extra_invalid", "Shop.Garment.SewingExtraInvalid");
+
+    public static readonly Error DepositPercentInvalid =
+        new Error("shop.settings.deposit_percent_invalid", "Shop.Settings.DepositPercentInvalid");
+
+    /// <summary>The buyer still owes a part of the price.</summary>
+    public static readonly Error RestUnpaid =
+        new Error("shop.order.rest_unpaid", "Shop.Order.RestUnpaid");
+
+    /// <summary>It was paid or changed since the page was read.</summary>
+    public static readonly Error RestChanged =
+        new Error("shop.order.rest_changed", "Shop.Order.RestChanged");
+
+    public static readonly Error RestAskedJustNow =
+        new Error("shop.order.rest_asked_just_now", "Shop.Order.RestAskedJustNow");
+
+    public static readonly Error RefundAmountInvalid =
+        new Error("shop.order.refund_amount_invalid", "Shop.Order.RefundAmountInvalid");
+
     public static readonly Error PreparationDaysInvalid =
         new Error("shop.garment.preparation_days_invalid", "Shop.Garment.PreparationDaysInvalid");
 
@@ -195,6 +215,13 @@ internal static class ShopErrors
 
     public static readonly Error TooManyUnpaidOrders =
         new Error("shop.checkout.too_many_unpaid", "Shop.Checkout.TooManyUnpaid");
+
+    public static readonly Error StockAlertChoiceRequired =
+        new Error("shop.stock_alert.choice_required", "Shop.StockAlert.ChoiceRequired");
+
+    public static readonly Error StockAlertExpired = new Error("shop.stock_alert.form_expired", "Shop.StockAlert.FormExpired");
+
+    public static readonly Error TooManyStockAlerts = new Error("shop.stock_alert.too_many", "Shop.StockAlert.TooMany");
 
     public static readonly Error CheckoutMobileInvalid =
         new Error("shop.checkout.mobile_invalid", "Shop.Checkout.MobileInvalid");

@@ -59,6 +59,8 @@ internal static class AuditActionNames
         ["OrderPayment.Reviewed"] = localizer => localizer["Cms.Audit.OrderPayment.Reviewed"],
         ["Order.StatusChanged"] = localizer => localizer["Cms.Audit.Order.StatusChanged"],
         ["Order.Paid"] = localizer => localizer["Cms.Audit.Order.Paid"],
+        ["Order.RestPaid"] = localizer => localizer["Cms.Audit.Order.RestPaid"],
+        ["Order.RestAsked"] = localizer => localizer["Cms.Audit.Order.RestAsked"],
         ["Order.Expired"] = localizer => localizer["Cms.Audit.Order.Expired"],
         ["Order.Cancelled"] = localizer => localizer["Cms.Audit.Order.Cancelled"],
         ["Order.TrackingCodeCorrected"] = localizer => localizer["Cms.Audit.Order.TrackingCodeCorrected"],

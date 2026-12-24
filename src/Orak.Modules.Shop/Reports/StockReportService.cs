@@ -13,6 +13,8 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
 {
     public const int PageSize = 50;
 
+    public const int MaxWaiting = 20;
+
     /// <param name="filter">What to show.</param>
     /// <param name="page">Counted from 1.</param>
     /// <param name="ct">Cancels the operation.</param>
@@ -74,7 +76,8 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
             low,
             totals.Where(t => t.Unit == SaleUnit.Metre).Sum(t => t.Stock),
             totals.Where(t => t.Unit == SaleUnit.Piece).Sum(t => t.Stock),
-            seesMoney ? totals.Sum(t => t.ValueRial) / ShopProductValidator.RialPerToman : null));
+            seesMoney ? totals.Sum(t => t.ValueRial) / ShopProductValidator.RialPerToman : null,
+            await ListWaitingAsync(ct)));
     }
 
     /// <returns>Of how many colours little is left, but not nothing.</returns>
@@ -82,6 +85,22 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
         guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied
             ? Result.Failure<int>(denied.Error!)
             : Result.Success(await Rows(null, await LimitAsync(ct)).CountAsync(r => r.State == StockState.Low, ct));
+
+    private async Task<IReadOnlyList<StockWaiting>> ListWaitingAsync(CancellationToken ct)
+    {
+        var waiting = await db.Set<StockAlert>().GroupBy(a => a.VariantId)
+            .Select(g => new { VariantId = g.Key, People = g.Count(), Since = g.Min(a => a.CreatedAt) })
+            .OrderByDescending(g => g.People).ThenBy(g => g.Since)
+            .Take(MaxWaiting)
+            .Join(db.Set<ShopProductVariant>(), g => g.VariantId, v => v.Id, (g, v) => new { g.People, g.Since, Variant = v })
+            .Join(
+                db.Set<ShopProduct>(),
+                x => x.Variant.ProductId,
+                p => p.Id,
+                (x, p) => new StockWaiting(p.Id, p.Name, x.Variant.ColorName, x.Variant.SizeName, x.People, x.Since))
+            .ToListAsync(ct);
+        return [.. waiting.OrderByDescending(w => w.People).ThenBy(w => w.Since)];
+    }
 
     private Task<decimal?> LimitAsync(CancellationToken ct) =>
         db.Set<ShopSettings>().Select(s => s.LowStockQuantity).SingleOrDefaultAsync(ct);

@@ -22,6 +22,7 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="History">What happened, the newest first.</param>
 /// <param name="EarlierPurchases">How many orders the same number paid before this one, those cancelled left out.</param>
 /// <param name="AccessToken">Of the page of the buyer.</param>
+/// <param name="RefundableToman">The money of the buyer that is with the shop, and goes back when the order is cancelled.</param>
 public sealed record OrderFile(
     Guid Id,
     string Mobile,
@@ -41,7 +42,8 @@ public sealed record OrderFile(
     IReadOnlyList<OrderFileMessage> Messages,
     IReadOnlyList<OrderFileEvent> History,
     int EarlierPurchases,
-    string AccessToken)
+    string AccessToken,
+    decimal RefundableToman)
 {
     /// <returns>When a step was taken; null when it was not, or before the history began.</returns>
     public DateTimeOffset? TimeOf(OrderEventKind step) => History.FirstOrDefault(e => e.Kind == step)?.At;

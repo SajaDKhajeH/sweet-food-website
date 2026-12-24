@@ -15,4 +15,5 @@ internal sealed record SaleOrder(
     decimal DiscountRial,
     decimal ShippingPriceRial,
     decimal TotalRial,
+    decimal KeptRial,
     IReadOnlyList<SaleOrderLine> Lines);

@@ -40,6 +40,7 @@ app.UseOutputCache();
 app.MapStaticAssets().DisableRateLimiting();
 app.MapTenantStylesheet();
 app.MapSiteIcon();
+app.MapVariantLink();
 AppIcon.MapAll(app);
 app.MapWebManifest();
 app.MapSearchEngineFiles();
