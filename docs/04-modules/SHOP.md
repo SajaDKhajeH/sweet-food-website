@@ -1,6 +1,6 @@
 # Module: Shop
 
-> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical = Shop`. Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md), [ADR-0020](../02-architecture/adr/ADR-0020-orders-made-by-staff.md), [ADR-0021](../02-architecture/adr/ADR-0021-discounts-of-the-shop.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
+> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical` is `FabricShop` or `GeneralShop` (§1.1). Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md), [ADR-0020](../02-architecture/adr/ADR-0020-orders-made-by-staff.md), [ADR-0021](../02-architecture/adr/ADR-0021-discounts-of-the-shop.md), [ADR-0024](../02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
 
 ## 1. Scope
 
@@ -16,6 +16,21 @@
 | Order handling | CMS order list, statuses, tracking code, refund record, history, returns, orders made by the staff |
 | Reports | sales, payments, stock, discounts (§11) |
 | Text pages | `StorePage` (about, contact, terms, returns, privacy, buying guides) |
+
+### 1.1 Two kinds of shop
+
+The Super Admin chooses the kind when the site is made (F-PLT-15, [ADR-0024](../02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md)); it does not change later. Everything in this document holds for both, except for this:
+
+| | `FabricShop` | `GeneralShop` |
+|---|---|---|
+| Unit of sale | metre or piece | piece only; the form does not ask, the services refuse the metre (products and discounts for a quantity) |
+| Width of a product | field and line on the site | no field; a width that is sent is dropped |
+| Tape measure, "how much do I need?", `/shop/length-guide` | yes | none, 404 |
+| Reports and Excel | metres and pieces | pieces |
+| Examples in texts, help, pictures of the help, starter page of returns | with fabric | with other goods |
+| Composition, use, care, colours, filters by them | yes | yes, all optional |
+
+A new text or page of the shop that names fabric, metres or a width needs its counterpart: `L["….General"]` beside `L["…"]` with `CmsRoutes.HasFabric`, `withoutFabric` in a help topic, `introWithoutFabric` in `Help/index.json`, a picture `<name>-general` ([tools/panel-help](../../tools/panel-help/README.md)). On the site everything about length depends on `SaleUnit.Metre`, which a general shop cannot have.
 
 ## 2. Public routes
 

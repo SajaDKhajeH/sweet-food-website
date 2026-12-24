@@ -1,6 +1,6 @@
 # ORAK Web Platform
 
-A multi-tenant SaaS platform for creating and managing professional, SEO-friendly, installable (PWA) websites through a central CMS. Target market: **Iran** (Persian, RTL, Jalali). The first vertical that is built is the **Shop** (a fabric shop with online payment); **Bakery** and **Cooking Teacher** follow.
+A multi-tenant SaaS platform for creating and managing professional, SEO-friendly, installable (PWA) websites through a central CMS. Target market: **Iran** (Persian, RTL, Jalali). The first vertical that is built is the **Shop** (with online payment, for fabric or for other goods); **Bakery** and **Cooking Teacher** follow.
 
 > **Status:** the Shop vertical, the CMS and the platform panel work on a test host; production is not installed yet. See [Roadmap progress](docs/07-project-management/ROADMAP.md#progress).
 
@@ -48,6 +48,7 @@ Start with [AGENTS.md](AGENTS.md) (rules and the owning-document map). In Persia
 | [0021](docs/02-architecture/adr/ADR-0021-discounts-of-the-shop.md) | Discounts of the shop |
 | [0022](docs/02-architecture/adr/ADR-0022-kept-data-in-memory-or-redis.md) | Kept data in memory or Redis |
 | [0023](docs/02-architecture/adr/ADR-0023-studio-vertical-and-private-films.md) | Studio vertical and films by private link |
+| [0024](docs/02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md) | Shops with and without fabric |
 
 ## Development
 

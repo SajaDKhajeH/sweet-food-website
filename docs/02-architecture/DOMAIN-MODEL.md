@@ -14,7 +14,7 @@
 
 | Enum | Values |
 |---|---|
-| `Vertical` | `Bakery`, `CookingTeacher`, `Shop`, `Studio` |
+| `Vertical` | `Bakery`, `CookingTeacher`, `FabricShop`, `GeneralShop`, `Studio` ([ADR-0024](adr/ADR-0024-shops-with-and-without-fabric.md)) |
 | `TenantStatus` | `PendingSetup`, `Active`, `Suspended`, `Archived` |
 | `SubscriptionStatus` | `Trialing`, `Active`, `PastDue`, `Expired`, `Cancelled` |
 | `DomainKind` | `PlatformSubdomain`, `Custom` |
@@ -134,7 +134,9 @@ Requests: `FormSubmission` of type `CakeRequest` (payload: occasion, desired dat
 **CurriculumSection [T]** — `CourseId`, `Title`, `SortOrder`. **CurriculumItem [T]** — `SectionId`, `Title`, `Description?`, `DurationText?`, `SortOrder`.
 Registrations: `FormSubmission` of type `CourseRegistration` (`RelatedEntityType=Course`, payload: preferred session note, experience level, how-heard). Details: [COOKING-TEACHER.md](../04-modules/COOKING-TEACHER.md).
 
-### 3.8 Shop module (tenant `Vertical = Shop`, [ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md))
+### 3.8 Shop module (tenant `Vertical = FabricShop` or `GeneralShop`, [ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0024](adr/ADR-0024-shops-with-and-without-fabric.md))
+
+In a `GeneralShop` `SaleUnit` is always `Piece`, `WidthCm` is always empty, and there is no `LengthGuide`.
 
 **ShopSettings [T]** (1:1 per tenant) — `HeroTitle?`, `HeroText?`, `HeroMediaId?`, `IsOnlineOrderingEnabled` (default false), `ShowsLoginCode` (default false; counts only on a test site, [ADR-0019](adr/ADR-0019-buyer-sign-in.md)), `GatewayCredentialsProtected?` (encrypted, write-only), `ENamadId?`, `ENamadCode?` (both or neither), `LowStockQuantity?` (> 0; empty means no limit), `RowVersion`.
 **LengthGuide [T]** (at most 1 per tenant; none means the first numbers) — `IsShown`, `NumbersJson` (per `GarmentKind`: metres of a fabric of 110 and of 150 cm, shown or not; percent per size; percent for patterns), `RowVersion`. Changes are audited as `LengthGuide.Updated`. `GarmentKind`: `Blouse`, `ShortCoat`, `LongCoat`, `Dress`, `StraightSkirt`, `FlaredSkirt`, `Trousers`, `Jacket`, `MensShirt`.

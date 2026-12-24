@@ -30,7 +30,7 @@ Typical visitor device: mid/low-end Android on mobile data in Iran — performan
 | Forms | submissions inbox, workflow, notifications | [ADR-0008](../02-architecture/adr/ADR-0008-requests-as-form-submissions.md) |
 | Bakery | profile, catalog, galleries, cake/order requests, branches/hours | [BAKERY.md](../04-modules/BAKERY.md) |
 | Cooking Teacher | instructor, courses, curriculum, registration requests | [COOKING-TEACHER.md](../04-modules/COOKING-TEACHER.md) |
-| Shop | products by metre or piece, cart, guest checkout, online payment, orders | [SHOP.md](../04-modules/SHOP.md) |
+| Shop (for fabric, or for other goods) | products by metre or piece, cart, guest checkout, online payment, orders | [SHOP.md](../04-modules/SHOP.md) |
 | SEO / PWA | meta, sitemap, structured data, manifest, service worker | [SEO-PWA.md](../04-modules/SEO-PWA.md) |
 
 Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-management/FEATURES.md). Delivery order: [ROADMAP.md](../07-project-management/ROADMAP.md).

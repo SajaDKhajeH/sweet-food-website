@@ -23,7 +23,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 ### platform
 | Table | Key columns / constraints |
 |---|---|
-| `Tenants` | `Slug` UQ, 63 (one DNS label; exception to the 200 slug length of §1); `Status`; `Vertical` |
+| `Tenants` | `Slug` UQ, 63 (one DNS label; exception to the 200 slug length of §1); `Status`; `Vertical` (CHECK: one of the values of the enum, so a new vertical needs a migration) |
 | `TenantDomains` | `Hostname` UQ (global, lower-case, punycode); IX `(TenantId)`; filtered UQ `(TenantId) WHERE IsPrimary=1 AND Status=Active`; IX `(Status, LastCheckAt)` for poller |
 | `Plans` | `Code` UQ; `LimitsJson` |
 | `Subscriptions` | UQ `(TenantId)` (one current); IX `(Status, CurrentPeriodEnd)` |

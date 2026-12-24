@@ -56,6 +56,7 @@
 | F-PLT-12 | Primary domain | PILOT | 04, DOM-01 | CP-02. Sets or changes the primary domain, or goes back to the address of the platform; a taken or reserved host is refused; the page says what has to be ready on the server first; audited. |
 | F-PLT-13 | Health of the shops | PILOT | 04, SHP-23, SHP-24 | CP-03. Per shop: failed and late messages, unclear payments, last order; and when the background jobs ran last. Counts only, no name, number or amount of a buyer; SuperAdmin only (test). |
 | F-PLT-14 | Last line of every site | PILOT | 02, PUB-01, PUB-04 | The SuperAdmin sets one text (required, up to 80 characters) and one optional https address for the footer of all sites at `/platform/settings`; every active site shows it within seconds, as a link when it has an address; anyone else is refused (test); no script or other scheme (test); audited; without a row the site says the default text. |
+| F-PLT-15 | Kind of a new site: shop or not, fabric or not | PILOT | 04, 08, SHP-01 | Asked for on 2026-12-24. The form asks whether the site is a shop and, if so, whether it sells fabric; for others it offers finished kinds only (test). A `GeneralShop` has everything of a shop: catalogue, cart, payment, reconciliation, health (test). Nothing about fabric on its site, in its panel, help or starter pages (test); `/shop/length-guide` is 404 (test); the metre is refused by the services (test). A `FabricShop` and its data stay as they were. |
 
 ## F-MED — Media
 
@@ -161,7 +162,7 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 
 | ID | Feature | Pri | Dep | Acceptance criteria |
 |---|---|---|---|---|
-| F-SHP-01 | Shop module, vertical and categories | PILOT | PLT-08, IDN-06 | `Vertical.Shop`, module project, schema and architecture-test row; `ShopSettings` entity; category CRUD with text, image, order, status; slug rules; delete blocked while it has products; other verticals get 404 on every shop route; isolation suite green. |
+| F-SHP-01 | Shop module, vertical and categories | PILOT | PLT-08, IDN-06 | `Vertical.FabricShop` (called `Shop` until F-PLT-15), module project, schema and architecture-test row; `ShopSettings` entity; category CRUD with text, image, order, status; slug rules; delete blocked while it has products; other verticals get 404 on every shop route; isolation suite green. |
 | F-SHP-02 | Products, colours, stock and images | PILOT | 01, MED-02, CNT-06 | CRUD with the fields of DOMAIN-MODEL §3.8; price typed in Toman, stored in Rial (test); at least one variant; stock adjusted per variant and audited, without overwriting a concurrent sale (test); up to 12 images uploaded inside the editor, one cover; decimal quantities accept Persian digits and `٫`; archive instead of delete once ordered. |
 | F-SHP-03 | Public catalogue | PILOT | 02, PUB-03, MED-05 | Home, `/shop`, category and product pages per SHOP §2; unpublished → 404; paging; colour choice; sold-out state; catalogue mode shows call and messenger buttons; works without JS; query-count test. |
 | F-SHP-04 | Cart | PILOT | 03 | Cookie with ids and quantities only; add, change, remove without JS; min/step/stock rules; a changed price or missing stock is shown to the buyer; a tampered or foreign-tenant id is dropped; at most 30 lines; count in the header; `no-store`. |
