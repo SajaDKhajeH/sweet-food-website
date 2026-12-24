@@ -25,8 +25,8 @@ public sealed class PaymentsReportService(OrakDbContext db, IPermissionGuard gua
 
         var (start, end) = (range.Start, range.End);
         var payments = db.Set<OrderPayment>().AsNoTracking().Where(p => p.Status == OrderPaymentStatus.Succeeded);
-        var returns = db.Set<OrderReturn>().AsNoTracking().Where(r => r.AmountRial > 0);
-        var orders = db.Set<Order>();
+        var returns = db.Set<OrderReturn>().AsNoTracking().Where(r => r.AmountRial > r.OffRestRial);
+        var orders = db.Set<Order>().AsNoTracking();
 
         var items = await (
             from p in payments
@@ -52,7 +52,7 @@ public sealed class PaymentsReportService(OrakDbContext db, IPermissionGuard gua
             where r.RefundedAt >= start && r.RefundedAt < end
             join o in orders on r.OrderId equals o.Id
             select new PaymentsReportItem(
-                r.RefundedAt!.Value, o.Id, o.ReferenceCode, o.FullName, string.Empty, r.RefundReference, r.AmountRial / Rial, true))
+                r.RefundedAt!.Value, o.Id, o.ReferenceCode, o.FullName, string.Empty, r.RefundReference, (r.AmountRial - r.OffRestRial) / Rial, true))
             .ToListAsync(ct));
 
         var due = await (
@@ -65,7 +65,7 @@ public sealed class PaymentsReportService(OrakDbContext db, IPermissionGuard gua
             from r in returns
             where r.RefundedAt == null
             join o in orders on r.OrderId equals o.Id
-            select new RefundDue(r.CreatedAt, o.Id, o.ReferenceCode, o.FullName, r.AmountRial / Rial)).ToListAsync(ct));
+            select new RefundDue(r.CreatedAt, o.Id, o.ReferenceCode, o.FullName, (r.AmountRial - r.OffRestRial) / Rial)).ToListAsync(ct));
 
         return Result.Success(new PaymentsReport(
             range,
@@ -81,7 +81,10 @@ public sealed class PaymentsReportService(OrakDbContext db, IPermissionGuard gua
                 .. items.Where(i => !i.IsRefund).GroupBy(i => MethodOf(i.Gateway)).OrderBy(g => g.Key ?? 0)
                     .Select(g => new PaymentsReportMethod(g.Key, g.Count(), g.Sum(i => i.AmountToman))),
             ],
-            [.. due.OrderBy(d => d.Since).ThenBy(d => d.OrderId)]));
+            [.. due.OrderBy(d => d.Since).ThenBy(d => d.OrderId)],
+            await orders.Where(Order.IsRestDue).OrderBy(o => o.PaidAt).ThenBy(o => o.Id)
+                .Select(o => new RestDue(o.PaidAt!.Value, o.Id, o.ReferenceCode, o.FullName, o.Status, o.RestRial / Rial))
+                .ToListAsync(ct)));
     }
 
     private static ManualPaymentMethod? MethodOf(string gateway) =>

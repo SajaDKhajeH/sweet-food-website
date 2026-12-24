@@ -36,6 +36,15 @@ public sealed class ShopSettingsInput
     /// <summary>A colour with this much or less is low on stock; empty for no warning.</summary>
     public string? LowStockQuantity { get; set; }
 
+    /// <summary>Whether a part is enough at first for what is sewn to measure. Only in a shop for clothing, like the next two.</summary>
+    public bool TakesDeposit { get; set; }
+
+    /// <summary>In percent. Counts only with <see cref="TakesDeposit"/>.</summary>
+    public string? DepositPercent { get; set; }
+
+    /// <summary>Whether visitors can leave their number for a size that is sold out.</summary>
+    public bool OffersStockAlerts { get; set; } = true;
+
     /// <summary>Of the row that was read.</summary>
     public byte[]? Version { get; set; }
 }

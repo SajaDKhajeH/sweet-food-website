@@ -3,6 +3,7 @@
   var garment = Model.Product.Garment!;
   var ready = Model.Sizes.Where(s => s.SizeName != SizeNames.MadeToMeasure).ToList();
   var sewn = Model.Sizes.FirstOrDefault(s => s.SizeName == SizeNames.MadeToMeasure);
+  var sewnPrice = garment.SewnPrice;
   var canChoose = Model.IsOrderingEnabled && Model.Sizes.Any(s => s.IsAvailable);
   var unit = SaleUnitNames.For(L, Model.Product.SaleUnit);
 
@@ -46,11 +47,19 @@
     <label class="size size--sewn">
       @if (canChoose)
       {
-        <input type="radio" name="variant" value="@sewn.Id.ToString("N")" checked="@(sewn == Model.ChosenSize)" disabled="@(!sewn.IsAvailable)" required data-size="@SizeNames.MadeToMeasure" data-available="@Number(sewn)" data-not-enough="@NotEnough(sewn)" data-all="@All(sewn)">
+        <input type="radio" name="variant" value="@sewn.Id.ToString("N")" checked="@(sewn == Model.ChosenSize)" disabled="@(!sewn.IsAvailable)" required data-size="@SizeNames.MadeToMeasure" data-price="@sewnPrice?.Toman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-list-price="@sewnPrice?.ListToman.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-tiers="@(sewnPrice is null ? null : QuantityField.TiersOf(sewnPrice))" data-available="@Number(sewn)" data-not-enough="@NotEnough(sewn)" data-all="@All(sewn)">
       }
       <span>
         <strong>@L["Public.Size.Sewn"]</strong>
+        @if (sewnPrice is not null)
+        {
+          <span class="size__price price @(sewnPrice.IsOnSale ? "price--sale" : null)"><partial name="_Price" model="@(new PriceText(sewnPrice.Toman, sewnPrice.ListToman, Model.Product.SaleUnit))" /></span>
+        }
         <span class="size__help">@(!sewn.IsAvailable ? L["Public.Size.SewnFull"] : garment.PreparationDays is { } days ? L["Public.Size.SewnHelp", FaDigits.ToPersian(days)] : L["Public.Size.SewnHelpShort"])</span>
+        @if (sewn.IsAvailable && Model.IsOrderingEnabled && garment.DepositPercent is { } deposit)
+        {
+          <span class="size__help">@L["Public.Deposit.Product", FaDigits.ToPersian(deposit)]</span>
+        }
       </span>
     </label>
   }

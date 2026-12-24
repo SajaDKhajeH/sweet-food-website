@@ -6,6 +6,10 @@
     <partial name="_DiscountCode" model="code" />
   }
   <partial name="_PriceSums" model="@(new PriceSums(Model.Price, HasTotal: true))" />
+  @if (Model.Price.RestToman > 0)
+  {
+    <p class="cart__deposit">@L["Public.Deposit.Cart", PersianNumber.Format(Model.Price.GoodsToman - Model.Price.RestToman), PersianNumber.Format(Model.Price.RestToman)]</p>
+  }
   @if (Model.Price.Offer is { } offer)
   {
     <p class="cart__free">@(offer.Percent is { } percent

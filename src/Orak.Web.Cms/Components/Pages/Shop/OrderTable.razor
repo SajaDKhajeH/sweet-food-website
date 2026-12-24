@@ -37,6 +37,10 @@
           <StatusChip Text="@L["Cms.Orders.PaymentUnclear"]" Tone="StatusTone.Problem" />
         }
         <OrderStatusChip Status="order.Status" />
+        @if (order.RestToman > 0)
+        {
+          <StatusChip Text="@L["Cms.Orders.RestDue"]" Tone="StatusTone.Waiting" />
+        }
         @if (order.Source != OrderSource.Site)
         {
           <span class="help">@OrderTexts.For(L, order.Source)</span>

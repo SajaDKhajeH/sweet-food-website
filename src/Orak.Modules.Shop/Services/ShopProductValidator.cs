@@ -130,6 +130,21 @@ internal static partial class ShopProductValidator
                 fields.Fail(ShopErrors.PreparationDaysInvalid, nameof(input.PreparationDays));
             }
 
+            // Together they are still a price.
+            decimal? extra = null;
+            if (!string.IsNullOrWhiteSpace(input.SewingExtraToman))
+            {
+                if (PersianNumber.TryParse(input.SewingExtraToman, out var typed)
+                    && typed >= 0 && typed + price <= MaxPriceToman && decimal.IsInteger(typed))
+                {
+                    extra = typed == 0 ? null : typed * RialPerToman;
+                }
+                else
+                {
+                    fields.Fail(ShopErrors.SewingExtraInvalid, nameof(input.SewingExtraToman));
+                }
+            }
+
             var matches = input.MatchIds.Distinct().ToList();
             if (matches.Count > ShopProductInput.MaxMatches)
             {
@@ -145,6 +160,7 @@ internal static partial class ShopProductValidator
                 fields.Text(input.ModelSize, SizeNames.MaxLength, nameof(input.ModelSize)),
                 asked,
                 Whole(input.PreparationDays, 1, ShopProductInput.MaxPreparationDays, ShopErrors.PreparationDaysInvalid, nameof(input.PreparationDays)),
+                extra,
                 matches);
         }
 

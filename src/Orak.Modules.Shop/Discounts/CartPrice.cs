@@ -7,9 +7,18 @@ namespace Orak.Modules.Shop.Discounts;
 /// <param name="Discount">Off all of them together; null when there is none.</param>
 /// <param name="Code">What the buyer typed; null when nothing was typed.</param>
 /// <param name="Offer">What a few more goods would bring.</param>
+/// <param name="DepositPercent">Of the shop; null while everything is paid at once.</param>
 public sealed record CartPrice(
-    IReadOnlyList<ShopCartLine> Lines, CartDiscount? Discount = null, CartCode? Code = null, CartOffer? Offer = null)
+    IReadOnlyList<ShopCartLine> Lines,
+    CartDiscount? Discount = null,
+    CartCode? Code = null,
+    CartOffer? Offer = null,
+    int? DepositPercent = null)
 {
+    /// <summary>What is paid later, when it is sewn (ADR-0026). The shipping is not in it: it is paid at once.</summary>
+    public decimal RestToman { get; } = Deposit.RestToman(
+        Lines.Select((l, i) => (l.SizeName, l.TotalToman - (Discount?.Shares[i] ?? 0))), DepositPercent);
+
     /// <summary>Without any discount.</summary>
     public decimal ListToman { get; } = Lines.Sum(l => l.ListTotalToman);
 

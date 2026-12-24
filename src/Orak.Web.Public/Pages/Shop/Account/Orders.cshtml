@@ -39,12 +39,16 @@ else
   <ul class="orders">
     @foreach (var order in page.Items)
     {
-      <li class="order-card order-card--link @(order.State.CanBePaid ? "order-card--due" : null)">
+      <li class="order-card order-card--link @(order.State.CanBePaid || order.State.RestDueToman > 0 ? "order-card--due" : null)">
         <div class="order-card__head">
           <h2><a href="@ShopAddress.Order(order.AccessToken)">@L["Public.Order.Heading"] <bdi dir="ltr">@order.ReferenceCode</bdi></a></h2>
           <partial name="_OrderStatus" model="order.State.Status" />
         </div>
         <p>@OrderStateText.For(L, Dates, order.State)</p>
+        @if (order.State.RestDueToman > 0)
+        {
+          <p class="order-card__refund">@L["Public.Deposit.Due", PersianNumber.Format(order.State.RestDueToman)]</p>
+        }
         @if (order.State.RefundDueToman > 0)
         {
           <p class="order-card__refund">@L["Public.Order.RefundDue", PersianNumber.Format(order.State.RefundDueToman)]</p>
@@ -78,7 +82,7 @@ else
           <span>@Dates.FormatDate(order.PlacedAt)</span>
           <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong>
         </p>
-        @if (order.State.CanBePaid)
+        @if (order.State.CanBePaid || order.State.RestDueToman > 0)
         {
           <p><a class="button" href="@ShopAddress.Order(order.AccessToken)" aria-label="@L["Public.Account.PayNamed", order.ReferenceCode]">@L["Public.Account.Pay"]</a></p>
         }

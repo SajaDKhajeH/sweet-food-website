@@ -7,5 +7,8 @@ public static class ShopPath
 
     public const string Product = "/shop/p/";
 
+    /// <summary>Leads to the product of a colour or size; short enough for a message.</summary>
+    public const string Variant = "/shop/v/";
+
     public const string Page = "/p/";
 }

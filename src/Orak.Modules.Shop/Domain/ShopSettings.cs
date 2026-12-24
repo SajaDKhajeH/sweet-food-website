@@ -35,6 +35,15 @@ internal sealed class ShopSettings : Entity, ITenantOwned
     /// <summary>A colour with this much or less is low on stock; null when nobody is to be told.</summary>
     public decimal? LowStockQuantity { get; private set; }
 
+    /// <summary>
+    /// What a buyer pays at once for what is sewn to measure, in percent; null while everything is paid at once (ADR-0026).
+    /// Only of a shop for clothing.
+    /// </summary>
+    public int? DepositPercent { get; private set; }
+
+    /// <summary>Whether visitors can leave their number for a size that is sold out. Counts only in a shop for clothing.</summary>
+    public bool OffersStockAlerts { get; private set; } = true;
+
     public byte[] RowVersion { get; private set; } = [];
 
     /// <summary>Everything except the credentials.</summary>
@@ -48,6 +57,8 @@ internal sealed class ShopSettings : Entity, ITenantOwned
         IsOnlineOrderingEnabled = values.IsOnlineOrderingEnabled;
         ShowsLoginCode = values.ShowsLoginCode;
         LowStockQuantity = values.LowStockQuantity;
+        DepositPercent = values.DepositPercent;
+        OffersStockAlerts = values.OffersStockAlerts;
     }
 
     internal void SetGatewayCredentials(string? encrypted) => GatewayCredentialsProtected = encrypted;

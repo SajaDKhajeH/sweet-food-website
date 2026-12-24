@@ -14,7 +14,7 @@ using Orak.SharedKernel.Tenancy;
 
 namespace Orak.IntegrationTests;
 
-/// <summary>The stages of garments that are sewn to measure, and their private photos (SHOP.md §12.5, ADR-0027).</summary>
+/// <summary>The stages of garments that are sewn to measure, and their private photos (SHOP.md §12.7, ADR-0027).</summary>
 public sealed class SewingTests(PlatformEntitiesTests.Database database)
     : IClassFixture<PlatformEntitiesTests.Database>, IAsyncLifetime
 {
@@ -99,6 +99,22 @@ public sealed class SewingTests(PlatformEntitiesTests.Database database)
         (await Orders(s => s.AdvanceAsync(second, OrderStatus.Shipped, "1234", Ct))).IsSuccess.ShouldBeTrue();
         (await Orders(s => s.CancelAsync(first, OrderCancelReason.Other, Ct))).IsSuccess.ShouldBeTrue();
         (await List(SewingQueue.All)).Counts[SewingQueue.All].ShouldBe(0);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-54")]
+    [Trait("Feature", "F-SHP-60")]
+    public async Task PaidInPart_IsSewnAllTheSame_AndTheListSaysWhatIsOwed()
+    {
+        var order = await Order(_sewn);
+        await Run<OrakDbContext, int>(db => db.Set<Order>().Where(o => o.Id == order)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.RestRial, 500_000m), Ct));
+
+        (await List(SewingQueue.All)).Jobs.ShouldHaveSingleItem().RestToman.ShouldBe(50_000);
+        (await Record(await Garment(order), SewingStage.Ready)).ShouldBeNull();
+
+        // Being ready pays nothing.
+        (await Orders(s => s.AdvanceAsync(order, OrderStatus.Shipped, "1234", Ct))).Error!.Code.ShouldBe(ShopErrors.RestUnpaid.Code);
     }
 
     [Fact]

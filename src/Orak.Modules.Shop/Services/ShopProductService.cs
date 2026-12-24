@@ -469,6 +469,7 @@ public sealed class ShopProductService(
         ModelSize = product.ModelSize,
         AskedMeasures = [.. MeasureValues.In(product.AskedMeasures)],
         PreparationDays = product.PreparationDays is { } days ? PersianNumber.Format(days) : null,
+        SewingExtraToman = product.SewingExtraRial is { } extra ? PersianNumber.Format(extra / ShopProductValidator.RialPerToman) : null,
         MatchIds = [.. product.Matches.OrderBy(m => m.SortOrder).Select(m => m.MatchedProductId)],
         IsFeatured = product.IsFeatured,
         Status = product.Status,

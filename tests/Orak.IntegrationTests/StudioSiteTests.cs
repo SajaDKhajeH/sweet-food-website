@@ -830,7 +830,6 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
                     .UseSetting("Studio:MaxFilmMegabytes", "1")
                     .UseSetting("Studio:MinFreeDiskGigabytes", "0")
                     .UseSetting("Studio:AutomationAddress", "https://api.example.test/")
-                    .UseSetting("RateLimits:FormsPerMinutePerIp", "1000000")
                     .ConfigureTestServices(services =>
                     {
                         services.AddSingleton<TimeProvider>(Clock);

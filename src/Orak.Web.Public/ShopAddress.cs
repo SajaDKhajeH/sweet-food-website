@@ -65,6 +65,15 @@ internal static class ShopAddress
     public static string Quantity(string slug, Guid variant, bool hasSize, string? quantity) =>
         $"{Color(slug, variant)}{(hasSize ? $"&{SizeName}={variant:N}" : null)}&{QuantityName}={Uri.EscapeDataString(quantity ?? string.Empty)}";
 
+    /// <summary>Where a visitor leaves a number for what is sold out.</summary>
+    /// <param name="slug">Of the product.</param>
+    /// <param name="variant">What is chosen already.</param>
+    public static string StockAlert(string slug, Guid? variant = null) =>
+        $"{Product(slug)}/alert{(variant is null ? null : $"?{SizeName}={variant:N}")}";
+
+    /// <summary>The product page with a colour and size chosen.</summary>
+    public static string Variant(string slug, Guid variant) => $"{Color(slug, variant)}&{SizeName}={variant:N}";
+
     public static string Page(string slug) => $"{ShopPath.Page}{Uri.EscapeDataString(slug)}";
 
     /// <summary>What is cheaper than usual now.</summary>

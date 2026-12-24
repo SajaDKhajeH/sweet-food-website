@@ -11,7 +11,7 @@ internal sealed class OrderEventConfiguration : IEntityTypeConfiguration<OrderEv
     public void Configure(EntityTypeBuilder<OrderEvent> builder)
     {
         builder.ToTable("OrderEvents", Schemas.Shop, table =>
-            table.HasCheckConstraint("CK_OrderEvents_Kind", "[Kind] BETWEEN 1 AND 14"));
+            table.HasCheckConstraint("CK_OrderEvents_Kind", "[Kind] BETWEEN 1 AND 16"));
         builder.HasKey(e => e.Id);
 
         builder.Property(e => e.Note).HasMaxLength(OrderService.TextMaxLength);

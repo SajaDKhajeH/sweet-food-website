@@ -18,7 +18,13 @@ public sealed class ManualOrderInput
     /// <summary>What the buyer asked for.</summary>
     public string? Note { get; set; }
 
-    /// <summary>Whether the money is there. An order over the counter always is paid.</summary>
+    /// <summary>
+    /// Whether a part is enough at first for what is sewn to measure. Counts only while the shop takes deposits, and not
+    /// over the counter (ADR-0026).
+    /// </summary>
+    public bool TakesDeposit { get; set; } = true;
+
+    /// <summary>Whether the money is there, or the deposit. An order over the counter always is paid.</summary>
     public bool IsPaid { get; set; }
 
     public ManualPaymentMethod? PaymentMethod { get; set; }

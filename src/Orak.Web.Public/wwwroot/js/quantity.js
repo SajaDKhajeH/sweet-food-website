@@ -289,13 +289,21 @@
     // From the guide of lengths.
     element.addEventListener("length", (event) => go(Math.round(event.detail * 100), 5));
 
-    // There is not as much of each size.
+    // There is not as much of each size, and what is sewn to measure may cost more.
+    const { price, tiers: steps, listPrice } = dataset;
     element.closest("form").querySelectorAll("[data-size]").forEach((size) => {
       const choose = () => {
         if (size.checked) {
           available = Math.round(Number(size.dataset.available) * 100);
           dataset.notEnough = size.dataset.notEnough;
           dataset.all = size.dataset.all;
+          const own = size.dataset.price ? size.dataset : { price, tiers: steps, listPrice };
+          dataset.price = own.price;
+          dataset.tiers = own.tiers;
+          dataset.listPrice = own.listPrice;
+          if (tiers) {
+            tiers.hidden = own === size.dataset; // These are the prices of the others.
+          }
           changed();
         }
       };

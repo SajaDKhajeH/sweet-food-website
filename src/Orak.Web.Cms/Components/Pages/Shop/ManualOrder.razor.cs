@@ -21,6 +21,7 @@ public sealed partial class ManualOrder : IDisposable
     private IReadOnlyList<CheckoutShipping>? _shipping;
     private IReadOnlyList<ManualOrderProduct>? _found;
     private string? _search;
+    private int? _depositPercent;
 
     private bool IsInStore => _input.Source == OrderSource.InStore;
 
@@ -28,6 +29,11 @@ public sealed partial class ManualOrder : IDisposable
 
     private decimal Total => Goods
         + (IsInStore ? 0 : _shipping!.FirstOrDefault(m => m.Id == _input.ShippingMethodId)?.PriceFor(Goods) ?? 0);
+
+    /// <summary>What is paid later when the buyer pays a deposit; zero when nothing is sewn or the shop takes none.</summary>
+    private decimal Rest => IsInStore
+        ? 0
+        : ManualOrderService.RestOf(_lines.Select(l => (l.Product.SizeName, TotalOf(l.Product, l.Line))), _depositPercent);
 
     public void Dispose() => _database.Dispose();
 
@@ -44,6 +50,7 @@ public sealed partial class ManualOrder : IDisposable
 
         var found = await ManualOrders.SearchAsync(null, CancellationToken.None);
         _found = found.IsSuccess ? found.Value : null;
+        _depositPercent = await ManualOrders.FindDepositAsync(CancellationToken.None) is { IsSuccess: true } deposit ? deposit.Value : null;
         _shipping = shipping.Value;
     }
 

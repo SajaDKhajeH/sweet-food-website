@@ -41,7 +41,7 @@ internal sealed class ShopProduct : Entity, ITenantOwned
 
     public string? CareText { get; private set; }
 
-    // The next eight are of a garment only (ADR-0025).
+    // The next nine are of a garment only (ADR-0025).
     public Guid? SizeChartId { get; private set; }
 
     public GarmentFit? Fit { get; private set; }
@@ -61,6 +61,9 @@ internal sealed class ShopProduct : Entity, ITenantOwned
 
     /// <summary>Working days to sew it to measure.</summary>
     public int? PreparationDays { get; private set; }
+
+    /// <summary>What one costs more when it is sewn to measure; null for the same price.</summary>
+    public decimal? SewingExtraRial { get; private set; }
 
     public bool IsFeatured { get; private set; }
 
@@ -111,6 +114,7 @@ internal sealed class ShopProduct : Entity, ITenantOwned
         ModelSize = values.Garment.ModelSize;
         AskedMeasures = values.Garment.AskedMeasures;
         PreparationDays = values.Garment.PreparationDays;
+        SewingExtraRial = values.Garment.SewingExtraRial;
         IsFeatured = values.IsFeatured;
         Status = values.Status;
         SortOrder = values.SortOrder;

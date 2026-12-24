@@ -58,7 +58,7 @@ public sealed class ShopProductInput
 
     public string? CareText { get; set; }
 
-    // The next nine count only in a shop for clothing.
+    // The next ten count only in a shop for clothing.
     public Guid? SizeChartId { get; set; }
 
     public GarmentFit? Fit { get; set; }
@@ -77,6 +77,9 @@ public sealed class ShopProductInput
 
     /// <summary>Working days to sew it to measure.</summary>
     public string? PreparationDays { get; set; }
+
+    /// <summary>What one costs more when it is sewn to measure; empty for the same price.</summary>
+    public string? SewingExtraToman { get; set; }
 
     /// <summary>Products to wear with it, in the order of the site.</summary>
     public List<Guid> MatchIds { get; set; } = [];

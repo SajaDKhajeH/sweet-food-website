@@ -11,4 +11,10 @@ public enum OrderMessageKind
 
     /// <summary>To the buyer, with the tracking code.</summary>
     Shipped,
+
+    /// <summary>To the buyer, with the link to pay what is left after the deposit.</summary>
+    RestAsked,
+
+    /// <summary>To the shop: what was left is paid.</summary>
+    RestPaidToOwner,
 }

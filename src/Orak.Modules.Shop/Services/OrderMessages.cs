@@ -28,6 +28,8 @@ public sealed class OrderMessages(
     public const string NewTemplate = "orak-order-new";
     public const string PaidTemplate = "orak-order-paid";
     public const string ShippedTemplate = "orak-order-shipped";
+    public const string RestTemplate = "orak-order-rest";
+    public const string RestPaidTemplate = "orak-order-rest-paid";
 
     /// <summary>Later nobody waits for the message any more.</summary>
     internal static readonly TimeSpan FailedShownFor = TimeSpan.FromDays(14);
@@ -45,12 +47,7 @@ public sealed class OrderMessages(
         var (business, ownerMobiles, host) = await DescribeShopAsync(ct);
         if (notifiesOwner)
         {
-            // Without anything about the buyer.
-            var amount = (order.TotalRial / ShopProductValidator.RialPerToman).ToString("#,0", CultureInfo.InvariantCulture);
-            foreach (var mobile in ownerMobiles)
-            {
-                outbox.Add(new SmsMessage(mobile, NewTemplate, order.ReferenceCode, amount, business), orderId);
-            }
+            TellOwner(NewTemplate, order, order.TotalRial, business, ownerMobiles);
         }
 
         if (host is not null)
@@ -69,6 +66,28 @@ public sealed class OrderMessages(
         outbox.Add(new SmsMessage(order.Mobile, ShippedTemplate, order.ReferenceCode, order.TrackingCode, business), order.Id);
     }
 
+    /// <summary>Tells the shop that the rest arrived by the gateway: the goods can go out now (ADR-0026).</summary>
+    internal async Task AddRestPaidAsync(Guid orderId, decimal amountRial, CancellationToken ct)
+    {
+        var order = await db.Set<Order>().AsNoTracking().SingleAsync(o => o.Id == orderId, ct);
+        var (business, ownerMobiles, _) = await DescribeShopAsync(ct);
+        TellOwner(RestPaidTemplate, order, amountRial, business, ownerMobiles);
+    }
+
+    /// <summary>Asks the buyer to pay the rest on the page of the order.</summary>
+    /// <returns>False when the shop has no address to send.</returns>
+    internal async Task<bool> TryAddRestAsync(Order order, CancellationToken ct)
+    {
+        var (business, _, host) = await DescribeShopAsync(ct);
+        if (host is null)
+        {
+            return false;
+        }
+
+        outbox.Add(new SmsMessage(order.Mobile, RestTemplate, order.ReferenceCode, $"https://{host}/order/{order.AccessToken}", business), order.Id);
+        return true;
+    }
+
     /// <summary>What became of the messages about an order.</summary>
     internal async Task<IReadOnlyList<OrderFileMessage>> ListAsync(Guid orderId, CancellationToken ct) =>
     [
@@ -78,6 +97,8 @@ public sealed class OrderMessages(
             {
                 NewTemplate => OrderMessageKind.NewToOwner,
                 PaidTemplate => OrderMessageKind.Paid,
+                RestTemplate => OrderMessageKind.RestAsked,
+                RestPaidTemplate => OrderMessageKind.RestPaidToOwner,
                 _ => OrderMessageKind.Shipped,
             },
             m.To,
@@ -97,9 +118,19 @@ public sealed class OrderMessages(
     /// <summary>Sends what the buyer did not get yet to the corrected number.</summary>
     internal async Task RedirectAsync(Guid orderId, string mobile, CancellationToken ct)
     {
-        foreach (var template in new[] { PaidTemplate, ShippedTemplate })
+        foreach (var template in new[] { PaidTemplate, RestTemplate, ShippedTemplate })
         {
             await outbox.RedirectAsync(orderId, template, mobile, ct);
+        }
+    }
+
+    /// <summary>Without anything about the buyer.</summary>
+    private void TellOwner(string template, Order order, decimal amountRial, string business, IReadOnlyList<string> mobiles)
+    {
+        var amount = (amountRial / ShopProductValidator.RialPerToman).ToString("#,0", CultureInfo.InvariantCulture);
+        foreach (var mobile in mobiles)
+        {
+            outbox.Add(new SmsMessage(mobile, template, order.ReferenceCode, amount, business), order.Id);
         }
     }
 

@@ -1,4 +1,6 @@
 @inject SewingService Sewing
+@inject OrderService OrderService
+@inject ISnackbar Snackbar
 @inject IStringLocalizer<SharedResource> L
 
 @* A garment reached a stage, or the shop tells something else about one it reached before. *@
@@ -25,12 +27,17 @@
   </div>
   <FormText @bind-Value="Input.Note" Field="@nameof(SewingStepInput.Note)" Label="@L["Cms.Sewing.Note"]" Help="@L["Cms.Sewing.NoteHelp"]" Lines="3"
             MaxLength="SewingStepInput.NoteMaxLength" />
-  <p class="help">@L["Cms.Sewing.BuyerSees"]</p>
+  @if (CanAskForRest)
+  {
+    <MudCheckBox T="bool" @bind-Value="_asksForRest" Label="@L["Cms.Sewing.AskForRest", PersianNumber.Format(RestToman)]" Color="Color.Primary" />
+  }
+  <p class="help">@(CanAskForRest && _asksForRest ? L["Cms.Sewing.BuyerSeesAndPays"] : L["Cms.Sewing.BuyerSees"])</p>
 </ActionDialog>
 
 @code {
   private List<Guid> _photos = [];
   private bool _isUploading;
+  private bool _asksForRest;
 
   /// <summary>Whose stage it is; for a new one.</summary>
   [Parameter]
@@ -48,8 +55,18 @@
   [Parameter]
   public SewingStage? Reached { get; set; }
 
+  /// <summary>Whose garment it is; for a new stage.</summary>
+  [Parameter]
+  public Guid OrderId { get; set; }
+
+  /// <summary>What the buyer still owes after a deposit. It is due when the garment is ready.</summary>
+  [Parameter]
+  public decimal RestToman { get; set; }
+
   [Parameter]
   public SewingStepInput Input { get; set; } = new();
+
+  private bool CanAskForRest => StepId is null && Input.Stage == SewingStage.Ready && RestToman > 0;
 
   protected override void OnInitialized()
   {
@@ -60,11 +77,23 @@
   }
 
   // Finished even if the page is closed meanwhile: the user has pressed the button.
-  private Task<Result> SaveAsync()
+  private async Task<Result> SaveAsync()
   {
     Input.Photos = _photos;
-    return StepId is { } step
-      ? Sewing.UpdateAsync(step, Input, CancellationToken.None)
-      : Sewing.RecordAsync(LineId, Input, CancellationToken.None);
+    if (StepId is { } step)
+    {
+      return await Sewing.UpdateAsync(step, Input, CancellationToken.None);
+    }
+
+    var recorded = await Sewing.RecordAsync(LineId, Input, CancellationToken.None);
+
+    // The stage stands also when there is no message, because one was sent just now or everything is paid.
+    if (recorded.IsSuccess && CanAskForRest && _asksForRest
+        && await OrderService.AskForRestAsync(OrderId, CancellationToken.None) is { IsSuccess: false } refused)
+    {
+      Snackbar.Add(L[refused.Error!.MessageKey], Severity.Warning);
+    }
+
+    return recorded;
   }
 }

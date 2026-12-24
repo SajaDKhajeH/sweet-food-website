@@ -15,7 +15,7 @@
 | Shipping | `ShippingMethod` with a flat price, free from an amount if wanted, or "paid on delivery to the carrier" (Q-24) |
 | Order handling | CMS order list, statuses, tracking code, refund record, history, returns, orders made by the staff |
 | Clothing: sizes, size charts, sewing to measure, worn together | `SizeName` of a variant, `SizeChart`, `ShopProductMatch` (§12) |
-| Clothing: stages of the sewing, with private photos | `SewingStep`, `SewingPhoto` (§12.5) |
+| Clothing: stages of the sewing, with private photos | `SewingStep`, `SewingPhoto` (§12.7) |
 | Reports | sales, payments, stock, discounts (§11) |
 | Text pages | `StorePage` (about, contact, terms, returns, privacy, buying guides) |
 
@@ -43,12 +43,13 @@ A new text or page of the shop that names fabric, metres or a width needs its co
 | `/shop?sale=1` | products on sale; in the menu while there is a sale | no |
 | `/shop/c/{slug}` | category text, products, paging, filters | yes, without a filter |
 | `/shop/p/{slug}` | gallery, colour choice, price per metre, quantity with step, live total, availability, fabric attributes, related products | yes |
+| `/shop/p/{slug}/alert`, `/shop/v/{variant id}` | clothing only: leave a number for a sold-out size, and the short address of the message (§12.6) | no |
 | `/p/{slug}` | `StorePage` | yes |
 | `/cart` | lines, quantities, discount code, discounts, subtotal; always with the price and stock of now | `noindex` |
 | `/checkout` | name, mobile, province, city, address, postal code, shipping method, note, acceptance of terms | `noindex` |
 | `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
-| `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment` | `noindex` |
-| `/order/{accessToken}/photo/{id}/{variant}` | a photo of a garment of this order while it is sewn (§12.5) | `noindex` |
+| `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment`, the rest after a deposit (§12.5) | `noindex` |
+| `/order/{accessToken}/photo/{id}/{variant}` | a photo of a garment of this order while it is sewn (§12.7) | `noindex` |
 | `/account/login`, `/account/code` | mobile number, then the code | `noindex` |
 | `/account` | own orders, 10 per page, newest first; `?show=open`, `delivered` or `ended`; sign out | `noindex` |
 | `/account/addresses`, `/new`, `/{id}` | saved addresses, at most 10; which one the next purchase starts with | `noindex` |
@@ -166,7 +167,7 @@ stateDiagram-v2
    - A gateway without a clear answer keeps the stock for 24 hours. Then the payment is given up (`Failed`, an error in the log and `OrderPayment.GivenUp` in the audit log), so that the goods can be sold again. The order then waits in the panel under "payment unclear", with the reference of the gateway, until the owner has looked it up there and noted the result. The note pays nothing: with "ask the gateway again" a payment that did arrive is accepted by the same rules as a late one.
    - Four shops at a time, and after three questions in a row without an answer the rest of a shop waits for the next run: a gateway that hangs does not stop the others.
    - When our database fails after the gateway said yes, the buyer reads that the payment is being checked, and the worker finishes it.
-5. One order can have several payment attempts, at most one `Succeeded`. A second successful payment is flagged `RequiresRefund`.
+5. One order can have several payment attempts, at most one that counts, and one more for the rest after a deposit (§12.5). Any other successful payment is flagged `RequiresRefund`.
 
 Gateways (F-SHP-07): `Payments:Provider` is `None` (default; online ordering cannot be switched on), `Zarinpal`, or `Fake`, which shows a page of ours at `/checkout/fake-gateway` where one chooses how the payment ends. The apps do not start with `Fake` in Production. The fake keeps its payments in the memory of the public app: the CMS worker sees each of them as not paid. With the fake or the sandbox the checkout and the order page say that this is a test site, and so do the orders and the shop settings in the panel; the log says it at each start.
 
@@ -239,11 +240,11 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 
 ## 9. Out of scope in this release
 
-Ordering the same again from an old order (F-SHP-21), discounts for one colour, many single-use codes at once, links that apply a code, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour or size, a message when a size is back, a surcharge for sewing to measure, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
+Ordering the same again from an old order (F-SHP-21), discounts for one colour, many single-use codes at once, links that apply a code, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour or size, collections, a deposit for anything but sewing to measure, a reminder of the rest that goes by itself, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
 
 ## 10. SMS texts (F-SHP-10, F-SHP-19)
 
-Registered as templates in the Kavenegar panel under these names; the text there must be the same as here. The first goes to the owner and holds no buyer data, the others go to the buyer.
+Registered as templates in the Kavenegar panel under these names; the text there must be the same as here. `orak-order-new` and `orak-order-rest-paid` go to the owner and hold no buyer data, the others go to the buyer. The last three belong to shops for clothing.
 
 | Template | Sent when | Text |
 |---|---|---|
@@ -251,8 +252,11 @@ Registered as templates in the Kavenegar panel under these names; the text there
 | `orak-order-paid` | order `Paid`, to the buyer | `%token10` ⏎ `سفارش شما ثبت و پرداخت شد.` ⏎ `کد سفارش: %token` ⏎ `پیگیری: %token2` |
 | `orak-order-shipped` | order `Shipped` with a tracking code, or its code corrected with a message, to the buyer | `%token10` ⏎ `سفارش %token ارسال شد.` ⏎ `کد رهگیری: %token2` |
 | `orak-login-code` | a buyer signs in | `%token10` ⏎ `کد ورود شما: %token` ⏎ `این کد را به کسی ندهید.` |
+| `orak-order-rest` | the staff asks for the rest after a deposit (§12.5), to the buyer | `%token10` ⏎ `باقی‌مانده سفارش %token را اینجا پرداخت کنید:` ⏎ `%token2` |
+| `orak-order-rest-paid` | that rest was paid at the gateway, to the owner | `باقی‌مانده یک سفارش در %token10 پرداخت شد.` ⏎ `کد سفارش: %token` ⏎ `مبلغ: %token2 تومان` |
+| `orak-size-back` | a size or colour is back (§12.6), to whoever left a number | `%token10 دوباره موجود شد.` ⏎ `%token` |
 
-`%token` is the order code or the code of the sign-in. `%token2` is the amount, the link of the order page or the tracking code, always without spaces. `%token10` is the business name, which may contain spaces. The rules for tokens and links could not be read from the provider's documentation on 2026-12-22 (not reachable from the build environment): check them when the panel approves the templates.
+`%token` is the order code or the code of the sign-in. `%token2` is the amount, the link of the order page or the tracking code, always without spaces. `%token10` is the business name, which may contain spaces; in `orak-size-back` it is the name of the product, and `%token` its address. The rules for tokens and links could not be read from the provider's documentation on 2026-12-22 (not reachable from the build environment): check them when the panel approves the templates.
 
 The code of the sign-in is sent at once by the public app and tried once; a failure is told to the buyer. The other messages go through the outbox: one that fails is tried again for about a day (8 attempts), then it is marked `Failed` and an error is logged. The order does not wait for it. An order that is shipped without a tracking code sends none, because the template needs one. Up to three numbers in the site settings get the message about a new order, each a separate SMS (F-SHP-37); without one the owner gets none. The link needs an active primary domain.
 
@@ -264,11 +268,12 @@ The code of the sign-in is sent at once by the public app and tried once; a fail
 2. **What goes back** is counted on its own day: a return on the day it was written down, a cancelled order on the day it was cancelled, with what earlier returns left of it. So the numbers of a past month never change. Net sales are sales less what went back, and can be negative on a day.
 3. Net sales and shipping together are the money that the shop keeps. The other amount of a return (shipping, compensation) counts as returned goods, because nobody says what it was for.
 4. A second or late payment that has to go back is no sale. It is in the payments report.
+   An order with a deposit is sold in full on the day of the deposit. What the shop keeps of a cancelled order (§12.5) does not go back, so it stays a sale.
 5. Days are those of Tehran, months those of the Jalali calendar. A report covers 366 days at most, and one of more than 62 days has a column for each month.
 6. "This month" is compared with the same days of the month before, everything else with as many days before it.
 7. Metres and pieces are never added up. Amounts are Toman, without tax (Q-25).
 
-The payments report has the money by the day it arrived or by the day the owner noted that it went back, and all that is owed now. It does not know the fee of the gateway or the day it pays out. The stock report has published products and active colours only, the least first; its value is at the price of today.
+The payments report has the money by the day it arrived or by the day the owner noted that it went back, and all that is owed now, by the shop and by buyers after a deposit. It does not know the fee of the gateway or the day it pays out. The stock report has published products and active colours only, the least first; its value is at the price of today.
 
 More reports (F-SHP-30):
 
@@ -282,7 +287,7 @@ More reports (F-SHP-30):
 | Discounts (F-SHP-49) | For each discount the paid orders of the period that had it, their goods after the discount, and what was given. An order with two of them stands in both rows and once in the total | owner |
 | Buyers | People who bought in the period: new, or with a purchase before it. Sales in the shop without a number are only counted | owner |
 
-## 12. Shop for clothing (F-PLT-17, F-SHP-50 to F-SHP-53, F-SHP-60 to F-SHP-62)
+## 12. Shop for clothing (F-PLT-17, F-SHP-50 to F-SHP-55, F-SHP-60 to F-SHP-62)
 
 `Vertical.ClothingShop`, `VerticalModule.Clothing` ([ADR-0025](../02-architecture/adr/ADR-0025-clothing-shop.md)). What is here was found by looking at what shops for clothes do and why clothes come back, not asked for one by one by the product owner: the assumptions are A-26 and A-27 in [PRODUCT.md](../01-product/PRODUCT.md).
 
@@ -309,7 +314,7 @@ More reports (F-SHP-30):
 - The shop chooses which measures are asked and how many working days it takes; both are needed. The buyer reads the days before buying and in the cart, and gives the measures at the checkout, one set for each such line. The server asks for exactly those; more that is sent is dropped.
 - The measures are kept with the line of the order, as the snapshot of it, and are shown to the staff, on the packing slip, in Excel and on the page of the order. They are personal data: they are not in the log or the audit log.
 - An order written down by the staff asks for them too.
-- The price is that of the product. Something else for a large size is a product of its own.
+- The price is that of the product, with the surcharge of §12.5. Something else for a large size is a product of its own.
 
 ### 12.4 Finding and buying
 
@@ -318,7 +323,29 @@ More reports (F-SHP-30):
 - The wrong size is a reason of its own for a return (`WrongSize`), in place of the cut that is too short. An exchange is a return without money and a new order of the staff; the help topic `change-size` explains it.
 - The report of the best sellers can be grouped by size.
 
-### 12.5 Following the sewing
+### 12.5 Surcharge and deposit for sewing (F-SHP-54)
+
+[ADR-0026](../02-architecture/adr/ADR-0026-deposit-for-sewing.md). Both are off until the shop fills them in, and both count only for what is sewn to measure (A-27).
+
+- **Surcharge:** an amount on the product, added to its price for sewing before discounts. The page shows the price of sewing beside the choice, and the total follows the chosen size. A product that is only sewn has its price as the price, and no surcharge.
+- **Deposit:** a percentage of the shop, 10 to 90, of the sewn lines after all discounts. The rest is rounded down to whole Toman. Ready clothes and the shipping are paid in full at once, and so is everything when the rest would be below 10,000 Toman. The page of the product, the cart and the checkout say what is paid now and what later; a checkout that was opened before the percentage changed asks again.
+- **The rest** can be paid on the page of the order from the moment the deposit is there. The staff sends the link by SMS when the dress is ready (at most once an hour), or notes that the money came by card, terminal or cash, for an order of the site too. The owner gets an SMS when the gateway brought it.
+- A payment of the rest counts only when it is exactly what is owed then, and once. One that comes after a cancellation, a return that changed the amount, or another payment waits as "refund due".
+- **Shipping:** an order that owes something is not in the list for tracking codes and cannot be marked as shipped, unless the staff ticks that it leaves all the same (paid at the door).
+- **Cancelling** by the owner: how much goes back is asked when something sewn is in the order, filled in with everything. What is kept is shown to the buyer.
+- **Returns** make the rest smaller before money goes back; the form says how much really has to be paid.
+- **Orders of the staff** on the phone can take the deposit or everything; over the counter everything is paid.
+- The orders have a tab "rest due" with its count, the dashboard a tile, and the report of the payments a list with the total.
+
+### 12.6 "Tell me when it is back" (F-SHP-55)
+
+- On by default, one switch in the shop settings. Below the sizes of a product with something sold out stands a link to `/shop/p/{slug}/alert`, a page of its own that works without JavaScript: which colour and size, and a mobile number (filled in for a buyer who is signed in). Sewing to measure is not offered there.
+- **When the stock reaches the smallest quantity again**, for whatever reason, everybody who waits for it gets one SMS, all at once and between 9:00 and 22:00 in Tehran, and is forgotten. Nothing is reserved, and the page says so. A product that is not published, a size that is inactive or a site that is not active tells nobody; the number goes on waiting.
+- A number is kept until its message, at most 90 days. It is used for nothing else, stands in no list of buyers and is never shown to the staff: the report of the stock says only how many wait for what.
+- Limits, because anybody can type any number: 10 open requests for a number, 30 a day for an address, the general limit of forms per shop and hour, signed form token, a trap for programs. The page does not tell whether a number was there already.
+- `StockAlertWorker` (CMS app, every minute) sends at most 200 for a shop in one run. The message holds the address `/shop/v/{variant id}`, because the one of the product has the name in Persian and is too long for the provider; it leads to the product with that size chosen.
+
+### 12.7 Following the sewing
 
 Design and the reasons behind it: [SEWING-PROGRESS-PLAN.md](../07-project-management/SEWING-PROGRESS-PLAN.md).
 
@@ -328,4 +355,4 @@ Design and the reasons behind it: [SEWING-PROGRESS-PLAN.md](../07-project-manage
 - **In the panel**: `/shop/sewing` ("sewing jobs", `HandleOrders`, only in a `ClothingShop`) lists the garments that are with the shop, the longest paid first, with a tab for each stage and one for those that wait. The page of the order has the same with all steps. Sending off an order whose garment has steps but is not ready gives a warning, not a refusal; a shop that does not record stages sees none.
 - **On the page of the order** the buyer sees the way of each garment that has a step, its dates, notes and photos, and the state sentence of the page says the same; so does "my orders". Before the first step nothing is shown: an empty table would say "they have not come to me". A stage that was left out is not shown.
 - **Photos are private** ([ADR-0027](../02-architecture/adr/ADR-0027-private-images.md)): not in the library, not under `/media`, opened only with the link of the order they belong to, and no cache of others keeps them. In the panel they need the sign-in and `HandleOrders`.
-- **No SMS is sent.** The page of the order offers a ready message to copy for the messenger the shop writes with. A promised date is not asked for; the shop can write one into the note.
+- **No SMS is sent for a stage.** When a garment becomes ready and something is still owed after a deposit (§12.5), the staff can tick that the buyer gets the SMS with the link to pay the rest; it is not ticked by itself, because other garments of the order may not be ready. The page of the order offers a ready message to copy for the messenger the shop writes with. A promised date is not asked for; the shop can write one into the note.

@@ -13,6 +13,7 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="Measures">Of the buyer.</param>
 /// <param name="Stage">Where it is; null while it waits.</param>
 /// <param name="Since">Since when; the payment while it waits.</param>
+/// <param name="RestToman">What the buyer still owes after a deposit, for the whole order.</param>
 public sealed record SewingJob(
     Guid LineId,
     Guid OrderId,
@@ -23,4 +24,5 @@ public sealed record SewingJob(
     decimal Quantity,
     MeasureValues Measures,
     SewingStage? Stage,
-    DateTimeOffset Since);
+    DateTimeOffset Since,
+    decimal RestToman);

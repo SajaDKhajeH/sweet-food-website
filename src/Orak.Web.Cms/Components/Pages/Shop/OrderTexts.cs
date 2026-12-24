@@ -58,6 +58,8 @@ internal static class OrderTexts
         OrderMessageKind.NewToOwner => localizer["Cms.Order.Message.New"],
         OrderMessageKind.Paid => localizer["Cms.Order.Message.Paid"],
         OrderMessageKind.Shipped => localizer["Cms.Order.Message.Shipped"],
+        OrderMessageKind.RestAsked => localizer["Cms.Order.Message.RestAsked"],
+        OrderMessageKind.RestPaidToOwner => localizer["Cms.Order.Message.RestPaid"],
         _ => throw Unnamed(kind),
     };
 
@@ -84,6 +86,8 @@ internal static class OrderTexts
         OrderEventKind.Refunded => localizer["Cms.Order.Event.Refunded"],
         OrderEventKind.MessageRetried => localizer["Cms.Order.Event.MessageRetried"],
         OrderEventKind.Returned => localizer["Cms.Order.Event.Returned"],
+        OrderEventKind.RestPaid => localizer["Cms.Order.Event.RestPaid"],
+        OrderEventKind.RestAsked => localizer["Cms.Order.Event.RestAsked"],
         OrderEventKind.Note => localizer["Cms.Order.Event.Note"],
         _ => throw Unnamed(kind),
     };

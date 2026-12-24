@@ -45,8 +45,8 @@ internal sealed class OrderPaymentConfiguration : IEntityTypeConfiguration<Order
             .IncludeProperties(p => new { p.OrderId, p.Status, p.Gateway, p.BankReference, p.AmountRial });
         builder.HasIndex(p => new { p.TenantId, p.NextCheckAt }).HasFilter("[NextCheckAt] IS NOT NULL");
 
-        // The database, too, lets one payment only pay an order.
-        builder.HasIndex(p => new { p.TenantId, p.OrderId }, "UX_OrderPayments_Paid")
+        // The database, too, lets one payment only pay an order, and one the rest of it.
+        builder.HasIndex(p => new { p.TenantId, p.OrderId, p.IsRest }, "UX_OrderPayments_Paid")
             .IsUnique()
             .HasFilter("[Status] = 2 AND [RequiresRefund] = 0");
         builder.HasIndex(p => new { p.TenantId, p.OrderId });

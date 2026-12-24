@@ -222,7 +222,7 @@ sequenceDiagram
 
 **عکس:** JPEG، ‏PNG و WebP تا ۱۰ مگابایت. نوع از محتوای فایل تشخیص داده می‌شود، عکس از نو ساخته می‌شود (اطلاعات پنهان داخل فایل می‌رود) و چند اندازه WebP ذخیره می‌شود. فایل‌ها در پوشه `Storage:Root` هستند، بیرون از هر دو سایت، و هر مشتری زیرپوشه خودش را دارد. عکسی که جایی استفاده شده پاک نمی‌شود.
 
-**پیامک:** پیام‌های سفارش در همان تراکنش سفارش در صف (`OutboxMessages`) نوشته می‌شوند و پنل هر ۱۰ ثانیه آن‌ها را می‌فرستد. اگر نشد تا ۸ بار دوباره تلاش می‌کند. کدهای ورود در صف و دیتابیس نوشته نمی‌شوند و همان لحظه فرستاده می‌شوند. پنج قالب باید در کاوه‌نگار ثبت شود: `orak-order-new`، `orak-order-paid`، `orak-order-shipped`، `orak-login-code` ([متن‌ها](04-modules/SHOP.md#10-sms-texts-f-shp-10-f-shp-19)) و `orak-reset-code` ([متن](02-architecture/SECURITY.md#2-authentication)).
+**پیامک:** پیام‌های سفارش در همان تراکنش سفارش در صف (`OutboxMessages`) نوشته می‌شوند و پنل هر ۱۰ ثانیه آن‌ها را می‌فرستد. اگر نشد تا ۸ بار دوباره تلاش می‌کند. کدهای ورود در صف و دیتابیس نوشته نمی‌شوند و همان لحظه فرستاده می‌شوند. این قالب‌ها باید در کاوه‌نگار ثبت شوند: `orak-order-new`، `orak-order-paid`، `orak-order-shipped`، `orak-login-code`، برای فروشگاه لباس `orak-order-rest`، `orak-order-rest-paid` و `orak-size-back` ([متن‌ها](04-modules/SHOP.md#10-sms-texts-f-shp-10-f-shp-19)) و `orak-reset-code` ([متن](02-architecture/SECURITY.md#2-authentication)).
 
 **کارهای پس‌زمینه** (همه جز آخری در پنل):
 

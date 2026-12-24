@@ -38,6 +38,26 @@ else
                 Help="@(Existing.HasClothing ? L["Cms.ShopSettings.LowStockHelp.Clothing"] : Existing.HasFabric ? L["Cms.ShopSettings.LowStockHelp"] : L["Cms.ShopSettings.LowStockHelp.General"])" InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
     </MudPaper>
 
+    @if (Existing.HasClothing)
+    {
+      <MudPaper Class="form-section" id="section-deposit">
+        <h2 class="section-title">@L["Cms.ShopSettings.Deposit"]</h2>
+        <p class="help">@L["Cms.ShopSettings.DepositHelp"]</p>
+        <FormSwitch @bind-Value="_input.TakesDeposit" Field="@nameof(_input.TakesDeposit)" Label="@L["Cms.ShopSettings.DepositSwitch"]" />
+        @if (_input.TakesDeposit)
+        {
+          <FormText @bind-Value="_input.DepositPercent" Field="@nameof(_input.DepositPercent)" Label="@L["Cms.ShopSettings.DepositPercent"]"
+                    Help="@L["Cms.ShopSettings.DepositPercentHelp"]" Unit="@L["Cms.Unit.Percent"]" InputMode="InputMode.numeric" MaxLength="3" Required="true" />
+        }
+      </MudPaper>
+
+      <MudPaper Class="form-section" id="section-alerts">
+        <h2 class="section-title">@L["Cms.ShopSettings.StockAlerts"]</h2>
+        <p class="help">@L["Cms.ShopSettings.StockAlertsHelp"]</p>
+        <FormSwitch @bind-Value="_input.OffersStockAlerts" Field="@nameof(_input.OffersStockAlerts)" Label="@L["Cms.ShopSettings.StockAlertsSwitch"]" />
+      </MudPaper>
+    }
+
     @if (_input.CanShowLoginCode)
     {
       <MudPaper Class="form-section">

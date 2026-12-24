@@ -55,6 +55,10 @@ else
       <FormText @bind-Value="input.OtherToman" Field="@nameof(input.OtherToman)" Label="@L["Cms.Return.Other"]" Help="@L["Cms.Return.OtherHelp"]"
                 Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
       <p><strong>@L["Cms.Return.Total", PersianNumber.Format(Total)]</strong> <span class="help">@L["Cms.Return.TotalLeft", PersianNumber.Format(_form.LeftToman)]</span></p>
+      @if (_form.RestToman > 0)
+      {
+        <p>@L["Cms.Return.RestHelp", PersianNumber.Format(_form.RestToman)] <strong>@L["Cms.Return.MoneyBack", PersianNumber.Format(Math.Max(0, Total - _form.RestToman))]</strong></p>
+      }
       <FormText @bind-Value="input.RefundReference" Field="@nameof(input.RefundReference)" Label="@L["Cms.Order.RefundReference"]" Direction="ltr"
                 Help="@L["Cms.Return.ReferenceHelp"]" MaxLength="OrderService.TrackingCodeMaxLength" />
     </MudPaper>

@@ -1,6 +1,6 @@
 # Sewing Progress Plan
 
-> **Owner of:** why and how a buyer follows the sewing of a garment: the problems, the screens, the texts, the order of building and the checks (F-SHP-60 to F-SHP-62). Tokens and components are owned by [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md), behaviour as built by [SHOP.md](../04-modules/SHOP.md) §12.5, private pictures by [ADR-0027](../02-architecture/adr/ADR-0027-private-images.md). Written in Persian because the product owner reads it and decides with it.
+> **Owner of:** why and how a buyer follows the sewing of a garment: the problems, the screens, the texts, the order of building and the checks (F-SHP-60 to F-SHP-62). Tokens and components are owned by [DESIGN-SYSTEM.md](../03-design/DESIGN-SYSTEM.md), behaviour as built by [SHOP.md](../04-modules/SHOP.md) §12.7, private pictures by [ADR-0027](../02-architecture/adr/ADR-0027-private-images.md). Written in Persian because the product owner reads it and decides with it.
 
 <div dir="rtl">
 
@@ -141,5 +141,6 @@
 | SP-04 | همین چهار مرحله برای همه مزون‌ها | مرحله دلخواه فرم تنظیمات می‌خواهد؛ اول ببینیم کسی لازم دارد |
 | SP-05 | فقط برای دوخت با اندازه مشتری | لباس آماده دوخته نمی‌شود |
 | SP-06 | هر کس لینک سفارش را دارد عکس‌ها را می‌بیند | مثل بقیه صفحه سفارش؛ نشانی و اندازه‌ها هم همین‌طورند |
+| SP-07 | با مرحله «آماده تحویل»، اگر بیعانه گرفته‌اید، می‌شود پیامک پرداخت باقی‌مانده را هم فرستاد؛ تیک آن خودکار زده نمی‌شود | شاید لباس‌های دیگر همان سفارش هنوز آماده نباشند، و پیامک برنمی‌گردد |
 
 </div>

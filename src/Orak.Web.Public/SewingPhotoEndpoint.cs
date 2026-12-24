@@ -3,7 +3,7 @@ using Orak.Web.Common;
 
 namespace Orak.Web.Public;
 
-/// <summary>The photos of the garments of an order, for whoever has its link (SHOP.md §12.5, ADR-0027).</summary>
+/// <summary>The photos of the garments of an order, for whoever has its link (SHOP.md §12.7, ADR-0027).</summary>
 internal static class SewingPhotoEndpoint
 {
     /// <summary>One order has many of them, as a page has images.</summary>

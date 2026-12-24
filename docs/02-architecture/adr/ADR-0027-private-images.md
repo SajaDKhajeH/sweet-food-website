@@ -5,7 +5,7 @@
 - Amends: [ADR-0009](ADR-0009-media-storage-behind-abstraction.md) (every image of a tenant is public and part of its library).
 
 ## Context
-A shop for clothing shows a buyer photos of the garment that is being sewn for them ([SHOP.md](../../04-modules/SHOP.md) §12.5). At a fitting such a photo may show the buyer. Until now every image had a public address under `/media`, could be kept by any cache for a year, and was offered in the library for use on the site.
+A shop for clothing shows a buyer photos of the garment that is being sewn for them ([SHOP.md](../../04-modules/SHOP.md) §12.7). At a fitting such a photo may show the buyer. Until now every image had a public address under `/media`, could be kept by any cache for a year, and was offered in the library for use on the site.
 
 ## Decision
 1. **A private image is a `MediaAsset` with `IsPrivate`.** It goes through the same upload: same checks, same new encoding without metadata, same sizes, same quota. The mark is given at the upload and never changes.

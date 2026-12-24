@@ -34,16 +34,16 @@ public sealed class PaymentService(
     public async Task<Uri?> StartAsync(string accessToken, Uri returnUrl, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        var order = await db.Set<Order>()
-            .Where(o => o.AccessToken == accessToken && o.Status == OrderStatus.PendingPayment && o.ReservedUntil > now)
-            .Select(o => new { o.Id, o.ReferenceCode, o.TotalRial })
-            .SingleOrDefaultAsync(ct);
+        var found = await db.Set<Order>().AsNoTracking().SingleOrDefaultAsync(o => o.AccessToken == accessToken, ct);
+        var isRest = found is { OwesRest: true };
+        var order = isRest || (found is { Status: OrderStatus.PendingPayment } && found.ReservedUntil > now) ? found : null;
         if (order is null || await ReadCredentialsAsync(ct) is not { } credentials)
         {
             return null;
         }
 
-        var start = await gateway.StartAsync(new PaymentRequest(credentials, order.TotalRial, order.ReferenceCode, returnUrl), ct);
+        var amount = isRest ? order.RestRial : order.FirstPaymentRial;
+        var start = await gateway.StartAsync(new PaymentRequest(credentials, amount, order.ReferenceCode, returnUrl), ct);
         if (start is null)
         {
             logger.LogWarning("Gateway {Gateway} did not start a payment for order {OrderId}", gateway.Name, order.Id);
@@ -51,7 +51,7 @@ public sealed class PaymentService(
         }
 
         // Before the buyer goes there: a payment that is not stored could not be found again.
-        db.Add(new OrderPayment(order.Id, gateway.Name, start.Reference, order.TotalRial, PaymentSchedule.First(now)));
+        db.Add(new OrderPayment(order.Id, gateway.Name, start.Reference, amount, PaymentSchedule.First(now), isRest));
         await db.SaveChangesAsync(ct);
         return start.PaymentPage;
     }
@@ -140,7 +140,14 @@ public sealed class PaymentService(
         }
 
         var code = await OrderCode.ForAuditAsync(db, payment.OrderId, ct);
-        if (await PayAsync(payment.OrderId, now, ct))
+        if (payment.IsRest && await PayRestAsync(payment.OrderId, payment.AmountRial, ct))
+        {
+            await payments.ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, false), ct);
+            db.Add(new OrderEvent(payment.OrderId, OrderEventKind.RestPaid));
+            audit.Record(new AuditEntry("Order.RestPaid", nameof(Order), payment.OrderId, code));
+            await messages.AddRestPaidAsync(payment.OrderId, payment.AmountRial, ct);
+        }
+        else if (!payment.IsRest && await PayAsync(payment.OrderId, now, ct))
         {
             await payments.ExecuteUpdateAsync(s => s.SetProperty(p => p.RequiresRefund, false), ct);
             db.Add(new OrderEvent(payment.OrderId, OrderEventKind.Paid));
@@ -167,7 +174,7 @@ public sealed class PaymentService(
         await OrderPlacement.LockAsync(db, orderId, ct);
         var amount = await db.Set<Order>()
             .Where(o => o.Id == orderId && o.Source != OrderSource.Site)
-            .Select(o => (decimal?)o.TotalRial)
+            .Select(o => (decimal?)(o.TotalRial - o.RestRial))
             .SingleOrDefaultAsync(ct);
         if (amount is null || !await PayAsync(orderId, now, ct))
         {
@@ -186,6 +193,46 @@ public sealed class PaymentService(
         await transaction.CommitAsync(ct);
         return true;
     }
+
+    /// <summary>
+    /// Notes that the rest of an order arrived outside the gateway, also for one of the site: whoever fetches a dress pays
+    /// for it there (ADR-0026).
+    /// </summary>
+    /// <param name="orderId">Of the order.</param>
+    /// <param name="amountRial">What the staff saw as the rest.</param>
+    /// <param name="method">How.</param>
+    /// <param name="reference">Of the transfer or the receipt, if there is one.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>False when it is not what is owed (any more).</returns>
+    internal async Task<bool> TryPayRestByHandAsync(
+        Guid orderId, decimal amountRial, ManualPaymentMethod method, string? reference, CancellationToken ct)
+    {
+        db.ChangeTracker.Clear();
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await OrderPlacement.LockAsync(db, orderId, ct);
+        if (!await PayRestAsync(orderId, amountRial, ct))
+        {
+            return false;
+        }
+
+        db.Add(OrderPayment.ByHand(orderId, method, reference, amountRial, clock.GetUtcNow(), isRest: true));
+        db.Add(new OrderEvent(orderId, OrderEventKind.RestPaid));
+        audit.Record(new AuditEntry(
+            "Order.RestPaid",
+            nameof(Order),
+            orderId,
+            new Dictionary<string, string>(await OrderCode.ForAuditAsync(db, orderId, ct)) { ["method"] = method.ToString() }));
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return true;
+    }
+
+    /// <summary>Only all of what is owed now: a return may have made it less since the buyer went to the gateway.</summary>
+    /// <returns>False when it is not owed (any more).</returns>
+    private async Task<bool> PayRestAsync(Guid orderId, decimal amountRial, CancellationToken ct) =>
+        amountRial > 0 && await db.Set<Order>()
+            .Where(Order.IsRestDue).Where(o => o.Id == orderId && o.RestRial == amountRial)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.RestRial, 0), ct) == 1;
 
     /// <returns>False when the order was paid or cancelled before, or expired and its stock is gone.</returns>
     private async Task<bool> PayAsync(Guid orderId, DateTimeOffset now, CancellationToken ct)

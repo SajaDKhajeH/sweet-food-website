@@ -66,12 +66,14 @@ internal sealed class ExportSheets(
                     L["Cms.Orders.Buyer"], L["Cms.Order.Mobile"], L["Public.Checkout.Province"], L["Public.Checkout.City"], L["Cms.Settings.Address"],
                     L["Public.Checkout.PostalCode"], L["Cms.Export.Shipping"], L["Public.Order.TrackingCode"], L["Cms.Export.Goods"],
                     L["Cms.Export.Discount"], L["Cms.Export.DiscountName"], L["Cms.Export.ShippingPrice"], L["Cms.Export.Total"], L["Cms.Report.Returned"],
+                    .. routes.HasClothing ? [L["Cms.Orders.RestDue"].Value, L["Cms.Export.Kept"].Value] : Array.Empty<string>(),
                 ],
                 Rows(found, x => [
                     x.Order.ReferenceCode, ExportText.Day(x.Order.PlacedAt), ExportText.Day(x.PaidAt), OrderStatusNames.For(L, x.Order.Status),
                     OrderTexts.For(L, x.Order.Source), x.Order.FullName, x.Mobile, x.Province, x.Order.City, x.Address, x.PostalCode,
                     x.Order.ShippingMethodName, x.TrackingCode, x.GoodsToman, x.DiscountToman, x.DiscountName,
                     x.ShippingToman, x.Order.TotalToman, x.ReturnedToman,
+                    .. routes.HasClothing ? [x.Order.RestToman, x.KeptToman] : Array.Empty<object?>(),
                 ])),
             new Sheet(
                 L["Cms.Export.Lines"],
@@ -134,8 +136,8 @@ internal sealed class ExportSheets(
     }
 
     private async Task<Result<IReadOnlyList<Sheet>>> PaymentsAsync(IQueryCollection query, CancellationToken ct) =>
-        Map(await payments.GetAsync(Range(query), ct), report => new[]
-        {
+        Map(await payments.GetAsync(Range(query), ct), report =>
+        [
             new Sheet(
                 L["Cms.Reports.Payments"],
                 [
@@ -151,7 +153,15 @@ internal sealed class ExportSheets(
                 L["Cms.Orders.RefundDue"],
                 [L["Cms.Report.Date"], L["Cms.Export.OrderCode"], L["Cms.Orders.Buyer"], L["Cms.Report.Amount"]],
                 Rows(report.Due, x => [ExportText.Day(x.Since), x.ReferenceCode, x.FullName, x.AmountToman])),
-        });
+            .. routes.HasClothing
+                ? [
+                    new Sheet(
+                        L["Cms.Orders.RestDue"],
+                        [L["Cms.Report.Date"], L["Cms.Export.OrderCode"], L["Cms.Orders.Buyer"], L["Cms.Orders.Status"], L["Cms.Report.Amount"]],
+                        Rows(report.Rests, x => [ExportText.Day(x.Since), x.ReferenceCode, x.FullName, OrderStatusNames.For(L, x.Status), x.AmountToman])),
+                ]
+                : Array.Empty<Sheet>(),
+        ]);
 
     private async Task<Result<IReadOnlyList<Sheet>>> StockAsync(IQueryCollection query, CancellationToken ct)
     {

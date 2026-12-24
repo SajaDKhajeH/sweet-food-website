@@ -270,6 +270,7 @@
   <data name="Shop.Sheerness.Sheer" xml:space="preserve"><value>بدن‌نما</value></data>
   <data name="Shop.Garment.AskedMeasuresRequired" xml:space="preserve"><value>برای دوخت با اندازه مشتری، دست‌کم یک اندازه را انتخاب کنید که از مشتری پرسیده شود.</value></data>
   <data name="Shop.Garment.PreparationDaysInvalid" xml:space="preserve"><value>روزهای کاری دوخت باید عددی بین ۱ تا ۹۰ باشد.</value></data>
+  <data name="Shop.Garment.SewingExtraInvalid" xml:space="preserve"><value>مبلغ اضافه دوخت را به تومان و بدون اعشار بنویسید، یا خالی بگذارید.</value></data>
   <data name="Shop.Garment.ModelHeightInvalid" xml:space="preserve"><value>قد مدل را به سانت بنویسید، مثلاً ۱۷۲.</value></data>
   <data name="Shop.Garment.ChoiceInvalid" xml:space="preserve"><value>این گزینه معتبر نیست. دوباره انتخاب کنید.</value></data>
   <data name="Shop.Garment.TooManySizes" xml:space="preserve"><value>هر محصول حداکثر ۲۰۰ خانه موجودی (رنگ و سایز) می‌پذیرد.</value></data>
@@ -351,6 +352,8 @@
   <data name="Cms.Sewing.Note" xml:space="preserve"><value>یادداشت برای مشتری (اختیاری)</value></data>
   <data name="Cms.Sewing.NoteHelp" xml:space="preserve"><value>مثلاً «آستین‌ها را طبق خواسته شما ۲ سانت بلندتر گرفتیم.»</value></data>
   <data name="Cms.Sewing.BuyerSees" xml:space="preserve"><value>مشتری مرحله، عکس‌ها و یادداشت را در صفحه سفارش می‌بیند. پیامک نمی‌رود.</value></data>
+  <data name="Cms.Sewing.BuyerSeesAndPays" xml:space="preserve"><value>مشتری مرحله، عکس‌ها و یادداشت را در صفحه سفارش می‌بیند و همان‌جا باقی‌مانده را می‌پردازد.</value></data>
+  <data name="Cms.Sewing.AskForRest" xml:space="preserve"><value>پیامک پرداخت {0} تومان باقی‌مانده هم برایش برود</value></data>
   <data name="Cms.Sewing.OfOrder" xml:space="preserve"><value>مراحل دوخت</value></data>
   <data name="Cms.Sewing.NothingYet" xml:space="preserve"><value>هنوز مرحله‌ای ثبت نشده است و مشتری چیزی از دوخت نمی‌بیند.</value></data>
   <data name="Cms.Sewing.Edit" xml:space="preserve"><value>ویرایش عکس و یادداشت</value></data>
@@ -385,6 +388,9 @@
   <data name="Cms.Garment.AskedMeasures" xml:space="preserve"><value>چه اندازه‌هایی از مشتری پرسیده شود؟</value></data>
   <data name="Cms.Garment.PreparationDays" xml:space="preserve"><value>زمان دوخت</value></data>
   <data name="Cms.Garment.PreparationDaysHelp" xml:space="preserve"><value>مشتری آن را پیش از خرید می‌بیند.</value></data>
+  <data name="Cms.Garment.SewingExtra" xml:space="preserve"><value>مبلغ اضافه برای دوخت</value></data>
+  <data name="Cms.Garment.SewingExtraHelp" xml:space="preserve"><value>روی قیمت محصول می‌آید. خالی یعنی دوخت سفارشی با لباس آماده هم‌قیمت است.</value></data>
+  <data name="Cms.Garment.SewnPrice" xml:space="preserve"><value>قیمت دوخت سفارشی در سایت: {0} تومان</value></data>
   <data name="Cms.Garment.Stock" xml:space="preserve"><value>موجودی هر رنگ و سایز</value></data>
   <data name="Cms.Garment.StockHelp" xml:space="preserve"><value>خانه خالی یعنی آن رنگ را در آن سایز ندارید و در سایت نمی‌آید. صفر یعنی تمام شده است.</value></data>
   <data name="Cms.Garment.SewnStockHelp" xml:space="preserve"><value>در ستون دوخت سفارشی بنویسید چند سفارش دوخت دیگر قبول می‌کنید؛ با هر سفارش یکی کم می‌شود.</value></data>
@@ -410,6 +416,14 @@
   <data name="Cms.Reports.BestSellersHelp.Clothing" xml:space="preserve"><value>کدام محصول، رنگ، سایز یا دسته بیشتر فروخته است</value></data>
   <data name="Cms.StockTurn.Rules.Clothing" xml:space="preserve"><value>فقط رنگ و سایزهای محصول‌های منتشرشده که موجودی دارند. آنچه تازه اضافه شده، بی‌فروش حساب نمی‌شود. دوخت سفارشی در این گزارش نیست.</value></data>
   <data name="Cms.ShopSettings.LowStockHelp.Clothing" xml:space="preserve"><value>وقتی از یک رنگ و سایز این تعداد یا کمتر بماند، صفحه اول پنل و گزارش موجودی نشان می‌دهند. برای همه لباس‌هاست. خالی یعنی بدون هشدار.</value></data>
+  <data name="Cms.ShopSettings.Deposit" xml:space="preserve"><value>بیعانه دوخت سفارشی</value></data>
+  <data name="Cms.ShopSettings.DepositHelp" xml:space="preserve"><value>فقط برای لباسی است که با اندازه مشتری می‌دوزید. لباس آماده و هزینه ارسال همیشه کامل پرداخت می‌شود. این تنظیم روی سفارش‌های قبلی اثر ندارد.</value></data>
+  <data name="Cms.ShopSettings.DepositSwitch" xml:space="preserve"><value>برای دوخت، اول بیعانه بگیر و بقیه را بعد</value></data>
+  <data name="Cms.ShopSettings.DepositPercent" xml:space="preserve"><value>درصد بیعانه</value></data>
+  <data name="Cms.ShopSettings.DepositPercentHelp" xml:space="preserve"><value>از ۱۰ تا ۹۰. مثلاً با ۵۰، مشتری برای مانتوی ۲ میلیون تومانی اول ۱ میلیون می‌دهد. اگر باقی‌مانده کمتر از ۱۰ هزار تومان باشد، همه را اول می‌دهد.</value></data>
+  <data name="Cms.ShopSettings.StockAlerts" xml:space="preserve"><value>خبر دادن موجود شدن سایز</value></data>
+  <data name="Cms.ShopSettings.StockAlertsHelp" xml:space="preserve"><value>مشتری کنار سایز تمام‌شده شماره‌اش را می‌گذارد. وقتی موجودی را زیاد کنید، یک پیامک با لینک همان لباس برایش می‌رود (بین ۹ صبح تا ۱۰ شب). هزینه هر پیامک با فروشگاه است.</value></data>
+  <data name="Cms.ShopSettings.StockAlertsSwitch" xml:space="preserve"><value>مشتری بتواند برای سایز تمام‌شده شماره بگذارد</value></data>
   <data name="Cms.Categories.Empty.Clothing" xml:space="preserve"><value>هنوز دسته‌ای نساخته‌اید. با «دسته جدید» شروع کنید، مثلاً مانتو یا شلوار.</value></data>
   <data name="Cms.Setup.CategoryText.Clothing" xml:space="preserve"><value>مثلاً «مانتو» یا «شلوار». هر محصول داخل یک دسته می‌رود.</value></data>
   <data name="Cms.Audit.SizeChart.Saved" xml:space="preserve"><value>ذخیره جدول سایز</value></data>
@@ -603,6 +617,17 @@
   <data name="Public.Size.SewnHelp" xml:space="preserve"><value>اندازه‌هایتان را هنگام ثبت سفارش می‌پرسیم. دوخت حدود {0} روز کاری طول می‌کشد.</value></data>
   <data name="Public.Size.SewnHelpShort" xml:space="preserve"><value>اندازه‌هایتان را هنگام ثبت سفارش می‌پرسیم.</value></data>
   <data name="Public.Size.SewnFull" xml:space="preserve"><value>فعلاً سفارش دوخت تازه نمی‌گیریم.</value></data>
+  <data name="Public.StockAlert.Link" xml:space="preserve"><value>سایز شما تمام شده؟ وقتی موجود شد خبرتان می‌کنیم</value></data>
+  <data name="Public.StockAlert.LinkShort" xml:space="preserve"><value>وقتی موجود شد خبرم کن</value></data>
+  <data name="Public.StockAlert.Title" xml:space="preserve"><value>خبرم کن</value></data>
+  <data name="Public.StockAlert.Intro" xml:space="preserve"><value>وقتی «{0}» دوباره موجود شد، یک پیامک برای شما می‌فرستیم.</value></data>
+  <data name="Public.StockAlert.Which" xml:space="preserve"><value>منتظر کدام هستید؟</value></data>
+  <data name="Public.StockAlert.MobileHint" xml:space="preserve"><value>پیامک به همین شماره می‌رود.</value></data>
+  <data name="Public.StockAlert.Submit" xml:space="preserve"><value>خبرم کن</value></data>
+  <data name="Public.StockAlert.Privacy" xml:space="preserve"><value>شماره شما فقط برای همین یک پیامک است و بعد از آن، یا حداکثر بعد از ۹۰ روز، پاک می‌شود.</value></data>
+  <data name="Public.StockAlert.Sent" xml:space="preserve"><value>ثبت شد. وقتی «{0}» دوباره موجود شد، یک پیامک برای شما می‌فرستیم. لباس برای شما کنار گذاشته نمی‌شود، پس بعد از پیامک زودتر سر بزنید.</value></data>
+  <data name="Public.StockAlert.NothingSoldOut" xml:space="preserve"><value>«{0}» همین حالا موجود است.</value></data>
+  <data name="Public.StockAlert.Back" xml:space="preserve"><value>برگشت به صفحه محصول</value></data>
   <data name="Public.SizeGuide.WhichSize" xml:space="preserve"><value>چه سایزی به من می‌خورد؟</value></data>
   <data name="Public.SizeGuide.WhichSizeHelp" xml:space="preserve"><value>اندازه‌های بدنتان را به سانت بنویسید؛ یکی هم کافی است.</value></data>
   <data name="Public.SizeGuide.Found" xml:space="preserve"><value>سایز پیشنهادی شما {0} است.</value></data>
@@ -654,6 +679,7 @@
   <data name="Shop.Settings.OrderingNeedsGateway" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول کد پذیرنده درگاه پرداخت را وارد کنید.</value></data>
   <data name="Shop.Settings.OrderingNeedsShipping" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول دست‌کم یک روش ارسال را فعال کنید.</value></data>
   <data name="Shop.Settings.OrderingNeedsPages" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول صفحه قوانین و صفحه شرایط بازگشت را از بخش «صفحه‌ها» منتشر کنید.</value></data>
+  <data name="Shop.Settings.DepositPercentInvalid" xml:space="preserve"><value>درصد بیعانه باید عددی کامل بین ۱۰ تا ۹۰ باشد.</value></data>
   <data name="Cms.Nav.Shipping" xml:space="preserve"><value>روش‌های ارسال</value></data>
   <data name="Cms.Nav.ShopSettings" xml:space="preserve"><value>تنظیمات فروشگاه</value></data>
   <data name="Cms.Shipping.Title" xml:space="preserve"><value>روش‌های ارسال</value></data>
@@ -695,6 +721,9 @@
   <data name="Shop.Product.VariantOrdered" xml:space="preserve"><value>رنگی که سفارش داده شده است حذف نمی‌شود. به جای حذف، آن را غیرفعال کنید. تغییرات ذخیره نشد.</value></data>
   <data name="Shop.Checkout.FieldRequired" xml:space="preserve"><value>این قسمت را پر کنید.</value></data>
   <data name="Shop.Checkout.MobileInvalid" xml:space="preserve"><value>شماره موبایل را کامل وارد کنید، مثلاً ۰۹۱۲۳۴۵۶۷۸۹.</value></data>
+  <data name="Shop.StockAlert.ChoiceRequired" xml:space="preserve"><value>انتخاب کنید منتظر کدام هستید.</value></data>
+  <data name="Shop.StockAlert.FormExpired" xml:space="preserve"><value>این صفحه مدت زیادی باز مانده بود. لطفاً یک بار دیگر دکمه را بزنید.</value></data>
+  <data name="Shop.StockAlert.TooMany" xml:space="preserve"><value>الان نمی‌توانیم این شماره را ثبت کنیم. کمی بعد دوباره امتحان کنید یا با فروشگاه تماس بگیرید.</value></data>
   <data name="Shop.Checkout.TooManyUnpaid" xml:space="preserve"><value>چند سفارش پرداخت‌نشده از شما ثبت شده است. یکی از آن‌ها را پرداخت کنید، یا نیم ساعت دیگر دوباره سفارش دهید.</value></data>
   <data name="Shop.Checkout.PostalCodeInvalid" xml:space="preserve"><value>کد پستی باید ۱۰ رقم باشد.</value></data>
   <data name="Shop.Checkout.ShippingRequired" xml:space="preserve"><value>یک روش ارسال انتخاب کنید.</value></data>
@@ -759,6 +788,18 @@
   <data name="Shop.Order.RefundReferenceInvalid" xml:space="preserve"><value>شماره پیگیری واریز را وارد کنید (حداکثر ۵۰ حرف).</value></data>
   <data name="Public.Order.TrackingCode" xml:space="preserve"><value>کد رهگیری</value></data>
   <data name="Public.Order.Refunded" xml:space="preserve"><value>مبلغ {0} تومان از این سفارش به شما برگردانده شده است.</value></data>
+  <data name="Public.Deposit.Now" xml:space="preserve"><value>پرداخت همین حالا:</value></data>
+  <data name="Public.Deposit.RestLater" xml:space="preserve"><value>بقیه، یعنی {0} تومان، را وقتی دوخت آماده شد می‌پردازید.</value></data>
+  <data name="Public.Deposit.Cart" xml:space="preserve"><value>برای دوخت سفارشی بیعانه کافی است: از این سبد حالا {0} تومان و بعد از دوخت {1} تومان می‌پردازید.</value></data>
+  <data name="Public.Deposit.Product" xml:space="preserve"><value>هنگام سفارش {0}٪ بیعانه می‌دهید و بقیه را وقتی آماده شد.</value></data>
+  <data name="Public.Deposit.PaidTitle" xml:space="preserve"><value>بیعانه پرداخت شد و سفارش شما ثبت شد. کد سفارش:</value></data>
+  <data name="Public.Deposit.NotPaid" xml:space="preserve"><value>پرداخت انجام نشد. می‌توانید دوباره تلاش کنید.</value></data>
+  <data name="Public.Deposit.Due" xml:space="preserve"><value>{0} تومان از این سفارش مانده است</value></data>
+  <data name="Public.Deposit.DueHelp" xml:space="preserve"><value>هر وقت خواستید همین‌جا پرداخت کنید. سفارش بعد از پرداخت کامل فرستاده می‌شود.</value></data>
+  <data name="Public.Deposit.DueSent" xml:space="preserve"><value>اگر آن را هنگام تحویل نپرداخته‌اید، همین‌جا پرداخت کنید.</value></data>
+  <data name="Public.Deposit.RestPaid" xml:space="preserve"><value>باقی‌مانده سفارش، {0} تومان، هم پرداخت شد.</value></data>
+  <data name="Public.Deposit.Kept" xml:space="preserve"><value>فروشگاه {0} تومان از مبلغ این سفارش را بابت کار انجام‌شده نگه داشته است.</value></data>
+  <data name="Public.Deposit.Left" xml:space="preserve"><value>باقی‌مانده:</value></data>
   <data name="Cms.Nav.Orders" xml:space="preserve"><value>سفارش‌ها</value></data>
   <data name="Cms.Orders.Title" xml:space="preserve"><value>سفارش‌ها</value></data>
   <data name="Cms.Orders.Search" xml:space="preserve"><value>کد سفارش یا موبایل</value></data>
@@ -904,6 +945,8 @@
   <data name="Cms.Audit.ShippingMethod.Deleted" xml:space="preserve"><value>حذف روش ارسال</value></data>
   <data name="Cms.Audit.Order.StatusChanged" xml:space="preserve"><value>تغییر وضعیت سفارش</value></data>
   <data name="Cms.Audit.Order.Paid" xml:space="preserve"><value>پرداخت سفارش</value></data>
+  <data name="Cms.Audit.Order.RestPaid" xml:space="preserve"><value>پرداخت باقی‌مانده سفارش</value></data>
+  <data name="Cms.Audit.Order.RestAsked" xml:space="preserve"><value>پیامک برای باقی‌مانده سفارش</value></data>
   <data name="Cms.Audit.Order.Expired" xml:space="preserve"><value>پایان مهلت پرداخت سفارش</value></data>
   <data name="Cms.Audit.Order.Cancelled" xml:space="preserve"><value>لغو سفارش</value></data>
   <data name="Cms.Audit.OrderPayment.GivenUp" xml:space="preserve"><value>نتیجه پرداخت از درگاه معلوم نشد</value></data>
@@ -1221,6 +1264,7 @@
   <data name="Cms.Audit.Order.TrackingCodeCorrected" xml:space="preserve"><value>اصلاح کد رهگیری</value></data>
   <data name="Cms.Site.ViewThis" xml:space="preserve"><value>دیدن در سایت</value></data>
   <data name="Cms.Unit.Toman" xml:space="preserve"><value>تومان</value></data>
+  <data name="Cms.Unit.Percent" xml:space="preserve"><value>درصد</value></data>
   <data name="Cms.Orders.EmptyOpen" xml:space="preserve"><value>هنوز سفارشی ثبت نشده است. سایت آماده دریافت سفارش است و سفارش‌های تازه همین‌جا دیده می‌شوند.</value></data>
   <data name="Cms.Orders.EmptyClosed" xml:space="preserve"><value>هنوز سفارشی ثبت نشده است و سفارش آنلاین خاموش است. صاحب سایت می‌تواند آن را از «تنظیمات فروشگاه» روشن کند.</value></data>
   <data name="Cms.Orders.Queues" xml:space="preserve"><value>دسته‌های سفارش</value></data>
@@ -1265,6 +1309,7 @@
   <data name="Cms.Audit.Role" xml:space="preserve"><value>نقش</value></data>
   <data name="Cms.Audit.Fields" xml:space="preserve"><value>بخش‌های تغییرکرده</value></data>
   <data name="Cms.Audit.WasPaid" xml:space="preserve"><value>پرداخت شده بود</value></data>
+  <data name="Cms.Audit.KeptRial" xml:space="preserve"><value>نگه‌داشته‌شده (ریال)</value></data>
   <data name="Cms.Audit.PriceRial" xml:space="preserve"><value>هزینه (ریال)</value></data>
   <data name="Cms.Audit.Hostname" xml:space="preserve"><value>دامنه</value></data>
   <data name="Cms.Audit.Notified" xml:space="preserve"><value>به خریدار پیامک شد</value></data>
@@ -1287,6 +1332,10 @@
   <data name="Shop.Order.Empty" xml:space="preserve"><value>دست‌کم یک محصول به سفارش اضافه کنید.</value></data>
   <data name="Shop.Order.StockGone" xml:space="preserve"><value>این مقدار دیگر موجود نیست.</value></data>
   <data name="Shop.Order.PaymentMethodRequired" xml:space="preserve"><value>روش پرداخت را انتخاب کنید.</value></data>
+  <data name="Shop.Order.RestUnpaid" xml:space="preserve"><value>خریدار هنوز باقی‌مانده این سفارش را نداده است. اگر با این حال می‌فرستید، گزینه آن را بزنید.</value></data>
+  <data name="Shop.Order.RestChanged" xml:space="preserve"><value>باقی‌مانده این سفارش در این فاصله عوض شده یا پرداخت شده است. وضعیت تازه را ببینید.</value></data>
+  <data name="Shop.Order.RestAskedJustNow" xml:space="preserve"><value>در یک ساعت گذشته این پیامک فرستاده شده است. کمی بعد دوباره بفرستید.</value></data>
+  <data name="Shop.Order.RefundAmountInvalid" xml:space="preserve"><value>مبلغ برگشتی را به تومان و بدون اعشار بنویسید؛ نمی‌تواند از پولی که گرفته‌اید بیشتر باشد.</value></data>
   <data name="Cms.Order.Source.Site" xml:space="preserve"><value>سایت</value></data>
   <data name="Cms.Order.Source.Phone" xml:space="preserve"><value>تلفنی</value></data>
   <data name="Cms.Order.Source.InStore" xml:space="preserve"><value>حضوری</value></data>
@@ -1306,6 +1355,8 @@
   <data name="Cms.Order.Message.New" xml:space="preserve"><value>خبر سفارش تازه به فروشگاه</value></data>
   <data name="Cms.Order.Message.Paid" xml:space="preserve"><value>تأیید پرداخت و لینک سفارش به خریدار</value></data>
   <data name="Cms.Order.Message.Shipped" xml:space="preserve"><value>کد رهگیری به خریدار</value></data>
+  <data name="Cms.Order.Message.RestAsked" xml:space="preserve"><value>لینک پرداخت باقی‌مانده به خریدار</value></data>
+  <data name="Cms.Order.Message.RestPaid" xml:space="preserve"><value>خبر پرداخت باقی‌مانده به فروشگاه</value></data>
   <data name="Cms.Order.Message.Queued" xml:space="preserve"><value>در صف ارسال</value></data>
   <data name="Cms.Order.Message.Sent" xml:space="preserve"><value>فرستاده شد</value></data>
   <data name="Cms.Order.Message.Failed" xml:space="preserve"><value>نرسید</value></data>
@@ -1325,6 +1376,8 @@
   <data name="Cms.Order.Event.Refunded" xml:space="preserve"><value>پول به خریدار برگشت</value></data>
   <data name="Cms.Order.Event.MessageRetried" xml:space="preserve"><value>پیامک دوباره فرستاده شد</value></data>
   <data name="Cms.Order.Event.Returned" xml:space="preserve"><value>مرجوعی ثبت شد</value></data>
+  <data name="Cms.Order.Event.RestPaid" xml:space="preserve"><value>باقی‌مانده پرداخت شد</value></data>
+  <data name="Cms.Order.Event.RestAsked" xml:space="preserve"><value>پیامک پرداخت باقی‌مانده فرستاده شد</value></data>
   <data name="Cms.Order.Event.Note" xml:space="preserve"><value>یادداشت</value></data>
   <data name="Cms.Order.NoName" xml:space="preserve"><value>خریدار حضوری</value></data>
   <data name="Cms.Order.EventBy" xml:space="preserve"><value>، {0}</value></data>
@@ -1342,6 +1395,17 @@
   <data name="Cms.Order.RecordPayment" xml:space="preserve"><value>ثبت پرداخت</value></data>
   <data name="Cms.Order.RecordPaymentQuestion" xml:space="preserve"><value>خریدار مبلغ {0} تومان را مستقیم به شما داده است؟</value></data>
   <data name="Cms.Order.PaymentRecorded" xml:space="preserve"><value>پرداخت ثبت شد.</value></data>
+  <data name="Cms.Order.RestDue" xml:space="preserve"><value>بیعانه رسیده و {0} تومان مانده است.</value></data>
+  <data name="Cms.Order.RestHelp" xml:space="preserve"><value>وقتی دوخت آماده شد، برای خریدار پیامک بفرستید تا در صفحه سفارش پرداخت کند. اگر حضوری یا کارت‌به‌کارت داد، خودتان ثبت کنید.</value></data>
+  <data name="Cms.Order.RecordRest" xml:space="preserve"><value>ثبت دریافت باقی‌مانده</value></data>
+  <data name="Cms.Order.AskForRest" xml:space="preserve"><value>پیامک برای پرداخت باقی‌مانده</value></data>
+  <data name="Cms.Order.AskForRestQuestion" xml:space="preserve"><value>پیامکی با لینک پرداخت {1} تومان باقی‌مانده به {0} برود؟</value></data>
+  <data name="Cms.Order.AskForRestSend" xml:space="preserve"><value>بفرست</value></data>
+  <data name="Cms.Order.ShipUnpaid" xml:space="preserve"><value>خریدار هنوز {0} تومان بدهکار است؛ با این حال بفرست (مثلاً هنگام تحویل می‌گیرم)</value></data>
+  <data name="Cms.Order.Kept" xml:space="preserve"><value>از پولی که خریدار داده بود، {0} تومان را نگه داشتید.</value></data>
+  <data name="Cms.Order.CancelSewnQuestion" xml:space="preserve"><value>سفارش {0} لغو شود؟ موجودی محصول‌ها برمی‌گردد. {1} تومان از این خریدار پیش شماست. این کار برگشت ندارد.</value></data>
+  <data name="Cms.Order.CancelRefund" xml:space="preserve"><value>چقدر به خریدار برمی‌گردد؟</value></data>
+  <data name="Cms.Order.CancelRefundHelp" xml:space="preserve"><value>اگر پارچه را بریده یا دوخته‌اید، می‌توانید طبق قراری که با خریدار دارید بخشی را نگه دارید. خریدار این مبلغ را در صفحه سفارش می‌بیند.</value></data>
   <data name="Cms.Order.BuyerLinkHelp" xml:space="preserve"><value>خریدار می‌تواند با لینک سفارش، آنلاین هم پرداخت کند.</value></data>
   <data name="Cms.Order.BuyerLinkCopy" xml:space="preserve"><value>کپی لینک پرداخت</value></data>
   <data name="Cms.Order.UnclearHelp" xml:space="preserve"><value>درگاه نگفته است که پرداخت {0} تومانی {1} انجام شده یا نه. شاید پول خریدار رفته باشد. پنل درگاه را با کد زیر نگاه کنید.</value></data>
@@ -1358,6 +1422,7 @@
   <data name="Cms.Order.AttemptReviewed" xml:space="preserve"><value>بررسی شد</value></data>
   <data name="Cms.Orders.PaymentUnclear" xml:space="preserve"><value>پرداخت نامشخص</value></data>
   <data name="Cms.Orders.MessageFailed" xml:space="preserve"><value>پیامک نرسیده</value></data>
+  <data name="Cms.Orders.RestDue" xml:space="preserve"><value>باقی‌مانده دارد</value></data>
   <data name="Cms.Return.Title" xml:space="preserve"><value>ثبت مرجوعی</value></data>
   <data name="Cms.Return.List" xml:space="preserve"><value>مرجوعی‌ها</value></data>
   <data name="Cms.Return.ReasonLabel" xml:space="preserve"><value>دلیل</value></data>
@@ -1372,6 +1437,9 @@
   <data name="Cms.Return.OtherHelp" xml:space="preserve"><value>مثلاً هزینه ارسال یا جبران خسارت.</value></data>
   <data name="Cms.Return.Total" xml:space="preserve"><value>جمع برگشتی: {0} تومان</value></data>
   <data name="Cms.Return.TotalLeft" xml:space="preserve"><value>(حداکثر {0} تومان)</value></data>
+  <data name="Cms.Return.RestHelp" xml:space="preserve"><value>خریدار هنوز {0} تومان از این سفارش را نداده است. مبلغ برگشتی اول از آن کم می‌شود.</value></data>
+  <data name="Cms.Return.MoneyBack" xml:space="preserve"><value>پولی که باید برگردانید: {0} تومان</value></data>
+  <data name="Cms.Return.OffRest" xml:space="preserve"><value>{0} تومان آن از باقی‌مانده سفارش کم شد</value></data>
   <data name="Cms.Return.ReferenceHelp" xml:space="preserve"><value>اگر پول را هنوز نداده‌اید خالی بگذارید. سفارش در «نیاز به اقدام» می‌ماند تا آن را ثبت کنید.</value></data>
   <data name="Cms.Return.Save" xml:space="preserve"><value>ثبت مرجوعی</value></data>
   <data name="Cms.Return.Saved" xml:space="preserve"><value>مرجوعی ثبت شد.</value></data>
@@ -1390,6 +1458,9 @@
   <data name="Cms.ManualOrder.PriceAndStock" xml:space="preserve"><value>{0} تومان / {1}، موجودی: {2}</value></data>
   <data name="Cms.ManualOrder.BuyerHelp" xml:space="preserve"><value>اختیاری است. اگر شماره را بنویسید، خریدار این خرید را در حساب خودش می‌بیند.</value></data>
   <data name="Cms.ManualOrder.IsPaid" xml:space="preserve"><value>پول این سفارش را گرفته‌ام</value></data>
+  <data name="Cms.ManualOrder.IsDepositPaid" xml:space="preserve"><value>بیعانه را گرفته‌ام</value></data>
+  <data name="Cms.ManualOrder.TakesDeposit" xml:space="preserve"><value>برای دوخت، فعلاً بیعانه کافی است</value></data>
+  <data name="Cms.ManualOrder.Deposit" xml:space="preserve"><value>حالا {0} تومان و بعد از دوخت {1} تومان.</value></data>
   <data name="Cms.ManualOrder.Reserve" xml:space="preserve"><value>نگه داشتن کالا</value></data>
   <data name="Cms.ManualOrder.ReserveHelp" xml:space="preserve"><value>تا این مدت موجودی برای خریدار کنار گذاشته می‌شود. لینک پرداخت را از صفحه سفارش برایش بفرستید، یا بعداً پرداخت را خودتان ثبت کنید.</value></data>
   <data name="Cms.ManualOrder.Days" xml:space="preserve"><value>{0} روز</value></data>
@@ -1455,6 +1526,11 @@
   <data name="Cms.Report.Rules" xml:space="preserve"><value>مبلغ‌ها به تومان و بدون محاسبه مالیات است و جای دفتر حسابداری را نمی‌گیرد.</value></data>
   <data name="Cms.Report.Due" xml:space="preserve"><value>باید برگردانید: {0} تومان</value></data>
   <data name="Cms.Report.DueHelp" xml:space="preserve"><value>هر بدهی امروز، از هر تاریخی. بعد از واریز، شماره پیگیری را در صفحه سفارش ثبت کنید.</value></data>
+  <data name="Cms.Report.Rests" xml:space="preserve"><value>باقی‌مانده سفارش‌ها: {0} تومان</value></data>
+  <data name="Cms.Report.RestsHelp" xml:space="preserve"><value>خریدار بیعانه داده و این مبلغ‌ها را هنوز نداده است، از هر تاریخی. در گزارش فروش، کل سفارش از روز پرداخت بیعانه حساب شده است.</value></data>
+  <data name="Cms.Report.Waiting" xml:space="preserve"><value>مشتری‌ها منتظر چه هستند؟</value></data>
+  <data name="Cms.Report.WaitingHelp" xml:space="preserve"><value>کسانی که در سایت شماره گذاشته‌اند تا وقتی موجود شد خبر شوند. با زیاد شدن موجودی، پیامک خودش می‌رود و از این فهرست برداشته می‌شوند.</value></data>
+  <data name="Cms.Report.WaitingPeople" xml:space="preserve"><value>تعداد نفر</value></data>
   <data name="Cms.Report.Order" xml:space="preserve"><value>سفارش</value></data>
   <data name="Cms.Report.Since" xml:space="preserve"><value>از تاریخ</value></data>
   <data name="Cms.Report.PaymentsEmpty" xml:space="preserve"><value>از {0} پولی دریافت یا برگردانده نشده است.</value></data>
@@ -1555,6 +1631,7 @@
   <data name="Cms.Export.Goods" xml:space="preserve"><value>مبلغ کالا (تومان)</value></data>
   <data name="Cms.Export.ShippingPrice" xml:space="preserve"><value>هزینه ارسال (تومان)</value></data>
   <data name="Cms.Export.Total" xml:space="preserve"><value>جمع (تومان)</value></data>
+  <data name="Cms.Export.Kept" xml:space="preserve"><value>نگه‌داشته‌شده از لغو (تومان)</value></data>
   <data name="Cms.Export.Lines" xml:space="preserve"><value>ردیف‌های کالا</value></data>
   <data name="Cms.Export.Color" xml:space="preserve"><value>رنگ</value></data>
   <data name="Cms.Export.Unit" xml:space="preserve"><value>واحد</value></data>
@@ -1698,6 +1775,7 @@
   <data name="Cms.Tracking.Help" xml:space="preserve"><value>کد هر بسته را بنویسید یا بارکد آن را بخوانید و Enter بزنید؛ سفارش «ارسال شد» می‌شود، پیامک کد برای خریدار می‌رود و نوبت بسته بعدی است. قدیمی‌ترین سفارش بالاست.</value></data>
   <data name="Cms.Tracking.UsedTwice" xml:space="preserve"><value>این کد را همین حالا برای سفارش دیگری ثبت کردید.</value></data>
   <data name="Cms.Tracking.Saved" xml:space="preserve"><value>سفارش {0} ارسال شد.</value></data>
+  <data name="Cms.Tracking.RestHelp" xml:space="preserve"><value>سفارشی که خریدار هنوز همه پولش را نداده اینجا نمی‌آید:</value></data>
   <data name="Cms.Audit.Export.Downloaded" xml:space="preserve"><value>گرفتن خروجی اکسل</value></data>
   <data name="Cms.Audit.FreeFromRial" xml:space="preserve"><value>رایگان از (ریال)</value></data>
   <data name="Cms.Audit.File" xml:space="preserve"><value>فایل</value></data>

@@ -59,6 +59,25 @@ else
         <p>@L["Cms.Order.ExpiredHelp"]</p>
         break;
     }
+    @if (order.OwesRest)
+    {
+      <MudAlert Severity="Severity.Info" Class="order-refund">
+        <p><strong>@L["Cms.Order.RestDue", PersianNumber.Format(order.RestToman)]</strong></p>
+        <p>@L["Cms.Order.RestHelp"]</p>
+        <div class="copyable">
+          <ActionButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="RecordRestAsync">@L["Cms.Order.RecordRest"]</ActionButton>
+          <ActionButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="_busy" StartIcon="@Icons.Material.Filled.Sms" OnClick="AskForRestAsync">@L["Cms.Order.AskForRest"]</ActionButton>
+          @if (Site.Of($"/order/{_file.AccessToken}") is { } restLink)
+          {
+            <CopyButton Text="@restLink" ButtonText="@L["Cms.Order.BuyerLinkCopy"]" />
+          }
+        </div>
+      </MudAlert>
+    }
+    @if (order.KeptToman > 0)
+    {
+      <p>@L["Cms.Order.Kept", PersianNumber.Format(order.KeptToman)]</p>
+    }
     @if (_file.CanBePaidByHand)
     {
       <ActionButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="_busy" OnClick="RecordPaymentAsync">@L["Cms.Order.RecordPayment"]</ActionButton>
@@ -111,7 +130,7 @@ else
     @foreach (var back in _file.Returns.Where(r => r.IsRefundDue))
     {
       <MudAlert @key="back.Id" Severity="Severity.Error" Class="order-refund">
-        <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(back.AmountToman)]</p>
+        <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(back.RefundToman)]</p>
         <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
           <Authorized>
             <ActionButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundReturnAsync(back))">@L["Cms.Order.RefundSave"]</ActionButton>
@@ -263,6 +282,10 @@ else
               @if (back.Note is not null)
               {
                 <span class="help">@FaDigits.ToPersian(back.Note)</span>
+              }
+              @if (back.RefundToman < back.AmountToman)
+              {
+                <span class="help">@L["Cms.Return.OffRest", PersianNumber.Format(back.AmountToman - back.RefundToman)]</span>
               }
               @if (back.RefundedAt is { } refundedAt)
               {

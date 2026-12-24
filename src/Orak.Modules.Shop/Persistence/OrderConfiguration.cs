@@ -20,6 +20,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             table.HasCheckConstraint("CK_Orders_TotalRial", "[TotalRial] = [ItemsTotalRial] - [DiscountRial] + [ShippingPriceRial]");
             table.HasCheckConstraint(
                 "CK_Orders_DiscountRial", "[DiscountRial] >= 0 AND [DiscountRial] <= [ItemsTotalRial] AND [ShippingDiscountRial] >= 0");
+            table.HasCheckConstraint("CK_Orders_RestRial", "[RestRial] >= 0 AND ([RestRial] = 0 OR [RestRial] < [TotalRial])");
+            table.HasCheckConstraint("CK_Orders_KeptRial", "[KeptRial] >= 0 AND [KeptRial] <= [TotalRial]");
         });
         builder.HasKey(o => o.Id);
         builder.HasAlternateKey(o => new { o.TenantId, o.Id });
@@ -41,6 +43,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.DiscountCode).HasMaxLength(DiscountCode.MaxLength).IsUnicode(false);
         builder.Property(o => o.CartDiscountName).HasMaxLength(DiscountInput.NameMaxLength);
         builder.Property(o => o.TotalRial).HasPrecision(18, 0);
+        builder.Property(o => o.RestRial).HasPrecision(18, 0);
+        builder.Property(o => o.KeptRial).HasPrecision(18, 0);
         builder.Property(o => o.TrackingCode).HasMaxLength(OrderService.TrackingCodeMaxLength);
         builder.Property(o => o.IpHash).HasMaxLength(64);
         builder.Property(o => o.RowVersion).IsRowVersion();
@@ -77,6 +81,10 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(o => new { o.TenantId, o.Mobile })
             .IncludeProperties(o => new { o.PaidAt, o.Status, o.ItemsTotalRial, o.DiscountRial });
         builder.HasIndex(o => new { o.TenantId, o.BuyerId });
+
+        // Few of all orders: those whose rest is not paid.
+        builder.HasIndex(o => new { o.TenantId, o.Status }, "IX_Orders_Rest").HasFilter("[RestRial] > 0")
+            .IncludeProperties(o => o.RestRial);
         builder.HasIndex(o => new { o.TenantId, o.CodeDiscountId }).HasFilter("[CodeDiscountId] IS NOT NULL")
             .IncludeProperties(o => new { o.Status, o.PaidAt, o.ItemsTotalRial, o.DiscountRial });
         builder.HasIndex(o => new { o.TenantId, o.CartDiscountId }).HasFilter("[CartDiscountId] IS NOT NULL")

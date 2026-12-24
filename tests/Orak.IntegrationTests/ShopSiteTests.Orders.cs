@@ -137,7 +137,7 @@ public sealed partial class ShopSiteTests
         (await List(new(Queue: OrderQueue.Preparing))).ShouldBe([middle]);
         (await List(new(Queue: OrderQueue.Shipped))).ShouldBeEmpty();
         (await Handle(s => s.CountAsync(Ct))).Value.ShouldBe(new OrderCounts(
-            NeedsAction: 2, ToPrepare: 1, Preparing: 1, Shipped: 0, RefundDue: 1, PaymentUnclear: 0, MessageFailed: 0, Total: 3));
+            NeedsAction: 2, ToPrepare: 1, Preparing: 1, Shipped: 0, RefundDue: 1, PaymentUnclear: 0, MessageFailed: 0, RestDue: 0, Total: 3));
         await Change(db => db.Set<Order>().Where(o => o.Id == refund)
             .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, OrderStatus.Paid), Ct));
         (await Handle(s => s.CountAsync(Ct))).Value.NeedsAction.ShouldBe(2, "an order that waits for two things is one order");

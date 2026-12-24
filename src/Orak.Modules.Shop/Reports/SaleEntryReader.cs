@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Services;
 using Orak.Persistence;
 
 namespace Orak.Modules.Shop.Reports;
@@ -58,7 +59,7 @@ internal static class SaleEntryReader
         return times.Select(cancelled =>
         {
             var order = orders[cancelled.OrderId];
-            var left = order.TotalRial - earlier[order.Id].Sum(r => r.AmountRial);
+            var left = order.TotalRial - earlier[order.Id].Sum(r => r.AmountRial) - order.KeptRial;
             var shipping = Math.Min(order.ShippingPriceRial, left);
             var gone = earlier[order.Id].SelectMany(r => r.Lines).ToLookup(l => l.OrderLineId);
             return new SaleEntry(
@@ -68,10 +69,21 @@ internal static class SaleEntryReader
                 left - shipping,
                 shipping,
                 [
-                    .. order.Lines.Select(l => Part(
-                        l, l.Quantity - gone[l.Id].Sum(b => b.Quantity), l.NetRial - gone[l.Id].Sum(b => b.AmountRial))),
+                    .. WithoutKept(order.KeptRial, order.Lines.Select(l => Part(
+                        l, l.Quantity - gone[l.Id].Sum(b => b.Quantity), l.NetRial - gone[l.Id].Sum(b => b.AmountRial)))),
                 ]);
         });
+    }
+
+    /// <summary>What the shop kept is for what it sewed, so that much of its price does not go back (ADR-0026).</summary>
+    private static IEnumerable<SaleEntryLine> WithoutKept(decimal keptRial, IEnumerable<SaleEntryLine> lines)
+    {
+        foreach (var line in lines.OrderBy(l => l.SizeName != SizeNames.MadeToMeasure))
+        {
+            var kept = Math.Min(keptRial, line.AmountRial);
+            keptRial -= kept;
+            yield return line with { AmountRial = line.AmountRial - kept };
+        }
     }
 
     private static Task<Dictionary<Guid, SaleOrder>> ReadOrdersAsync(OrakDbContext db, IQueryable<Guid> ids, CancellationToken ct) =>
@@ -90,6 +102,7 @@ internal static class SaleEntryReader
         o.DiscountRial,
         o.ShippingPriceRial,
         o.TotalRial,
+        o.KeptRial,
         o.Lines.Select(l => new SaleOrderLine(
             l.Id, l.ProductId, l.VariantId, l.ProductName, l.ColorName, l.SizeName, l.SaleUnit, l.Quantity, l.LineTotalRial - l.OrderDiscountRial)).ToList()));
 

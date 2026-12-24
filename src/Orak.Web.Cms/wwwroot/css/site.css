@@ -1931,6 +1931,10 @@ ol.item-list,
   margin-block-start: 1rem;
 }
 
+.order-refund + .mud-button-root {
+  margin-block-start: 1rem;
+}
+
 .order-refund p {
   margin: 0 0 0.5rem;
 }

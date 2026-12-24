@@ -29,6 +29,10 @@ else
     @Tab(OrderQueue.NeedsAction, L["Cms.Orders.NeedsAction"], _counts.NeedsAction)
     @Tab(OrderQueue.Preparing, L["Shop.Order.Preparing"], _counts.Preparing)
     @Tab(OrderQueue.Shipped, L["Shop.Order.Shipped"], _counts.Shipped)
+    @if (_counts.RestDue > 0 || ChosenQueue == OrderQueue.RestDue)
+    {
+      @Tab(OrderQueue.RestDue, L["Cms.Orders.RestDue"], _counts.RestDue)
+    }
     @if (_counts.MessageFailed > 0 || ChosenQueue == OrderQueue.MessageFailed)
     {
       @Tab(OrderQueue.MessageFailed, L["Cms.Orders.MessageFailed"], _counts.MessageFailed)

@@ -1,3 +1,4 @@
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 
 namespace Orak.Modules.Shop.Services;
@@ -11,6 +12,9 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="ModelSize">What that person wears.</param>
 /// <param name="AskedMeasures">Of a buyer who wants it sewn to measure.</param>
 /// <param name="PreparationDays">Working days to sew it to measure.</param>
+/// <param name="SewnPrice">Of one that is sewn to measure; null when it costs the same.</param>
+/// <param name="DepositPercent">What a buyer pays at once for that; null for all of it (ADR-0026).</param>
+/// <param name="OffersStockAlerts">Whether visitors can leave their number for a size that is sold out.</param>
 /// <param name="Matches">What to wear with it; only what visitors can see.</param>
 public sealed record ShopGarmentDetails(
     ShopSizeChart? Chart,
@@ -21,4 +25,7 @@ public sealed record ShopGarmentDetails(
     string? ModelSize,
     IReadOnlyList<BodyMeasure> AskedMeasures,
     int? PreparationDays,
+    ProductPrice? SewnPrice,
+    int? DepositPercent,
+    bool OffersStockAlerts,
     IReadOnlyList<ShopProductCard> Matches);

@@ -1,0 +1,65 @@
+@page "/shop/p/{slug}/alert"
+@model StockAlertModel
+@{
+  var product = Model.Product;
+  var name = FaDigits.ToPersian(product.Name);
+  new SeoModel(L["Public.StockAlert.Title"], NoIndex: true).AddTo(ViewData);
+  string? ErrorOf(string field) => Model.Errors.TryGetValue(field, out var error) ? L[error.MessageKey].Value : null;
+  var choiceError = ErrorOf(nameof(StockAlertInput.VariantId));
+  var mobileError = ErrorOf(nameof(StockAlertInput.Mobile));
+}
+<nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">
+  <ol><li><a href="@ShopAddress.Product(product.Slug)">@name</a></li></ol>
+</nav>
+<h1>@L["Public.StockAlert.Title"]</h1>
+@if (Model.IsSent)
+{
+  <p class="notice notice--good" role="status">@L["Public.StockAlert.Sent", name]</p>
+  <p><a class="button" href="@ShopAddress.Product(product.Slug)">@L["Public.StockAlert.Back"]</a></p>
+}
+else if (Model.Choices.Count == 0)
+{
+  <p class="notice notice--good" role="status">@L["Public.StockAlert.NothingSoldOut", name]</p>
+  <p><a class="button" href="@ShopAddress.Product(product.Slug)">@L["Public.StockAlert.Back"]</a></p>
+}
+else
+{
+  <p>@L["Public.StockAlert.Intro", name]</p>
+  @if (Model.Problem is not null)
+  {
+    <p class="notice" role="alert">@L[Model.Problem.MessageKey]</p>
+  }
+  <form class="stock-alert" method="post" action="@ShopAddress.StockAlert(product.Slug)" asp-antiforgery="false" novalidate data-once>
+    <input type="hidden" name="token" value="@Model.Token">
+    @if (Model.Choices is [{ Name: null, SizeName: null } only])
+    {
+      <input type="hidden" name="Input.VariantId" value="@only.Id">
+    }
+    else
+    {
+      <fieldset aria-describedby="@(choiceError is null ? null : "alert-choice-error")">
+        <legend>@L["Public.StockAlert.Which"]</legend>
+        @foreach (var (i, choice) in Model.Choices.Index())
+        {
+          <label class="option">
+            <input type="radio" name="Input.VariantId" value="@choice.Id" checked="@(choice.Id == Model.Input.VariantId)" autofocus="@(choiceError is not null && i == 0)">
+            <span>@GoodsNames.Variant(L, choice.Name, choice.SizeName)</span>
+          </label>
+        }
+        @if (choiceError is not null)
+        {
+          <p class="field__error" id="alert-choice-error">@choiceError</p>
+        }
+      </fieldset>
+    }
+    <partial name="_CheckoutField" model="@(new CheckoutField(nameof(StockAlertInput.Mobile), L["Public.Checkout.Mobile"], Model.Input.Mobile, mobileError, 20, "tel", "tel", Hint: L["Public.StockAlert.MobileHint"]) { HasFocus = mobileError is not null && choiceError is null })" />
+    @* For programs that fill in everything; people do not see it. *@
+    <div class="trap" aria-hidden="true">
+      <label for="alert-website">@L["Public.Studio.Trap"]</label>
+      <input id="alert-website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <button class="button button--main">@L["Public.StockAlert.Submit"]</button>
+    <p class="field__hint">@L["Public.StockAlert.Privacy"]</p>
+  </form>
+  <script src="~/js/once.js" asp-append-version="true" defer></script>
+}

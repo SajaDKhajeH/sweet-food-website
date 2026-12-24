@@ -10,6 +10,7 @@ using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
 using Orak.SharedKernel.Text;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop.Services;
 
@@ -24,6 +25,7 @@ public sealed class ShopSettingsService(
     IDataProtectionProvider protection,
     IPaymentGateway gateway,
     LoginCodeDelivery loginCodes,
+    TenantModules modules,
     ICacheInvalidationPublisher cache)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
@@ -47,7 +49,7 @@ public sealed class ShopSettingsService(
             return Result.Failure<ShopSettingsInput>(denied.Error!);
         }
 
-        var validated = ShopSettingsValidator.Validate(input);
+        var validated = ShopSettingsValidator.Validate(input, modules.Has(VerticalModule.Clothing));
         if (!validated.IsSuccess)
         {
             return Result.Failure<ShopSettingsInput>(validated.Error!);
@@ -152,6 +154,9 @@ public sealed class ShopSettingsService(
         ShowsLoginCode = loginCodes.CanBeShown && settings?.ShowsLoginCode == true,
         CanShowLoginCode = loginCodes.CanBeShown,
         LowStockQuantity = settings?.LowStockQuantity is { } low ? PersianNumber.Format(low) : null,
+        TakesDeposit = settings?.DepositPercent is not null,
+        DepositPercent = settings?.DepositPercent is { } percent ? PersianNumber.Format(percent) : null,
+        OffersStockAlerts = settings?.OffersStockAlerts ?? true,
         Version = settings?.RowVersion,
     };
 }

@@ -10,7 +10,7 @@ using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop.Services;
 
-/// <summary>The garments a shop for clothing sews to measure, as its staff handles them (SHOP.md §12.5).</summary>
+/// <summary>The garments a shop for clothing sews to measure, as its staff handles them (SHOP.md §12.7).</summary>
 public sealed class SewingService(
     OrakDbContext db,
     IPrivateImages images,
@@ -69,7 +69,8 @@ public sealed class SewingService(
                     g.Line.Quantity,
                     MeasureValues.Parse(g.Line.Measures),
                     g.Stage,
-                    g.Order.PaidAt ?? g.Order.CreatedAt),
+                    g.Order.PaidAt ?? g.Order.CreatedAt,
+                    g.Order.RestRial / ShopProductValidator.RialPerToman),
                 ReachedAt = db.Set<SewingStep>().Where(s => s.OrderLineId == g.Line.Id && s.Stage == g.Stage)
                     .Select(s => (DateTimeOffset?)s.CreatedAt).FirstOrDefault(),
             })

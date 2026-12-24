@@ -37,12 +37,21 @@ internal sealed class OrderReturn : Entity, ITenantOwned
     /// <summary>What the buyer gets: that of the lines and, for example, the shipping.</summary>
     public decimal AmountRial { get; private set; }
 
+    /// <summary>The part of it that the buyer had not paid yet and now does not owe any more (ADR-0026).</summary>
+    public decimal OffRestRial { get; private set; }
+
+    /// <summary>The part of it that goes back as money.</summary>
+    public decimal RefundRial => AmountRial - OffRestRial;
+
     /// <summary>When the owner noted that the money went back.</summary>
     public DateTimeOffset? RefundedAt { get; private set; }
 
     public string? RefundReference { get; private set; }
 
     public ICollection<OrderReturnLine> Lines { get; } = [];
+
+    /// <param name="restRial">What the buyer still owes.</param>
+    public void SettleWith(decimal restRial) => OffRestRial = Math.Min(AmountRial, restRial);
 
     public void MarkRefunded(DateTimeOffset at, string reference) => (RefundedAt, RefundReference) = (at, reference);
 }

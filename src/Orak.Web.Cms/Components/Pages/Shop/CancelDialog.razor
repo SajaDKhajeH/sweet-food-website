@@ -7,10 +7,16 @@
   <FormSelect T="OrderCancelReason?" @bind-Value="_reason" Field="@nameof(OrderFile.CancelReason)" Label="@L["Cms.Order.CancelReasonLabel"]" Required="true"
               Options="@(Enum.GetValues<OrderCancelReason>().Cast<OrderCancelReason?>())"
               NameOf="@(reason => reason is { } value ? OrderTexts.For(L, value) : null)" />
+  @if (RefundableToman is not null)
+  {
+    <FormText @bind-Value="_refund" Field="@nameof(OrderFile.RefundableToman)" Label="@L["Cms.Order.CancelRefund"]" Help="@L["Cms.Order.CancelRefundHelp"]"
+              Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" Required="true" />
+  }
 </ActionDialog>
 
 @code {
   private OrderCancelReason? _reason;
+  private string? _refund;
 
   [Parameter, EditorRequired]
   public Guid Id { get; set; }
@@ -19,6 +25,13 @@
   [Parameter, EditorRequired]
   public string Question { get; set; } = string.Empty;
 
+  /// <summary>The money of the buyer, if the shop may keep a part of it; null when all of it goes back.</summary>
+  [Parameter]
+  public decimal? RefundableToman { get; set; }
+
+  protected override void OnInitialized() => _refund = RefundableToman is { } all ? PersianNumber.Format(all) : null;
+
   // Finished even if the page is closed meanwhile: the user has pressed the button.
-  private Task<Result> SaveAsync() => OrderService.CancelAsync(Id, _reason, CancellationToken.None);
+  private Task<Result> SaveAsync() => OrderService.CancelAsync(
+    Id, _reason, CancellationToken.None, RefundableToman is null ? null : _refund ?? string.Empty);
 }

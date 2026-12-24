@@ -73,6 +73,7 @@ public sealed class ManualOrderService(
                 x.Product.CategoryId,
                 ProductId = x.Product.Id,
                 x.Product.AskedMeasures,
+                x.Product.SewingExtraRial,
             })
             .ToListAsync(ct);
         return Result.Success<IReadOnlyList<ManualOrderProduct>>(
@@ -83,11 +84,27 @@ public sealed class ManualOrderService(
                 r.ColorName,
                 r.SizeName,
                 r.SaleUnit,
-                DiscountMath.PriceOf(r.UnitPriceRial / ShopProductValidator.RialPerToman, r.ProductId, r.CategoryId, r.SaleUnit, live),
+                DiscountMath.PriceOf(
+                    Deposit.ListPriceRial(r.UnitPriceRial, r.SewingExtraRial, r.SizeName) / ShopProductValidator.RialPerToman,
+                    r.ProductId,
+                    r.CategoryId,
+                    r.SaleUnit,
+                    live),
                 r.StockQuantity,
                 r.SizeName == SizeNames.MadeToMeasure ? MeasureValues.In(r.AskedMeasures) : [])),
         ]);
     }
+
+    /// <returns>What the buyer pays at once for what is sewn to measure, in percent; null while the shop takes no deposits.</returns>
+    public async Task<Result<int?>> FindDepositAsync(CancellationToken ct) =>
+        guard.Require(Permission.HandleOrders) is { IsSuccess: false } denied
+            ? Result.Failure<int?>(denied.Error!)
+            : Result.Success(await DepositPercentAsync(ct));
+
+    /// <param name="lines">What is sold, with the price of each line.</param>
+    /// <param name="percent">From <see cref="FindDepositAsync"/>.</param>
+    /// <returns>What of it is paid later.</returns>
+    public static decimal RestOf(IEnumerable<(string? SizeName, decimal TotalToman)> lines, int? percent) => Deposit.RestToman(lines, percent);
 
     public async Task<Result<IReadOnlyList<CheckoutShipping>>> ListShippingAsync(CancellationToken ct)
     {
@@ -153,11 +170,14 @@ public sealed class ManualOrderService(
             return Result.Failure<Guid>(CheckoutValidator.Join(errors));
         }
 
+        var rest = Deposit.RestToman(
+            lines.Select(l => (l.SizeName, SaleQuantity.TotalToman(l.PriceToman, l.Quantity))),
+            input.TakesDeposit && !isInStore ? await DepositPercentAsync(ct) : null);
         var now = clock.GetUtcNow();
         var order = await OrderPlacement.StoreAsync(
             db,
             cache,
-            () => Create(formId, input, recipient, shipping!, lines, isPaid, now),
+            () => Create(formId, input, recipient, shipping!, lines, rest, isPaid, now),
             async order =>
             {
                 audit.Record(new AuditEntry(
@@ -170,7 +190,7 @@ public sealed class ManualOrderService(
                     return true;
                 }
 
-                db.Add(OrderPayment.ByHand(order.Id, input.PaymentMethod!.Value, reference, order.TotalRial, now));
+                db.Add(OrderPayment.ByHand(order.Id, input.PaymentMethod!.Value, reference, order.FirstPaymentRial, now));
                 db.Add(new OrderEvent(order.Id, OrderEventKind.Paid));
                 if (isInStore)
                 {
@@ -202,14 +222,7 @@ public sealed class ManualOrderService(
             return denied;
         }
 
-        var errors = new Dictionary<string, Error>();
-        var number = ReadReference(reference, errors);
-        if (method is not { } how || !Enum.IsDefined(how))
-        {
-            how = default;
-            errors[nameof(ManualOrderInput.PaymentMethod)] = ShopErrors.PaymentMethodRequired;
-        }
-
+        var (how, number, errors) = ReadPayment(method, reference);
         if (errors.Count > 0)
         {
             return Result.Failure(CheckoutValidator.Join(errors));
@@ -220,12 +233,53 @@ public sealed class ManualOrderService(
             : Result.Failure(ShopErrors.OrderStockGone);
     }
 
+    /// <summary>Notes that the rest after a deposit arrived outside the gateway, for an order of any source (ADR-0026).</summary>
+    /// <param name="orderId">Of the order.</param>
+    /// <param name="amountToman">What the staff saw as the rest.</param>
+    /// <param name="method">How.</param>
+    /// <param name="reference">Of the transfer or the receipt, if there is one.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>A failure, too, when something else is owed by now.</returns>
+    public async Task<Result> RecordRestAsync(
+        Guid orderId, decimal amountToman, ManualPaymentMethod? method, string? reference, CancellationToken ct)
+    {
+        if (guard.Require(Permission.HandleOrders) is { IsSuccess: false } denied)
+        {
+            return denied;
+        }
+
+        var (how, number, errors) = ReadPayment(method, reference);
+        if (errors.Count > 0)
+        {
+            return Result.Failure(CheckoutValidator.Join(errors));
+        }
+
+        return await payments.TryPayRestByHandAsync(orderId, amountToman * ShopProductValidator.RialPerToman, how, number, ct)
+            ? Result.Success()
+            : Result.Failure(ShopErrors.RestChanged);
+    }
+
+    private static (ManualPaymentMethod Method, string? Reference, Dictionary<string, Error> Errors) ReadPayment(
+        ManualPaymentMethod? method, string? reference)
+    {
+        var errors = new Dictionary<string, Error>();
+        var number = ReadReference(reference, errors);
+        if (method is not { } how || !Enum.IsDefined(how))
+        {
+            how = default;
+            errors[nameof(ManualOrderInput.PaymentMethod)] = ShopErrors.PaymentMethodRequired;
+        }
+
+        return (how, number, errors);
+    }
+
     private static Order Create(
         Guid formId,
         ManualOrderInput input,
         OrderRecipient recipient,
         ShippingMethodValues shipping,
         IReadOnlyList<Line> lines,
+        decimal restToman,
         bool isPaid,
         DateTimeOffset now)
     {
@@ -252,7 +306,8 @@ public sealed class ManualOrderService(
             isPaid ? now : now.AddDays(Math.Clamp(input.ReservedDays, 1, MaxReservedDays)),
             ipHash: null,
             buyerId: null,
-            input.Source);
+            input.Source,
+            restRial: restToman * ShopProductValidator.RialPerToman);
         if (isPaid)
         {
             order.PayAtOnce(now);
@@ -322,6 +377,7 @@ public sealed class ManualOrderService(
                 x.Product.SaleUnit,
                 x.Product.UnitPriceRial,
                 x.Product.AskedMeasures,
+                x.Product.SewingExtraRial,
             })
             .ToDictionaryAsync(v => v.Id, ct);
         var live = await LiveDiscountsAsync(ct);
@@ -354,7 +410,11 @@ public sealed class ManualOrderService(
             }
 
             var ofSite = DiscountMath.PriceOf(
-                variant.UnitPriceRial / ShopProductValidator.RialPerToman, variant.ProductId, variant.CategoryId, variant.SaleUnit, live);
+                Deposit.ListPriceRial(variant.UnitPriceRial, variant.SewingExtraRial, variant.SizeName) / ShopProductValidator.RialPerToman,
+                variant.ProductId,
+                variant.CategoryId,
+                variant.SaleUnit,
+                live);
             var step = ofSite.At(quantity);
             var price = step.Toman;
             if (mayChangePrice && !string.IsNullOrWhiteSpace(typed.PriceToman)
@@ -405,6 +465,9 @@ public sealed class ManualOrderService(
                 method.IsPaidToCarrier,
                 true)
             : null;
+
+    private Task<int?> DepositPercentAsync(CancellationToken ct) =>
+        db.Set<ShopSettings>().Select(s => s.DepositPercent).SingleOrDefaultAsync(ct);
 
     /// <summary>Read each time: the context lives as long as the page of the staff.</summary>
     private async Task<IReadOnlyList<DiscountRule>> LiveDiscountsAsync(CancellationToken ct)

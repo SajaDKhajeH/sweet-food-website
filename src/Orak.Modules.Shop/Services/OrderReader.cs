@@ -90,7 +90,10 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingRead
             StateOf(order, times, refunds) with { Sewing = (await sewing.StatesAsync([order], ct)).GetValueOrDefault(order.Id) },
             buyer is not null && (order.BuyerId == buyer.Id || order.Mobile == buyer.Mobile),
             times.ToDictionary(t => t.Status, t => t.At),
-            await ProductsAsync(order.Lines, ct))
+            await ProductsAsync(order.Lines, ct),
+            await db.Set<OrderPayment>()
+                .Where(p => p.OrderId == order.Id && p.IsRest && p.Status == OrderPaymentStatus.Succeeded && !p.RequiresRefund)
+                .SumAsync(p => p.AmountRial, ct) / ShopProductValidator.RialPerToman)
         {
             Sewing = await sewing.ListAsync(order, ct),
         };
@@ -128,6 +131,9 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingRead
             DiscountCode = order.DiscountCode,
             CartDiscountName = order.CartDiscountName,
             ShippingDiscountToman = order.ShippingDiscountRial / rial,
+            RestToman = order.RestRial / rial,
+            OwesRest = order.OwesRest,
+            KeptToman = order.KeptRial / rial,
         };
     }
 
@@ -138,7 +144,8 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingRead
             || o.Status == OrderStatus.Preparing
             || o.Status == OrderStatus.Shipped
             || db.Set<OrderPayment>().Any(p => p.OrderId == o.Id && p.RequiresRefund && p.RefundedAt == null)
-            || db.Set<OrderReturn>().Any(r => r.OrderId == o.Id && r.AmountRial > 0 && r.RefundedAt == null)),
+            || db.Set<OrderReturn>().Any(r => r.OrderId == o.Id && r.AmountRial > r.OffRestRial && r.RefundedAt == null)
+            || o.RestRial > 0 && o.Status == OrderStatus.Delivered),
         BuyerOrderFilter.Delivered => orders.Where(o => o.Status == OrderStatus.Delivered),
         BuyerOrderFilter.Ended => orders.Where(o => o.Status == OrderStatus.Cancelled || o.Status == OrderStatus.Expired),
         _ => orders,
@@ -164,8 +171,8 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingRead
             .Select(p => new Refund(p.OrderId, p.RefundAmountRial ?? p.AmountRial, p.RefundedAt != null))
             .ToListAsync(ct);
         var returns = await db.Set<OrderReturn>()
-            .Where(r => orders.Contains(r.OrderId) && r.AmountRial > 0)
-            .Select(r => new Refund(r.OrderId, r.AmountRial, r.RefundedAt != null))
+            .Where(r => orders.Contains(r.OrderId) && r.AmountRial > r.OffRestRial)
+            .Select(r => new Refund(r.OrderId, r.AmountRial - r.OffRestRial, r.RefundedAt != null))
             .ToListAsync(ct);
         return payments.Concat(returns).ToLookup(r => r.OrderId);
     }
@@ -201,7 +208,9 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingRead
         CanBePaid(order),
         refunds.Where(r => !r.IsDone).Sum(r => r.AmountRial) / ShopProductValidator.RialPerToman,
         refunds.Where(r => r.IsDone).Sum(r => r.AmountRial) / ShopProductValidator.RialPerToman,
-        IsSent: order.Source != OrderSource.InStore);
+        IsSent: order.Source != OrderSource.InStore,
+        order.OwesRest ? order.RestRial / ShopProductValidator.RialPerToman : 0,
+        order.KeptRial / ShopProductValidator.RialPerToman);
 
     private bool CanBePaid(Order order) =>
         order.Status == OrderStatus.PendingPayment && order.ReservedUntil > clock.GetUtcNow();

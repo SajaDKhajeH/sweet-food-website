@@ -26,7 +26,8 @@
         "cancel-and-refund",
         "returned-goods",
         "change-size",
-        "sewing-stages"
+        "sewing-stages",
+        "collect-rest"
       ]
     },
     {
@@ -35,6 +36,7 @@
         "new-product",
         "size-chart",
         "sewn-to-measure",
+        "size-back",
         "price-and-stock",
         "product-not-visible",
         "good-photo",
@@ -58,6 +60,7 @@
         "shipping-price",
         "terms-and-returns",
         "payment-gateway",
+        "sewing-deposit",
         "staff-account",
         "studio-staff-account",
         "change-password"
@@ -115,7 +118,8 @@
         "cancel-and-refund",
         "returned-goods",
         "change-size",
-        "sewing-stages"
+        "sewing-stages",
+        "collect-rest"
       ]
     },
     {
@@ -171,6 +175,8 @@
         "new-product",
         "size-chart",
         "sewn-to-measure",
+        "size-back",
+        "sewing-deposit",
         "good-photo",
         "product-not-visible",
         "hide-product"
@@ -224,6 +230,7 @@
       "topics": [
         "size-chart",
         "sewn-to-measure",
+        "size-back",
         "change-size"
       ]
     },
@@ -249,7 +256,8 @@
       "intro": "روشن و خاموش کردن فروش آنلاین، کد درگاه پرداخت و عکس بالای صفحه اول.",
       "topics": [
         "payment-gateway",
-        "shipping-price"
+        "shipping-price",
+        "sewing-deposit"
       ]
     },
     {

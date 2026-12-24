@@ -114,6 +114,8 @@ else
             { d => d.LineId, job.LineId },
             { d => d.Garment, L["Cms.Sewing.GarmentFor", GarmentOf(job), OrderTexts.Buyer(L, job.BuyerName)].Value },
             { d => d.Reached, job.Stage },
+            { d => d.OrderId, job.OrderId },
+            { d => d.RestToman, job.RestToman },
           },
           ActionDialog.Options);
         if (await dialog.Result is { Canceled: false })

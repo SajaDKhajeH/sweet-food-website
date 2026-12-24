@@ -27,7 +27,14 @@ public sealed partial class OrderView
 
     private Task RecordStageAsync(SewingGarment garment) => RunAsync(() => ShowAsync<SewingStepDialog>(
         L["Cms.Sewing.Save"],
-        new() { { d => d.LineId, garment.LineId }, { d => d.Garment, NameOf(garment) }, { d => d.Reached, garment.Stage } },
+        new()
+        {
+            { d => d.LineId, garment.LineId },
+            { d => d.Garment, NameOf(garment) },
+            { d => d.Reached, garment.Stage },
+            { d => d.OrderId, Id },
+            { d => d.RestToman, _file!.Details.OwesRest ? _file.Details.RestToman : 0 },
+        },
         L["Cms.Sewing.Recorded"]));
 
     private Task EditStageAsync(SewingGarment garment, SewingGarmentStep step) => RunAsync(() => ShowAsync<SewingStepDialog>(

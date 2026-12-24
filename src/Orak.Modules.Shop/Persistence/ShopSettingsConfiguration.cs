@@ -11,7 +11,10 @@ internal sealed class ShopSettingsConfiguration : IEntityTypeConfiguration<ShopS
     public void Configure(EntityTypeBuilder<ShopSettings> builder)
     {
         builder.ToTable("ShopSettings", Schemas.Shop, table =>
-            table.HasCheckConstraint("CK_ShopSettings_LowStockQuantity", "[LowStockQuantity] > 0"));
+        {
+            table.HasCheckConstraint("CK_ShopSettings_LowStockQuantity", "[LowStockQuantity] > 0");
+            table.HasCheckConstraint("CK_ShopSettings_DepositPercent", "[DepositPercent] BETWEEN 10 AND 90");
+        });
         builder.HasKey(s => s.Id);
 
         builder.Property(s => s.HeroTitle).HasMaxLength(ShopSettingsInput.NameMaxLength);

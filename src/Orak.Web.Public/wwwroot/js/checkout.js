@@ -11,12 +11,17 @@
 
   const show = () => {
     const chosen = form.querySelector("input[data-price]:checked");
-    const amount = numbers.format(Number(form.dataset.subtotal) + Number(chosen?.dataset.price ?? 0));
+    const sum = Number(form.dataset.subtotal) + Number(chosen?.dataset.price ?? 0);
+    const amount = numbers.format(sum);
+    const now = numbers.format(sum - Number(form.dataset.rest)); // The rest is paid when it is sewn.
     form.querySelectorAll("[data-total]").forEach((total) => {
       total.querySelector("strong").textContent = total.dataset.total.replace("{0}", amount);
       total.querySelector("span").textContent = chosen ? chosen.dataset.plus : total.dataset.plus;
     });
-    button.textContent = chosen ? button.dataset.pay.replace("{0}", amount) : buttonText;
+    form.querySelectorAll("[data-now]").forEach((part) => {
+      part.querySelector("strong").textContent = part.dataset.now.replace("{0}", now);
+    });
+    button.textContent = chosen ? button.dataset.pay.replace("{0}", now) : buttonText;
   };
 
   form.addEventListener("change", show);

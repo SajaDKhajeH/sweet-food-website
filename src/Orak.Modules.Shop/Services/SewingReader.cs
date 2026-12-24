@@ -5,7 +5,7 @@ using Orak.Persistence;
 
 namespace Orak.Modules.Shop.Services;
 
-/// <summary>What the buyers are told about the sewing of their garments (SHOP.md §12.5).</summary>
+/// <summary>What the buyers are told about the sewing of their garments (SHOP.md §12.7).</summary>
 public sealed class SewingReader(OrakDbContext db, IPrivateImages images)
 {
     // Not before: then there is nothing to tell. A cancelled order tells only what becomes of the money.

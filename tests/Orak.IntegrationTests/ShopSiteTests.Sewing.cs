@@ -6,7 +6,7 @@ using Orak.Modules.Shop.Services;
 
 namespace Orak.IntegrationTests;
 
-/// <summary>What the buyer of a garment that is sewn to measure sees of its stages (SHOP.md §12.5).</summary>
+/// <summary>What the buyer of a garment that is sewn to measure sees of its stages (SHOP.md §12.7).</summary>
 public sealed partial class ShopSiteTests
 {
     [Fact]

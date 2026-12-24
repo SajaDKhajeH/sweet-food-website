@@ -171,6 +171,9 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
         var others = Products.Where(p => p.CategoryId == product.CategoryId && p.Id != product.Id);
         var related = await Rows(Sorted(others, ShopProductSort.Arranged).Take(RelatedCount)).ToListAsync(ct);
         var matches = HasSizes ? await MatchRowsAsync(product.Id, ct) : [];
+        var sewing = HasSizes
+            ? await db.Set<ShopSettings>().Select(s => new { s.DepositPercent, s.OffersStockAlerts }).SingleOrDefaultAsync(ct)
+            : null;
 
         var live = await discounts.ShownAsync(ct);
         var images = await FindImagesAsync(
@@ -213,9 +216,18 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
                     product.ModelSize,
                     MeasureValues.In(product.AskedMeasures),
                     product.PreparationDays,
+                    product.SewingExtraRial is { } extra
+                        ? PriceOf(product.UnitPriceRial + extra, product.Id, product.CategoryId, product.SaleUnit, live)
+                        : null,
+                    sewing?.DepositPercent,
+                    sewing?.OffersStockAlerts ?? true,
                     Cards(matches, images, live))
                 : null);
     }
+
+    /// <returns>Of the product that has a colour or size; null when visitors cannot see it.</returns>
+    public Task<string?> FindSlugAsync(Guid variantId, CancellationToken ct) =>
+        Products.Where(p => p.Variants.Any(v => v.Id == variantId && v.IsActive)).Select(p => p.Slug).SingleOrDefaultAsync(ct);
 
     private async Task<List<ProductRow>> MatchRowsAsync(Guid productId, CancellationToken ct)
     {

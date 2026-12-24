@@ -136,6 +136,25 @@ public sealed class GarmentTests
         CodeOf(input).ShouldBe("shop.garment.too_many_matches");
     }
 
+    [Theory]
+    [Trait("Feature", "F-SHP-54")]
+    [InlineData(null, null)]
+    [InlineData("0", null)]
+    [InlineData("\u06F4\u06F0\u06F0\u06F0\u06F0", 400_000)]
+    public void SewingExtra_IsKeptInRial(string? typed, int? stored)
+    {
+        var input = Input(Variant("Red", "38"));
+        input.SewingExtraToman = typed;
+
+        Validate(input).Garment.SewingExtraRial.ShouldBe(stored);
+
+        foreach (var wrong in new[] { "-1", "1.5", "x", "99999999999" })
+        {
+            input.SewingExtraToman = wrong;
+            CodeOf(input).ShouldBe("shop.garment.sewing_extra_invalid", wrong);
+        }
+    }
+
     private static ShopProductVariantInput Variant(string? color, string? size) => new() { ColorName = color, SizeName = size, Stock = "3" };
 
     private static ShopProductInput Input(params ShopProductVariantInput[] variants) => new()
