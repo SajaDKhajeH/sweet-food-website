@@ -13,7 +13,7 @@
         @FileSizeText.For(L, film.Bytes)
         @if (film.DurationSeconds is { } seconds)
         {
-          <text>· </text><bdi dir="ltr">@StudioTexts.Duration(seconds)</bdi>
+          @(" · ")<bdi dir="ltr">@StudioTexts.Duration(seconds)</bdi>
         }
       </span>
     </p>

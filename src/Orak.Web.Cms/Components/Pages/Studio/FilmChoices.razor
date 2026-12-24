@@ -21,7 +21,7 @@
               @FaDigits.ToPersian(film.OfferingTitle ?? L["Cms.Studio.NoOffering"])
               @if (film.DurationSeconds is { } seconds)
               {
-                <text>· </text><bdi dir="ltr">@StudioTexts.Duration(seconds)</bdi>
+                @(" · ")<bdi dir="ltr">@StudioTexts.Duration(seconds)</bdi>
               }
             </span>
           </span>
