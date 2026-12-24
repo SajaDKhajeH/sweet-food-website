@@ -85,7 +85,12 @@ public sealed class OutboxDispatcher(IServiceScopeFactory scopes, TimeProvider c
             return;
         }
 
-        var message = await messages.AsNoTracking().SingleAsync(ct);
+        if (await messages.AsNoTracking().SingleOrDefaultAsync(ct) is not { } message)
+        {
+            // Taken back in this very moment.
+            return;
+        }
+
         if (await TrySendAsync(scope.ServiceProvider.GetRequiredService<ISmsSender>(), message, ct))
         {
             // Not cancelled: it was sent.

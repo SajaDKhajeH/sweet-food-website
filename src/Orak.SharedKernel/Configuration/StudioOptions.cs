@@ -15,6 +15,10 @@ public sealed class StudioOptions
     [Range(1, 4096)]
     public int MaxFilmStorageGigabytes { get; set; } = 20;
 
+    /// <summary>What an upload leaves free on the disk, which other sites and the database may share.</summary>
+    [Range(0, 100_000)]
+    public int MinFreeDiskGigabytes { get; set; } = 5;
+
     /// <summary>Video services whose player may be shown, with everything below their names.</summary>
     public IList<string> EmbedHosts { get; } = [];
 

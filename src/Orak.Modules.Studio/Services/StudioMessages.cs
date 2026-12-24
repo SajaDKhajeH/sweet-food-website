@@ -64,9 +64,17 @@ public sealed class StudioMessages(Outbox outbox, IOwnerContactReader contacts, 
 
     internal Task<bool> TryRetryAsync(Guid messageId, Guid requestId, CancellationToken ct) => outbox.TryRetryAsync(messageId, requestId, ct);
 
-    /// <summary>Sends what the customer did not get yet to the corrected number, except links: those are bound to the old one.</summary>
-    internal Task RedirectAsync(Guid requestId, string mobile, CancellationToken ct) =>
-        outbox.RedirectAsync(requestId, ReceivedTemplate, mobile, ct);
+    /// <summary>
+    /// Sends what the customer did not get yet to the corrected number, except links: those are bound to the old one, so
+    /// they are not sent at all.
+    /// </summary>
+    internal async Task RedirectAsync(Guid requestId, string mobile, CancellationToken ct)
+    {
+        await outbox.RedirectAsync(requestId, ReceivedTemplate, mobile, ct);
+        await outbox.DropAsync(requestId, LinkTemplate, ct);
+    }
+
+    internal Task DeleteAsync(Guid requestId, CancellationToken ct) => outbox.DeleteAsync(requestId, ct);
 
     private async Task<string> BusinessAsync(CancellationToken ct) => (await contacts.FindAsync(ct))?.BusinessName ?? tenantContext.Tenant!.Name;
 }

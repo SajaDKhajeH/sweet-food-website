@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Orak.Modules.Studio.Domain;
 using Orak.SharedKernel.Configuration;
@@ -11,14 +12,27 @@ namespace Orak.Modules.Studio.Services;
 /// both are ids. Performs no authorization.
 /// </summary>
 public sealed class FilmStore(
-    ITenantContext tenantContext, IOptions<StorageOptions> storage, IOptions<StudioOptions> options, TimeProvider clock)
+    ITenantContext tenantContext,
+    IOptions<StorageOptions> storage,
+    IOptions<StudioOptions> options,
+    TimeProvider clock,
+    ILogger<FilmStore> logger)
 {
     private const long Megabyte = 1024 * 1024;
+
+    /// <summary>So much is written between two looks at the disk.</summary>
+    private const long DiskCheckBytes = 16 * Megabyte;
+
     private const string Extension = ".mp4";
     private const string PartialExtension = ".partial";
 
     /// <summary>The largest file that is taken.</summary>
     public long MaxBytes => options.Value.MaxFilmMegabytes * Megabyte;
+
+    /// <summary>Films are counted and added one at a time. Only the CMS writes them, and it is one process.</summary>
+    private static readonly Lock Adding = new();
+
+    private long MaxStorageBytes => options.Value.MaxFilmStorageGigabytes * 1024 * Megabyte;
 
     private string Folder => Path.Combine(
         storage.Value.Root,
@@ -29,14 +43,15 @@ public sealed class FilmStore(
     internal async Task<Result<FilmFile>> SaveAsync(Stream content, CancellationToken ct)
     {
         Directory.CreateDirectory(Folder);
-        var spaceLeft = options.Value.MaxFilmStorageGigabytes * 1024 * Megabyte
-            - new DirectoryInfo(Folder).EnumerateFiles().Sum(f => f.Length);
+
+        // Soon enough to stop a file that cannot fit; what counts is asked again at the end.
+        var spaceLeft = MaxStorageBytes - new DirectoryInfo(Folder).EnumerateFiles().Sum(f => f.Length);
         var id = Guid.CreateVersion7();
         var partial = PathOf(id) + PartialExtension;
         try
         {
             Mp4Info? info;
-            long bytes = 0;
+            long bytes = 0, nextDiskCheck = 0;
             await using (var file = new FileStream(
                 partial, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.Asynchronous))
             {
@@ -48,6 +63,16 @@ public sealed class FilmStore(
                     if (bytes > MaxBytes || bytes > spaceLeft)
                     {
                         return Result.Failure<FilmFile>(bytes > MaxBytes ? StudioErrors.FilmTooLarge : StudioErrors.FilmSpaceFull);
+                    }
+
+                    if (bytes >= nextDiskCheck)
+                    {
+                        if (IsDiskFull())
+                        {
+                            return Result.Failure<FilmFile>(StudioErrors.FilmSpaceFull);
+                        }
+
+                        nextDiskCheck = bytes + DiskCheckBytes;
                     }
 
                     await file.WriteAsync(chunk.AsMemory(0, read), ct);
@@ -62,7 +87,16 @@ public sealed class FilmStore(
                 return Result.Failure<FilmFile>(info is null ? StudioErrors.FilmNotMp4 : StudioErrors.FilmCodec);
             }
 
-            File.Move(partial, PathOf(id));
+            lock (Adding)
+            {
+                if (new DirectoryInfo(Folder).EnumerateFiles("*" + Extension).Sum(f => f.Length) + bytes > MaxStorageBytes)
+                {
+                    return Result.Failure<FilmFile>(StudioErrors.FilmSpaceFull);
+                }
+
+                File.Move(partial, PathOf(id));
+            }
+
             return Result.Success(new FilmFile(id, bytes, info.DurationSeconds));
         }
         finally
@@ -107,8 +141,44 @@ public sealed class FilmStore(
             .Where(f => f.LastWriteTimeUtc < limit
                 && !(Guid.TryParseExact(Path.GetFileNameWithoutExtension(f.Name), "N", out var id) && used.Contains(id)))
             .ToList();
-        unused.ForEach(f => f.Delete());
-        return unused.Count;
+        return unused.Count(TryDelete);
+    }
+
+    /// <summary>One that somebody is just watching or scanning waits for the next time, and does not keep the others.</summary>
+    private bool TryDelete(FileInfo file)
+    {
+        try
+        {
+            file.Delete();
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(e, "The unused film file {File} cannot be deleted now", file.Name);
+            return false;
+        }
+    }
+
+    private bool IsDiskFull()
+    {
+        long free;
+        try
+        {
+            free = new DriveInfo(Path.GetFullPath(Folder)).AvailableFreeSpace;
+        }
+        catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            // A network share, or a disk that does not say it.
+            return false;
+        }
+
+        if (free >= options.Value.MinFreeDiskGigabytes * 1024 * Megabyte)
+        {
+            return false;
+        }
+
+        logger.LogError("A film was refused: only {FreeMegabytes} MB are free on the disk", free / Megabyte);
+        return true;
     }
 
     private string PathOf(Guid id) => Path.Combine(Folder, id.ToString("N") + Extension);

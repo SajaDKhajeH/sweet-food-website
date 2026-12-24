@@ -1798,6 +1798,7 @@
   <data name="Cms.Film.Source" xml:space="preserve"><value>فیلم کجا نگهداری می‌شود؟</value></data>
   <data name="Cms.Film.Source.Embed" xml:space="preserve"><value>روی سرویس ویدیو (مثل نگاوید)</value></data>
   <data name="Cms.Film.Source.File" xml:space="preserve"><value>روی همین سایت</value></data>
+  <data name="Cms.Film.UploadBroken" xml:space="preserve"><value>ارسال فیلم قطع شد. دوباره امتحان کنید.</value></data>
   <data name="Cms.Film.Uploading" xml:space="preserve"><value>{0}٪ فرستاده شد. تا پایان کار این صفحه را نبندید.</value></data>
   <data name="Cms.Film.Who" xml:space="preserve"><value>چه کسی این فیلم را می‌بیند؟</value></data>
   <data name="Cms.Films.Add" xml:space="preserve"><value>افزودن فیلم</value></data>

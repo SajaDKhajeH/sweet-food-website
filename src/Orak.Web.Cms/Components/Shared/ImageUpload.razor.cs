@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 
 namespace Orak.Web.Cms.Components.Shared;
 
@@ -89,6 +90,12 @@ public sealed partial class ImageUpload : IDisposable
         {
             // The page was closed.
             return;
+        }
+        catch (Exception e) when (e is IOException or JSException or TimeoutException)
+        {
+            // The file was moved or the connection broke. The rest of the form is still there.
+            Logger.LogError(e, "The upload of an image failed");
+            _uploadError = L["Cms.Media.UploadBroken"];
         }
         finally
         {

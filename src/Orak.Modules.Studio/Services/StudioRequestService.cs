@@ -347,9 +347,10 @@ public sealed class StudioRequestService(
 
                 if (request.Mobile != number)
                 {
+                    // Also those that have expired: a link can be extended.
                     var now = clock.GetUtcNow();
                     foreach (var link in await db.Set<ViewingLink>()
-                        .Where(l => l.RequestId == id && l.RevokedAt == null && l.ExpiresAt > now && l.Mobile != number).ToListAsync(ct))
+                        .Where(l => l.RequestId == id && l.RevokedAt == null && l.Mobile != number).ToListAsync(ct))
                     {
                         link.Revoke(now);
                         Note(id, StudioRequestEventKind.LinkRevoked);
@@ -391,7 +392,7 @@ public sealed class StudioRequestService(
         : await messages.TryRetryAsync(messageId, id, ct) ? Result.Success()
         : Result.Failure(StudioErrors.Conflict);
 
-    /// <summary>For good, with its links and its history.</summary>
+    /// <summary>For good, with its links, its history and its messages, also those that were not sent yet.</summary>
     public async Task<Result> DeleteAsync(Guid id, CancellationToken ct)
     {
         if (guard.Require(Permission.DeleteSubmissions) is { IsSuccess: false } denied)
@@ -408,7 +409,10 @@ public sealed class StudioRequestService(
         db.Remove(request);
         audit.Record(new AuditEntry(
             "StudioRequest.Deleted", nameof(StudioRequest), id, new Dictionary<string, string> { ["code"] = request.ReferenceCode }));
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.SaveChangesAsync(ct);
+        await messages.DeleteAsync(id, ct);
+        await transaction.CommitAsync(ct);
         return Result.Success();
     }
 
@@ -437,6 +441,12 @@ public sealed class StudioRequestService(
         if (!changed.IsSuccess)
         {
             return changed;
+        }
+
+        if (db.ChangeTracker.HasChanges())
+        {
+            // The version of the request guards what belongs to it too, such as its links.
+            db.Entry(request).Property(r => r.Status).IsModified = true;
         }
 
         try

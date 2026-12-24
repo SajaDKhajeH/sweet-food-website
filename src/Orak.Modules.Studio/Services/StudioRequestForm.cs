@@ -5,6 +5,7 @@ using Orak.Persistence;
 using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
+using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Studio.Services;
 
@@ -13,6 +14,7 @@ public sealed class StudioRequestForm(
     OrakDbContext db,
     StudioRequestWriter writer,
     StudioMessages messages,
+    ITenantContext tenantContext,
     IClientIpHashProvider clientIp,
     IOptions<RateLimitOptions> limits,
     TimeProvider clock)
@@ -41,6 +43,13 @@ public sealed class StudioRequestForm(
             return Result.Failure<string>(validated.Error!);
         }
 
+        // One after the other, or requests that come at the same moment would not see each other in the limits.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        if (!await TryEnterAsync(ct))
+        {
+            return Result.Failure<string>(StudioErrors.TooManyRequests);
+        }
+
         var (mobile, address, since) = (validated.Value.Mobile, clientIp.GetIpHash(), clock.GetUtcNow() - TimeSpan.FromDays(1));
         var lastHour = since + TimeSpan.FromHours(23);
         var recent = db.Set<StudioRequest>()
@@ -54,6 +63,19 @@ public sealed class StudioRequestForm(
 
         var (_, code) = await writer.AddAsync(
             formId, StudioRequestSource.Site, validated.Value, address, request => messages.AddNewAsync(request, notifiesCustomer: true, ct), ct);
+        await transaction.CommitAsync(ct);
         return Result.Success(code);
+    }
+
+    /// <summary>Waits for the other requests of this studio, but not for long. The end of the transaction lets the next one in.</summary>
+    private async Task<bool> TryEnterAsync(CancellationToken ct)
+    {
+        var name = $"studio-request:{tenantContext.TenantId:N}";
+        var answers = await db.Database.SqlQuery<int>($"""
+            DECLARE @answer int;
+            EXEC @answer = sp_getapplock @Resource = {name}, @LockMode = 'Exclusive', @LockTimeout = 5000;
+            SELECT @answer AS Value;
+            """).ToListAsync(ct);
+        return answers.Single() >= 0;
     }
 }

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Content.Services;
@@ -15,6 +16,7 @@ using Orak.Modules.Studio.Automation;
 using Orak.Modules.Studio.Domain;
 using Orak.Modules.Studio.Services;
 using Orak.Persistence;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Security;
@@ -209,6 +211,40 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
         (await List()).Count.ShouldBe(3);
     }
 
+    // Each was counted before any other was written, so that all of them were taken and answered by an SMS.
+    [Fact]
+    [Trait("Feature", "F-STU-04")]
+    public async Task Request_ManyAtTheSameMoment_KeepsTheLimit()
+    {
+        var visitor = new Visitor(this);
+        var tokens = new List<string>();
+        for (var i = 0; i < 8; i++)
+        {
+            tokens.Add(TokenOf(await visitor.Html("/request")));
+        }
+
+        var answers = await Task.WhenAll(tokens.Select(token => new Visitor(this).Post(
+            "/request", ("token", token), ("Input.Kind", "Contact"), ("Input.FullName", "Sara"), ("Input.Mobile", Mobile))));
+
+        answers.Count(a => a.StatusCode == HttpStatusCode.Redirect).ShouldBe(3);
+        (await List()).Count.ShouldBe(3);
+        await Change(async db => (await db.Set<OutboxMessage>().CountAsync(m => m.To == Mobile, Ct)).ShouldBe(3));
+    }
+
+    [Fact]
+    [Trait("Feature", "F-STU-04")]
+    public async Task Request_Deleted_TakesItsMessagesWithIt()
+    {
+        var (id, other) = (await AddRequest(), await AddRequest("09129999999"));
+        var film = await AddFilm("Garden");
+        await AddLink(id, film);
+        await AddLink(other, film);
+
+        (await InScope(s => s.GetRequiredService<StudioRequestService>().DeleteAsync(id, Ct))).Error.ShouldBeNull();
+
+        await Change(async db => (await db.Set<OutboxMessage>().SingleAsync(Ct)).RelatedEntityId.ShouldBe(other));
+    }
+
     [Fact]
     [Trait("Feature", "F-STU-04")]
     public async Task Request_IsGivenToSomebodyFollowedUpAndEnded()
@@ -292,7 +328,50 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
         async Task Refused(string code, byte[] file) =>
             (await InScope(async s => (Result)await s.GetRequiredService<FilmService>().UploadAsync(new MemoryStream(file), Ct))).Error!.Code.ShouldBe(code);
 
-        string[] Files() => Directory.GetFiles(Path.Combine(site.StorageRoot, _tenant.ToString("D"), "films"));
+        string[] Files() => Directory.GetFiles(FilmFolder);
+    }
+
+    // Each saw the space that was left before the other had filled it.
+    [Fact]
+    [Trait("Feature", "F-STU-03")]
+    public async Task Film_TwoAtTheSameMoment_ShareTheSpaceThatIsLeft()
+    {
+        await Upload();
+        var film = TestFilms.Mp4();
+        await using (var large = System.IO.File.Create(Path.Combine(FilmFolder, "large.mp4")))
+        {
+            large.SetLength((1024L * 1024 * 1024) - (film.Length * 5 / 2));
+        }
+
+        await WithOptions(o => o.MaxFilmStorageGigabytes = 1, async () =>
+        {
+            var (first, second) = (new HeldStream(film), new HeldStream(film));
+            var uploads = Task.WhenAll(Send(first), Send(second));
+            await Task.WhenAll(first.Asked, second.Asked).WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            first.LetGo();
+            second.LetGo();
+
+            var results = await uploads;
+            results.Count(r => r.IsSuccess).ShouldBe(1);
+            results.Single(r => !r.IsSuccess).Error!.Code.ShouldBe("studio.film.space_full");
+            Directory.GetFiles(FilmFolder).Length.ShouldBe(3);
+        });
+
+        Task<Result> Send(Stream content) =>
+            InScope(async s => (Result)await s.GetRequiredService<FilmService>().UploadAsync(content, Ct));
+    }
+
+    [Fact]
+    [Trait("Feature", "F-STU-03")]
+    public async Task Film_WhenTheDiskIsNearlyFull_IsRefused()
+    {
+        await WithOptions(o => o.MinFreeDiskGigabytes = 100_000, async () =>
+        {
+            (await InScope(async s => (Result)await s.GetRequiredService<FilmService>().UploadAsync(new MemoryStream(TestFilms.Mp4()), Ct)))
+                .Error!.Code.ShouldBe("studio.film.space_full");
+            Directory.GetFiles(FilmFolder).ShouldBeEmpty();
+        });
+        await Upload();
     }
 
     [Fact]
@@ -430,6 +509,43 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
 
         (await new Visitor(this).Get(link)).StatusCode.ShouldBe(HttpStatusCode.Gone);
         (await File(id)).Mobile.ShouldBe("09129999999");
+
+        // The message with the link was still waiting, and would have gone to the wrong number.
+        await Change(async db => (await db.Set<OutboxMessage>().CountAsync(Ct)).ShouldBe(0));
+    }
+
+    // It was passed over because it no longer worked, and worked again for the wrong number once it was extended.
+    [Fact]
+    [Trait("Feature", "F-STU-05")]
+    public async Task Link_ThatHadExpiredWhenTheNumberWasCorrected_CannotBeExtended()
+    {
+        var id = await AddRequest();
+        await AddLink(id, await AddFilm("Garden"));
+        var link = (await File(id)).Links.Single().Id;
+        site.Clock.Advance(TimeSpan.FromDays(8));
+
+        await Act(id, (s, v) => s.CorrectAsync(id, "Sara", "09129999999", v, Ct));
+
+        var version = (await File(id)).Version;
+        (await InScope(s => s.GetRequiredService<ViewingLinkService>().ExtendAsync(id, link, "3", version, Ct))).Error!.Code.ShouldBe("studio.link.over");
+    }
+
+    // A second click, or a colleague at the same moment: one link and one SMS.
+    [Fact]
+    [Trait("Feature", "F-STU-05")]
+    public async Task Link_MadeTwiceFromTheSamePage_IsMadeOnce()
+    {
+        var id = await AddRequest();
+        var film = await AddFilm("Garden");
+        await AddLink(id, film);
+        var version = (await File(id)).Version;
+
+        (await Create()).Error.ShouldBeNull();
+        (await Create()).Error!.Code.ShouldBe("studio.conflict");
+        (await File(id)).Links.Count.ShouldBe(2);
+
+        Task<Result> Create() => InScope(s =>
+            s.GetRequiredService<ViewingLinkService>().CreateAsync(id, new ViewingLinkInput { FilmIds = [film], Days = "7" }, version, Ct));
     }
 
     [Fact]
@@ -516,6 +632,23 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
         change(input);
         return (Result)await films.SaveAsync(id, input, Ct);
     });
+
+    private string FilmFolder => Path.Combine(site.StorageRoot, _tenant.ToString("D"), "films");
+
+    private async Task WithOptions(Action<StudioOptions> change, Func<Task> action)
+    {
+        var options = site.App.Services.GetRequiredService<IOptions<StudioOptions>>().Value;
+        var (storage, disk) = (options.MaxFilmStorageGigabytes, options.MinFreeDiskGigabytes);
+        change(options);
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            (options.MaxFilmStorageGigabytes, options.MinFreeDiskGigabytes) = (storage, disk);
+        }
+    }
 
     private Task<Guid> AddRequest(string mobile = Mobile) => InTenant(s => s.GetRequiredService<StudioRequestService>().AddAsync(
         Guid.CreateVersion7(), StudioRequestSource.Phone, new StudioRequestInput { FullName = "Sara", Mobile = mobile }, Ct));
@@ -617,6 +750,7 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
                 configure: builder => builder
                     .UseSetting("Storage:Root", StorageRoot)
                     .UseSetting("Studio:MaxFilmMegabytes", "1")
+                    .UseSetting("Studio:MinFreeDiskGigabytes", "0")
                     .UseSetting("Studio:AutomationAddress", "https://api.example.test/")
                     .UseSetting("RateLimits:FormsPerMinutePerIp", "1000000")
                     .ConfigureTestServices(services =>
@@ -661,6 +795,24 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
 
         public async Task<IReadOnlyDictionary<Guid, string>> FindAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
             (await ListAsync(ct)).Where(m => ids.Contains(m.Id)).ToDictionary(m => m.Id, m => m.Name);
+    }
+
+    /// <summary>A film whose sending has begun and does not go on yet.</summary>
+    private sealed class HeldStream(byte[] content) : MemoryStream(content)
+    {
+        private readonly TaskCompletionSource _asked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _go = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task Asked => _asked.Task;
+
+        public void LetGo() => _go.TrySetResult();
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            _asked.TrySetResult();
+            await _go.Task.WaitAsync(cancellationToken);
+            return await base.ReadAsync(buffer, cancellationToken);
+        }
     }
 
     /// <summary>A browser that keeps the cookies.</summary>

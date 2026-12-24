@@ -75,4 +75,17 @@ public sealed class Outbox(OrakDbContext db, TimeProvider clock)
         Messages
             .Where(m => m.RelatedEntityId == relatedEntityId && m.Subject == template && m.Status != OutboxStatus.Sent)
             .ExecuteUpdateAsync(s => s.SetProperty(m => m.To, to), ct);
+
+    /// <summary>Takes back what has not arrived yet, because it is no longer true.</summary>
+    /// <param name="relatedEntityId">What the messages are about.</param>
+    /// <param name="template">Only those that say this.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    public Task DropAsync(Guid relatedEntityId, string template, CancellationToken ct) =>
+        Messages
+            .Where(m => m.RelatedEntityId == relatedEntityId && m.Subject == template && m.Status != OutboxStatus.Sent)
+            .ExecuteDeleteAsync(ct);
+
+    /// <summary>Forgets every message about something that is deleted; each holds the number of a person.</summary>
+    public Task DeleteAsync(Guid relatedEntityId, CancellationToken ct) =>
+        Messages.Where(m => m.RelatedEntityId == relatedEntityId).ExecuteDeleteAsync(ct);
 }

@@ -1,5 +1,6 @@
 @inject IStringLocalizer<SharedResource> L
 @inject FilmService FilmArchive
+@inject ILogger<FilmUpload> Logger
 
 @* The file of a film. It is stored at once; the form decides with its own save whether it is used. *@
 <div class="film-upload" data-field="@Field" role="group" aria-label="@Label">

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 using Orak.Modules.Studio.Services;
 using Orak.Web.Cms.Components.Shared;
 
@@ -76,6 +77,12 @@ public sealed partial class FilmUpload : IDisposable
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
             // The user gave it up, or closed the page.
+        }
+        catch (Exception e) when (e is IOException or JSException or TimeoutException)
+        {
+            // The file was moved or the connection broke. The rest of the form is still there.
+            Logger.LogError(e, "The upload of a film failed");
+            _error = L["Cms.Film.UploadBroken"];
         }
         finally
         {
