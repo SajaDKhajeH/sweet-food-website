@@ -86,7 +86,11 @@ Off until the server knows `Studio:AutomationAddress` **and** the owner entered 
 | `service`, `eventDate`, `city`, `message` | texts, may be null; `eventDate` is what the person typed |
 | `createdAt` | UTC, ISO 8601 |
 
-Any 2xx means "taken"; `data.id` or `id` of the answer is kept as its number there. Otherwise it is tried again after 1, 5 and 30 minutes, 2, 8 and 24 hours, then marked `Failed`; the staff can send it again. **The endpoint does not exist yet** in the automation system of the first customer: the receiving side has to be built there. It must treat the same `id` as one request.
+Any 2xx means "taken"; `data.id` or `id` of the answer is kept as its number there. Otherwise it is tried again after 1, 5 and 30 minutes, 2, 8 and 24 hours, then marked `Failed`; the staff can send it again.
+
+What the receiver has to do: treat the same `id` as one request, answer a failure with a real status and never with 2xx, and accept the key of that studio only.
+
+The receiver of the first customer is built in their management system (repository NextManageStudio, `Features/Site/Leads`): a request becomes a customer, unless one has the mobile already, and a follow-up of that day with a person in charge; `data.id` is the number of the follow-up. It answers 400 to bad data, 403 to a wrong or guessable key (the old keys there follow from the domain, so the studio needs a new random one), 409 when no active staff member is left and 429 over its limit. It works once that system has been released with it.
 
 ## 7. Server settings (section `Studio`)
 
@@ -95,7 +99,7 @@ Any 2xx means "taken"; `data.id` or `id` of the answer is kept as its number the
 | `Studio:MaxFilmMegabytes` | CMS | 500 |
 | `Studio:MaxFilmStorageGigabytes` | CMS | 20, per studio |
 | `Studio:EmbedHosts:0…` | both | `negavid.com` with its subdomains |
-| `Studio:AutomationAddress` | CMS | none: off |
+| `Studio:AutomationAddress` | CMS | none: off. `https` and a slash at the end, otherwise the panel does not start |
 
 `Storage:Root` has to have room for the films, and its backup too. An upload arrives through the circuit in small pieces, so the limits of IIS for a request do not apply.
 
