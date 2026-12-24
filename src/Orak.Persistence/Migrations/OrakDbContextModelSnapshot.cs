@@ -544,9 +544,6 @@ namespace Orak.Persistence.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsPrivate")
-                        .HasColumnType("bit");
-
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -592,7 +589,7 @@ namespace Orak.Persistence.Migrations
                     b.HasIndex("TenantId", "IsDeleted", "CreatedAt")
                         .IsDescending(false, false, true);
 
-                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "IsDeleted", "CreatedAt"), new[] { "Status", "SizeBytes", "IsPrivate" });
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "IsDeleted", "CreatedAt"), new[] { "Status", "SizeBytes" });
 
                     b.ToTable("MediaAssets", "media", t =>
                         {
@@ -2017,96 +2014,6 @@ namespace Orak.Persistence.Migrations
                             t.HasCheckConstraint("CK_OrderReturnLines_AmountRial", "[AmountRial] >= 0");
 
                             t.HasCheckConstraint("CK_OrderReturnLines_Quantity", "[Quantity] > 0");
-                        });
-                });
-
-            modelBuilder.Entity("Orak.Modules.Shop.Domain.SewingPhoto", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2(3)");
-
-                    b.Property<Guid?>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("MediaAssetId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("SewingStepId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("TenantId")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2(3)");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TenantId", "MediaAssetId")
-                        .IsUnique();
-
-                    b.HasIndex("TenantId", "SewingStepId", "SortOrder");
-
-                    b.ToTable("SewingPhotos", "shop");
-                });
-
-            modelBuilder.Entity("Orak.Modules.Shop.Domain.SewingStep", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2(3)");
-
-                    b.Property<Guid?>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<Guid>("OrderLineId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("Stage")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("TenantId")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2(3)");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TenantId", "OrderLineId", "Stage")
-                        .IsUnique();
-
-                    b.ToTable("SewingSteps", "shop", t =>
-                        {
-                            t.HasCheckConstraint("CK_SewingSteps_Stage", "[Stage] BETWEEN 1 AND 4");
                         });
                 });
 
@@ -3816,26 +3723,6 @@ namespace Orak.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Orak.Modules.Shop.Domain.SewingPhoto", b =>
-                {
-                    b.HasOne("Orak.Modules.Shop.Domain.SewingStep", null)
-                        .WithMany("Photos")
-                        .HasForeignKey("TenantId", "SewingStepId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Orak.Modules.Shop.Domain.SewingStep", b =>
-                {
-                    b.HasOne("Orak.Modules.Shop.Domain.OrderLine", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "OrderLineId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Orak.Modules.Shop.Domain.ShopProduct", b =>
                 {
                     b.HasOne("Orak.Modules.Shop.Domain.ShopCategory", null)
@@ -3998,11 +3885,6 @@ namespace Orak.Persistence.Migrations
             modelBuilder.Entity("Orak.Modules.Shop.Domain.OrderReturn", b =>
                 {
                     b.Navigation("Lines");
-                });
-
-            modelBuilder.Entity("Orak.Modules.Shop.Domain.SewingStep", b =>
-                {
-                    b.Navigation("Photos");
                 });
 
             modelBuilder.Entity("Orak.Modules.Shop.Domain.ShopProduct", b =>
