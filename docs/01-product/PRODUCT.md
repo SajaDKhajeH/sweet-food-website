@@ -78,7 +78,8 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | A-24 | Studio: requests are followed up **in our panel** and also sent to the automation system, once that has the endpoint of [STUDIO.md](../04-modules/STUDIO.md) §6. Not confirmed. | Where the staff works |
 | A-25 | Studio: films may lie **on our server** (MP4, 500 MB each, 20 GB per studio) or at a video service. Not confirmed. | Disk and line of the server |
 | A-26 | Clothing shop: the **example numbers of a size chart** are those of European patterns for women. Every shop compares them with its own clothes. Not confirmed. | Texts and an example only |
-| A-27 | Clothing shop: **sewing to measure costs the same** as the ready size, is paid in full with the order, and its measures are asked at the checkout. Not confirmed by the product owner or a boutique. | A surcharge or a deposit changes the price rules of the checkout |
+| A-27 | Clothing shop: the measures for sewing are asked at the checkout. A surcharge and a deposit exist since F-SHP-54, asked for by the product owner on 2026-12-24, with the percentage set by each shop; that the deposit covers **only the sewn lines**, that the shop may **keep a part** when such an order is cancelled, and that the rest may be paid at any time are ours, not confirmed. | Price rules of the checkout, refunds |
+| A-28 | Clothing shop: whoever leaves a number for a sold-out size gets **one** SMS, everybody at once, and is forgotten after 90 days at the latest. The shop pays for the SMS; on by default. Not confirmed. | Cost of SMS, personal data |
 
 ### Open questions (Q-xx)
 
