@@ -38,7 +38,7 @@ Own style sheet `studio.css` on the tokens of the design system: warm paper by d
 
 ## 4. Requests
 
-**Form:** what is asked for (`Samples` or `Consultation`), service, name, mobile; optionally date of the event, city, message. Signed form token, honeypot, origin check. The same form sent twice makes one request. Limits: 3 a day per mobile, 20 a day per address, 100 an hour per studio, 5 posts a minute per address.
+**Form:** what is asked for (`Samples` or `Consultation`), service, name, mobile; optionally date of the event, city, message. Signed form token, honeypot, origin check. The same form sent twice makes one request. Limits: 3 a day per mobile, 20 a day per address, 100 an hour per studio, 5 posts a minute per address. The requests of one studio are counted one after the other, so that many at the same moment do not pass.
 
 **By the staff:** a request by phone, in person or from a social network starts `InProgress` with the person who entered it.
 
@@ -49,13 +49,15 @@ Own style sheet `studio.css` on the tokens of the design system: warm paper by d
 | `Won`, `Lost` | `InProgress`, by the owner only |
 | `Spam` | `New`, by the owner only |
 
-`SamplesSent` is reached only by making a link. An ended request has no follow-up day. Assigning tells the person by SMS (not if they assigned it to themselves). The owner alone deletes a request, with its links. Every step is a `StudioRequestEvent`.
+`SamplesSent` is reached only by making a link. An ended request has no follow-up day. Assigning tells the person by SMS (not if they assigned it to themselves). The owner alone deletes a request, with its links and its messages, also those not sent yet. Every step is a `StudioRequestEvent`.
 
-Correcting the mobile number of a request ends its links: they are bound to the old one.
+Correcting the mobile number of a request ends its links, also expired ones: they are bound to the old one. A message with a link that was not sent yet is taken back.
+
+Every change, also one of a link only, moves the version of the request: what was seen before a colleague's change is refused.
 
 ## 5. Films and private links
 
-**File:** MP4 with H.264 (and AAC), checked by its content; at most `Studio:MaxFilmMegabytes`. Stored as `{Storage:Root}/{TenantId}/films/{id}.mp4`, never below a public folder. Without a film that uses it a file goes after 24 hours (`FilmCleanupWorker`, hourly).
+**File:** MP4 with H.264 (and AAC), checked by its content; at most `Studio:MaxFilmMegabytes`. Stored as `{Storage:Root}/{TenantId}/films/{id}.mp4`, never below a public folder. Without a film that uses it a file goes after 24 hours (`FilmCleanupWorker`, hourly). An upload is refused when the space of the studio is used up, or when less than `Studio:MinFreeDiskGigabytes` would stay free on the disk.
 
 **Player of a service:** its address or its embed code is pasted; only `https` and hosts of `Studio:EmbedHosts` (default `negavid.com`). `{mobile}` in the address is replaced by the number of the customer. How Negavid takes that number, and its upload from our panel, are **not tested** (F-STU-07).
 
@@ -98,6 +100,7 @@ The receiver of the first customer is built in their management system (reposito
 |---|---|---|
 | `Studio:MaxFilmMegabytes` | CMS | 500 |
 | `Studio:MaxFilmStorageGigabytes` | CMS | 20, per studio |
+| `Studio:MinFreeDiskGigabytes` | CMS | 5; an upload that would leave less is refused. 0 switches it off |
 | `Studio:EmbedHosts:0…` | both | `negavid.com` with its subdomains |
 | `Studio:AutomationAddress` | CMS | none: off. `https` and a slash at the end, otherwise the panel does not start |
 

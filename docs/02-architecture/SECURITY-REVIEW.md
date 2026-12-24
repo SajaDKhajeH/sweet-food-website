@@ -24,6 +24,12 @@
 | SR-12 | Low | A very large page number in the report of the stock gave an error page. Only staff could do it | Such a page is empty |
 | SR-13 | Low | The CSP of the public site named no rule for plug-ins | `object-src 'none'` |
 | SR-14 | Low | The token of the CI workflow had the default rights of the repository | Read only |
+| SR-15 | Medium | Site of a studio: a private link that had expired before the mobile number of the customer was corrected could be extended, and then opened with the wrong number. A message with a link that was still waiting went to that number too | Correcting the number ends every link and takes back such a message |
+| SR-16 | Medium | Site of a studio: films uploaded at the same moment passed the space of the studio, and no upload looked at the disk, which other sites and the database share | Counted one after the other; at least 5 GB stay free (`Studio:MinFreeDiskGigabytes`) |
+| SR-17 | Low | Site of a studio: requests sent at the same moment passed the limits of the form, and each sends an SMS | Counted one after the other |
+| SR-18 | Low | Site of a studio: the messages of a deleted request stayed with the mobile number for up to 90 days, and waiting ones were still sent | They are deleted with it |
+
+SR-15 to SR-18 were found on 2026-12-24 in the second review, of the code written after the first one (studio, kinds of sites, the fixes above). No defect was found in the fixes SR-01 to SR-09.
 
 ## Known and accepted
 
