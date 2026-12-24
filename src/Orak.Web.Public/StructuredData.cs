@@ -4,6 +4,7 @@ using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
+using Orak.Modules.Studio.Services;
 using Orak.Web.Common;
 
 namespace Orak.Web.Public;
@@ -20,9 +21,26 @@ internal sealed class StructuredData(string origin)
     // The UN/CEFACT code.
     private const string Metre = "MTR";
 
-    public JsonObject Store(SiteProfile site) => Page("Store", new()
+    public JsonObject Store(SiteProfile site) => Business("Store", "store", site);
+
+    public JsonObject Studio(SiteProfile site) => Business("ProfessionalService", "studio", site);
+
+    /// <param name="questions">As they stand on the page, each with its answer.</param>
+    public JsonObject Questions(IEnumerable<QuestionAnswer> questions) => Page("FAQPage", new()
     {
-        ["@id"] = $"{origin}/#store",
+        ["mainEntity"] = new JsonArray(
+        [
+            .. questions.Select(q => Node("Question", new()
+            {
+                ["name"] = q.Question,
+                ["acceptedAnswer"] = Node("Answer", new() { ["text"] = q.Answer }),
+            })),
+        ]),
+    });
+
+    private JsonObject Business(string type, string anchor, SiteProfile site) => Page(type, new()
+    {
+        ["@id"] = $"{origin}/#{anchor}",
         ["name"] = site.BusinessName,
         ["url"] = $"{origin}/",
         ["description"] = site.DefaultSeoDescription ?? site.Tagline,

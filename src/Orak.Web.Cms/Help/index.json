@@ -1,6 +1,23 @@
 {
   "groups": [
     {
+      "title": "درخواست‌ها و لینک اختصاصی",
+      "topics": [
+        "studio-new-request",
+        "studio-private-link",
+        "studio-phone-request"
+      ]
+    },
+    {
+      "title": "محتوای سایت آتلیه",
+      "topics": [
+        "studio-add-film",
+        "studio-add-work",
+        "studio-home-page",
+        "studio-site-texts"
+      ]
+    },
+    {
       "title": "سفارش‌ها",
       "topics": [
         "new-order",
@@ -32,11 +49,13 @@
     {
       "title": "تنظیمات و حساب",
       "topics": [
+        "studio-contact-and-logo",
         "contact-and-logo",
         "shipping-price",
         "terms-and-returns",
         "payment-gateway",
         "staff-account",
+        "studio-staff-account",
         "change-password"
       ]
     }
@@ -45,8 +64,10 @@
     {
       "path": "/",
       "name": "Cms.Nav.Home",
-      "intro": "اول هر روز اینجا را ببینید: چه سفارشی منتظر شماست و چه چیزی تمام شده است.",
+      "intro": "اول هر روز اینجا را ببینید: چه کاری منتظر شماست و چه چیزی باید کامل شود.",
       "topics": [
+        "studio-new-request",
+        "studio-private-link",
         "new-order",
         "price-and-stock",
         "new-product",
@@ -201,11 +222,98 @@
       ]
     },
     {
+      "path": "/studio/requests/new",
+      "name": "Cms.Requests.Add",
+      "intro": "برای مشتری‌ای که از سایت نیامده است: تلفنی، حضوری یا از شبکه‌های اجتماعی.",
+      "topics": [
+        "studio-phone-request"
+      ]
+    },
+    {
+      "path": "/studio/requests/*",
+      "name": "Cms.Requests.One",
+      "intro": "همه چیز درباره یک مشتری: خواسته‌اش، لینک‌هایی که گرفته و کارهایی که شما کرده‌اید.",
+      "topics": [
+        "studio-private-link",
+        "studio-new-request"
+      ]
+    },
+    {
+      "path": "/studio/requests",
+      "name": "Cms.Requests.Title",
+      "intro": "هر کسی که در سایت درخواست داده یا خودتان ثبت کرده‌اید. اول «تازه» و «وقت پیگیری» را ببینید.",
+      "topics": [
+        "studio-new-request",
+        "studio-private-link",
+        "studio-phone-request"
+      ]
+    },
+    {
+      "path": "/studio/films",
+      "name": "Cms.Films.Title",
+      "intro": "فیلم‌هایی که با لینک اختصاصی یا در خود سایت نشان می‌دهید.",
+      "topics": [
+        "studio-add-film",
+        "studio-private-link"
+      ]
+    },
+    {
+      "path": "/studio/services",
+      "name": "Cms.Offerings.Title",
+      "intro": "کارهایی که انجام می‌دهید، مثل فیلم عروسی یا عکاسی کودک.",
+      "topics": [
+        "studio-site-texts"
+      ]
+    },
+    {
+      "path": "/studio/portfolio",
+      "name": "Cms.Portfolio.Title",
+      "intro": "کارهایی که همه در سایت می‌بینند؛ هر مراسم یا پروژه یک نمونه‌کار است.",
+      "topics": [
+        "studio-add-work",
+        "studio-add-film"
+      ]
+    },
+    {
+      "path": "/studio/testimonials",
+      "name": "Cms.Testimonials.Title",
+      "intro": "جمله‌هایی از مشتریان راضی که در صفحه اول دیده می‌شود.",
+      "topics": [
+        "studio-site-texts"
+      ]
+    },
+    {
+      "path": "/studio/questions",
+      "name": "Cms.Questions.Title",
+      "intro": "پرسش‌هایی که مشتریان زیاد می‌پرسند، با پاسخ شما.",
+      "topics": [
+        "studio-site-texts"
+      ]
+    },
+    {
+      "path": "/studio/team",
+      "name": "Cms.Team.Title",
+      "intro": "همکارانی که در صفحه درباره ما معرفی می‌شوند.",
+      "topics": [
+        "studio-site-texts"
+      ]
+    },
+    {
+      "path": "/studio/settings",
+      "name": "Cms.StudioSettings.Title",
+      "intro": "صفحه اول، درباره ما، مهلت لینک‌ها و اتصال به سامانه مدیریت.",
+      "topics": [
+        "studio-home-page",
+        "studio-private-link"
+      ]
+    },
+    {
       "path": "/media",
       "name": "Cms.Media.Title",
       "intro": "همه عکس‌هایی که گذاشته‌اید. لازم نیست یک عکس را دو بار بفرستید.",
       "topics": [
-        "good-photo"
+        "good-photo",
+        "studio-add-work"
       ]
     },
     {
@@ -221,7 +329,8 @@
       "name": "Cms.Settings.Title",
       "intro": "نام، شماره تماس، نشانی، لوگو و رنگ سایت شما.",
       "topics": [
-        "contact-and-logo"
+        "contact-and-logo",
+        "studio-contact-and-logo"
       ]
     },
     {
@@ -229,7 +338,8 @@
       "name": "Cms.Activity.Title",
       "intro": "نشان می‌دهد چه کسی چه چیزی را و کی عوض کرده است.",
       "topics": [
-        "staff-account"
+        "staff-account",
+        "studio-staff-account"
       ]
     },
     {
@@ -238,6 +348,7 @@
       "intro": "کسانی که می‌توانند وارد این پنل شوند.",
       "topics": [
         "staff-account",
+        "studio-staff-account",
         "change-password"
       ]
     },
@@ -248,7 +359,9 @@
       "topics": [
         "new-order",
         "new-product",
-        "price-and-stock"
+        "price-and-stock",
+        "studio-new-request",
+        "studio-private-link"
       ]
     }
   ],

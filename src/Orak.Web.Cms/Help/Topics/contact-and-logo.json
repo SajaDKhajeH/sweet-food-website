@@ -2,6 +2,7 @@
   "title": "تلفن، نشانی و لوگو را بگذارم",
   "permission": "EditSiteSettings",
   "href": "/settings",
+  "needs": "/shop",
   "page": "Cms.Settings.Title",
   "words": [
     "شماره تماس",

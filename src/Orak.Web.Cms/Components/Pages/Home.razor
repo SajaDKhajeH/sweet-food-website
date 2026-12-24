@@ -1,6 +1,6 @@
 @page "/"
 @using Orak.SharedKernel.Tenancy
-@using Orak.Web.Cms.Components.Pages.Shop
+@using Orak.Web.Cms.Components.Pages.Studio
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inject ITenantContext Tenants
 @inject IStringLocalizer<SharedResource> L
@@ -13,6 +13,10 @@
 @if (Tenants.Tenant is { Vertical: Vertical.Shop })
 {
   <ShopDashboard />
+}
+else if (Tenants.Tenant is { Vertical: Vertical.Studio })
+{
+  <StudioDashboard />
 }
 else
 {

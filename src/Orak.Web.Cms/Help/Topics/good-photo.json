@@ -2,6 +2,7 @@
   "title": "با گوشی عکس خوب بگیرم و بگذارم",
   "permission": "EditMedia",
   "href": "/media",
+  "needs": "/shop",
   "page": "Cms.Media.Title",
   "words": [
     "عکس",

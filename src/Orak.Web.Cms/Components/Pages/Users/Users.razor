@@ -6,6 +6,7 @@
 @inject ISnackbar Snackbar
 @inject PageProgress Progress
 @inject IStringLocalizer<SharedResource> L
+@inject CmsRoutes Existing
 
 <PageHeader Title="@L["Cms.Users.Title"]" Narrow="true">
   <Actions>
@@ -21,7 +22,7 @@
 else
 {
   <div class="page-body--narrow">
-    <p class="help">@L["Cms.Users.Help"]</p>
+    <p class="help">@(Existing.Exists("/studio") ? L["Cms.Users.StudioHelp"] : L["Cms.Users.Help"])</p>
     @foreach (var user in _users)
     {
       <MudPaper @key="user.Id" Class="form-section">

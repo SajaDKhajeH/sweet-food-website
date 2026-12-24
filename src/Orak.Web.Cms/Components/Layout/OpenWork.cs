@@ -1,20 +1,20 @@
 namespace Orak.Web.Cms.Components.Layout;
 
 /// <summary>
-/// How many orders wait for the staff, for the number in the menu. The pages about orders report what they have read
+/// How many orders or requests wait for the staff, for the number in the menu. The pages about them report what they have read
 /// anyway; the menu itself does not read, because it shares the database context with them. One per circuit.
 /// </summary>
 public sealed class OpenWork
 {
     public event Action? Changed;
 
-    public int Orders { get; private set; }
+    public int Count { get; private set; }
 
-    public void Report(int orders)
+    public void Report(int count)
     {
-        if (Orders != orders)
+        if (Count != count)
         {
-            Orders = orders;
+            Count = count;
             Changed?.Invoke();
         }
     }

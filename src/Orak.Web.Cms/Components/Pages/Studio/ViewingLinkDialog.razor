@@ -1,0 +1,55 @@
+@inject ViewingLinkService LinkService
+@inject FilmService FilmArchive
+@inject SiteAddress Site
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Requests.CreateLink"]" Save="SaveAsync">
+  <p class="help">@L["Cms.Requests.SendFilmsHelp", FaDigits.ToPersian(Request.Mobile)]</p>
+  @if (_films is null)
+  {
+    <LoadPanel Error="@_error" Rows="3" />
+  }
+  else if (_films.Count == 0)
+  {
+    <MudAlert Severity="Severity.Warning">@L["Cms.Requests.NoFilms"] <a class="text-link" href="/studio/films/new">@L["Cms.Films.Add"]</a></MudAlert>
+  }
+  else
+  {
+    <FilmChoices Films="_films" Chosen="_chosen" OfferingTitle="@Request.OfferingTitle" Field="@nameof(_input.FilmIds)" />
+  }
+  <FormText @bind-Value="_input.Days" Field="@nameof(_input.Days)" Label="@L["Cms.StudioSettings.LinkDays"]" Unit="@L["Cms.Unit.Days"]" InputMode="InputMode.numeric"
+            MaxLength="3" Required="true" />
+  <FormText @bind-Value="_input.Message" Field="@nameof(_input.Message)" Label="@L["Cms.Requests.LinkMessage"]" Help="@L["Cms.Requests.LinkMessageHelp"]" Lines="3"
+            MaxLength="StudioText.TextMaxLength" />
+  @if (Site.Of("/") is null)
+  {
+    <MudAlert Severity="Severity.Warning">@L["Cms.Requests.NoAddress"]</MudAlert>
+  }
+  else
+  {
+    <MudSwitch @bind-Value="_input.SendsSms" Label="@L["Cms.Requests.SendSms"]" Color="Color.Primary" />
+  }
+</ActionDialog>
+
+@code {
+  private readonly ViewingLinkInput _input = new();
+  private readonly List<Guid> _chosen = [];
+  private IReadOnlyList<FilmItem>? _films;
+  private string? _error;
+
+  [Parameter, EditorRequired]
+  public StudioRequestFile Request { get; set; } = null!;
+
+  protected override async Task OnInitializedAsync()
+  {
+    _input.Days = FaDigits.ToPersian(Request.LinkDays);
+    var films = await FilmArchive.ListAsync(CancellationToken.None);
+    (_films, _error) = films.IsSuccess ? (films.Value, (string?)null) : (null, L[films.Error!.MessageKey].Value);
+  }
+
+  private Task<Result> SaveAsync()
+  {
+    _input.FilmIds = _chosen;
+    return LinkService.CreateAsync(Request.Id, _input, Request.Version, CancellationToken.None);
+  }
+}

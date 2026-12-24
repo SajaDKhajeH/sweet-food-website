@@ -2,6 +2,7 @@
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
 @inherits FormPage
 @inject TenantUserService UserService
+@inject CmsRoutes Existing
 
 <PageHeader Title="@L["Cms.Users.Add"]" Back="/users" BackText="@L["Cms.Users.Title"]" Narrow="true" />
 
@@ -18,7 +19,7 @@
 else
 {
   <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
-    <p class="help">@L["Cms.Users.Help"]</p>
+    <p class="help">@(Existing.Exists("/studio") ? L["Cms.Users.StudioHelp"] : L["Cms.Users.Help"])</p>
     <MudPaper Class="form-section">
       <FormText @bind-Value="_input.Name" Field="@nameof(_input.Name)" Label="@L["Cms.Account.NameLabel"]" Required="true"
                 MaxLength="TenantUserService.NameMaxLength" />

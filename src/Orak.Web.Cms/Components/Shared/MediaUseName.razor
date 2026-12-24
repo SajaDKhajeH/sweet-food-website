@@ -27,6 +27,11 @@ else
     "ShopCategory" => (L["Cms.Media.Use.Category", Use.Name ?? string.Empty].Value, $"/shop/categories/{Use.OwnerId}", null),
     "StorePage" => (L["Cms.Media.Use.Page", Use.Name ?? string.Empty].Value, $"/shop/pages/{Use.OwnerId}", null),
     "ShopSettings" => (L["Cms.Media.Use.ShopSettings"].Value, "/shop/settings", Permissions.PolicyFor(Permission.EditShopSettings)),
+    "Offering" => (L["Cms.Media.Use.Offering", Use.Name ?? string.Empty].Value, $"/studio/services/{Use.OwnerId}", null),
+    "PortfolioItem" => (L["Cms.Media.Use.Work", Use.Name ?? string.Empty].Value, $"/studio/portfolio/{Use.OwnerId}", null),
+    "Film" => (L["Cms.Media.Use.Film", Use.Name ?? string.Empty].Value, $"/studio/films/{Use.OwnerId}", null),
+    "TeamMember" => (L["Cms.Media.Use.TeamMember", Use.Name ?? string.Empty].Value, $"/studio/team/{Use.OwnerId}", null),
+    "StudioSettings" => (L["Cms.Media.Use.StudioSettings"].Value, "/studio/settings", Permissions.PolicyFor(Permission.EditStudioSettings)),
     "SiteSettings" => (L["Cms.Media.Use.SiteSettings"].Value, "/settings", Permissions.PolicyFor(Permission.EditSiteSettings)),
     _ => (Use.Name ?? Use.OwnerType, (string?)null, (string?)null),
   };

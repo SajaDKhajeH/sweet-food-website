@@ -14,6 +14,8 @@ internal sealed class SiteProfileReader(
     {
         var profile = await cache.GetOrReadAsync("site-profile", ReadAsync, ct) ?? new SiteProfile(tenantContext.Tenant!.Name);
 
+        profile = profile with { DefaultColor = ThemeColor.DefaultFor(tenantContext.Tenant?.Vertical) };
+
         // Ends by the clock, not by a change.
         return profile.Announcement?.EndsAt <= clock.GetUtcNow() ? profile with { Announcement = null } : profile;
     }

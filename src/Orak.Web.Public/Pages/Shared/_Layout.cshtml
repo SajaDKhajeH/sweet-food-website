@@ -7,23 +7,16 @@
 @inject DiscountReader Discounts
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
-  var siteName = site.BusinessName;
   var isReady = TenantContext.Tenant?.Status != TenantStatus.PendingSetup;
   var seo = isReady ? SeoModel.From(ViewData) : new SeoModel(L["Public.Home.Title"], NoIndex: true);
   var isShop = isReady && TenantContext.Tenant?.Vertical == Vertical.Shop;
   var categories = isShop ? await Catalog.ListCategoryLinksAsync(Context.RequestAborted) : [];
   var hasCart = isShop && await Carts.IsOrderingEnabledAsync(Context.RequestAborted);
   var hasAccount = hasCart && await LoginCodes.WorksAsync(Context.RequestAborted);
-  var announcement = isReady ? site.Announcement : null;
-  if (announcement?.EndsAt is { } announcementEnd)
-  {
-    PageCachePolicy.KeepUntil(Context, announcementEnd);
-  }
   if (isShop && await Discounts.NextChangeAsync(Context.RequestAborted) is { } discountChange)
   {
     PageCachePolicy.KeepUntil(Context, discountChange);
   }
-  var tenantStylesheet = TenantStylesheet.AddressFor(site);
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -40,48 +33,17 @@
     <link rel="stylesheet" href="~/css/waiting.css" asp-append-version="true">
   }
   <link rel="stylesheet" href="~/themes/orak-base/theme.css" asp-append-version="true">
-  @if (SiteIcon.AddressFor(site) is { } icon)
-  {
-    <link rel="icon" href="@icon">
-  }
-  @if (isReady)
-  {
-    <link rel="manifest" href="@WebManifest.Path">
-    <link rel="apple-touch-icon" href="@AppIcon.Apple.AddressFor(site)">
-    <meta name="apple-mobile-web-app-title" content="@siteName">
-  }
-  @if (tenantStylesheet is not null)
-  {
-    <link rel="stylesheet" href="@tenantStylesheet">
-  }
+  <partial name="_SiteIcons" model="isReady" />
 </head>
 <body>
   <a class="skip-link" href="#content">@L["Public.Layout.SkipToContent"]</a>
-  @if (announcement is not null)
+  @if (isReady)
   {
-    <aside class="announcement" aria-label="@L["Public.Layout.Announcement"]">
-      @if (announcement.Link is { } announcementLink)
-      {
-        <a href="@announcementLink" rel="@(announcementLink.StartsWith('/') ? null : "noopener")">@FaDigits.ToPersian(announcement.Text)</a>
-      }
-      else
-      {
-        <p>@FaDigits.ToPersian(announcement.Text)</p>
-      }
-    </aside>
+    <partial name="_Announcement" />
   }
   <header class="site-header">
     <div class="container">
-      <a class="site-name" href="/">
-        @if (site.Logo is { } logo)
-        {
-          <img class="site-name__logo" src="@MediaEndpoint.AddressOf(logo.Id, "thumb")" width="@logo.Width" height="@logo.Height" alt="@siteName">
-        }
-        else
-        {
-          @siteName
-        }
-      </a>
+      <partial name="_SiteName" />
       @if (isShop)
       {
         @* On a phone; wider screens have the same links below. *@

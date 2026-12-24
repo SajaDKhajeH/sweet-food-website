@@ -55,6 +55,9 @@ public sealed class CheckoutTests
     [InlineData("/Order/abc/pay", "/Order/***/pay")]
     [InlineData("/shop/p/order", "/shop/p/order")]
     [InlineData("/order/", "/order/")]
+    [InlineData("/v/0123456789abcdef", "/v/***")]
+    [InlineData("/v/0123456789abcdef/film/abc", "/v/***/film/abc")]
+    [InlineData("/videos", "/videos")]
     public void OrderLink_IsHiddenInLogs(string path, string expected) =>
-        LogRedaction.MaskOrderLink(path).ShouldBe(expected);
+        LogRedaction.MaskSecretLinks(path).ShouldBe(expected);
 }

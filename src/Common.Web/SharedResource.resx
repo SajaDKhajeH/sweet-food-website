@@ -1737,4 +1737,422 @@
   <data name="Cms.Audit.PlatformSettings.SupportContactChanged" xml:space="preserve"><value>راه تماس با پشتیبانی تغییر کرد</value></data>
   <data name="Platform.Settings.SupportPhoneInvalid" xml:space="preserve"><value>شماره درست نیست. موبایل را با ۰۹ و تلفن ثابت را با کد شهر بنویسید؛ هر دو ۱۱ رقم دارند.</value></data>
   <data name="Platform.Settings.SupportLinkInvalid" xml:space="preserve"><value>نشانی باید کامل باشد، با https شروع شود و فاصله نداشته باشد؛ مانند https://eitaa.com/example</value></data>
+  <data name="Cms.Audit.StudioContent.Deleted" xml:space="preserve"><value>یک محتوای آتلیه پاک شد</value></data>
+  <data name="Cms.Audit.StudioContent.StatusChanged" xml:space="preserve"><value>وضعیت انتشار یک محتوای آتلیه تغییر کرد</value></data>
+  <data name="Cms.Audit.StudioRequest.Assigned" xml:space="preserve"><value>یک درخواست به همکار سپرده شد</value></data>
+  <data name="Cms.Audit.StudioRequest.Deleted" xml:space="preserve"><value>یک درخواست پاک شد</value></data>
+  <data name="Cms.Audit.StudioRequest.StatusChanged" xml:space="preserve"><value>وضعیت یک درخواست تغییر کرد</value></data>
+  <data name="Cms.Audit.StudioSettings.Updated" xml:space="preserve"><value>تنظیمات آتلیه تغییر کرد</value></data>
+  <data name="Cms.Audit.ViewingLink.Created" xml:space="preserve"><value>یک لینک اختصاصی فیلم ساخته شد</value></data>
+  <data name="Cms.Audit.ViewingLink.Extended" xml:space="preserve"><value>یک لینک اختصاصی فیلم تمدید شد</value></data>
+  <data name="Cms.Audit.ViewingLink.Revoked" xml:space="preserve"><value>یک لینک اختصاصی فیلم باطل شد</value></data>
+  <data name="Cms.Film.Choose" xml:space="preserve"><value>انتخاب فایل فیلم</value></data>
+  <data name="Cms.Film.CoverHelp" xml:space="preserve"><value>تصویری که پیش از پخش دیده می‌شود. یک قاب خوب از خود فیلم انتخاب کنید.</value></data>
+  <data name="Cms.Film.DeleteQuestion" xml:space="preserve"><value>فیلم «{0}» از سایت و از همه لینک‌هایی که برای مشتریان فرستاده‌اید برداشته می‌شود و فایل آن پاک می‌شود. این کار برگشت ندارد.</value></data>
+  <data name="Cms.Film.DeleteTitle" xml:space="preserve"><value>فیلم پاک شود؟</value></data>
+  <data name="Cms.Film.Description" xml:space="preserve"><value>توضیح کوتاه</value></data>
+  <data name="Cms.Film.DescriptionHelp" xml:space="preserve"><value>زیر فیلم نوشته می‌شود و مشتری آن را می‌بیند.</value></data>
+  <data name="Cms.Film.Embed" xml:space="preserve"><value>نشانی یا کد نمایش فیلم</value></data>
+  <data name="Cms.Film.EmbedHelp" xml:space="preserve"><value>نشانی پخش‌کننده یا کد iframe را اینجا بگذارید. سرویس‌های مجاز: {0}. اگر سرویس شما شماره بیننده را در نشانی می‌گیرد، به جای شماره بنویسید {1}</value></data>
+  <data name="Cms.Film.File" xml:space="preserve"><value>فایل فیلم</value></data>
+  <data name="Cms.Film.FileHelp" xml:space="preserve"><value>فایل MP4 با کدک H.264، حداکثر {0}. اگر حجم فیلم زیاد است، از آن نسخه 1080p بگیرید.</value></data>
+  <data name="Cms.Film.FileReady" xml:space="preserve"><value>فایل فیلم آماده است.</value></data>
+  <data name="Cms.Film.IsPublic" xml:space="preserve"><value>در سایت برای همه نمایش داده شود</value></data>
+  <data name="Cms.Film.Name" xml:space="preserve"><value>نام فیلم</value></data>
+  <data name="Cms.Film.NameHelp" xml:space="preserve"><value>مشتری این نام را در لینک خود می‌بیند. نام خانوادگی عروس و داماد را ننویسید.</value></data>
+  <data name="Cms.Film.NewTitle" xml:space="preserve"><value>فیلم تازه</value></data>
+  <data name="Cms.Film.PrivateHelp" xml:space="preserve"><value>این فیلم در سایت دیده نمی‌شود. فقط کسی که برایش لینک اختصاصی بفرستید، با کد پیامکی آن را می‌بیند.</value></data>
+  <data name="Cms.Film.PublicHelp" xml:space="preserve"><value>این فیلم را می‌توانید در یک نمونه‌کار یا صفحه اول بگذارید. همه آن را بدون کد و بدون واترمارک می‌بینند.</value></data>
+  <data name="Cms.Film.Replace" xml:space="preserve"><value>جایگزین کردن فایل</value></data>
+  <data name="Cms.Film.Source" xml:space="preserve"><value>فیلم کجا نگهداری می‌شود؟</value></data>
+  <data name="Cms.Film.Source.Embed" xml:space="preserve"><value>روی سرویس ویدیو (مثل نگاوید)</value></data>
+  <data name="Cms.Film.Source.File" xml:space="preserve"><value>روی همین سایت</value></data>
+  <data name="Cms.Film.Uploading" xml:space="preserve"><value>{0}٪ فرستاده شد. تا پایان کار این صفحه را نبندید.</value></data>
+  <data name="Cms.Film.Who" xml:space="preserve"><value>چه کسی این فیلم را می‌بیند؟</value></data>
+  <data name="Cms.Films.Add" xml:space="preserve"><value>افزودن فیلم</value></data>
+  <data name="Cms.Films.Empty" xml:space="preserve"><value>هنوز فیلمی اضافه نکرده‌اید. فیلم‌هایی را که می‌خواهید به مشتریان نشان دهید، اینجا بگذارید.</value></data>
+  <data name="Cms.Films.Intro" xml:space="preserve"><value>فیلم‌های خصوصی فقط با لینک اختصاصی دیده می‌شوند و شماره بیننده روی آن‌ها نوشته می‌شود. لینک را از صفحه هر درخواست بسازید.</value></data>
+  <data name="Cms.Films.OrderHelp" xml:space="preserve"><value>با کشیدن هر فیلم، جای آن را عوض کنید. هنگام ساختن لینک، فیلم‌ها به همین ترتیب دیده می‌شوند.</value></data>
+  <data name="Cms.Films.Private" xml:space="preserve"><value>خصوصی</value></data>
+  <data name="Cms.Films.Public" xml:space="preserve"><value>عمومی</value></data>
+  <data name="Cms.Films.Title" xml:space="preserve"><value>فیلم‌ها</value></data>
+  <data name="Cms.Films.Use" xml:space="preserve"><value>{0} لینک، {1} بار دیده شده</value></data>
+  <data name="Cms.Media.Use.Film" xml:space="preserve"><value>تصویر فیلم «{0}»</value></data>
+  <data name="Cms.Media.Use.Offering" xml:space="preserve"><value>تصویر خدمت «{0}»</value></data>
+  <data name="Cms.Media.Use.StudioSettings" xml:space="preserve"><value>تنظیمات آتلیه</value></data>
+  <data name="Cms.Media.Use.TeamMember" xml:space="preserve"><value>عکس {0} در تیم</value></data>
+  <data name="Cms.Media.Use.Work" xml:space="preserve"><value>نمونه‌کار «{0}»</value></data>
+  <data name="Cms.Nav.RequestsWaiting" xml:space="preserve"><value>{0} درخواست منتظر رسیدگی</value></data>
+  <data name="Cms.Offering.Body" xml:space="preserve"><value>توضیح کامل</value></data>
+  <data name="Cms.Offering.DeleteQuestion" xml:space="preserve"><value>خدمت «{0}» پاک می‌شود و صفحه آن از سایت می‌رود. نمونه‌کارها، فیلم‌ها و درخواست‌های آن می‌مانند.</value></data>
+  <data name="Cms.Offering.DeleteTitle" xml:space="preserve"><value>خدمت پاک شود؟</value></data>
+  <data name="Cms.Offering.Name" xml:space="preserve"><value>نام خدمت</value></data>
+  <data name="Cms.Offering.NameHelp" xml:space="preserve"><value>مثل «فیلم و عکس عروسی» یا «عکاسی کودک»</value></data>
+  <data name="Cms.Offering.NewTitle" xml:space="preserve"><value>خدمت تازه</value></data>
+  <data name="Cms.Offering.Price" xml:space="preserve"><value>درباره قیمت</value></data>
+  <data name="Cms.Offering.PriceHelp" xml:space="preserve"><value>اختیاری. مثل «از ۲۵ میلیون تومان» یا «بسته به تعداد ساعت»</value></data>
+  <data name="Cms.Offering.SummaryHelp" xml:space="preserve"><value>یک یا دو جمله. در صفحه اول و فهرست خدمات دیده می‌شود.</value></data>
+  <data name="Cms.Offerings.Add" xml:space="preserve"><value>افزودن خدمت</value></data>
+  <data name="Cms.Offerings.Empty" xml:space="preserve"><value>هنوز خدمتی ننوشته‌اید. مشتری هنگام ثبت درخواست یکی از خدمات شما را انتخاب می‌کند.</value></data>
+  <data name="Cms.Offerings.OrderHelp" xml:space="preserve"><value>با کشیدن هر خدمت، جای آن را در سایت عوض کنید.</value></data>
+  <data name="Cms.Offerings.Title" xml:space="preserve"><value>خدمات</value></data>
+  <data name="Cms.Portfolio.Add" xml:space="preserve"><value>افزودن نمونه‌کار</value></data>
+  <data name="Cms.Portfolio.Empty" xml:space="preserve"><value>هنوز نمونه‌کاری نگذاشته‌اید. هر مراسم یا پروژه را با چند عکس خوب اضافه کنید.</value></data>
+  <data name="Cms.Portfolio.OrderHelp" xml:space="preserve"><value>با کشیدن هر نمونه‌کار، جای آن را در سایت عوض کنید. بهترین کارها را بالا بگذارید.</value></data>
+  <data name="Cms.Portfolio.Title" xml:space="preserve"><value>نمونه‌کارها</value></data>
+  <data name="Cms.Question.Answer" xml:space="preserve"><value>پاسخ</value></data>
+  <data name="Cms.Question.DeleteTitle" xml:space="preserve"><value>پرسش پاک شود؟</value></data>
+  <data name="Cms.Question.NewTitle" xml:space="preserve"><value>پرسش تازه</value></data>
+  <data name="Cms.Question.Question" xml:space="preserve"><value>پرسش</value></data>
+  <data name="Cms.Questions.Add" xml:space="preserve"><value>افزودن پرسش</value></data>
+  <data name="Cms.Questions.Empty" xml:space="preserve"><value>هنوز پرسشی ننوشته‌اید. پرسش‌هایی را که مشتریان بیشتر می‌پرسند با پاسخ آن‌ها اضافه کنید.</value></data>
+  <data name="Cms.Questions.OrderHelp" xml:space="preserve"><value>با کشیدن هر پرسش، جای آن را در سایت عوض کنید.</value></data>
+  <data name="Cms.Questions.Title" xml:space="preserve"><value>پرسش‌های پرتکرار</value></data>
+  <data name="Cms.Requests.Add" xml:space="preserve"><value>ثبت درخواست</value></data>
+  <data name="Cms.Requests.AddHelp" xml:space="preserve"><value>برای کسی که تلفن زده، حضوری آمده یا در شبکه‌های اجتماعی پیام داده است. درخواست به نام شما ثبت می‌شود.</value></data>
+  <data name="Cms.Requests.Assign" xml:space="preserve"><value>سپردن به همکار</value></data>
+  <data name="Cms.Requests.AssignHelp" xml:space="preserve"><value>به همکار شما پیامک می‌رود، اگر شماره‌اش در پنل ثبت شده باشد.</value></data>
+  <data name="Cms.Requests.AssignedTo" xml:space="preserve"><value>مسئول پیگیری</value></data>
+  <data name="Cms.Requests.Automation" xml:space="preserve"><value>سامانه مدیریت</value></data>
+  <data name="Cms.Requests.Automation.Failed" xml:space="preserve"><value>فرستاده نشد</value></data>
+  <data name="Cms.Requests.Automation.NotSent" xml:space="preserve"><value>فرستاده نشده</value></data>
+  <data name="Cms.Requests.Automation.Pending" xml:space="preserve"><value>در صف فرستادن</value></data>
+  <data name="Cms.Requests.Automation.Send" xml:space="preserve"><value>فرستادن</value></data>
+  <data name="Cms.Requests.Automation.Sent" xml:space="preserve"><value>فرستاده شد</value></data>
+  <data name="Cms.Requests.Call" xml:space="preserve"><value>تماس</value></data>
+  <data name="Cms.Requests.CopyLink" xml:space="preserve"><value>کپی لینک</value></data>
+  <data name="Cms.Requests.Correct" xml:space="preserve"><value>اصلاح نام یا شماره</value></data>
+  <data name="Cms.Requests.CreateLink" xml:space="preserve"><value>ساختن لینک</value></data>
+  <data name="Cms.Requests.Customer" xml:space="preserve"><value>مشتری</value></data>
+  <data name="Cms.Requests.Delete" xml:space="preserve"><value>پاک کردن درخواست</value></data>
+  <data name="Cms.Requests.DeleteQuestion" xml:space="preserve"><value>درخواست {0} با همه یادداشت‌ها و لینک‌هایش پاک می‌شود. این کار برگشت ندارد.</value></data>
+  <data name="Cms.Requests.Empty" xml:space="preserve"><value>هنوز درخواستی نرسیده است. درخواست‌هایی که در سایت ثبت شوند اینجا می‌آیند.</value></data>
+  <data name="Cms.Requests.EventDate" xml:space="preserve"><value>زمان مراسم</value></data>
+  <data name="Cms.Requests.ExtendHelp" xml:space="preserve"><value>از همین حالا حساب می‌شود. نشانی لینک عوض نمی‌شود.</value></data>
+  <data name="Cms.Requests.ExtendLink" xml:space="preserve"><value>تمدید لینک</value></data>
+  <data name="Cms.Requests.FilmSearch" xml:space="preserve"><value>جستجو در فیلم‌ها</value></data>
+  <data name="Cms.Requests.Films" xml:space="preserve"><value>فیلم‌هایی که مشتری ببیند</value></data>
+  <data name="Cms.Requests.FollowUp" xml:space="preserve"><value>پیگیری بعدی</value></data>
+  <data name="Cms.Requests.FollowUpDay" xml:space="preserve"><value>روز پیگیری</value></data>
+  <data name="Cms.Requests.FollowUpHelp" xml:space="preserve"><value>مثل ۱۴۰۵/۱۰/۲۰. اگر پیگیری لازم نیست، خالی بگذارید.</value></data>
+  <data name="Cms.Requests.FollowUpOn" xml:space="preserve"><value>پیگیری {0}</value></data>
+  <data name="Cms.Requests.InAWeek" xml:space="preserve"><value>یک هفته دیگر</value></data>
+  <data name="Cms.Requests.InThreeDays" xml:space="preserve"><value>سه روز دیگر</value></data>
+  <data name="Cms.Requests.IsDue" xml:space="preserve"><value>وقت پیگیری</value></data>
+  <data name="Cms.Requests.Kind" xml:space="preserve"><value>نوع درخواست</value></data>
+  <data name="Cms.Requests.LastOpened" xml:space="preserve"><value>آخرین بازدید: {0}</value></data>
+  <data name="Cms.Requests.Latest" xml:space="preserve"><value>تازه‌ترین درخواست‌ها</value></data>
+  <data name="Cms.Requests.LinkCreated" xml:space="preserve"><value>لینک ساخته شد</value></data>
+  <data name="Cms.Requests.LinkMessage" xml:space="preserve"><value>پیام شما بالای فیلم‌ها</value></data>
+  <data name="Cms.Requests.LinkMessageHelp" xml:space="preserve"><value>اختیاری. مثل «این سه فیلم به سبکی که گفتید نزدیک‌تر است.»</value></data>
+  <data name="Cms.Requests.LinkState.Expired" xml:space="preserve"><value>مهلت تمام شده</value></data>
+  <data name="Cms.Requests.LinkState.NotOpened" xml:space="preserve"><value>هنوز باز نشده</value></data>
+  <data name="Cms.Requests.LinkState.Opened" xml:space="preserve"><value>باز شده</value></data>
+  <data name="Cms.Requests.LinkState.Revoked" xml:space="preserve"><value>باطل شده</value></data>
+  <data name="Cms.Requests.LinkUntil" xml:space="preserve"><value>مهلت: {0}</value></data>
+  <data name="Cms.Requests.Links" xml:space="preserve"><value>لینک‌های اختصاصی</value></data>
+  <data name="Cms.Requests.LostHelp" xml:space="preserve"><value>درخواست بسته می‌شود. نوشتن دلیل کمک می‌کند بعداً بدانید چرا مشتری قرارداد نبست.</value></data>
+  <data name="Cms.Requests.Message.Assigned" xml:space="preserve"><value>خبر به مسئول پیگیری</value></data>
+  <data name="Cms.Requests.Message.Link" xml:space="preserve"><value>لینک اختصاصی به مشتری</value></data>
+  <data name="Cms.Requests.Message.NewToStaff" xml:space="preserve"><value>خبر درخواست تازه به شما</value></data>
+  <data name="Cms.Requests.Message.Received" xml:space="preserve"><value>تأیید دریافت به مشتری</value></data>
+  <data name="Cms.Requests.MobileHelp" xml:space="preserve"><value>کد ورود به این شماره پیامک می‌شود و همین شماره روی فیلم‌ها نوشته می‌شود. اگر شماره عوض شود، لینک‌های قبلی باطل می‌شوند.</value></data>
+  <data name="Cms.Requests.Move.InProgress" xml:space="preserve"><value>شروع پیگیری</value></data>
+  <data name="Cms.Requests.Move.Lost" xml:space="preserve"><value>به نتیجه نرسید</value></data>
+  <data name="Cms.Requests.Move.New" xml:space="preserve"><value>بازگرداندن به تازه</value></data>
+  <data name="Cms.Requests.Move.Spam" xml:space="preserve"><value>بی‌ربط است</value></data>
+  <data name="Cms.Requests.Move.Won" xml:space="preserve"><value>قرارداد بسته شد</value></data>
+  <data name="Cms.Requests.NoAddress" xml:space="preserve"><value>سایت هنوز دامنه ندارد، پس لینک نشانی ندارد. برای دامنه با پشتیبانی تماس بگیرید.</value></data>
+  <data name="Cms.Requests.NoEventDate" xml:space="preserve"><value>نگفته</value></data>
+  <data name="Cms.Requests.NoFilms" xml:space="preserve"><value>هنوز فیلمی در پنل نیست.</value></data>
+  <data name="Cms.Requests.NoFollowUp" xml:space="preserve"><value>تعیین نشده</value></data>
+  <data name="Cms.Requests.Nobody" xml:space="preserve"><value>هنوز کسی نیست</value></data>
+  <data name="Cms.Requests.NotWatched" xml:space="preserve"><value>دیده نشده</value></data>
+  <data name="Cms.Requests.Note" xml:space="preserve"><value>یادداشت</value></data>
+  <data name="Cms.Requests.NoteHelp" xml:space="preserve"><value>فقط همکاران شما می‌بینند، نه مشتری.</value></data>
+  <data name="Cms.Requests.NothingToDo" xml:space="preserve"><value>در این بخش درخواستی نیست.</value></data>
+  <data name="Cms.Requests.One" xml:space="preserve"><value>درخواست</value></data>
+  <data name="Cms.Requests.Others" xml:space="preserve"><value>درخواست‌های دیگر</value></data>
+  <data name="Cms.Requests.OthersCount" xml:space="preserve"><value>{0} درخواست دیگر با همین شماره</value></data>
+  <data name="Cms.Requests.Queue.Due" xml:space="preserve"><value>وقت پیگیری</value></data>
+  <data name="Cms.Requests.Queue.Mine" xml:space="preserve"><value>سپرده به من</value></data>
+  <data name="Cms.Requests.Queue.New" xml:space="preserve"><value>تازه</value></data>
+  <data name="Cms.Requests.Queue.Open" xml:space="preserve"><value>باز</value></data>
+  <data name="Cms.Requests.Queue.Unassigned" xml:space="preserve"><value>بدون مسئول</value></data>
+  <data name="Cms.Requests.Queues" xml:space="preserve"><value>دسته‌بندی درخواست‌ها</value></data>
+  <data name="Cms.Requests.Reason" xml:space="preserve"><value>توضیح یا دلیل</value></data>
+  <data name="Cms.Requests.Reassign" xml:space="preserve"><value>تغییر</value></data>
+  <data name="Cms.Requests.ReceivedAt" xml:space="preserve"><value>زمان ثبت</value></data>
+  <data name="Cms.Requests.RevokeLink" xml:space="preserve"><value>باطل کردن لینک</value></data>
+  <data name="Cms.Requests.RevokeQuestion" xml:space="preserve"><value>مشتری همین حالا دیگر نمی‌تواند فیلم‌ها را ببیند. لینک باطل‌شده تمدید نمی‌شود، ولی می‌توانید لینک تازه بسازید.</value></data>
+  <data name="Cms.Requests.Search" xml:space="preserve"><value>نام، شماره یا کد درخواست</value></data>
+  <data name="Cms.Requests.Seen" xml:space="preserve"><value>فیلم‌ها را باز کرده</value></data>
+  <data name="Cms.Requests.SendFilms" xml:space="preserve"><value>فرستادن فیلم</value></data>
+  <data name="Cms.Requests.SendFilmsHelp" xml:space="preserve"><value>لینک فقط با کدی باز می‌شود که به {0} پیامک شود. همین شماره روی فیلم‌ها نوشته می‌شود.</value></data>
+  <data name="Cms.Requests.SendSms" xml:space="preserve"><value>لینک به مشتری پیامک شود</value></data>
+  <data name="Cms.Requests.SetFollowUp" xml:space="preserve"><value>تعیین روز</value></data>
+  <data name="Cms.Requests.ShowAll" xml:space="preserve"><value>دیدن همه درخواست‌ها</value></data>
+  <data name="Cms.Requests.Source" xml:space="preserve"><value>از کجا آمده</value></data>
+  <data name="Cms.Requests.Source.InPerson" xml:space="preserve"><value>حضوری</value></data>
+  <data name="Cms.Requests.Source.Phone" xml:space="preserve"><value>تلفنی</value></data>
+  <data name="Cms.Requests.Source.Site" xml:space="preserve"><value>سایت</value></data>
+  <data name="Cms.Requests.Source.SocialNetwork" xml:space="preserve"><value>شبکه اجتماعی</value></data>
+  <data name="Cms.Requests.Status" xml:space="preserve"><value>وضعیت</value></data>
+  <data name="Cms.Requests.Status.InProgress" xml:space="preserve"><value>در حال پیگیری</value></data>
+  <data name="Cms.Requests.Status.Lost" xml:space="preserve"><value>به نتیجه نرسید</value></data>
+  <data name="Cms.Requests.Status.New" xml:space="preserve"><value>تازه</value></data>
+  <data name="Cms.Requests.Status.SamplesSent" xml:space="preserve"><value>فیلم فرستاده شد</value></data>
+  <data name="Cms.Requests.Status.Spam" xml:space="preserve"><value>بی‌ربط</value></data>
+  <data name="Cms.Requests.Status.Won" xml:space="preserve"><value>قرارداد بسته شد</value></data>
+  <data name="Cms.Requests.Step.Assigned" xml:space="preserve"><value>سپرده شد به {0}</value></data>
+  <data name="Cms.Requests.Step.ContactCorrected" xml:space="preserve"><value>نام یا شماره اصلاح شد</value></data>
+  <data name="Cms.Requests.Step.FollowUpRemoved" xml:space="preserve"><value>روز پیگیری برداشته شد</value></data>
+  <data name="Cms.Requests.Step.FollowUpSet" xml:space="preserve"><value>پیگیری برای {0}</value></data>
+  <data name="Cms.Requests.Step.LinkCreated" xml:space="preserve"><value>لینک اختصاصی ساخته شد</value></data>
+  <data name="Cms.Requests.Step.LinkExtended" xml:space="preserve"><value>لینک اختصاصی تمدید شد</value></data>
+  <data name="Cms.Requests.Step.LinkOpened" xml:space="preserve"><value>مشتری لینک را باز کرد</value></data>
+  <data name="Cms.Requests.Step.LinkRevoked" xml:space="preserve"><value>لینک اختصاصی باطل شد</value></data>
+  <data name="Cms.Requests.Step.Received" xml:space="preserve"><value>درخواست ثبت شد</value></data>
+  <data name="Cms.Requests.Step.StatusChanged" xml:space="preserve"><value>وضعیت: {0}</value></data>
+  <data name="Cms.Requests.Step.Unassigned" xml:space="preserve"><value>مسئول پیگیری برداشته شد</value></data>
+  <data name="Cms.Requests.Subject" xml:space="preserve"><value>موضوع</value></data>
+  <data name="Cms.Requests.Title" xml:space="preserve"><value>درخواست‌ها</value></data>
+  <data name="Cms.Requests.Tomorrow" xml:space="preserve"><value>فردا</value></data>
+  <data name="Cms.Requests.Watched" xml:space="preserve"><value>{0} بار دیده شده</value></data>
+  <data name="Cms.Requests.WhatTheyWant" xml:space="preserve"><value>چه می‌خواهد؟</value></data>
+  <data name="Cms.Requests.Wish" xml:space="preserve"><value>خواسته مشتری</value></data>
+  <data name="Cms.Requests.WonHelp" xml:space="preserve"><value>درخواست بسته می‌شود. قرارداد را مثل همیشه در سامانه مدیریت خود ثبت کنید.</value></data>
+  <data name="Cms.Requests.Work" xml:space="preserve"><value>پیگیری</value></data>
+  <data name="Cms.Studio.Cover" xml:space="preserve"><value>تصویر اصلی</value></data>
+  <data name="Cms.Studio.DeleteQuestion" xml:space="preserve"><value>«{0}» برای همیشه پاک می‌شود. اگر فقط نمی‌خواهید دیده شود، نمایش آن را خاموش کنید.</value></data>
+  <data name="Cms.Studio.Hidden" xml:space="preserve"><value>پنهان</value></data>
+  <data name="Cms.Studio.NoOffering" xml:space="preserve"><value>بدون خدمت مشخص</value></data>
+  <data name="Cms.Studio.Offering" xml:space="preserve"><value>خدمت</value></data>
+  <data name="Cms.Studio.OldOffering" xml:space="preserve"><value>خدمتی که دیگر نیست</value></data>
+  <data name="Cms.Studio.ShowOnSite" xml:space="preserve"><value>در سایت نمایش داده شود</value></data>
+  <data name="Cms.Studio.Shown" xml:space="preserve"><value>در سایت</value></data>
+  <data name="Cms.Studio.Summary" xml:space="preserve"><value>توضیح کوتاه</value></data>
+  <data name="Cms.StudioSettings.About" xml:space="preserve"><value>درباره آتلیه</value></data>
+  <data name="Cms.StudioSettings.AboutImage" xml:space="preserve"><value>عکس صفحه درباره ما</value></data>
+  <data name="Cms.StudioSettings.AboutText" xml:space="preserve"><value>متن درباره ما</value></data>
+  <data name="Cms.StudioSettings.Automation" xml:space="preserve"><value>اتصال به سامانه مدیریت آتلیه</value></data>
+  <data name="Cms.StudioSettings.AutomationHelp" xml:space="preserve"><value>درخواست‌ها همیشه در همین پنل ثبت و پیگیری می‌شوند. با این اتصال، هر درخواست به سامانه مدیریت شما هم فرستاده می‌شود.</value></data>
+  <data name="Cms.StudioSettings.AutomationKey" xml:space="preserve"><value>کلید اتصال</value></data>
+  <data name="Cms.StudioSettings.AutomationKeyMissing" xml:space="preserve"><value>کلید را از پشتیبانی سامانه مدیریت بگیرید.</value></data>
+  <data name="Cms.StudioSettings.AutomationKeyStored" xml:space="preserve"><value>کلید ثبت شده است و نمایش داده نمی‌شود. برای عوض کردن، کلید تازه را بنویسید.</value></data>
+  <data name="Cms.StudioSettings.AutomationOff" xml:space="preserve"><value>این اتصال هنوز روی سرور راه‌اندازی نشده است. برای راه‌اندازی با پشتیبانی تماس بگیرید.</value></data>
+  <data name="Cms.StudioSettings.Booking" xml:space="preserve"><value>نوبت‌دهی آنلاین</value></data>
+  <data name="Cms.StudioSettings.BookingAddress" xml:space="preserve"><value>نشانی سایت نوبت‌دهی</value></data>
+  <data name="Cms.StudioSettings.BookingHelp" xml:space="preserve"><value>اگر بخش نوبت‌دهی دارید، نشانی آن را بنویسید (با https). در سایت دکمه «رزرو آنلاین» دیده می‌شود.</value></data>
+  <data name="Cms.StudioSettings.FigureLabel" xml:space="preserve"><value>توضیح عدد {0}</value></data>
+  <data name="Cms.StudioSettings.FigureNumber" xml:space="preserve"><value>عدد {0}</value></data>
+  <data name="Cms.StudioSettings.Figures" xml:space="preserve"><value>آتلیه در چند عدد</value></data>
+  <data name="Cms.StudioSettings.FiguresHelp" xml:space="preserve"><value>مثل «۱۲» و «سال تجربه». فقط عددهای واقعی را بنویسید. جای خالی در سایت دیده نمی‌شود.</value></data>
+  <data name="Cms.StudioSettings.Hero" xml:space="preserve"><value>بالای صفحه اول</value></data>
+  <data name="Cms.StudioSettings.HeroHelp" xml:space="preserve"><value>اولین چیزی که بازدیدکننده می‌بیند. یک عکس افقی و باکیفیت از بهترین کارتان بگذارید.</value></data>
+  <data name="Cms.StudioSettings.HeroImage" xml:space="preserve"><value>عکس بزرگ صفحه اول</value></data>
+  <data name="Cms.StudioSettings.HeroText" xml:space="preserve"><value>جمله زیر تیتر</value></data>
+  <data name="Cms.StudioSettings.HeroTitle" xml:space="preserve"><value>تیتر</value></data>
+  <data name="Cms.StudioSettings.LinkDays" xml:space="preserve"><value>مهلت لینک</value></data>
+  <data name="Cms.StudioSettings.LinkDaysHelp" xml:space="preserve"><value>هنگام ساختن هر لینک می‌توانید عدد دیگری بنویسید. بین ۱ تا ۹۰ روز.</value></data>
+  <data name="Cms.StudioSettings.Links" xml:space="preserve"><value>لینک‌های اختصاصی</value></data>
+  <data name="Cms.StudioSettings.RemoveAutomationKey" xml:space="preserve"><value>کلید فعلی پاک شود</value></data>
+  <data name="Cms.StudioSettings.SendsToAutomation" xml:space="preserve"><value>درخواست‌های تازه خودکار فرستاده شوند</value></data>
+  <data name="Cms.StudioSettings.ShowCode" xml:space="preserve"><value>کد ورود در خود صفحه نشان داده شود (فقط برای آزمایش)</value></data>
+  <data name="Cms.StudioSettings.ShowCodeWarning" xml:space="preserve"><value>تا وقتی این گزینه روشن است، هر کسی که لینک را داشته باشد فیلم‌ها را می‌بیند. پیش از کار با مشتری واقعی خاموشش کنید.</value></data>
+  <data name="Cms.StudioSettings.Showreel" xml:space="preserve"><value>فیلم معرفی در صفحه اول</value></data>
+  <data name="Cms.StudioSettings.Title" xml:space="preserve"><value>تنظیمات آتلیه</value></data>
+  <data name="Cms.StudioSetup.About" xml:space="preserve"><value>درباره آتلیه</value></data>
+  <data name="Cms.StudioSetup.AboutText" xml:space="preserve"><value>چند جمله درباره خودتان و سابقه کار</value></data>
+  <data name="Cms.StudioSetup.Done" xml:space="preserve"><value>انجام شده</value></data>
+  <data name="Cms.StudioSetup.Film" xml:space="preserve"><value>اولین فیلم</value></data>
+  <data name="Cms.StudioSetup.FilmText" xml:space="preserve"><value>فیلم‌هایی که با لینک اختصاصی به مشتری نشان می‌دهید</value></data>
+  <data name="Cms.StudioSetup.Hero" xml:space="preserve"><value>عکس و تیتر صفحه اول</value></data>
+  <data name="Cms.StudioSetup.HeroText" xml:space="preserve"><value>اولین چیزی که بازدیدکننده می‌بیند</value></data>
+  <data name="Cms.StudioSetup.MessagesText" xml:space="preserve"><value>تا با رسیدن هر درخواست پیامک بگیرید</value></data>
+  <data name="Cms.StudioSetup.Offering" xml:space="preserve"><value>خدمات</value></data>
+  <data name="Cms.StudioSetup.OfferingText" xml:space="preserve"><value>مشتری هنگام درخواست یکی از آن‌ها را انتخاب می‌کند</value></data>
+  <data name="Cms.StudioSetup.Open" xml:space="preserve"><value>مانده</value></data>
+  <data name="Cms.StudioSetup.Question" xml:space="preserve"><value>پرسش‌های پرتکرار</value></data>
+  <data name="Cms.StudioSetup.QuestionText" xml:space="preserve"><value>پاسخ پرسش‌هایی که هر روز از شما می‌پرسند</value></data>
+  <data name="Cms.StudioSetup.Testimonial" xml:space="preserve"><value>نظر مشتریان</value></data>
+  <data name="Cms.StudioSetup.TestimonialText" xml:space="preserve"><value>چند جمله واقعی از مشتریان راضی</value></data>
+  <data name="Cms.StudioSetup.Work" xml:space="preserve"><value>اولین نمونه‌کار</value></data>
+  <data name="Cms.StudioSetup.WorkText" xml:space="preserve"><value>یک مراسم یا پروژه با چند عکس خوب</value></data>
+  <data name="Cms.Team.Add" xml:space="preserve"><value>افزودن همکار</value></data>
+  <data name="Cms.Team.Empty" xml:space="preserve"><value>هنوز کسی را معرفی نکرده‌اید. افراد تیم در صفحه درباره ما دیده می‌شوند.</value></data>
+  <data name="Cms.Team.OrderHelp" xml:space="preserve"><value>با کشیدن هر نفر، جای او را در سایت عوض کنید.</value></data>
+  <data name="Cms.Team.Title" xml:space="preserve"><value>تیم</value></data>
+  <data name="Cms.TeamMember.DeleteTitle" xml:space="preserve"><value>این نفر پاک شود؟</value></data>
+  <data name="Cms.TeamMember.Name" xml:space="preserve"><value>نام</value></data>
+  <data name="Cms.TeamMember.NewTitle" xml:space="preserve"><value>همکار تازه</value></data>
+  <data name="Cms.TeamMember.Photo" xml:space="preserve"><value>عکس</value></data>
+  <data name="Cms.TeamMember.Role" xml:space="preserve"><value>سمت</value></data>
+  <data name="Cms.TeamMember.RoleHelp" xml:space="preserve"><value>مثل «عکاس» یا «تدوینگر»</value></data>
+  <data name="Cms.Testimonial.Author" xml:space="preserve"><value>نام مشتری</value></data>
+  <data name="Cms.Testimonial.Body" xml:space="preserve"><value>نظر</value></data>
+  <data name="Cms.Testimonial.DeleteTitle" xml:space="preserve"><value>نظر پاک شود؟</value></data>
+  <data name="Cms.Testimonial.NewTitle" xml:space="preserve"><value>نظر تازه</value></data>
+  <data name="Cms.Testimonial.Occasion" xml:space="preserve"><value>مناسبت</value></data>
+  <data name="Cms.Testimonial.OccasionHelp" xml:space="preserve"><value>مثل «عروسی، تابستان ۱۴۰۵»</value></data>
+  <data name="Cms.Testimonials.Add" xml:space="preserve"><value>افزودن نظر</value></data>
+  <data name="Cms.Testimonials.Empty" xml:space="preserve"><value>هنوز نظری نگذاشته‌اید. نظر واقعی مشتریان را با اجازه خودشان اضافه کنید.</value></data>
+  <data name="Cms.Testimonials.OrderHelp" xml:space="preserve"><value>با کشیدن هر نظر، جای آن را در سایت عوض کنید.</value></data>
+  <data name="Cms.Testimonials.Title" xml:space="preserve"><value>نظر مشتریان</value></data>
+  <data name="Cms.Unit.Days" xml:space="preserve"><value>روز</value></data>
+  <data name="Cms.Vertical.Studio" xml:space="preserve"><value>آتلیه عکاسی و فیلم‌برداری</value></data>
+  <data name="Cms.Work.Body" xml:space="preserve"><value>داستان این کار</value></data>
+  <data name="Cms.Work.Date" xml:space="preserve"><value>زمان</value></data>
+  <data name="Cms.Work.DateHelp" xml:space="preserve"><value>مثل «شهریور ۱۴۰۵»</value></data>
+  <data name="Cms.Work.DeleteQuestion" xml:space="preserve"><value>نمونه‌کار «{0}» پاک می‌شود و صفحه آن از سایت می‌رود. عکس‌ها در بخش تصاویر می‌مانند.</value></data>
+  <data name="Cms.Work.DeleteTitle" xml:space="preserve"><value>نمونه‌کار پاک شود؟</value></data>
+  <data name="Cms.Work.Featured" xml:space="preserve"><value>در صفحه اول هم نمایش داده شود</value></data>
+  <data name="Cms.Work.Film" xml:space="preserve"><value>فیلم کوتاه این کار</value></data>
+  <data name="Cms.Work.FilmHelp" xml:space="preserve"><value>فقط فیلم‌هایی که «عمومی» هستند در این فهرست می‌آیند.</value></data>
+  <data name="Cms.Work.Images" xml:space="preserve"><value>عکس‌ها</value></data>
+  <data name="Cms.Work.ImagesHelp" xml:space="preserve"><value>عکس اول، تصویر اصلی این نمونه‌کار است. حداکثر ۶۰ عکس.</value></data>
+  <data name="Cms.Work.Name" xml:space="preserve"><value>نام نمونه‌کار</value></data>
+  <data name="Cms.Work.NameHelp" xml:space="preserve"><value>مثل «عروسی در باغ» یا «پرتره کودک در طبیعت»</value></data>
+  <data name="Cms.Work.NewTitle" xml:space="preserve"><value>نمونه‌کار تازه</value></data>
+  <data name="Cms.Work.NoFilm" xml:space="preserve"><value>بدون فیلم</value></data>
+  <data name="Cms.Work.Place" xml:space="preserve"><value>مکان</value></data>
+  <data name="Studio.Error.AddressInvalid" xml:space="preserve"><value>نشانی باید کامل باشد و با https شروع شود.</value></data>
+  <data name="Studio.Error.AutomationKeyInvalid" xml:space="preserve"><value>برای روشن کردن اتصال، کلید درست را بنویسید.</value></data>
+  <data name="Studio.Error.AutomationUnavailable" xml:space="preserve"><value>اتصال به سامانه مدیریت هنوز روی سرور راه‌اندازی نشده است.</value></data>
+  <data name="Studio.Error.ChoiceInvalid" xml:space="preserve"><value>یکی از گزینه‌ها را انتخاب کنید.</value></data>
+  <data name="Studio.Error.CodeInvalid" xml:space="preserve"><value>کد درست نیست یا مهلت آن تمام شده است.</value></data>
+  <data name="Studio.Error.CodeNotSent" xml:space="preserve"><value>پیامک فرستاده نشد. چند دقیقه دیگر دوباره امتحان کنید.</value></data>
+  <data name="Studio.Error.CodeStaysHidden" xml:space="preserve"><value>روی این سرور کد ورود فقط با پیامک فرستاده می‌شود.</value></data>
+  <data name="Studio.Error.CodeTooOften" xml:space="preserve"><value>زیاد کد خواسته‌اید. کمی صبر کنید و دوباره امتحان کنید.</value></data>
+  <data name="Studio.Error.Conflict" xml:space="preserve"><value>همین حالا کس دیگری این را تغییر داد. صفحه را دوباره باز کنید و کار را تکرار کنید.</value></data>
+  <data name="Studio.Error.DayInvalid" xml:space="preserve"><value>تاریخ را مثل ۱۴۰۵/۱۰/۲۰ بنویسید. روزهای گذشته پذیرفته نمی‌شوند.</value></data>
+  <data name="Studio.Error.EmbedInvalid" xml:space="preserve"><value>این نشانی از سرویس‌های مجاز نیست یا کامل نیست. نشانی باید با https شروع شود.</value></data>
+  <data name="Studio.Error.FigureIncomplete" xml:space="preserve"><value>برای هر عدد، هم عدد و هم توضیح کوتاه آن را بنویسید.</value></data>
+  <data name="Studio.Error.FilmCodec" xml:space="preserve"><value>این فیلم در همه مرورگرها پخش نمی‌شود. خروجی فیلم را با کدک H.264 بگیرید.</value></data>
+  <data name="Studio.Error.FilmIsOnSite" xml:space="preserve"><value>این فیلم در یک نمونه‌کار یا در صفحه اول سایت است. اول آن را از آنجا بردارید.</value></data>
+  <data name="Studio.Error.FilmMissing" xml:space="preserve"><value>فایل فیلم را انتخاب کنید.</value></data>
+  <data name="Studio.Error.FilmNotMp4" xml:space="preserve"><value>این فایل MP4 سالم نیست. فیلم را با قالب MP4 ذخیره کنید و دوباره بفرستید.</value></data>
+  <data name="Studio.Error.FilmNotPublic" xml:space="preserve"><value>این فیلم خصوصی است. اول در صفحه فیلم، نمایش برای همه را روشن کنید.</value></data>
+  <data name="Studio.Error.FilmSpaceFull" xml:space="preserve"><value>فضای فیلم‌های شما پر است. یک فیلم قدیمی را پاک کنید یا با پشتیبانی تماس بگیرید.</value></data>
+  <data name="Studio.Error.FilmTooLarge" xml:space="preserve"><value>حجم فیلم بیشتر از اندازه مجاز است. از آن نسخه کم‌حجم‌تری بگیرید.</value></data>
+  <data name="Studio.Error.FilmsRequired" xml:space="preserve"><value>بین ۱ تا ۲۰ فیلم انتخاب کنید.</value></data>
+  <data name="Studio.Error.FormExpired" xml:space="preserve"><value>این صفحه مدت زیادی باز مانده است. صفحه را تازه کنید و دوباره بفرستید.</value></data>
+  <data name="Studio.Error.ImageNotFound" xml:space="preserve"><value>این تصویر پیدا نشد. دوباره آن را بفرستید.</value></data>
+  <data name="Studio.Error.ImageRequired" xml:space="preserve"><value>برای انتشار، دست‌کم یک عکس بگذارید.</value></data>
+  <data name="Studio.Error.LinkDaysInvalid" xml:space="preserve"><value>عددی بین ۱ تا ۹۰ بنویسید.</value></data>
+  <data name="Studio.Error.LinkOver" xml:space="preserve"><value>این لینک باطل شده است. لینک تازه بسازید.</value></data>
+  <data name="Studio.Error.MobileInvalid" xml:space="preserve"><value>شماره موبایل را درست بنویسید، مثل ۰۹۱۲۳۴۵۶۷۸۹.</value></data>
+  <data name="Studio.Error.NotFound" xml:space="preserve"><value>این مورد پیدا نشد. شاید پاک شده باشد.</value></data>
+  <data name="Studio.Error.PersonNotFound" xml:space="preserve"><value>این همکار دیگر دسترسی ندارد. کس دیگری را انتخاب کنید.</value></data>
+  <data name="Studio.Error.Required" xml:space="preserve"><value>این بخش را پر کنید.</value></data>
+  <data name="Studio.Error.SlugInvalid" xml:space="preserve"><value>نشانی فقط می‌تواند حرف، عدد و خط تیره داشته باشد.</value></data>
+  <data name="Studio.Error.SlugTaken" xml:space="preserve"><value>این نشانی قبلاً استفاده شده است. نشانی دیگری بنویسید.</value></data>
+  <data name="Studio.Error.StatusNotPossible" xml:space="preserve"><value>وضعیت این درخواست این کار را اجازه نمی‌دهد.</value></data>
+  <data name="Studio.Error.TextTooLong" xml:space="preserve"><value>این متن بلندتر از اندازه مجاز است. کوتاه‌ترش کنید.</value></data>
+  <data name="Studio.Error.TooManyImages" xml:space="preserve"><value>حداکثر ۶۰ عکس برای هر نمونه‌کار پذیرفته می‌شود.</value></data>
+  <data name="Studio.Error.TooManyRequests" xml:space="preserve"><value>امروز چند درخواست از شما ثبت شده است. با ما تماس بگیرید یا فردا دوباره امتحان کنید.</value></data>
+  <data name="Studio.Request.City" xml:space="preserve"><value>شهر یا محل مراسم</value></data>
+  <data name="Studio.Request.EventText" xml:space="preserve"><value>زمان تقریبی مراسم</value></data>
+  <data name="Studio.Request.FullName" xml:space="preserve"><value>نام و نام خانوادگی</value></data>
+  <data name="Studio.Request.Kind.Consultation" xml:space="preserve"><value>مشاوره و قیمت</value></data>
+  <data name="Studio.Request.Kind.Samples" xml:space="preserve"><value>دیدن نمونه فیلم</value></data>
+  <data name="Studio.Request.Mobile" xml:space="preserve"><value>شماره موبایل</value></data>
+  <data name="Cms.StudioSetup.Title" xml:space="preserve"><value>راه‌اندازی سایت آتلیه</value></data>
+  <data name="Cms.StudioSetup.Messages" xml:space="preserve"><value>موبایل برای خبر درخواست</value></data>
+  <data name="Cms.Users.StudioHelp" xml:space="preserve"><value>همکار می‌تواند درخواست‌ها، فیلم‌ها و محتوای سایت را مدیریت کند. به تنظیمات، پاک کردن‌ها و همین صفحه دسترسی ندارد.</value></data>
+  <data name="Cms.Settings.StudioMobile2" xml:space="preserve"><value>موبایل دوم برای خبر درخواست</value></data>
+  <data name="Cms.Settings.StudioMobile3" xml:space="preserve"><value>موبایل سوم برای خبر درخواست</value></data>
+  <data name="Cms.Settings.StudioMobilesHelp" xml:space="preserve"><value>هر شماره برای هر درخواست یک پیامک جدا می‌گیرد و هزینه هر پیامک جدا حساب می‌شود.</value></data>
+  <data name="Public.Studio.AskForSamples" xml:space="preserve"><value>درخواست نمونه فیلم</value></data>
+  <data name="Public.Studio.Works" xml:space="preserve"><value>نمونه‌کارها</value></data>
+  <data name="Public.Studio.Services" xml:space="preserve"><value>خدمات</value></data>
+  <data name="Public.Studio.About" xml:space="preserve"><value>درباره ما</value></data>
+  <data name="Public.Studio.Contact" xml:space="preserve"><value>تماس</value></data>
+  <data name="Public.Studio.Booking" xml:space="preserve"><value>رزرو آنلاین نوبت</value></data>
+  <data name="Public.Studio.Studio" xml:space="preserve"><value>آتلیه</value></data>
+  <data name="Public.Studio.SeeWorks" xml:space="preserve"><value>دیدن نمونه‌کارها</value></data>
+  <data name="Public.Studio.WorksTitle" xml:space="preserve"><value>کارهای برگزیده</value></data>
+  <data name="Public.Studio.AllWorks" xml:space="preserve"><value>همه نمونه‌کارها</value></data>
+  <data name="Public.Studio.Figures" xml:space="preserve"><value>آتلیه در چند عدد</value></data>
+  <data name="Public.Studio.ServicesTitle" xml:space="preserve"><value>برای چه لحظه‌ای کنار شما باشیم؟</value></data>
+  <data name="Public.Studio.AllServices" xml:space="preserve"><value>همه خدمات</value></data>
+  <data name="Public.Studio.PrivateTitle" xml:space="preserve"><value>فیلم‌های کامل را خصوصی ببینید</value></data>
+  <data name="Public.Studio.PrivateIntro" xml:space="preserve"><value>به احترام خانواده‌ها، فیلم کامل مراسم را در سایت نمی‌گذاریم. نمونه‌هایی نزدیک به سلیقه شما را با یک لینک اختصاصی می‌فرستیم.</value></data>
+  <data name="Public.Studio.PrivateAsk" xml:space="preserve"><value>درخواست می‌دهید</value></data>
+  <data name="Public.Studio.PrivateAskText" xml:space="preserve"><value>نوع مراسم و سبک دلخواهتان را در چند خط می‌نویسید.</value></data>
+  <data name="Public.Studio.PrivateChoose" xml:space="preserve"><value>ما انتخاب می‌کنیم</value></data>
+  <data name="Public.Studio.PrivateChooseText" xml:space="preserve"><value>فیلم‌هایی را که به خواسته شما نزدیک‌تر است جدا می‌کنیم.</value></data>
+  <data name="Public.Studio.PrivateWatch" xml:space="preserve"><value>با لینک اختصاصی می‌بینید</value></data>
+  <data name="Public.Studio.PrivateWatchText" xml:space="preserve"><value>لینک چند روز اعتبار دارد و فقط با شماره خودتان باز می‌شود.</value></data>
+  <data name="Public.Studio.PrivateMark" xml:space="preserve"><value>۰۹۱۲ ••• ۴۵ ۶۷</value></data>
+  <data name="Public.Studio.PrivateTime" xml:space="preserve"><value>لینک با اعتبار محدود</value></data>
+  <data name="Public.Studio.TestimonialsTitle" xml:space="preserve"><value>از زبان مشتریان</value></data>
+  <data name="Public.Studio.QuestionsTitle" xml:space="preserve"><value>پرسش‌های پرتکرار</value></data>
+  <data name="Public.Studio.HasFilm" xml:space="preserve"><value>فیلم دارد</value></data>
+  <data name="Public.Studio.CallTitle" xml:space="preserve"><value>تاریخ مراسمتان را با ما در میان بگذارید</value></data>
+  <data name="Public.Studio.CallText" xml:space="preserve"><value>درخواست بدهید تا با شما تماس بگیریم و نمونه فیلم‌های مناسب را برایتان بفرستیم.</value></data>
+  <data name="Public.Studio.SendRequest" xml:space="preserve"><value>ثبت درخواست</value></data>
+  <data name="Public.Studio.ServicesIntro" xml:space="preserve"><value>هر مراسم و هر پروژه برنامه خودش را می‌خواهد. اینجا ببینید برای هر کدام چه می‌کنیم.</value></data>
+  <data name="Public.Studio.WorksOf" xml:space="preserve"><value>نمونه‌کارهای {0}</value></data>
+  <data name="Public.Studio.WorksIntro" xml:space="preserve"><value>بخشی از کارهایی که با اجازه مشتریان منتشر کرده‌ایم.</value></data>
+  <data name="Public.Studio.Filter" xml:space="preserve"><value>نوع کار</value></data>
+  <data name="Public.Studio.AllKinds" xml:space="preserve"><value>همه</value></data>
+  <data name="Public.Studio.PictureOf" xml:space="preserve"><value>{0}، عکس {1}</value></data>
+  <data name="Public.Studio.NextPicture" xml:space="preserve"><value>عکس بعدی</value></data>
+  <data name="Public.Studio.PreviousPicture" xml:space="preserve"><value>عکس قبلی</value></data>
+  <data name="Public.Studio.MoreWorks" xml:space="preserve"><value>کارهای دیگر</value></data>
+  <data name="Public.Studio.Team" xml:space="preserve"><value>تیم ما</value></data>
+  <data name="Public.Studio.ContactIntro" xml:space="preserve"><value>تماس بگیرید، پیام بدهید یا درخواستتان را در سایت ثبت کنید.</value></data>
+  <data name="Public.Studio.OnNetwork" xml:space="preserve"><value>پیام یا دنبال کردن در</value></data>
+  <data name="Public.Studio.Address" xml:space="preserve"><value>نشانی</value></data>
+  <data name="Public.Studio.RequestTitle" xml:space="preserve"><value>درخواست نمونه فیلم یا مشاوره</value></data>
+  <data name="Public.Studio.RequestIntro" xml:space="preserve"><value>این فرم کمتر از یک دقیقه وقت می‌گیرد. هرچه دقیق‌تر بنویسید، نمونه‌های نزدیک‌تری برایتان انتخاب می‌کنیم.</value></data>
+  <data name="Public.Studio.RequestErrors" xml:space="preserve"><value>چند مورد باید اصلاح شود. زیر هر کدام نوشته‌ایم چرا.</value></data>
+  <data name="Public.Studio.RequestKind" xml:space="preserve"><value>چه می‌خواهید؟</value></data>
+  <data name="Public.Studio.SamplesHelp" xml:space="preserve"><value>فیلم‌های کامل را با لینک اختصاصی ببینم.</value></data>
+  <data name="Public.Studio.ConsultationHelp" xml:space="preserve"><value>درباره تاریخ، قیمت و برنامه با من تماس بگیرید.</value></data>
+  <data name="Public.Studio.RequestOffering" xml:space="preserve"><value>برای کدام خدمت؟</value></data>
+  <data name="Public.Studio.NotSure" xml:space="preserve"><value>هنوز مطمئن نیستم</value></data>
+  <data name="Public.Studio.EventHint" xml:space="preserve"><value>مثل «نیمه اول شهریور». اگر معلوم نیست، خالی بگذارید.</value></data>
+  <data name="Public.Studio.CityHint" xml:space="preserve"><value>اگر مراسم در شهر دیگری است، بنویسید.</value></data>
+  <data name="Public.Studio.Wish" xml:space="preserve"><value>چه سبکی را دوست دارید؟</value></data>
+  <data name="Public.Studio.WishHint" xml:space="preserve"><value>مثل «فیلم کوتاه و آرام» یا «مستند از کل روز».</value></data>
+  <data name="Public.Studio.NameHint" xml:space="preserve"><value>تا بدانیم با چه کسی صحبت می‌کنیم.</value></data>
+  <data name="Public.Studio.MobileHint" xml:space="preserve"><value>لینک فیلم‌ها و کد ورود به همین شماره پیامک می‌شود.</value></data>
+  <data name="Public.Studio.Trap" xml:space="preserve"><value>این خانه را خالی بگذارید</value></data>
+  <data name="Public.Studio.Privacy" xml:space="preserve"><value>شماره شما فقط برای پیگیری همین درخواست استفاده می‌شود و روی فیلم‌های لینک اختصاصی دیده می‌شود.</value></data>
+  <data name="Public.Studio.BackToRequest" xml:space="preserve"><value>برگشت به فرم درخواست</value></data>
+  <data name="Public.Studio.SentTitle" xml:space="preserve"><value>درخواست شما ثبت شد</value></data>
+  <data name="Public.Studio.SentCode" xml:space="preserve"><value>کد درخواست</value></data>
+  <data name="Public.Studio.SentCall" xml:space="preserve"><value>با شما تماس می‌گیریم</value></data>
+  <data name="Public.Studio.SentCallText" xml:space="preserve"><value>اگر نکته‌ای لازم باشد، پیش از انتخاب فیلم‌ها می‌پرسیم.</value></data>
+  <data name="Public.Studio.SentLink" xml:space="preserve"><value>لینک اختصاصی پیامک می‌شود</value></data>
+  <data name="Public.Studio.SentLinkText" xml:space="preserve"><value>فیلم‌ها را برای شما انتخاب می‌کنیم. لینک فقط چند روز کار می‌کند.</value></data>
+  <data name="Public.Studio.SentOpen" xml:space="preserve"><value>با کد پیامکی باز می‌کنید</value></data>
+  <data name="Public.Studio.SentOpenText" xml:space="preserve"><value>هنگام باز کردن لینک، یک کد به همین شماره می‌فرستیم.</value></data>
+  <data name="Public.Viewing.Title" xml:space="preserve"><value>فیلم‌های شما آماده است</value></data>
+  <data name="Public.Viewing.Hello" xml:space="preserve"><value>سلام {0}</value></data>
+  <data name="Public.Viewing.Until" xml:space="preserve"><value>این لینک تا {0} باز است.</value></data>
+  <data name="Public.Viewing.Note" xml:space="preserve"><value>این فیلم‌ها فقط برای شماست. لطفاً ضبط یا منتشرشان نکنید. روی تصویر نوشته شده است:</value></data>
+  <data name="Public.Viewing.Liked" xml:space="preserve"><value>پسندیدید؟</value></data>
+  <data name="Public.Viewing.OverTitle" xml:space="preserve"><value>مهلت این لینک تمام شده است</value></data>
+  <data name="Public.Viewing.OverText" xml:space="preserve"><value>لینک‌های اختصاصی فقط چند روز باز می‌مانند. اگر هنوز می‌خواهید فیلم‌ها را ببینید، به ما بگویید تا دوباره برایتان بفرستیم.</value></data>
+  <data name="Public.Viewing.AskAgain" xml:space="preserve"><value>درخواست دوباره</value></data>
+  <data name="Public.Viewing.Intro" xml:space="preserve"><value>{0} فیلم برای شما انتخاب کرده‌ایم. برای دیدنشان، یک کد به شماره موبایلی می‌فرستیم که با آن درخواست داده‌اید.</value></data>
+  <data name="Public.Viewing.WillSend" xml:space="preserve"><value>کد فرستاده می‌شود به شماره‌ای که آخرش این است:</value></data>
+  <data name="Public.Viewing.MobileEnd" xml:space="preserve"><value>••• {0}</value></data>
+  <data name="Public.Viewing.Send" xml:space="preserve"><value>فرستادن کد</value></data>
+  <data name="Public.Viewing.Open" xml:space="preserve"><value>دیدن فیلم‌ها</value></data>
+  <data name="Public.Viewing.NotYours" xml:space="preserve"><value>این شماره شما نیست؟ لینک فقط برای کسی باز می‌شود که درخواست را ثبت کرده است.</value></data>
+  <data name="Public.Viewing.AllFilms" xml:space="preserve"><value>همه فیلم‌ها</value></data>
+  <data name="Public.Viewing.Next" xml:space="preserve"><value>فیلم بعدی: {0}</value></data>
+  <data name="Public.Player.Play" xml:space="preserve"><value>پخش</value></data>
+  <data name="Public.Player.Pause" xml:space="preserve"><value>توقف</value></data>
+  <data name="Public.Player.Mute" xml:space="preserve"><value>بی‌صدا</value></data>
+  <data name="Public.Player.Sound" xml:space="preserve"><value>صدادار</value></data>
+  <data name="Public.Player.Large" xml:space="preserve"><value>تمام‌صفحه</value></data>
+  <data name="Public.Player.Small" xml:space="preserve"><value>خروج از تمام‌صفحه</value></data>
+  <data name="Public.Player.Place" xml:space="preserve"><value>جای پخش</value></data>
+  <data name="Public.Player.Stopped" xml:space="preserve"><value>پخش متوقف شد. شاید مهلت لینک تمام شده یا اینترنت قطع است. صفحه را دوباره باز کنید.</value></data>
+  <data name="Public.Player.NeedsScript" xml:space="preserve"><value>برای دیدن فیلم، جاوااسکریپت مرورگر باید روشن باشد.</value></data>
 </root>

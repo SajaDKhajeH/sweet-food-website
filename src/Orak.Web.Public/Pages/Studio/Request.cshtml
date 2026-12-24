@@ -1,0 +1,64 @@
+@page "/request"
+@model RequestModel
+@{
+  new SeoModel(L["Public.Studio.RequestTitle"], L["Public.Studio.RequestIntro"], StudioPath.Request).AddTo(ViewData);
+  var input = Model.Input;
+  string? ErrorOf(string field) => Model.Errors.TryGetValue(field, out var error) ? L[error.MessageKey].Value : null;
+  var offeringError = ErrorOf(nameof(input.OfferingId));
+}
+<div class="wide page request">
+  <header class="page__head">
+    <h1>@L["Public.Studio.RequestTitle"]</h1>
+    <p>@L["Public.Studio.RequestIntro"]</p>
+  </header>
+  <form class="request__form" method="post" action="@StudioPath.Request" asp-antiforgery="false" novalidate data-once>
+    @if (Model.Problem is not null)
+    {
+      <div class="notice" role="alert"><p>@L[Model.Problem.MessageKey]</p></div>
+    }
+    else if (Model.Errors.Count > 0)
+    {
+      <div class="notice" role="alert"><p>@L["Public.Studio.RequestErrors"]</p></div>
+    }
+    <input type="hidden" name="token" value="@Model.Token">
+    <fieldset class="request__kinds">
+      <legend>@L["Public.Studio.RequestKind"]</legend>
+      <label><input type="radio" name="Input.Kind" value="@StudioRequestKind.Samples" checked="@(input.Kind == StudioRequestKind.Samples)"><span><strong>@L["Studio.Request.Kind.Samples"]</strong>@L["Public.Studio.SamplesHelp"]</span></label>
+      <label><input type="radio" name="Input.Kind" value="@StudioRequestKind.Consultation" checked="@(input.Kind == StudioRequestKind.Consultation)"><span><strong>@L["Studio.Request.Kind.Consultation"]</strong>@L["Public.Studio.ConsultationHelp"]</span></label>
+    </fieldset>
+    @if (Model.Offerings.Count > 0)
+    {
+      <div class="field field--wide">
+        <label for="request-offering">@L["Public.Studio.RequestOffering"]</label>
+        <select id="request-offering" name="Input.OfferingId" aria-invalid="@(offeringError is null ? null : "true")" aria-describedby="@(offeringError is null ? null : "request-offering-error")">
+          <option value="">@L["Public.Studio.NotSure"]</option>
+          @foreach (var offering in Model.Offerings)
+          {
+            <option value="@offering.Id" selected="@(offering.Id == input.OfferingId)">@FaDigits.ToPersian(offering.Title)</option>
+          }
+        </select>
+        @if (offeringError is not null)
+        {
+          <p class="field__error" id="request-offering-error">@offeringError</p>
+        }
+      </div>
+    }
+    <div class="request__pair">
+      <partial name="_CheckoutField" model="@(new CheckoutField(nameof(input.EventText), L["Studio.Request.EventText"], input.EventText, ErrorOf(nameof(input.EventText)), StudioText.ShortMaxLength, "off", IsRequired: false, Hint: L["Public.Studio.EventHint"]))" />
+      <partial name="_CheckoutField" model="@(new CheckoutField(nameof(input.City), L["Studio.Request.City"], input.City, ErrorOf(nameof(input.City)), StudioText.ShortMaxLength, "address-level2", IsRequired: false, Hint: L["Public.Studio.CityHint"]))" />
+    </div>
+    <partial name="_CheckoutField" model="@(new CheckoutField(nameof(input.Message), L["Public.Studio.Wish"], input.Message, ErrorOf(nameof(input.Message)), StudioText.LongTextMaxLength, "off", Rows: 4, IsRequired: false, Hint: L["Public.Studio.WishHint"]))" />
+    <div class="request__pair">
+      <partial name="_CheckoutField" model="@(new CheckoutField(nameof(input.FullName), L["Studio.Request.FullName"], input.FullName, ErrorOf(nameof(input.FullName)), StudioText.ShortMaxLength, "name", Hint: L["Public.Studio.NameHint"]))" />
+      <partial name="_CheckoutField" model="@(new CheckoutField(nameof(input.Mobile), L["Studio.Request.Mobile"], input.Mobile, ErrorOf(nameof(input.Mobile)), StudioText.ShortMaxLength, "tel", "tel", Hint: L["Public.Studio.MobileHint"]))" />
+    </div>
+    @* For programs that fill in everything; people do not see it. *@
+    <div class="request__trap" aria-hidden="true">
+      <label for="request-website">@L["Public.Studio.Trap"]</label>
+      <input id="request-website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <button class="button button--main">@L["Public.Studio.SendRequest"]</button>
+    <p class="request__privacy">@L["Public.Studio.Privacy"]</p>
+  </form>
+</div>
+<script src="~/js/once.js" asp-append-version="true" defer></script>

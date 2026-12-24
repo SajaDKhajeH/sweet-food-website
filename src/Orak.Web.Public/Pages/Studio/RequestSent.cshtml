@@ -1,0 +1,23 @@
+@page "/request/sent"
+@model RequestSentModel
+@inject StudioSiteReader Studio
+@{
+  new SeoModel(L["Public.Studio.SentTitle"], NoIndex: true).AddTo(ViewData);
+  var frame = await Studio.GetFrameAsync(HttpContext.RequestAborted);
+}
+<div class="wide page narrow">
+  <h1>@L["Public.Studio.SentTitle"]</h1>
+  @if (Model.Code is not null)
+  {
+    <p class="sent__code"><span>@L["Public.Studio.SentCode"]</span><strong><bdi dir="ltr">@Model.Code</bdi></strong></p>
+  }
+  <ol class="private__steps">
+    <li><strong>@L["Public.Studio.SentCall"]</strong><span>@L["Public.Studio.SentCallText"]</span></li>
+    <li><strong>@L["Public.Studio.SentLink"]</strong><span>@L["Public.Studio.SentLinkText"]</span></li>
+    <li><strong>@L["Public.Studio.SentOpen"]</strong><span>@L["Public.Studio.SentOpenText"]</span></li>
+  </ol>
+  @if (frame.HasPortfolio)
+  {
+    <a class="button button--main" href="@StudioPath.Portfolio">@L["Public.Studio.SeeWorks"]</a>
+  }
+</div>

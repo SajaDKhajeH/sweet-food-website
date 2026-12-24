@@ -1,0 +1,45 @@
+@page "/studio/questions/new"
+@page "/studio/questions/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits EditPage<CommonQuestionInput>
+@inject CommonQuestionService QuestionList
+
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Question.NewTitle"]))" Back="@Back" BackText="@L["Cms.Questions.Title"]" Narrow="true" />
+
+@if (Input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="Input.Question" Field="@nameof(Input.Question)" Label="@L["Cms.Question.Question"]" Required="true"
+                MaxLength="StudioText.TitleMaxLength" />
+      <FormText @bind-Value="Input.Answer" Field="@nameof(Input.Answer)" Label="@L["Cms.Question.Answer"]" Required="true" Lines="4"
+                MaxLength="StudioText.LongTextMaxLength" />
+      <MudSwitch @bind-Value="Input.IsShown" Label="@L["Cms.Studio.ShowOnSite"]" Color="Color.Primary" />
+    </MudPaper>
+    <SaveBar Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" Menu="@(Id is null ? null : DeleteItem)" />
+  </CmsForm>
+}
+
+@code {
+  protected override string List => "/studio/questions";
+
+  private RenderFragment DeleteItem =>
+    @<AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
+      <MudMenuItem Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudMenuItem>
+    </AuthorizeView>;
+
+  protected override string? NameOf(CommonQuestionInput input) => input.Question;
+
+  protected override (string Title, string Question) AskToDelete(string name) =>
+    (L["Cms.Question.DeleteTitle"], L["Cms.Studio.DeleteQuestion", name]);
+
+  protected override Task<Result<CommonQuestionInput>> ReadAsync(Guid id) => QuestionList.GetAsync(id, CancellationToken.None);
+
+  protected override async Task<Result> StoreAsync(CommonQuestionInput input) => await QuestionList.SaveAsync(Id, input, CancellationToken.None);
+
+  protected override Task<Result> RemoveAsync(Guid id) => QuestionList.DeleteAsync(id, CancellationToken.None);
+}

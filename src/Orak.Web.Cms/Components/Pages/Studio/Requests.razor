@@ -1,0 +1,78 @@
+@page "/studio/requests"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits ListPage
+@inject StudioRequestService RequestService
+@inject OpenWork Work
+
+<PageHeader Title="@L["Cms.Requests.Title"]">
+  <Actions><AddButton Href="/studio/requests/new" Text="@L["Cms.Requests.Add"]" /></Actions>
+</PageHeader>
+
+@if (LoadError is not null || _requests is null || _counts is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else if (_counts.All == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.Inbox" Text="@L["Cms.Requests.Empty"]" />
+}
+else
+{
+  <nav class="tabs" aria-label="@L["Cms.Requests.Queues"]">
+    @Tab(StudioRequestQueue.Open, L["Cms.Requests.Queue.Open"], _counts.Open)
+    @Tab(StudioRequestQueue.New, L["Cms.Requests.Queue.New"], _counts.New)
+    @Tab(StudioRequestQueue.Due, L["Cms.Requests.Queue.Due"], _counts.Due)
+    @Tab(StudioRequestQueue.Mine, L["Cms.Requests.Queue.Mine"], _counts.Mine)
+    @Tab(StudioRequestQueue.Unassigned, L["Cms.Requests.Queue.Unassigned"], _counts.Unassigned)
+    @Tab(StudioRequestQueue.All, L["Cms.List.All"], _counts.All)
+  </nav>
+
+  <ListFilter ActiveCount="@ActiveFilters" OnClear="@(() => ShowFilter(Search, null, null, null))">
+    <Search>
+      <SearchField Value="@Search" ValueChanged="@(value => ShowFilter(value, Status, Kind, Person))" Label="@L["Cms.Requests.Search"]" />
+    </Search>
+    <ChildContent>
+      @if (Filter.Queue == StudioRequestQueue.All)
+      {
+        <FilterSelect T="StudioRequestStatus?" Value="Filter.Status" ValueChanged="@(value => ShowFilter(Search, (int?)value, Kind, Person))"
+                      Label="@L["Cms.Requests.Status"]" Options="@(Enum.GetValues<StudioRequestStatus>().Cast<StudioRequestStatus?>())"
+                      NameOf="@(status => StudioTexts.For(L, status!.Value))" />
+      }
+      <FilterSelect T="StudioRequestKind?" Value="Filter.Kind" ValueChanged="@(value => ShowFilter(Search, Status, (int?)value, Person))"
+                    Label="@L["Cms.Requests.Kind"]" Options="@(Enum.GetValues<StudioRequestKind>().Cast<StudioRequestKind?>())"
+                    NameOf="@(kind => StudioTexts.For(L, kind!.Value))" />
+      @if (Filter.Queue is not (StudioRequestQueue.Mine or StudioRequestQueue.Unassigned) && _staff.Count > 1)
+      {
+        <FilterSelect T="Guid?" Value="Filter.AssignedTo" ValueChanged="@(value => ShowFilter(Search, Status, Kind, value))"
+                      Label="@L["Cms.Requests.AssignedTo"]" Options="@(_staff.Select(s => (Guid?)s.Id))"
+                      NameOf="@(person => FaDigits.ToPersian(_staff.FirstOrDefault(s => s.Id == person)?.Name ?? string.Empty))" />
+      }
+    </ChildContent>
+  </ListFilter>
+
+  @if (_requests.TotalCount == 0)
+  {
+    @if (IsFiltered)
+    {
+      <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Text="@L["Cms.List.NoMatch"]" />
+    }
+    else
+    {
+      <EmptyState Icon="@Icons.Material.Outlined.TaskAlt" Text="@L["Cms.Requests.NothingToDo"]"
+                  ActionHref="@AddressOf(StudioRequestQueue.All)" ActionText="@L["Cms.Requests.ShowAll"]" />
+    }
+  }
+  else
+  {
+    <RequestTable Requests="_requests.Items" />
+    <Pager Page="PageNumber" TotalCount="_requests.TotalCount" PageSize="StudioRequestService.PageSize"
+           PageChanged="@(page => Show(new Dictionary<string, object?> { ["page"] = page }))" />
+  }
+}
+
+@code {
+  private RenderFragment Tab(StudioRequestQueue queue, string text, int count) =>
+    @<a href="@AddressOf(queue)" aria-current="@(Filter.Queue == queue ? "page" : null)">
+      @text <span class="tabs__count">@FaDigits.ToPersian(count)</span>
+    </a>;
+}

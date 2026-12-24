@@ -1,0 +1,11 @@
+@page "/studio/testimonials"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject TestimonialService Quotes
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Testimonials.Title"]" Narrow="true">
+  <Actions><AddButton Href="/studio/testimonials/new" Text="@L["Cms.Testimonials.Add"]" /></Actions>
+</PageHeader>
+<StudioList Path="/studio/testimonials" Read="@(() => Quotes.ListAsync(CancellationToken.None))"
+            Place="@((id, place) => Quotes.PlaceAsync(id, place, CancellationToken.None))"
+            Help="@L["Cms.Testimonials.OrderHelp"]" EmptyText="@L["Cms.Testimonials.Empty"]" Icon="@Icons.Material.Outlined.FormatQuote" />

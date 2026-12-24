@@ -1,0 +1,13 @@
+@model PublicFilm
+@* A film for everybody: the player of the browser, or that of the video service it is kept at. *@
+<div class="film">
+  @if (Model.Player is { } player)
+  {
+    FilmFrame.Allow(Context);
+    <iframe src="@player" title="@Model.Title" loading="lazy" allow="fullscreen; encrypted-media" allowfullscreen referrerpolicy="origin"></iframe>
+  }
+  else
+  {
+    <video src="@StudioAddress.PublicFilm(Model.Id)" controls playsinline preload="@(Model.Cover is null ? "metadata" : "none")" controlslist="nodownload" poster="@(Model.Cover is { } cover ? MediaEndpoint.AddressOf(cover.Id, "lg") : null)" aria-label="@Model.Title"></video>
+  }
+</div>

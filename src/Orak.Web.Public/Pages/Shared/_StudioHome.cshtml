@@ -1,0 +1,122 @@
+@model StudioHome
+@inject CurrentSite Sites
+@inject StudioSiteReader Studio
+@{
+  var site = await Sites.GetAsync(Context.RequestAborted);
+  var frame = await Studio.GetFrameAsync(Context.RequestAborted);
+}
+
+<section class="opening @(Model.HeroImage is null ? "opening--plain" : null)">
+  @if (Model.HeroImage is { } image)
+  {
+    <partial name="_Image" model="@(new ImageModel(image, string.Empty, "100vw", IsFirst: true, Place: ImagePlace.Wide))" />
+  }
+  <div class="wide opening__text">
+    <h1>@FaDigits.ToPersian(Model.HeroTitle ?? site.BusinessName)</h1>
+    @if ((Model.HeroText ?? site.Tagline) is { } text)
+    {
+      <p>@FaDigits.ToPersian(text)</p>
+    }
+    <div class="actions">
+      <a class="button button--main" href="@StudioPath.Request">@L["Public.Studio.AskForSamples"]</a>
+      @if (frame.HasPortfolio)
+      {
+        <a class="button button--main button--glass" href="@StudioPath.Portfolio">@L["Public.Studio.SeeWorks"]</a>
+      }
+    </div>
+  </div>
+</section>
+
+@if (Model.Works.Count > 0)
+{
+  <section class="wide scene">
+    <div class="scene__head">
+      <h2>@L["Public.Studio.WorksTitle"]</h2>
+      <a class="more" href="@StudioPath.Portfolio">@L["Public.Studio.AllWorks"]<partial name="_Icon" model="Icon.Forward" /></a>
+    </div>
+    <partial name="_Works" model="@(new WorksModel(Model.Works, LeadsWithLarge: true))" />
+  </section>
+}
+
+@if (Model.Figures.Count > 0)
+{
+  <section class="figures" aria-label="@L["Public.Studio.Figures"]">
+    <partial name="_Figures" model="Model.Figures" />
+  </section>
+}
+
+@if (Model.Offerings.Count > 0)
+{
+  <section class="wide scene">
+    <div class="scene__head">
+      <h2>@L["Public.Studio.ServicesTitle"]</h2>
+      <a class="more" href="@StudioPath.Offerings">@L["Public.Studio.AllServices"]<partial name="_Icon" model="Icon.Forward" /></a>
+    </div>
+    <partial name="_Offerings" model="Model.Offerings" />
+  </section>
+}
+
+@if (Model.Showreel is { } showreel)
+{
+  <section class="reel">
+    <div class="wide reel__row">
+      <div class="reel__text">
+        <h2>@FaDigits.ToPersian(showreel.Title)</h2>
+        @if (showreel.Description is not null)
+        {
+          <p>@FaDigits.ToPersian(showreel.Description)</p>
+        }
+      </div>
+      <partial name="_PublicFilm" model="showreel" />
+    </div>
+  </section>
+}
+
+<section class="wide scene private">
+  <div class="private__text">
+    <h2>@L["Public.Studio.PrivateTitle"]</h2>
+    <p>@L["Public.Studio.PrivateIntro"]</p>
+    <ol class="private__steps">
+      <li><strong>@L["Public.Studio.PrivateAsk"]</strong><span>@L["Public.Studio.PrivateAskText"]</span></li>
+      <li><strong>@L["Public.Studio.PrivateChoose"]</strong><span>@L["Public.Studio.PrivateChooseText"]</span></li>
+      <li><strong>@L["Public.Studio.PrivateWatch"]</strong><span>@L["Public.Studio.PrivateWatchText"]</span></li>
+    </ol>
+    <a class="button button--main" href="@StudioPath.Request">@L["Public.Studio.AskForSamples"]</a>
+  </div>
+  @* What such a film looks like. *@
+  <div class="private__film" aria-hidden="true">
+    @if ((Model.Showreel?.Cover ?? Model.Works.Select(w => w.Image).LastOrDefault(i => i is not null) ?? Model.HeroImage) is { } still)
+    {
+      <partial name="_Image" model="@(new ImageModel(still, string.Empty, "(min-width: 60rem) 34rem, 100vw", Place: ImagePlace.Wide))" />
+    }
+    <bdi class="private__mark" dir="ltr">@L["Public.Studio.PrivateMark"]</bdi>
+    <span class="private__time"><partial name="_Icon" model="Icon.Clock" />@L["Public.Studio.PrivateTime"]</span>
+  </div>
+</section>
+
+@if (Model.Testimonials.Count > 0)
+{
+  <section class="wide scene">
+    <h2>@L["Public.Studio.TestimonialsTitle"]</h2>
+    <ul class="quotes">
+      @foreach (var quote in Model.Testimonials)
+      {
+        <li>
+          <blockquote><p>@FaDigits.ToPersian(quote.Body)</p></blockquote>
+          <p class="quotes__who"><strong>@FaDigits.ToPersian(quote.Author)</strong>@if (quote.Occasion is not null)
+          {<span>@FaDigits.ToPersian(quote.Occasion)</span>}</p>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (Model.Questions.Count > 0)
+{
+  <section class="wide scene questions">
+    <h2>@L["Public.Studio.QuestionsTitle"]</h2>
+    <partial name="_Questions" model="Model.Questions" />
+  </section>
+}
+
+<partial name="_StudioCall" model="@((string?)null)" />

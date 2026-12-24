@@ -1,0 +1,11 @@
+@page "/studio/portfolio"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject PortfolioService Works
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Portfolio.Title"]" Narrow="true">
+  <Actions><AddButton Href="/studio/portfolio/new" Text="@L["Cms.Portfolio.Add"]" /></Actions>
+</PageHeader>
+<StudioList Path="/studio/portfolio" Read="@(() => Works.ListAsync(CancellationToken.None))"
+            Place="@((id, place) => Works.PlaceAsync(id, place, CancellationToken.None))"
+            Help="@L["Cms.Portfolio.OrderHelp"]" EmptyText="@L["Cms.Portfolio.Empty"]" Icon="@Icons.Material.Outlined.PhotoLibrary" />

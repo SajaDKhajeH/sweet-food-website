@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Content.Domain;
 
@@ -9,10 +10,16 @@ internal static partial class ThemeColor
     /// <summary>The value of <c>--color-primary</c> in the <c>orak-base</c> theme.</summary>
     public const string DefaultPrimary = "#1f4e5f";
 
+    /// <summary>The value of <c>--color-primary</c> in <c>studio.css</c>, the look of a studio over that theme.</summary>
+    public const string StudioPrimary = "#87581a";
+
     /// <summary>The value of <c>--color-surface</c> in the dark colours of that theme, the lightest that stands behind text.</summary>
     public const string DarkSurface = "#212427";
 
     private const double MinimumContrast = 4.5;
+
+    /// <summary>The main colour of a site whose owner has not chosen one.</summary>
+    public static string DefaultFor(Vertical? vertical) => vertical == Vertical.Studio ? StudioPrimary : DefaultPrimary;
 
     public static bool IsValid(string value) => Hex().IsMatch(value);
 

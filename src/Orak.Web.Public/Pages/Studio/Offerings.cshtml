@@ -1,0 +1,13 @@
+@page "/services"
+@model OfferingsModel
+@{
+  new SeoModel(L["Public.Studio.Services"], L["Public.Studio.ServicesIntro"]).AddTo(ViewData);
+}
+<div class="wide page">
+  <header class="page__head">
+    <h1>@L["Public.Studio.Services"]</h1>
+    <p>@L["Public.Studio.ServicesIntro"]</p>
+  </header>
+  <partial name="_Offerings" model="Model.Offerings" />
+</div>
+<partial name="_StudioCall" model="@((string?)null)" />

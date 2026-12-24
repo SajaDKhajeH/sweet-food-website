@@ -13,10 +13,8 @@ internal static class SiteIcon
 {
     private const string Path = "/icon.svg";
 
-    /// <summary>The colour of the theme (<c>--color-primary</c>).</summary>
-    private const string DefaultColor = SiteSettingsService.DefaultPrimaryColor;
-
-    public static string ColorOf(SiteProfile site) => site.PrimaryColor ?? DefaultColor;
+    /// <summary>Its own, or the one of the theme (<c>--color-primary</c>).</summary>
+    public static string ColorOf(SiteProfile site) => site.PrimaryColor ?? site.DefaultColor;
 
     /// <summary>The logo if it can stand for the site in a small square; a long one cannot be read there.</summary>
     public static MediaImage? LogoOf(SiteProfile site) =>

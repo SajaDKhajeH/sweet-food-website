@@ -1,0 +1,30 @@
+@inject StudioRequestService RequestService
+@inject TimeProvider Clock
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Form.Save"]" Save="SaveAsync">
+  <div class="button-row">
+    @foreach (var (days, text) in Shortcuts)
+    {
+      <MudButton @key="days" Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => _day = JalaliDate.Format(Today.AddDays(days)))">@text</MudButton>
+    }
+  </div>
+  <FormText @bind-Value="_day" Field="@nameof(StudioRequestFile.FollowUpOn)" Label="@L["Cms.Requests.FollowUpDay"]" Help="@L["Cms.Requests.FollowUpHelp"]"
+            Direction="ltr" InputMode="InputMode.numeric" MaxLength="20" />
+</ActionDialog>
+
+@code {
+  private string? _day;
+
+  [Parameter, EditorRequired]
+  public StudioRequestFile Request { get; set; } = null!;
+
+  private DateOnly Today => TehranTime.DayOf(Clock.GetUtcNow());
+
+  private IEnumerable<(int Days, string Text)> Shortcuts =>
+    [(1, L["Cms.Requests.Tomorrow"]), (3, L["Cms.Requests.InThreeDays"]), (7, L["Cms.Requests.InAWeek"])];
+
+  protected override void OnInitialized() => _day = Request.FollowUpOn is { } day ? JalaliDate.Format(day) : null;
+
+  private Task<Result> SaveAsync() => RequestService.FollowUpAsync(Request.Id, _day, Request.Version, CancellationToken.None);
+}

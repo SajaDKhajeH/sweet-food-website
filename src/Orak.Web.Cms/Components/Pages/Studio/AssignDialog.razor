@@ -1,0 +1,19 @@
+@inject StudioRequestService RequestService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Form.Save"]" Save="SaveAsync">
+  <FormSelect T="Guid?" @bind-Value="_person" Field="@nameof(StudioRequestFile.AssignedTo)" Label="@L["Cms.Requests.AssignedTo"]"
+              Help="@L["Cms.Requests.AssignHelp"]" Options="@([null, .. Request.Staff.Select(s => (Guid?)s.Id)])"
+              NameOf="@(id => FaDigits.ToPersian(Request.Staff.FirstOrDefault(s => s.Id == id)?.Name ?? L["Cms.Requests.Nobody"]))" />
+</ActionDialog>
+
+@code {
+  private Guid? _person;
+
+  [Parameter, EditorRequired]
+  public StudioRequestFile Request { get; set; } = null!;
+
+  protected override void OnInitialized() => _person = Request.Staff.Any(s => s.Id == Request.AssignedTo) ? Request.AssignedTo : null;
+
+  private Task<Result> SaveAsync() => RequestService.AssignAsync(Request.Id, _person, Request.Version, CancellationToken.None);
+}

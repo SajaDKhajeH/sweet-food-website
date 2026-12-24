@@ -1,0 +1,50 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* A list of a studio in the order of the staff. *@
+<OrderedList TItem="StudioListItem" Read="Read" Place="Place" IdOf="@(item => item.Id)" NameOf="@(item => item.Title)" Help="@Help">
+  <Row Context="item">
+    @if (item.ImageMediaId is { } image)
+    {
+      <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="" loading="lazy" draggable="false" />
+    }
+    <span class="item-list__name">
+      <a href="@($"{Path}/{item.Id}")" draggable="false">@FaDigits.ToPersian(item.Title)</a>
+      @if (item.Detail is not null)
+      {
+        <span class="help">@FaDigits.ToPersian(item.Detail)</span>
+      }
+    </span>
+    @if (item.Status is { } status)
+    {
+      <PublishStatusChip Status="status" />
+    }
+    else
+    {
+      <ShownChip IsShown="item.IsShown" />
+    }
+  </Row>
+  <Empty>
+    <EmptyState Icon="@Icon" Text="@EmptyText" />
+  </Empty>
+</OrderedList>
+
+@code {
+  /// <summary>Of the list; the pages of its things are below it.</summary>
+  [Parameter, EditorRequired]
+  public string Path { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public Func<Task<Result<IReadOnlyList<StudioListItem>>>> Read { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public Func<Guid, int, Task<Result>> Place { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Help { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string EmptyText { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Icon { get; set; } = string.Empty;
+}

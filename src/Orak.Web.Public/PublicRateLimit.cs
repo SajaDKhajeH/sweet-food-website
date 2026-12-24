@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
+using Orak.Modules.Studio.Services;
 using Orak.Web.Common;
 
 namespace Orak.Web.Public;
@@ -18,6 +19,9 @@ internal static class PublicRateLimit
     /// <summary>The way back from the gateway: each request may ask it a question.</summary>
     public const string PaymentReturn = "payment-return";
 
+    /// <summary>Requests to a business that is not a shop.</summary>
+    public const string Forms = "forms";
+
     private const string Media = "/media";
     private const string Health = "/health";
 
@@ -34,6 +38,9 @@ internal static class PublicRateLimit
             options.AddPolicy(Account, context => HttpMethods.IsPost(context.Request.Method)
                 ? RateLimitExtensions.PerMinute(context, Account, limits => limits.AccountPerMinutePerIp)
                 : RateLimitPartition.GetNoLimiter(string.Empty));
+            options.AddPolicy(Forms, context => HttpMethods.IsPost(context.Request.Method)
+                ? RateLimitExtensions.PerMinute(context, Forms, limits => limits.FormsPerMinutePerIp)
+                : RateLimitPartition.GetNoLimiter(string.Empty));
             options.AddPolicy(PaymentReturn, context =>
                 RateLimitExtensions.PerMinute(context, PaymentReturn, limits => limits.CheckoutPerMinutePerIp));
         },
@@ -44,13 +51,14 @@ internal static class PublicRateLimit
         request.Path.StartsWithSegments(ShopAddress.Checkout) ? [(ShopAddress.Cart, localizer["Public.Checkout.BackToCart"])]
         : request.Path.StartsWithSegments("/order") ? [(request.Path.ToUriComponent(), localizer["Public.Order.Back"])]
         : request.Path.StartsWithSegments(AccountAddress.Orders) ? [(request.Path.ToUriComponent(), localizer["Public.Account.Back"])]
+        : request.Path.StartsWithSegments(StudioPath.Request) ? [(StudioPath.Request, localizer["Public.Studio.BackToRequest"])]
         : [("/", localizer["Public.NotFound.Home"])];
 
     private static RateLimitPartition<string> Partition(HttpContext context)
     {
         var path = context.Request.Path;
         return path.StartsWithSegments(Health) ? RateLimitPartition.GetNoLimiter(Health)
-            : path.StartsWithSegments(Media) ? RateLimitExtensions.PerMinute(context, Media, limits => limits.MediaPerMinutePerIp)
+            : path.StartsWithSegments(Media) || FilmEndpoints.IsFilm(path) ? RateLimitExtensions.PerMinute(context, Media, limits => limits.MediaPerMinutePerIp)
             : RateLimitExtensions.PerMinute(context, "/", limits => limits.DefaultPerMinutePerIp);
     }
 }

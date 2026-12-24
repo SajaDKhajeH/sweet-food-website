@@ -1,0 +1,55 @@
+@page "/services/{slug}"
+@model OfferingModel
+@{
+  var offering = Model.Offering;
+  var title = FaDigits.ToPersian(offering.Title);
+  new SeoModel(FaDigits.ToPersian(offering.SeoTitle ?? offering.Title), offering.SeoDescription ?? offering.Summary, StudioAddress.Offering(offering.Slug), offering.Image)
+  {
+    Data = [new StructuredData(Request.Origin()).Breadcrumb((L["Public.Studio.Services"], StudioPath.Offerings), (title, StudioAddress.Offering(offering.Slug)))],
+  }.AddTo(ViewData);
+}
+<div class="wide page">
+  <nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">
+    <ol>
+      <li><a href="@StudioPath.Offerings">@L["Public.Studio.Services"]</a></li>
+      <li aria-current="page">@title</li>
+    </ol>
+  </nav>
+  <div class="offering">
+    <div class="offering__text">
+      <h1>@title</h1>
+      @if (offering.Summary is not null)
+      {
+        <p class="lead">@FaDigits.ToPersian(offering.Summary)</p>
+      }
+      @if (offering.PriceText is not null)
+      {
+        <p class="offering__price">@FaDigits.ToPersian(offering.PriceText)</p>
+      }
+      <div class="actions">
+        <a class="button button--main" href="@StudioAddress.Request(offering.Slug)">@L["Public.Studio.AskForSamples"]</a>
+      </div>
+    </div>
+    @if (offering.Image is { } image)
+    {
+      <div class="offering__picture">
+        <partial name="_Image" model="@(new ImageModel(image, title, "(min-width: 60rem) 36rem, 100vw", IsFirst: true, Place: ImagePlace.Wide))" />
+      </div>
+    }
+  </div>
+  @if (offering.BodyHtml is not null)
+  {
+    <div class="rich-text">@SafeHtml.From(offering.BodyHtml)</div>
+  }
+  @if (offering.Works.Count > 0)
+  {
+    <section class="scene">
+      <div class="scene__head">
+        <h2>@L["Public.Studio.WorksOf", title]</h2>
+        <a class="more" href="@StudioAddress.Works(offering.Slug)">@L["Public.Studio.AllWorks"]<partial name="_Icon" model="Icon.Forward" /></a>
+      </div>
+      <partial name="_Works" model="new WorksModel(offering.Works)" />
+    </section>
+  }
+</div>
+<partial name="_StudioCall" model="offering.Slug" />

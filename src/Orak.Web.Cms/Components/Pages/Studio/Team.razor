@@ -1,0 +1,11 @@
+@page "/studio/team"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject TeamService Members
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Team.Title"]" Narrow="true">
+  <Actions><AddButton Href="/studio/team/new" Text="@L["Cms.Team.Add"]" /></Actions>
+</PageHeader>
+<StudioList Path="/studio/team" Read="@(() => Members.ListAsync(CancellationToken.None))"
+            Place="@((id, place) => Members.PlaceAsync(id, place, CancellationToken.None))"
+            Help="@L["Cms.Team.OrderHelp"]" EmptyText="@L["Cms.Team.Empty"]" Icon="@Icons.Material.Outlined.Groups" />

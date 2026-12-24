@@ -1,0 +1,41 @@
+@page "/contact"
+@model ContactModel
+@inject CurrentSite Sites
+@{
+  new SeoModel(L["Public.Studio.Contact"], L["Public.Studio.ContactIntro"]).AddTo(ViewData);
+  var site = await Sites.GetAsync(HttpContext.RequestAborted);
+  var numbers = new[] { site.Mobile, site.Phone }.OfType<string>().Distinct().ToList();
+}
+<div class="wide page">
+  <header class="page__head">
+    <h1>@L["Public.Studio.Contact"]</h1>
+    <p>@L["Public.Studio.ContactIntro"]</p>
+  </header>
+  <div class="reach">
+    @foreach (var number in numbers)
+    {
+      <a class="reach__item" href="tel:@number"><partial name="_Icon" model="Icon.Phone" /><span>@L["Public.Product.Call"]</span><strong><bdi dir="ltr">@FaDigits.ToPersian(number)</bdi></strong></a>
+    }
+    @foreach (var link in site.SocialLinks ?? [])
+    {
+      var choice = ContactChoice.Of(link);
+      <a class="reach__item" href="@link.Url" rel="noopener"><span class="reach__logo @choice.CssClass"><partial name="_ContactLogo" model="choice" /></span><span>@L["Public.Studio.OnNetwork"]</span><strong>@SocialNetworkNames.For(L, link.Network)</strong></a>
+    }
+    @if (site.Email is not null)
+    {
+      <a class="reach__item" href="mailto:@site.Email"><partial name="_Icon" model="Icon.Email" /><span>@L["Public.Contact.Email"]</span><strong><bdi dir="ltr">@site.Email</bdi></strong></a>
+    }
+    @if (site.Address is not null)
+    {
+      <p class="reach__item reach__item--wide"><partial name="_Icon" model="Icon.Place" /><span>@L["Public.Studio.Address"]</span><strong>@FaDigits.ToPersian(site.Address)</strong></p>
+    }
+  </div>
+  @if (Model.Questions.Count > 0)
+  {
+    <section class="scene questions">
+      <h2>@L["Public.Studio.QuestionsTitle"]</h2>
+      <partial name="_Questions" model="Model.Questions" />
+    </section>
+  }
+</div>
+<partial name="_StudioCall" model="@((string?)null)" />

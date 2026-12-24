@@ -27,6 +27,7 @@ internal sealed class SecurityHeadersMiddleware(RequestDelegate next)
     }
 
     /// <param name="images">Another host for images, after a space.</param>
-    public static string Policy(string? images) =>
-        $"default-src 'self'; img-src 'self' data:{images}; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
+    /// <param name="frames">Hosts whose pages may be shown inside this one.</param>
+    public static string Policy(string? images, string? frames = null) =>
+        $"default-src 'self'; img-src 'self' data:{images}; style-src 'self'; script-src 'self'; {(frames is null ? null : $"frame-src {frames}; ")}object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
 }

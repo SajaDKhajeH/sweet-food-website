@@ -1,0 +1,28 @@
+@model WorksModel
+@{
+  var leads = Model.LeadsWithLarge && Model.Items.Count > 2;
+}
+<ul class="works @(leads ? "works--lead" : null)">
+  @foreach (var work in Model.Items)
+  {
+    <li class="work">
+      <a href="@StudioAddress.Work(work.Slug)">
+        <span class="work__picture">
+          @if (work.Image is { } image)
+          {
+            <partial name="_Image" model="@(new ImageModel(image, string.Empty, leads && work == Model.Items[0] ? "(min-width: 60rem) 82rem, (min-width: 40rem) 50vw, 100vw" : "(min-width: 60rem) 36rem, (min-width: 40rem) 50vw, 100vw", Place: ImagePlace.Wide))" />
+          }
+          @if (work.HasFilm)
+          {
+            <span class="work__film"><partial name="_Icon" model="Icon.Play" /><span class="visually-hidden">@L["Public.Studio.HasFilm"]</span></span>
+          }
+        </span>
+        <span class="work__name">@FaDigits.ToPersian(work.Title)</span>
+        @if (work.OfferingTitle is not null || work.Place is not null)
+        {
+          <span class="work__facts">@FaDigits.ToPersian(string.Join(L["Public.List.Separator"], new[] { work.OfferingTitle, work.Place }.OfType<string>()))</span>
+        }
+      </a>
+    </li>
+  }
+</ul>

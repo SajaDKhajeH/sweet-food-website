@@ -45,6 +45,15 @@ public sealed class HelpTests : IAsyncDisposable
         { "payment-gateway", ["درگاه زرین پال", "اینماد", "کد پذیرنده"] },
         { "staff-account", ["کارمند", "شاگرد", "دسترسی به فروشنده بدم"] },
         { "change-password", ["رمز", "پسورد عوض کنم", "فراموشی رمز"] },
+        { "studio-new-request", ["درخواست جدید اومده", "پیگیری مشتری", "قرارداد بستیم"] },
+        { "studio-private-link", ["لینک فیلم بفرستم", "واترمارک", "مهلت لینک تموم شده"] },
+        { "studio-phone-request", ["مشتری تلفنی", "از اینستاگرام پیام داده", "ثبت دستی"] },
+        { "studio-add-film", ["آپلود فیلم", "ویدیو بذارم", "نگاوید"] },
+        { "studio-add-work", ["نمونه‌کار جدید", "آلبوم عکس", "عکس عروسی بذارم"] },
+        { "studio-home-page", ["عکس صفحه اصلی", "درباره ما", "دکمه رزرو نوبت"] },
+        { "studio-site-texts", ["نظر مشتری", "خدمات و قیمت", "سوال پرتکرار"] },
+        { "studio-contact-and-logo", ["لوگو", "شماره تلفن", "آدرس آتلیه"] },
+        { "studio-staff-account", ["منشی", "دسترسی به همکار", "حساب عکاس"] },
     };
 
     [Fact]
@@ -55,6 +64,7 @@ public sealed class HelpTests : IAsyncDisposable
     [MemberData(nameof(Questions))]
     public void Search_EverydayWords_FindsTheTopicAmongTheFirstThree(string slug, string[] questions)
     {
+        Work(slug.StartsWith("studio-", StringComparison.Ordinal) ? Vertical.Studio : Vertical.Shop);
         foreach (var question in questions)
         {
             Library().Search(question, Owner).Take(3).Select(t => t.Slug).ShouldContain(slug, question);
@@ -84,12 +94,28 @@ public sealed class HelpTests : IAsyncDisposable
     [Fact]
     public void Topics_OfAnotherVertical_DoNotExist()
     {
-        _context.Tenants.Set(new TenantInfo(Guid.NewGuid(), "bakery", "Bakery", Vertical.Bakery, TenantStatus.Active, null));
+        Work(Vertical.Bakery);
 
         var slugs = Library().GroupsFor(Owner).SelectMany(g => g.Topics).Select(t => t.Slug).ToList();
 
         slugs.ShouldContain("change-password");
         slugs.ShouldNotContain("new-order");
+        slugs.ShouldNotContain("studio-new-request");
+    }
+
+    [Theory]
+    [InlineData(Vertical.Shop, "new-order", "studio-private-link")]
+    [InlineData(Vertical.Studio, "studio-private-link", "new-order")]
+    public void Topics_OfAShopAndAStudio_AreNotMixed(Vertical vertical, string own, string other)
+    {
+        Work(vertical);
+
+        var slugs = Library().GroupsFor(Owner).SelectMany(g => g.Topics).Select(t => t.Slug).ToList();
+
+        slugs.ShouldContain(own);
+        slugs.ShouldContain("change-password");
+        slugs.ShouldNotContain(other);
+        slugs.Exists(s => s.StartsWith("studio-", StringComparison.Ordinal)).ShouldBe(vertical == Vertical.Studio);
     }
 
     [Fact]
@@ -177,6 +203,9 @@ public sealed class HelpTests : IAsyncDisposable
     private NavigationManager Navigation => _context.Services.GetRequiredService<NavigationManager>();
 
     private static ClaimsPrincipal UserIn(string role) => new(new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "test"));
+
+    private void Work(Vertical vertical) =>
+        _context.Tenants.Set(new TenantInfo(Guid.NewGuid(), "site", "Site", vertical, TenantStatus.Active, null));
 
     private void Go(string path) => Navigation.NavigateTo(path);
 

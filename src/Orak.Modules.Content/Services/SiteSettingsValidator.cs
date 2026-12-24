@@ -9,10 +9,11 @@ namespace Orak.Modules.Content.Services;
 
 internal static partial class SiteSettingsValidator
 {
+    /// <param name="defaultColor">What the site has while nothing is chosen.</param>
     /// <returns>
     /// The values to store, or the first problem with the others. Its details name the <see cref="SiteSettingsService.ErrorField"/>.
     /// </returns>
-    public static Result<SiteSettingsValues> Validate(SiteSettingsInput input)
+    public static Result<SiteSettingsValues> Validate(SiteSettingsInput input, string defaultColor = ThemeColor.DefaultPrimary)
     {
         List<(string Field, Error Problem)> problems = [];
 
@@ -150,7 +151,7 @@ internal static partial class SiteSettingsValidator
             var color = input.PrimaryColor?.Trim().ToLowerInvariant();
 
             // The theme's own colour is not stored, so that the site follows the theme if it changes.
-            if (string.IsNullOrEmpty(color) || color == ThemeColor.DefaultPrimary)
+            if (string.IsNullOrEmpty(color) || color == defaultColor)
             {
                 return tokens;
             }

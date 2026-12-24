@@ -1,0 +1,21 @@
+@inject StudioRequestService RequestService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Form.Save"]" Save="SaveAsync">
+  <FormText @bind-Value="_name" Field="@nameof(StudioRequestFile.FullName)" Label="@L["Studio.Request.FullName"]" Required="true"
+            MaxLength="StudioText.ShortMaxLength" />
+  <FormText @bind-Value="_mobile" Field="@nameof(StudioRequestFile.Mobile)" Label="@L["Studio.Request.Mobile"]" Help="@L["Cms.Requests.MobileHelp"]"
+            Required="true" Direction="ltr" InputType="InputType.Telephone" MaxLength="StudioText.ShortMaxLength" />
+</ActionDialog>
+
+@code {
+  private string? _name;
+  private string? _mobile;
+
+  [Parameter, EditorRequired]
+  public StudioRequestFile Request { get; set; } = null!;
+
+  protected override void OnInitialized() => (_name, _mobile) = (Request.FullName, Request.Mobile);
+
+  private Task<Result> SaveAsync() => RequestService.CorrectAsync(Request.Id, _name, _mobile, Request.Version, CancellationToken.None);
+}

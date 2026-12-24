@@ -1,0 +1,20 @@
+@inject StudioRequestService RequestService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@StudioTexts.MoveTo(L, To)" Save="SaveAsync">
+  <p class="help">@(To == StudioRequestStatus.Won ? L["Cms.Requests.WonHelp"] : L["Cms.Requests.LostHelp"])</p>
+  <FormText @bind-Value="_note" Field="@nameof(StudioRequestStep.Note)" Label="@L["Cms.Requests.Reason"]" Lines="3"
+            MaxLength="StudioText.LongTextMaxLength" />
+</ActionDialog>
+
+@code {
+  private string? _note;
+
+  [Parameter, EditorRequired]
+  public StudioRequestFile Request { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public StudioRequestStatus To { get; set; }
+
+  private Task<Result> SaveAsync() => RequestService.MoveAsync(Request.Id, To, _note, Request.Version, CancellationToken.None);
+}

@@ -1,0 +1,11 @@
+@page "/studio/questions"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject CommonQuestionService QuestionList
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Questions.Title"]" Narrow="true">
+  <Actions><AddButton Href="/studio/questions/new" Text="@L["Cms.Questions.Add"]" /></Actions>
+</PageHeader>
+<StudioList Path="/studio/questions" Read="@(() => QuestionList.ListAsync(CancellationToken.None))"
+            Place="@((id, place) => QuestionList.PlaceAsync(id, place, CancellationToken.None))"
+            Help="@L["Cms.Questions.OrderHelp"]" EmptyText="@L["Cms.Questions.Empty"]" Icon="@Icons.Material.Outlined.Quiz" />

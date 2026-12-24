@@ -1,0 +1,78 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* The films for a customer: first those of the service they asked about. They are shown in the order they were ticked. *@
+<fieldset class="film-choices" data-field="@Field">
+  <legend class="field-title">@L["Cms.Requests.Films"]</legend>
+  <SearchField Value="@_search" ValueChanged="@(value => _search = value)" Label="@L["Cms.Requests.FilmSearch"]" />
+  <ul class="film-choices__list">
+    @foreach (var film in Found)
+    {
+      var place = Chosen.IndexOf(film.Id);
+      <li @key="film.Id">
+        <label class="@($"film-choices__item {(place >= 0 ? "film-choices__item--chosen" : null)}")">
+          <input type="checkbox" checked="@(place >= 0)" @onchange="@(() => Choose(film.Id))" />
+          @if (film.CoverMediaId is { } image)
+          {
+            <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="" loading="lazy" />
+          }
+          <span>
+            @FaDigits.ToPersian(film.Title)
+            <span class="help">
+              @FaDigits.ToPersian(film.OfferingTitle ?? L["Cms.Studio.NoOffering"])
+              @if (film.DurationSeconds is { } seconds)
+              {
+                <text>· </text><bdi dir="ltr">@StudioTexts.Duration(seconds)</bdi>
+              }
+            </span>
+          </span>
+          @if (place >= 0)
+          {
+            <span class="film-choices__place">@FaDigits.ToPersian(place + 1)</span>
+          }
+        </label>
+      </li>
+    }
+  </ul>
+  @if (!Found.Any())
+  {
+    <p class="help">@L["Cms.List.NoMatch"]</p>
+  }
+  @if (Errors?.Of(Field) is { } error)
+  {
+    <p class="field-error" role="alert">@error</p>
+  }
+</fieldset>
+
+@code {
+  private string? _search;
+
+  [CascadingParameter]
+  private FormErrors? Errors { get; set; }
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<FilmItem> Films { get; set; } = [];
+
+  /// <summary>Changed in place, in the order of the clicks.</summary>
+  [Parameter, EditorRequired]
+  public List<Guid> Chosen { get; set; } = [];
+
+  /// <summary>What the customer asked about.</summary>
+  [Parameter]
+  public string? OfferingTitle { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Field { get; set; } = string.Empty;
+
+  private IEnumerable<FilmItem> Found => Films
+    .Where(f => SearchText.Words(_search).All(w => SearchText.Fold(f.Title + f.OfferingTitle).Contains(w, StringComparison.Ordinal)))
+    .OrderByDescending(f => OfferingTitle is not null && f.OfferingTitle == OfferingTitle);
+
+  private void Choose(Guid id)
+  {
+    Errors?.Clear(Field);
+    if (!Chosen.Remove(id))
+    {
+      Chosen.Add(id);
+    }
+  }
+}

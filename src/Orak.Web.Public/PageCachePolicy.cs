@@ -22,6 +22,9 @@ internal sealed class PageCachePolicy(Func<IQueryCollection, string?> keyOf) : I
     /// <summary>A product, which has a page for each colour.</summary>
     public const string Product = "product";
 
+    /// <summary>The works of a studio.</summary>
+    public const string Portfolio = "portfolio";
+
     /// <summary>Only for the case that a change is not noticed.</summary>
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
 
@@ -62,6 +65,17 @@ internal sealed class PageCachePolicy(Func<IQueryCollection, string?> keyOf) : I
         }
 
         return ShopAddress.List(string.Empty, asked, number);
+    }
+
+    public static string? PortfolioKey(IQueryCollection query)
+    {
+        var (service, page) = (query[StudioAddress.ServiceName], query[StudioAddress.PageName]);
+        var number = 1;
+        return service.Count > 1
+            || (page.Count > 0 && (!int.TryParse(page, NumberStyles.None, CultureInfo.InvariantCulture, out number)
+                || page != number.ToString(CultureInfo.InvariantCulture)))
+                ? null
+                : StudioAddress.Works(service, number);
     }
 
     public static string? ProductKey(IQueryCollection query)

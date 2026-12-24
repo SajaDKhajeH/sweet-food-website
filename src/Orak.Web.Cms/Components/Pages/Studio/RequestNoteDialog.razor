@@ -1,0 +1,17 @@
+@inject StudioRequestService RequestService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Form.Save"]" Save="SaveAsync">
+  <FormText @bind-Value="_note" Field="@nameof(StudioRequestStep.Note)" Label="@L["Cms.Order.Note"]" Help="@L["Cms.Requests.NoteHelp"]" Lines="3" Required="true"
+            MaxLength="StudioText.LongTextMaxLength" />
+</ActionDialog>
+
+@code {
+  private string? _note;
+
+  /// <summary>Of the request.</summary>
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  private Task<Result> SaveAsync() => RequestService.AddNoteAsync(Id, _note, CancellationToken.None);
+}

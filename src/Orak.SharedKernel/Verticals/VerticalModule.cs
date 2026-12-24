@@ -7,4 +7,5 @@ public enum VerticalModule
     Bakery,
     CookingTeacher,
     Shop,
+    Studio,
 }

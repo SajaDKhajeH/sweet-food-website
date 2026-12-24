@@ -15,6 +15,7 @@ using Orak.Modules.Identity;
 using Orak.Modules.Media;
 using Orak.Modules.Platform;
 using Orak.Modules.Shop;
+using Orak.Modules.Studio;
 using Orak.Persistence;
 using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Security;
@@ -54,7 +55,8 @@ internal static class OrakHostExtensions
             FormsModuleRegistration.Assembly,
             BakeryModuleRegistration.Assembly,
             CookingTeacherModuleRegistration.Assembly,
-            ShopModuleRegistration.Assembly);
+            ShopModuleRegistration.Assembly,
+            StudioModuleRegistration.Assembly);
 
         services.AddPlatformModule()
             .AddIdentityModule()
@@ -63,7 +65,8 @@ internal static class OrakHostExtensions
             .AddFormsModule()
             .AddBakeryModule()
             .AddCookingTeacherModule()
-            .AddShopModule();
+            .AddShopModule()
+            .AddStudioModule();
 
         services.Replace(ServiceDescriptor.Scoped<IClientIpHashProvider, HttpClientIpHashProvider>());
 
@@ -97,11 +100,11 @@ internal static class OrakHostExtensions
             // The static logger is left alone (AddOrakLogging), and it is the one used unless this one is named.
             o.Logger = app.Services.GetRequiredService<Serilog.ILogger>();
 
-            // The link of an order is the key to it, so it stays out of the log.
+            // The link of an order is the key to it, and so is that of a viewing link, so they stay out of the log.
             o.GetMessageTemplateProperties = (context, path, elapsed, status) =>
             [
                 new LogEventProperty("RequestMethod", new ScalarValue(context.Request.Method)),
-                new LogEventProperty("RequestPath", new ScalarValue(LogRedaction.MaskOrderLink(path))),
+                new LogEventProperty("RequestPath", new ScalarValue(LogRedaction.MaskSecretLinks(path))),
                 new LogEventProperty("StatusCode", new ScalarValue(status)),
                 new LogEventProperty("Elapsed", new ScalarValue(elapsed)),
             ];

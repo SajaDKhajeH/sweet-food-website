@@ -1,0 +1,23 @@
+@page "/v/{token}/{id:guid}"
+@model WatchModel
+@{
+  var film = Model.Film;
+  var title = FaDigits.ToPersian(film.Title);
+  new SeoModel(title, NoIndex: true).AddTo(ViewData);
+  ViewData.Use(StudioHeader.NameOnly);
+}
+<div class="wide page watch">
+  <a class="more watch__back" href="@StudioAddress.Viewing(Model.LinkToken)"><partial name="_Icon" model="Icon.Back" />@L["Public.Viewing.AllFilms"]</a>
+  <partial name="_Player" model="@(new PlayerModel(film, Model.LinkToken, FaDigits.ToPersian(Model.Room.Mobile)))" />
+  <h1>@title</h1>
+  @if (film.Description is not null)
+  {
+    <p class="lead">@FaDigits.ToPersian(film.Description)</p>
+  }
+  <p class="viewing__note">@L["Public.Viewing.Note"] <bdi dir="ltr">@FaDigits.ToPersian(Model.Room.Mobile)</bdi></p>
+  @if (Model.Next is { } next)
+  {
+    <a class="button button--quiet button--main" href="@StudioAddress.Watch(Model.LinkToken, next.Id)">@L["Public.Viewing.Next", FaDigits.ToPersian(next.Title)]</a>
+  }
+</div>
+<script src="~/js/player.js" asp-append-version="true" defer></script>

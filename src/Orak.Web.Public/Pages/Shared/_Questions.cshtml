@@ -1,0 +1,10 @@
+@model IReadOnlyList<QuestionAnswer>
+<div class="questions__list">
+  @foreach (var item in Model)
+  {
+    <details>
+      <summary>@FaDigits.ToPersian(item.Question)</summary>
+      <p>@FaDigits.ToPersian(item.Answer)</p>
+    </details>
+  }
+</div>

@@ -48,6 +48,25 @@
           </ul>
         </nav>
       }
+      @if (Model.Studio is { } studio)
+      {
+        @if (studio.Offerings.Count > 0)
+        {
+          <nav class="site-footer__links" aria-labelledby="footer-services">
+            <h2 id="footer-services">@L["Public.Studio.Services"]</h2>
+            <ul>
+              @foreach (var offering in studio.Offerings.Take(FooterModel.MaxCategories))
+              {
+                <li><a href="@StudioAddress.Offering(offering.Slug)">@FaDigits.ToPersian(offering.Title)</a></li>
+              }
+            </ul>
+          </nav>
+        }
+        <nav class="site-footer__links" aria-labelledby="footer-studio">
+          <h2 id="footer-studio">@L["Public.Studio.Studio"]</h2>
+          <partial name="_StudioMenu" model="studio" />
+        </nav>
+      }
       @if (pages.Count > 0 || Model.HasAccount)
       {
         <nav class="site-footer__links" aria-labelledby="footer-pages">

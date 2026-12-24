@@ -12,7 +12,7 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
     {
         builder.ToTable("Tenants", Schemas.Platform, table =>
         {
-            table.HasCheckConstraint("CK_Tenants_Vertical", "[Vertical] IN (1, 2, 3)");
+            table.HasCheckConstraint("CK_Tenants_Vertical", "[Vertical] IN (1, 2, 3, 4)");
             table.HasCheckConstraint("CK_Tenants_Status", "[Status] IN (1, 2, 3, 4)");
         });
         builder.HasKey(t => t.Id);

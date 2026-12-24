@@ -11,4 +11,5 @@ public static class Schemas
     public const string Bakery = "bakery";
     public const string Cooking = "cooking";
     public const string Shop = "shop";
+    public const string Studio = "studio";
 }

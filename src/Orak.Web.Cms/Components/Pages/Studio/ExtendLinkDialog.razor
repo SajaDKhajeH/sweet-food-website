@@ -1,0 +1,21 @@
+@inject ViewingLinkService LinkService
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Requests.ExtendLink"]" Save="SaveAsync">
+  <FormText @bind-Value="_days" Field="@nameof(ViewingLinkInput.Days)" Label="@L["Cms.StudioSettings.LinkDays"]" Unit="@L["Cms.Unit.Days"]"
+            Help="@L["Cms.Requests.ExtendHelp"]" InputMode="InputMode.numeric" MaxLength="3" Required="true" />
+</ActionDialog>
+
+@code {
+  private string? _days;
+
+  [Parameter, EditorRequired]
+  public StudioRequestFile Request { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public Guid LinkId { get; set; }
+
+  protected override void OnInitialized() => _days = FaDigits.ToPersian(Request.LinkDays);
+
+  private Task<Result> SaveAsync() => LinkService.ExtendAsync(Request.Id, LinkId, _days, Request.Version, CancellationToken.None);
+}

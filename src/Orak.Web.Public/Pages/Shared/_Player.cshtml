@@ -1,0 +1,38 @@
+@model PlayerModel
+@* The film of a private link (player.js). The number moves over the picture, and stays there on the whole screen, because
+   what is enlarged is the frame around both. The buttons of the browser would enlarge the film alone, so they are not used. *@
+@{
+  var film = Model.Film;
+  var poster = film.Cover is { } cover ? MediaEndpoint.AddressOf(cover.Id, "lg") : null;
+}
+<div class="player" data-player data-play="@L["Public.Player.Play"]" data-pause="@L["Public.Player.Pause"]" data-mute="@L["Public.Player.Mute"]" data-sound="@L["Public.Player.Sound"]" data-large="@L["Public.Player.Large"]" data-small="@L["Public.Player.Small"]">
+  @if (film.Player is { } player)
+  {
+    FilmFrame.Allow(Context);
+    <iframe class="player__film" src="@player" title="@film.Title" allow="autoplay; encrypted-media" referrerpolicy="origin" data-film></iframe>
+  }
+  else
+  {
+    <video class="player__film" src="@StudioAddress.ViewingFilm(Model.LinkToken, film.Id)" poster="@poster" playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noremoteplayback" aria-label="@film.Title" data-film></video>
+  }
+  <div class="player__marks" aria-hidden="true" data-marks>
+    <bdi dir="ltr">@Model.Mark</bdi><bdi dir="ltr">@Model.Mark</bdi><bdi dir="ltr">@Model.Mark</bdi>
+  </div>
+  <p class="player__message" role="alert" hidden data-message>@L["Public.Player.Stopped"]</p>
+  @if (film.Player is null)
+  {
+    <button class="player__start" type="button" aria-label="@L["Public.Player.Play"]" data-start><partial name="_Icon" model="Icon.Play" /></button>
+    <div class="player__bar" dir="ltr" data-bar hidden>
+      <button type="button" aria-label="@L["Public.Player.Play"]" data-toggle><partial name="_Icon" model="Icon.Play" /><partial name="_Icon" model="Icon.Pause" /></button>
+      <span class="player__time" data-time></span>
+      <input type="range" min="0" max="1000" value="0" aria-label="@L["Public.Player.Place"]" data-place>
+      <button type="button" aria-label="@L["Public.Player.Mute"]" data-mute-button><partial name="_Icon" model="Icon.Sound" /><partial name="_Icon" model="Icon.Muted" /></button>
+      <button type="button" aria-label="@L["Public.Player.Large"]" data-large-button><partial name="_Icon" model="Icon.Enlarge" /></button>
+    </div>
+  }
+  else
+  {
+    <button class="player__corner" type="button" aria-label="@L["Public.Player.Large"]" data-large-button hidden><partial name="_Icon" model="Icon.Enlarge" /></button>
+  }
+  <noscript><p class="player__message">@L["Public.Player.NeedsScript"]</p></noscript>
+</div>

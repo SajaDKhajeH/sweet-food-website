@@ -1,0 +1,7 @@
+@model IReadOnlyList<StudioFigure>
+<dl class="wide figures__list">
+  @foreach (var figure in Model)
+  {
+    <div><dt>@FaDigits.ToPersian(figure.Label)</dt><dd>@FaDigits.ToPersian(figure.Number)</dd></div>
+  }
+</dl>

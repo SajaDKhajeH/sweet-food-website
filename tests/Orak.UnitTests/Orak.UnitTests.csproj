@@ -19,6 +19,10 @@
     <ProjectReference Include="../../src/Orak.Modules.Bakery/Orak.Modules.Bakery.csproj" />
     <ProjectReference Include="../../src/Orak.Modules.CookingTeacher/Orak.Modules.CookingTeacher.csproj" />
     <ProjectReference Include="../../src/Orak.Modules.Shop/Orak.Modules.Shop.csproj" />
+    <ProjectReference Include="../../src/Orak.Modules.Studio/Orak.Modules.Studio.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Orak.IntegrationTests/Infrastructure/TestFilms.cs" Link="TestFilms.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

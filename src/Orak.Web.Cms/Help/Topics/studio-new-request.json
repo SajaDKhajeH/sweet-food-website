@@ -1,0 +1,41 @@
+{
+  "title": "درخواست تازه رسیده؛ چه کار کنم؟",
+  "href": "/studio/requests",
+  "page": "Cms.Requests.Title",
+  "words": [
+    "درخواست جدید",
+    "مشتری جدید",
+    "پیگیری",
+    "تماس گرفتن",
+    "وضعیت",
+    "قرارداد",
+    "بستن درخواست"
+  ],
+  "steps": [
+    {
+      "text": "در {Cms.Requests.Title}، بخش {Cms.Requests.Queue.New} را باز کنید و روی نام مشتری بزنید."
+    },
+    {
+      "text": "{Cms.Requests.Call} را بزنید یا اگر می‌داند چه می‌خواهد، همان‌جا {Cms.Requests.SendFilms} را بزنید."
+    },
+    {
+      "text": "نتیجه گفتگو را با {Cms.Order.NoteAdd} بنویسید. مشتری یادداشت‌ها را نمی‌بیند."
+    },
+    {
+      "text": "اگر قرار شد دوباره تماس بگیرید، در {Cms.Requests.FollowUp} روز آن را تعیین کنید. آن روز درخواست در {Cms.Requests.Queue.Due} می‌آید."
+    },
+    {
+      "text": "در پایان {Cms.Requests.Move.Won} یا {Cms.Requests.Move.Lost} را بزنید تا درخواست بسته شود."
+    }
+  ],
+  "notes": [
+    {
+      "when": "همکار دیگری باید پیگیری کند؟",
+      "text": "در صفحه درخواست، {Cms.Requests.Assign} را بزنید و نام او را انتخاب کنید."
+    },
+    {
+      "when": "پیام تبلیغاتی است؟",
+      "text": "{Cms.Requests.Move.Spam} را بزنید تا از فهرست کارها برود."
+    }
+  ]
+}

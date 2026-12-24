@@ -7,6 +7,7 @@ using Orak.Modules.Identity;
 using Orak.Modules.Media;
 using Orak.Modules.Platform;
 using Orak.Modules.Shop;
+using Orak.Modules.Studio;
 using Orak.Persistence;
 using Orak.SharedKernel.Tenancy;
 
@@ -28,6 +29,7 @@ public sealed class ModelRuleTests
             BakeryModuleRegistration.Assembly,
             CookingTeacherModuleRegistration.Assembly,
             ShopModuleRegistration.Assembly,
+            StudioModuleRegistration.Assembly,
         ]));
 
     [Fact]

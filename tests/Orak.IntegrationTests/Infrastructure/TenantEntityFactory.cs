@@ -4,6 +4,7 @@ using Orak.Modules.Content.Domain;
 using Orak.Modules.Forms.Domain;
 using Orak.Modules.Platform.Domain;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Studio.Domain;
 using Orak.SharedKernel.Entities;
 using Orak.SharedKernel.Tenancy;
 
@@ -43,6 +44,18 @@ internal static class TenantEntityFactory
             typeof(DiscountTier).GetProperty(nameof(DiscountTier.Percent))!.SetValue(e, 1m);
         },
         [typeof(OrderReturnLine)] = e => typeof(OrderReturnLine).GetProperty(nameof(OrderReturnLine.Quantity))!.SetValue(e, 1m),
+
+        // A film on our own server has a file.
+        [typeof(Film)] = e =>
+        {
+            typeof(Film).GetProperty(nameof(Film.FileId))!.SetValue(e, Guid.NewGuid());
+            typeof(Film).GetProperty(nameof(Film.FileBytes))!.SetValue(e, 1L);
+        },
+        [typeof(StudioSettings)] = e =>
+        {
+            SetEmptyJson(e, nameof(StudioSettings.FiguresJson));
+            typeof(StudioSettings).GetProperty(nameof(StudioSettings.LinkDays))!.SetValue(e, 7);
+        },
     };
 
     private static void SetEmptyJson(object entity, params string[] properties)

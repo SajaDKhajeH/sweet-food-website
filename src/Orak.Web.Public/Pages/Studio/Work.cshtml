@@ -1,0 +1,71 @@
+@page "/portfolio/{slug}"
+@model WorkModel
+@{
+  var work = Model.Work;
+  var title = FaDigits.ToPersian(work.Title);
+  new SeoModel(FaDigits.ToPersian(work.SeoTitle ?? work.Title), work.SeoDescription ?? work.Summary, StudioAddress.Work(work.Slug), work.Images.Count > 0 ? work.Images[0] : null)
+  {
+    Data = [new StructuredData(Request.Origin()).Breadcrumb((L["Public.Studio.Works"], StudioPath.Portfolio), (title, StudioAddress.Work(work.Slug)))],
+  }.AddTo(ViewData);
+}
+<article class="wide page">
+  <nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">
+    <ol>
+      <li><a href="@StudioPath.Portfolio">@L["Public.Studio.Works"]</a></li>
+      @if (work.Offering is { } offering)
+      {
+        <li><a href="@StudioAddress.Works(offering.Slug)">@FaDigits.ToPersian(offering.Title)</a></li>
+      }
+      <li aria-current="page">@title</li>
+    </ol>
+  </nav>
+  <header class="page__head">
+    <h1>@title</h1>
+    @if (work.Summary is not null)
+    {
+      <p>@FaDigits.ToPersian(work.Summary)</p>
+    }
+    @if (work.Place is not null || work.DateText is not null)
+    {
+      <ul class="work-facts">
+        @if (work.Place is not null)
+        {
+          <li><partial name="_Icon" model="Icon.Place" />@FaDigits.ToPersian(work.Place)</li>
+        }
+        @if (work.DateText is not null)
+        {
+          <li><partial name="_Icon" model="Icon.Calendar" />@FaDigits.ToPersian(work.DateText)</li>
+        }
+      </ul>
+    }
+  </header>
+  @if (work.Film is { } film)
+  {
+    <partial name="_PublicFilm" model="film" />
+  }
+  @if (work.BodyHtml is not null)
+  {
+    <div class="rich-text">@SafeHtml.From(work.BodyHtml)</div>
+  }
+  @* A click opens a picture large, with the others beside it (lightbox.js); without the script the link does. *@
+  <ul class="wall" data-lightbox data-close="@L["Public.Gallery.Close"]" data-next="@L["Public.Studio.NextPicture"]" data-previous="@L["Public.Studio.PreviousPicture"]" data-title="@title">
+    @for (var i = 0; i < work.Images.Count; i++)
+    {
+      var image = work.Images[i];
+      <li>
+        <a href="@MediaEndpoint.AddressOf(image.Id, "lg")">
+          <partial name="_Image" model="@(new ImageModel(image, L["Public.Studio.PictureOf", title, FaDigits.ToPersian(i + 1)], "(min-width: 60rem) 24rem, 50vw", IsFirst: i < 2 && work.Film is null))" />
+        </a>
+      </li>
+    }
+  </ul>
+  @if (work.More.Count > 0)
+  {
+    <section class="scene">
+      <h2>@L["Public.Studio.MoreWorks"]</h2>
+      <partial name="_Works" model="new WorksModel(work.More)" />
+    </section>
+  }
+</article>
+<partial name="_StudioCall" model="work.Offering?.Slug" />
+<script src="~/js/lightbox.js" asp-append-version="true" defer></script>

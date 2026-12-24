@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using Orak.Modules.Shop.Services;
+using Orak.Modules.Studio.Services;
 using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Web.Public;
@@ -24,7 +25,7 @@ internal static class SearchEngineFiles
                     ? $"User-agent: *\nAllow: /\nDisallow: /__preview/\nDisallow: /forms/\n\nSitemap: {context.Request.Origin()}{SitemapPath}\n"
                     : "User-agent: *\nDisallow: /\n"));
 
-        endpoints.MapMethods(SitemapPath, Reads, async (HttpContext context, ITenantContext tenantContext, ShopSitemapReader shops) =>
+        endpoints.MapMethods(SitemapPath, Reads, async (HttpContext context, ITenantContext tenantContext, ShopSitemapReader shops, StudioSitemapReader studios) =>
         {
             if (!IsReady(tenantContext))
             {
@@ -32,11 +33,12 @@ internal static class SearchEngineFiles
             }
 
             var shop = tenantContext.Tenant!.Vertical == Vertical.Shop ? await shops.GetAsync(context.RequestAborted) : null;
-            return Results.Text(Sitemap(context.Request.Origin(), shop), "application/xml");
+            var studio = tenantContext.Tenant.Vertical == Vertical.Studio ? await studios.GetAsync(context.RequestAborted) : null;
+            return Results.Text(Sitemap(context.Request.Origin(), shop, studio), "application/xml");
         }).CacheOutput(PageCachePolicy.Plain);
     }
 
-    private static string Sitemap(string origin, ShopSitemap? shop)
+    private static string Sitemap(string origin, ShopSitemap? shop, StudioSitemap? studio)
     {
         var addresses = new List<XElement> { Address(origin + "/") };
         if (shop is not null)
@@ -45,6 +47,14 @@ internal static class SearchEngineFiles
             addresses.AddRange(shop.Categories.Select(c => Address(origin + ShopAddress.Category(c.Slug), c.ChangedAt)));
             addresses.AddRange(shop.Products.Select(p => Address(origin + ShopAddress.Product(p.Slug), p.ChangedAt)));
             addresses.AddRange(shop.Pages.Select(p => Address(origin + ShopAddress.Page(p.Slug), p.ChangedAt)));
+        }
+
+        if (studio is not null)
+        {
+            string[] pages = [.. studio.Offerings.Count > 0 ? new[] { StudioPath.Offerings } : [], .. studio.Works.Count > 0 ? new[] { StudioPath.Portfolio } : [], .. studio.HasAbout ? new[] { StudioPath.About } : [], StudioPath.Contact, StudioPath.Request];
+            addresses.AddRange(pages.Select(p => Address(origin + p)));
+            addresses.AddRange(studio.Offerings.Select(o => Address(origin + StudioAddress.Offering(o.Slug), o.ChangedAt)));
+            addresses.AddRange(studio.Works.Select(w => Address(origin + StudioAddress.Work(w.Slug), w.ChangedAt)));
         }
 
         return $"""<?xml version="1.0" encoding="UTF-8"?>{new XElement(Sitemaps + "urlset", addresses).ToString(SaveOptions.DisableFormatting)}""";

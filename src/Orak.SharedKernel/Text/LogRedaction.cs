@@ -11,15 +11,15 @@ public static partial class LogRedaction
         return Mobile().Replace(text, "${head}***${tail}");
     }
 
-    /// <summary>Hides the secret in the address of an order: <c>/order/***</c>.</summary>
-    public static string MaskOrderLink(string path)
+    /// <summary>Hides the secret in the address of an order or a viewing link: <c>/order/***</c>, <c>/v/***</c>.</summary>
+    public static string MaskSecretLinks(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        return OrderLink().Replace(path, "${head}***");
+        return SecretLink().Replace(path, "${head}***");
     }
 
-    [GeneratedRegex("(?<head>/order/)[^/?]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex OrderLink();
+    [GeneratedRegex("(?<head>/(?:order|v)/)[^/?]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SecretLink();
 
     // \d also matches Persian and Arabic digits. The look-arounds keep ids and hashes intact.
     [GeneratedRegex(@"(?<![0-9A-Za-z])(?<head>(?:\+98|0098|0)?[9\u06F9\u0669]\d{2})\d{3}(?<tail>\d{4})(?![0-9A-Za-z])")]

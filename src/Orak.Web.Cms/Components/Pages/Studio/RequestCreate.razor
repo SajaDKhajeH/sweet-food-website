@@ -1,0 +1,61 @@
+@page "/studio/requests/new"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits FormPage
+@inject StudioRequestService RequestService
+@inject OfferingService Offers
+
+<PageHeader Title="@L["Cms.Requests.Add"]" Back="@Lists.Of("/studio/requests")" BackText="@L["Cms.Requests.Title"]" Narrow="true" />
+
+@if (_offerings is null)
+{
+  <LoadPanel Error="@LoadError" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <p class="help">@L["Cms.Requests.AddHelp"]</p>
+      <FormText @bind-Value="_input.FullName" Field="@nameof(_input.FullName)" Label="@L["Studio.Request.FullName"]" Required="true"
+                MaxLength="StudioText.ShortMaxLength" />
+      <FormText @bind-Value="_input.Mobile" Field="@nameof(_input.Mobile)" Label="@L["Studio.Request.Mobile"]" Required="true" Direction="ltr"
+                InputType="InputType.Telephone" MaxLength="StudioText.ShortMaxLength" />
+      <FormSelect T="StudioRequestSource" @bind-Value="_source" Field="@nameof(StudioRequestFile.Source)" Label="@L["Cms.Requests.Source"]"
+                  Options="@(Enum.GetValues<StudioRequestSource>().Where(s => s != StudioRequestSource.Site))" NameOf="@(source => StudioTexts.For(L, source))" />
+      <FormSelect T="StudioRequestKind" @bind-Value="_input.Kind" Field="@nameof(_input.Kind)" Label="@L["Cms.Requests.Kind"]"
+                  Options="Enum.GetValues<StudioRequestKind>()" NameOf="@(kind => StudioTexts.For(L, kind))" />
+      <FormSelect T="Guid?" @bind-Value="_input.OfferingId" Field="@nameof(_input.OfferingId)" Label="@L["Cms.Studio.Offering"]"
+                  Options="@([null, .. _offerings.Select(o => (Guid?)o.Id)])"
+                  NameOf="@(id => FaDigits.ToPersian(_offerings.FirstOrDefault(o => o.Id == id)?.Title ?? L["Cms.Studio.NoOffering"]))" />
+      <div class="field-row">
+        <FormText @bind-Value="_input.EventText" Field="@nameof(_input.EventText)" Label="@L["Studio.Request.EventText"]" MaxLength="StudioText.ShortMaxLength" />
+        <FormText @bind-Value="_input.City" Field="@nameof(_input.City)" Label="@L["Studio.Request.City"]" MaxLength="StudioText.ShortMaxLength" />
+      </div>
+      <FormText @bind-Value="_input.Message" Field="@nameof(_input.Message)" Label="@L["Cms.Requests.Wish"]" Lines="3" MaxLength="StudioText.LongTextMaxLength" />
+    </MudPaper>
+    <SaveBar Back="@Lists.Of("/studio/requests")" IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
+}
+
+@code {
+  private readonly Guid _formId = Guid.CreateVersion7();
+  private readonly StudioRequestInput _input = new();
+  private StudioRequestSource _source = StudioRequestSource.Phone;
+  private IReadOnlyList<OfferingChoice>? _offerings;
+
+  protected override async Task OnInitializedAsync() => _offerings = await Offers.ListChoicesAsync(CancellationToken.None);
+
+  private async Task SaveAsync()
+  {
+    var id = Guid.Empty;
+    if (await RunAsync(async () =>
+    {
+      var added = await RequestService.AddAsync(_formId, _source, _input, CancellationToken.None);
+      id = added.IsSuccess ? added.Value : Guid.Empty;
+      return added;
+    }))
+    {
+      Form?.Release();
+      Navigation.NavigateTo($"/studio/requests/{id}");
+    }
+  }
+}

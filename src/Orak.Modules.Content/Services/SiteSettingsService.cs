@@ -27,7 +27,7 @@ public sealed class SiteSettingsService(
     public static string IconField(SocialNetwork network) => SiteSettingsJson.IconKey(network);
 
     /// <summary>Shown in the form while the owner has not chosen a colour.</summary>
-    public const string DefaultPrimaryColor = ThemeColor.DefaultPrimary;
+    public string DefaultPrimaryColor => ThemeColor.DefaultFor(tenantContext.Tenant?.Vertical);
 
     /// <summary>Whether a site can have this main colour: white text on it, and the colour on white, can be read.</summary>
     /// <param name="color">As <c>#rrggbb</c>.</param>
@@ -54,7 +54,7 @@ public sealed class SiteSettingsService(
             return Result.Failure<SiteSettingsInput>(denied.Error!);
         }
 
-        var values = SiteSettingsValidator.Validate(input);
+        var values = SiteSettingsValidator.Validate(input, DefaultPrimaryColor);
         if (!values.IsSuccess)
         {
             return Result.Failure<SiteSettingsInput>(values.Error!);

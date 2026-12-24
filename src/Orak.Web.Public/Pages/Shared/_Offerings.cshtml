@@ -1,0 +1,25 @@
+@model IReadOnlyList<OfferingCard>
+<ul class="offers">
+  @foreach (var offer in Model)
+  {
+    <li class="offer">
+      <a href="@StudioAddress.Offering(offer.Slug)">
+        <span class="offer__picture">
+          @if (offer.Image is { } image)
+          {
+            <partial name="_Image" model="@(new ImageModel(image, string.Empty, "(min-width: 60rem) 22rem, (min-width: 40rem) 50vw, 100vw", Place: ImagePlace.Wide))" />
+          }
+        </span>
+        <span class="offer__name">@FaDigits.ToPersian(offer.Title)</span>
+        @if (offer.Summary is not null)
+        {
+          <span class="offer__text">@FaDigits.ToPersian(offer.Summary)</span>
+        }
+        @if (offer.PriceText is not null)
+        {
+          <span class="offer__price">@FaDigits.ToPersian(offer.PriceText)</span>
+        }
+      </a>
+    </li>
+  }
+</ul>

@@ -1,0 +1,47 @@
+@page "/studio/team/new"
+@page "/studio/team/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits EditPage<TeamMemberInput>
+@inject TeamService Members
+
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.TeamMember.NewTitle"]))" Back="@Back" BackText="@L["Cms.Team.Title"]" Narrow="true" />
+
+@if (Input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="Input.Name" Field="@nameof(Input.Name)" Label="@L["Cms.TeamMember.Name"]" Required="true"
+                MaxLength="StudioText.TitleMaxLength" />
+      <FormText @bind-Value="Input.Role" Field="@nameof(Input.Role)" Label="@L["Cms.TeamMember.Role"]" Help="@L["Cms.TeamMember.RoleHelp"]"
+                MaxLength="StudioText.TitleMaxLength" />
+      <ImageUpload @bind-Value="Input.PhotoMediaId" UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsSaving"
+                   Label="@L["Cms.TeamMember.Photo"]" Help="@L["Cms.Image.Help"]" Field="@nameof(Input.PhotoMediaId)" />
+      <MudSwitch @bind-Value="Input.IsShown" Label="@L["Cms.Studio.ShowOnSite"]" Color="Color.Primary" />
+    </MudPaper>
+    <SaveBar Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" Menu="@(Id is null ? null : DeleteItem)" />
+  </CmsForm>
+}
+
+@code {
+  protected override string List => "/studio/team";
+
+  private RenderFragment DeleteItem =>
+    @<AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
+      <MudMenuItem Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudMenuItem>
+    </AuthorizeView>;
+
+  protected override string? NameOf(TeamMemberInput input) => input.Name;
+
+  protected override (string Title, string Question) AskToDelete(string name) =>
+    (L["Cms.TeamMember.DeleteTitle"], L["Cms.Studio.DeleteQuestion", name]);
+
+  protected override Task<Result<TeamMemberInput>> ReadAsync(Guid id) => Members.GetAsync(id, CancellationToken.None);
+
+  protected override async Task<Result> StoreAsync(TeamMemberInput input) => await Members.SaveAsync(Id, input, CancellationToken.None);
+
+  protected override Task<Result> RemoveAsync(Guid id) => Members.DeleteAsync(id, CancellationToken.None);
+}

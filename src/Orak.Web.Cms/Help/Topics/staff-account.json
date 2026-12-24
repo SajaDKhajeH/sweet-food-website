@@ -2,6 +2,7 @@
   "title": "برای کارمندم حساب بسازم",
   "permission": "ManageTenantUsers",
   "href": "/users/new",
+  "needs": "/shop",
   "page": "Cms.Users.Add",
   "words": [
     "کارمند",

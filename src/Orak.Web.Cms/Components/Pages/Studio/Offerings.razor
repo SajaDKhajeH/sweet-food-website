@@ -1,0 +1,11 @@
+@page "/studio/services"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject OfferingService Offers
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Offerings.Title"]" Narrow="true">
+  <Actions><AddButton Href="/studio/services/new" Text="@L["Cms.Offerings.Add"]" /></Actions>
+</PageHeader>
+<StudioList Path="/studio/services" Read="@(() => Offers.ListAsync(CancellationToken.None))"
+            Place="@((id, place) => Offers.PlaceAsync(id, place, CancellationToken.None))"
+            Help="@L["Cms.Offerings.OrderHelp"]" EmptyText="@L["Cms.Offerings.Empty"]" Icon="@Icons.Material.Outlined.CameraAlt" />

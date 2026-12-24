@@ -59,6 +59,15 @@ internal static class AuditActionNames
         ["Order.TrackingCodeCorrected"] = localizer => localizer["Cms.Audit.Order.TrackingCodeCorrected"],
         ["OrderPayment.GivenUp"] = localizer => localizer["Cms.Audit.OrderPayment.GivenUp"],
         ["OrderPayment.RefundDue"] = localizer => localizer["Cms.Audit.OrderPayment.RefundDue"],
+        ["StudioContent.StatusChanged"] = localizer => localizer["Cms.Audit.StudioContent.StatusChanged"],
+        ["StudioContent.Deleted"] = localizer => localizer["Cms.Audit.StudioContent.Deleted"],
+        ["StudioSettings.Updated"] = localizer => localizer["Cms.Audit.StudioSettings.Updated"],
+        ["StudioRequest.StatusChanged"] = localizer => localizer["Cms.Audit.StudioRequest.StatusChanged"],
+        ["StudioRequest.Assigned"] = localizer => localizer["Cms.Audit.StudioRequest.Assigned"],
+        ["StudioRequest.Deleted"] = localizer => localizer["Cms.Audit.StudioRequest.Deleted"],
+        ["ViewingLink.Created"] = localizer => localizer["Cms.Audit.ViewingLink.Created"],
+        ["ViewingLink.Extended"] = localizer => localizer["Cms.Audit.ViewingLink.Extended"],
+        ["ViewingLink.Revoked"] = localizer => localizer["Cms.Audit.ViewingLink.Revoked"],
         ["OrderPayment.Refunded"] = localizer => localizer["Cms.Audit.OrderPayment.Refunded"],
     };
 

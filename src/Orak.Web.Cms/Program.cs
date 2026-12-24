@@ -60,6 +60,8 @@ builder.Services.AddHostedService<PaymentReconciliationWorker>();
 builder.Services.AddHostedService<OutboxWorker>();
 builder.Services.AddHostedService<OutboxCleanupWorker>();
 builder.Services.AddHostedService<MediaCleanupWorker>();
+builder.Services.AddHostedService<FilmCleanupWorker>();
+builder.Services.AddHostedService<AutomationWorker>();
 builder.Services.AddHostedService<CacheInvalidationCleanupJob>();
 
 var app = builder.Build();
@@ -104,6 +106,7 @@ app.MapStaticAssets().WithMetadata(new AllowBeforePasswordChangeAttribute());
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.MapExport();
+app.MapFilms();
 app.MapMedia("private").RequireAuthorization(Policies.RequireTenantStaff);
 
 // POST only, and the token is checked here: an endpoint without form parameters gets no automatic check.

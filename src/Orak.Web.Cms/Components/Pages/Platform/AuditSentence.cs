@@ -1,11 +1,13 @@
 using Microsoft.Extensions.Localization;
 using Orak.Modules.Platform.Services;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Studio.Domain;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
 using Orak.SharedKernel.Text;
 using Orak.Web.Cms.Components.Pages.Shop;
+using Orak.Web.Cms.Components.Pages.Studio;
 using Orak.Web.Cms.Export;
 using Orak.Web.Common;
 
@@ -89,6 +91,8 @@ internal static class AuditSentence
             OrderTexts.For(localizer, method),
         _ when action.StartsWith("Order.", StringComparison.Ordinal) && Enum.TryParse<OrderStatus>(value, out var order) && Enum.IsDefined(order) =>
             OrderStatusNames.For(localizer, order),
+        _ when action == "StudioRequest.StatusChanged" && Enum.TryParse<StudioRequestStatus>(value, out var request) && Enum.IsDefined(request) =>
+            StudioTexts.For(localizer, request),
         _ when action.EndsWith(".StatusChanged", StringComparison.Ordinal) && Enum.TryParse<PublishStatus>(value, out var publish)
             && Enum.IsDefined(publish) => PublishStatusNames.For(localizer, publish),
         _ when action == "Tenant.Created" && Enum.TryParse<Vertical>(value, out var vertical) && Enum.IsDefined(vertical) =>

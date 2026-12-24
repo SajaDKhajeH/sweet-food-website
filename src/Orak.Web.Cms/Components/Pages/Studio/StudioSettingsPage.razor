@@ -1,0 +1,140 @@
+@page "/studio/settings"
+@attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inherits FormPage
+@inject StudioSettingsService SettingsService
+@inject FilmService FilmArchive
+
+<PageHeader Title="@L["Cms.StudioSettings.Title"]" Narrow="true" />
+
+@if (_input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="_input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section" id="section-hero">
+      <h2 class="section-title">@L["Cms.StudioSettings.Hero"]</h2>
+      <p class="help">@L["Cms.StudioSettings.HeroHelp"]</p>
+      <FormText @bind-Value="_input.HeroTitle" Field="@nameof(_input.HeroTitle)" Label="@L["Cms.StudioSettings.HeroTitle"]"
+                MaxLength="StudioText.TitleMaxLength" />
+      <FormText @bind-Value="_input.HeroText" Field="@nameof(_input.HeroText)" Label="@L["Cms.StudioSettings.HeroText"]" Lines="2"
+                MaxLength="StudioText.TextMaxLength" />
+      <ImageUpload @bind-Value="_input.HeroMediaId" UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsBusy"
+                   Label="@L["Cms.StudioSettings.HeroImage"]" Help="@L["Cms.Image.Help"]" Field="@nameof(_input.HeroMediaId)" />
+      <FormSelect T="Guid?" @bind-Value="_input.ShowreelFilmId" Field="@nameof(_input.ShowreelFilmId)" Label="@L["Cms.StudioSettings.Showreel"]"
+                  Help="@L["Cms.Work.FilmHelp"]" Options="@([null, .. _films.Select(f => (Guid?)f.Id)])" NameOf="FilmName" />
+    </MudPaper>
+
+    <MudPaper Class="form-section" id="section-figures">
+      <h2 class="section-title">@L["Cms.StudioSettings.Figures"]</h2>
+      <p class="help">@L["Cms.StudioSettings.FiguresHelp"]</p>
+      <div data-field="@nameof(_input.Figures)">
+        @for (var i = 0; i < _input.Figures.Count; i++)
+        {
+          var (number, figure) = (i + 1, _input.Figures[i]);
+          <div @key="figure" class="field-row">
+            <MudTextField T="string" @bind-Value="figure.Number" Label="@L["Cms.StudioSettings.FigureNumber", FaDigits.ToPersian(number)]" Variant="Variant.Outlined"
+                          MaxLength="20" Class="form-field" />
+            <MudTextField T="string" @bind-Value="figure.Label" Label="@L["Cms.StudioSettings.FigureLabel", FaDigits.ToPersian(number)]" Variant="Variant.Outlined"
+                          MaxLength="StudioText.ShortMaxLength" Class="form-field" />
+          </div>
+        }
+        @if (Errors.Of(nameof(_input.Figures)) is { } figuresError)
+        {
+          <p class="field-error" role="alert">@figuresError</p>
+        }
+      </div>
+    </MudPaper>
+
+    <MudPaper Class="form-section" id="section-about">
+      <h2 class="section-title">@L["Cms.StudioSettings.About"]</h2>
+      <RichTextEditor @ref="_about" InitialHtml="@_input.AboutHtml" Label="@L["Cms.StudioSettings.AboutText"]" Field="@nameof(_input.AboutHtml)"
+                      ToolUsed="@(() => Form?.Touch())" />
+      <ImageUpload @bind-Value="_input.AboutMediaId" UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsBusy"
+                   Label="@L["Cms.StudioSettings.AboutImage"]" Help="@L["Cms.Image.Help"]" Field="@nameof(_input.AboutMediaId)" />
+    </MudPaper>
+
+    <MudPaper Class="form-section" id="section-booking">
+      <h2 class="section-title">@L["Cms.StudioSettings.Booking"]</h2>
+      <FormText @bind-Value="_input.BookingAddress" Field="@nameof(_input.BookingAddress)" Label="@L["Cms.StudioSettings.BookingAddress"]" Direction="ltr"
+                Help="@L["Cms.StudioSettings.BookingHelp"]" MaxLength="StudioText.AddressMaxLength" />
+    </MudPaper>
+
+    <MudPaper Class="form-section" id="section-links">
+      <h2 class="section-title">@L["Cms.StudioSettings.Links"]</h2>
+      <FormText @bind-Value="_input.LinkDays" Field="@nameof(_input.LinkDays)" Label="@L["Cms.StudioSettings.LinkDays"]" Unit="@L["Cms.Unit.Days"]"
+                Help="@L["Cms.StudioSettings.LinkDaysHelp"]" InputMode="InputMode.numeric" MaxLength="3" />
+      @if (_input.CanShowViewingCode)
+      {
+        <FormSwitch @bind-Value="_input.ShowsViewingCode" Field="@nameof(_input.ShowsViewingCode)" Label="@L["Cms.StudioSettings.ShowCode"]" />
+        @if (_input.ShowsViewingCode)
+        {
+          <MudAlert Severity="Severity.Warning">@L["Cms.StudioSettings.ShowCodeWarning"]</MudAlert>
+        }
+      }
+    </MudPaper>
+
+    <MudPaper Class="form-section" id="section-automation">
+      <h2 class="section-title">@L["Cms.StudioSettings.Automation"]</h2>
+      <p class="help">@L["Cms.StudioSettings.AutomationHelp"]</p>
+      @if (_input.CanSendToAutomation || _input.SendsToAutomation)
+      {
+        <FormText @bind-Value="_input.AutomationKey" Field="@nameof(_input.AutomationKey)" Label="@L["Cms.StudioSettings.AutomationKey"]"
+                  InputType="InputType.Password" Autocomplete="off" Direction="ltr" MaxLength="200"
+                  Help="@(_input.HasAutomationKey ? L["Cms.StudioSettings.AutomationKeyStored"] : L["Cms.StudioSettings.AutomationKeyMissing"])" />
+        @if (_input.HasAutomationKey)
+        {
+          <MudCheckBox @bind-Value="_input.RemoveAutomationKey" Label="@L["Cms.StudioSettings.RemoveAutomationKey"]" Color="Color.Primary" />
+        }
+        <FormSwitch @bind-Value="_input.SendsToAutomation" Field="@nameof(_input.SendsToAutomation)" Label="@L["Cms.StudioSettings.SendsToAutomation"]" />
+      }
+      else
+      {
+        <MudAlert Severity="Severity.Info">@L["Cms.StudioSettings.AutomationOff"]</MudAlert>
+      }
+    </MudPaper>
+    <SaveBar IsBusy="IsBusy" IsSaving="IsSaving" />
+  </CmsForm>
+}
+
+@code {
+  private StudioSettingsInput? _input;
+  private RichTextEditor? _about;
+  private IReadOnlyList<FilmItem> _films = [];
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var films = await FilmArchive.ListAsync(CancellationToken.None);
+    _films = films.IsSuccess ? [.. films.Value.Where(f => f.IsPublic)] : [];
+    var result = await SettingsService.GetAsync(CancellationToken.None);
+    _input = result.IsSuccess ? result.Value : null;
+    LoadError = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
+  }
+
+  private async Task SaveAsync()
+  {
+    var saved = await RunAsync(async () =>
+    {
+      _input!.AboutHtml = await _about!.ReadAsync();
+
+      // Finished even if the page is closed meanwhile: the owner has pressed the button.
+      var result = await SettingsService.SaveAsync(_input, CancellationToken.None);
+      if (result.IsSuccess)
+      {
+        _input = result.Value;
+      }
+
+      return result;
+    });
+    if (saved)
+    {
+      Snackbar.Add(L["Cms.Settings.Saved"].Value, Severity.Success);
+    }
+  }
+
+  private string FilmName(Guid? id) =>
+    id is null ? L["Cms.Work.NoFilm"] : FaDigits.ToPersian(_films.FirstOrDefault(f => f.Id == id)?.Title ?? string.Empty);
+}

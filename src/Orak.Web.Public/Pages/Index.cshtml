@@ -2,9 +2,15 @@
 @model IndexModel
 @inject CurrentSite Sites
 @{
-  new SeoModel(Model.Shop is null ? L["Public.Home.Title"].Value : null, Image: Model.Shop?.HeroImage)
+  var hasContent = Model.Shop is not null || Model.Studio is not null;
+  var site = await Sites.GetAsync(HttpContext.RequestAborted);
+  var data = new StructuredData(Request.Origin());
+  new SeoModel(hasContent ? null : L["Public.Home.Title"].Value, Image: Model.Shop?.HeroImage ?? Model.Studio?.HeroImage)
   {
-    Data = Model.Shop is null ? [] : [new StructuredData(Request.Origin()).Store(await Sites.GetAsync(HttpContext.RequestAborted))],
+    Data = Model.Shop is not null ? [data.Store(site)]
+      : Model.Studio is { Questions.Count: > 0 } asked ? [data.Studio(site), data.Questions(asked.Questions)]
+      : Model.Studio is not null ? [data.Studio(site)]
+      : [],
   }.AddTo(ViewData);
 }
 
@@ -12,6 +18,11 @@
 {
   <partial name="_ShopHome" model="shop" />
   <partial name="_InstallHint" />
+}
+else if (Model.Studio is { } studio)
+{
+  ViewData.Use(studio.HeroImage is null ? StudioHeader.Normal : StudioHeader.OnPicture);
+  <partial name="_StudioHome" model="studio" />
 }
 else
 {

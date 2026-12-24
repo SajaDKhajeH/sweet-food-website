@@ -1,0 +1,21 @@
+@inject CurrentSite Sites
+@{
+  var announcement = (await Sites.GetAsync(Context.RequestAborted)).Announcement;
+  if (announcement?.EndsAt is { } end)
+  {
+    PageCachePolicy.KeepUntil(Context, end);
+  }
+}
+@if (announcement is not null)
+{
+  <aside class="announcement" aria-label="@L["Public.Layout.Announcement"]">
+    @if (announcement.Link is { } link)
+    {
+      <a href="@link" rel="@(link.StartsWith('/') ? null : "noopener")">@FaDigits.ToPersian(announcement.Text)</a>
+    }
+    else
+    {
+      <p>@FaDigits.ToPersian(announcement.Text)</p>
+    }
+  </aside>
+}

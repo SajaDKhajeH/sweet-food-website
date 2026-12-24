@@ -62,6 +62,7 @@ public static class IdentityModuleRegistration
         services.AddScoped<OperatorPasswordReset>();
         services.AddScoped<OwnerPasswordService>();
         services.AddScoped<IStaffNames, StaffNames>();
+        services.AddScoped<IStaffDirectory, StaffDirectory>();
 
         // On the public host there is no current user, so it refuses everything.
         services.AddScoped<IPermissionGuard, PermissionGuard>();

@@ -70,6 +70,6 @@ internal sealed class MediaTestContext : BunitContext
     private sealed class FakeVerticals : IVerticalCatalog
     {
         public VerticalDefinition Get(Vertical vertical) =>
-            new(vertical, [VerticalModule.Core], ["theme"], [], vertical == Vertical.Shop ? [] : ["shop"]);
+            new(vertical, [VerticalModule.Core], ["theme"], [], new[] { (Vertical.Shop, "shop"), (Vertical.Studio, "studio") }.Where(m => m.Item1 != vertical).Select(m => m.Item2));
     }
 }

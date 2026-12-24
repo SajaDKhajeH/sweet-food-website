@@ -1,0 +1,14 @@
+@inject CurrentSite Sites
+@{
+  var site = await Sites.GetAsync(Context.RequestAborted);
+}
+<a class="site-name" href="/">
+  @if (site.Logo is { } logo)
+  {
+    <img class="site-name__logo" src="@MediaEndpoint.AddressOf(logo.Id, "thumb")" width="@logo.Width" height="@logo.Height" alt="@site.BusinessName">
+  }
+  else
+  {
+    @site.BusinessName
+  }
+</a>

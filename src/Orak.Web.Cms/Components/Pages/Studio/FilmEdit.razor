@@ -1,0 +1,61 @@
+@page "/studio/films/new"
+@page "/studio/films/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits EditPage<FilmInput>
+@inject FilmService FilmArchive
+@inject OfferingService Offers
+
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Film.NewTitle"]))" Back="@Back" BackText="@L["Cms.Films.Title"]" Narrow="true" />
+
+@if (Input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="Input.Title" Field="@nameof(Input.Title)" Label="@L["Cms.Film.Name"]" Help="@L["Cms.Film.NameHelp"]" Required="true"
+                MaxLength="StudioText.TitleMaxLength" />
+      <FormSelect T="Guid?" @bind-Value="Input.OfferingId" Field="@nameof(Input.OfferingId)" Label="@L["Cms.Studio.Offering"]"
+                  Options="@([null, .. _offerings.Select(o => (Guid?)o.Id)])" NameOf="OfferingName" />
+      <FormText @bind-Value="Input.Description" Field="@nameof(Input.Description)" Label="@L["Cms.Film.Description"]" Lines="2"
+                Help="@L["Cms.Film.DescriptionHelp"]" MaxLength="StudioText.TextMaxLength" />
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Film.Source"]</h2>
+      <MudRadioGroup T="FilmSource" Value="Input.Source" ValueChanged="ChangeSource" aria-label="@L["Cms.Film.Source"]" Disabled="IsBusy">
+        <MudRadio T="FilmSource" Value="FilmSource.File" Color="Color.Primary">@L["Cms.Film.Source.File"]</MudRadio>
+        <MudRadio T="FilmSource" Value="FilmSource.Embed" Color="Color.Primary">@L["Cms.Film.Source.Embed"]</MudRadio>
+      </MudRadioGroup>
+      @if (Input.Source == FilmSource.File)
+      {
+        <FilmUpload File="Input.File" FileChanged="@(file => Input.File = file)" UploadingChanged="@(uploading => IsUploading = uploading)"
+                    Disabled="IsSaving" Field="@nameof(Input.File)" Label="@L["Cms.Film.File"]" Stored="@(_storedFile == Input.File?.Id ? Id : null)" />
+      }
+      else
+      {
+        <FormText @bind-Value="Input.EmbedAddress" Field="@nameof(Input.EmbedAddress)" Label="@L["Cms.Film.Embed"]" Direction="ltr" Lines="3"
+                  Help="@L["Cms.Film.EmbedHelp", string.Join(", ", FilmArchive.EmbedHosts), EmbedAddress.MobilePlaceholder]"
+                  MaxLength="StudioText.LongTextMaxLength" />
+      }
+      <ImageUpload @bind-Value="Input.CoverMediaId" UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsBusy"
+                   Label="@L["Cms.Studio.Cover"]" Help="@L["Cms.Film.CoverHelp"]" Field="@nameof(Input.CoverMediaId)" />
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Film.Who"]</h2>
+      <FormSwitch @bind-Value="Input.IsPublic" Field="@nameof(Input.IsPublic)" Label="@L["Cms.Film.IsPublic"]" />
+      <p class="help">@(Input.IsPublic ? L["Cms.Film.PublicHelp"] : L["Cms.Film.PrivateHelp"])</p>
+    </MudPaper>
+    <SaveBar Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" Menu="@(Id is null ? null : DeleteItem)" />
+  </CmsForm>
+}
+
+@code {
+  private RenderFragment DeleteItem =>
+    @<AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
+      <MudMenuItem Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudMenuItem>
+    </AuthorizeView>;
+}

@@ -1,3 +1,4 @@
+@inject Orak.SharedKernel.Tenancy.ITenantContext TenantContext
 @{
-  Layout = "_Layout";
+  Layout = TenantContext.Tenant?.Vertical == Orak.SharedKernel.Tenancy.Vertical.Studio ? "_StudioLayout" : "_Layout";
 }

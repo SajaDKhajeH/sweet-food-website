@@ -2187,6 +2187,21 @@ ol.item-list,
     display: none;
   }
 
+  /* In a list that can be put in order the state and the arrows share the second line. */
+  ol.item-list > .item-list__item {
+    flex-wrap: wrap;
+    padding-block-end: 0.25rem;
+  }
+
+  ol.item-list > .item-list__item > .item-list__name {
+    flex-basis: 60%;
+    padding-block-end: 0;
+  }
+
+  ol.item-list > .item-list__item > .item-list__tools {
+    margin-inline-start: auto;
+  }
+
   .order-next > .mud-button-filled {
     inline-size: 100%;
   }
@@ -2854,4 +2869,98 @@ body:has(.waiting--starting) .content button.mud-button-root {
   opacity: 0.55;
   pointer-events: none;
   transition: opacity 0.2s 0.3s;
+}
+
+/* Studio: the file of a film, the films for a private link and how often they were watched. */
+.film-upload {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.film-upload > [role="status"] {
+  inline-size: 100%;
+}
+
+.film-upload__file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.film-upload__player {
+  inline-size: min(100%, 32rem);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--mud-default-borderradius);
+  background: #000;
+}
+
+.film-choices {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  border: 0;
+}
+
+.film-choices__list {
+  max-block-size: 22rem;
+  overflow-y: auto;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+  list-style: none;
+}
+
+.film-choices__list > li + li {
+  border-block-start: 1px solid var(--mud-palette-lines-default);
+}
+
+.film-choices__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.film-choices__item:hover {
+  background: var(--mud-palette-action-default-hover);
+}
+
+.film-choices__item--chosen {
+  background: var(--mud-palette-primary-hover);
+}
+
+.film-choices__item > input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--mud-palette-primary);
+}
+
+.film-choices__item > img {
+  flex: none;
+  inline-size: 4rem;
+  block-size: 2.5rem;
+  border-radius: var(--mud-default-borderradius);
+  object-fit: cover;
+}
+
+.film-choices__item .help {
+  display: block;
+}
+
+.film-choices__place {
+  flex: none;
+  min-inline-size: 1.75rem;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  background: var(--mud-palette-primary);
+  color: var(--mud-palette-primary-text);
+  text-align: center;
+}
+
+.film-views {
+  margin-block-start: 0.5rem;
+  list-style: none;
 }

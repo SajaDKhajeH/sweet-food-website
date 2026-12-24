@@ -1,0 +1,43 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* Rows on a wide screen, cards on a phone. The link of the name covers the whole row. *@
+<div class="data-table" role="table" aria-label="@L["Cms.Requests.Title"]">
+  <div class="data-table__head" role="row">
+    <span role="columnheader">@L["Cms.Requests.Customer"]</span>
+    <span role="columnheader">@L["Cms.Requests.Subject"]</span>
+    <span role="columnheader">@L["Cms.Requests.EventDate"]</span>
+    <span role="columnheader">@L["Cms.Requests.AssignedTo"]</span>
+    <span role="columnheader">@L["Cms.Requests.ReceivedAt"]</span>
+    <span role="columnheader">@L["Cms.Requests.Status"]</span>
+  </div>
+  @foreach (var request in Requests)
+  {
+    <div @key="request.Id" class="data-table__row" role="row">
+      <span role="cell" class="data-table__main">
+        <a href="/studio/requests/@request.Id">@FaDigits.ToPersian(request.FullName)</a>
+        <bdi class="help" dir="ltr">@FaDigits.ToPersian(request.Mobile)</bdi>
+      </span>
+      <span role="cell">@FaDigits.ToPersian(request.OfferingTitle ?? L["Cms.Studio.NoOffering"])<span class="help">@StudioTexts.For(L, request.Kind)</span></span>
+      <span role="cell">@FaDigits.ToPersian(request.EventText ?? L["Cms.Requests.NoEventDate"])</span>
+      <span role="cell">@FaDigits.ToPersian(request.AssignedTo ?? L["Cms.Requests.Nobody"])</span>
+      <span role="cell"><TimeText Value="request.CreatedAt" /></span>
+      <span role="cell" class="data-table__state">
+        <StatusChip Text="@StudioTexts.For(L, request.Status)" Tone="@StudioTexts.ToneOf(request.Status)" />
+        @if (request.FollowUpOn is { } day)
+        {
+          <StatusChip Text="@L["Cms.Requests.FollowUpOn", JalaliDate.Format(day)]" Tone="@(request.IsDue ? StatusTone.Problem : StatusTone.Waiting)"
+                      Icon="@Icons.Material.Filled.Event" />
+        }
+        @if (request.FirstOpenedAt is not null)
+        {
+          <span class="help">@L["Cms.Requests.Seen"]</span>
+        }
+      </span>
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<StudioRequestItem> Requests { get; set; } = [];
+}

@@ -29,4 +29,5 @@ public enum Permission
     ExportData,
     ChangeManyPrices,
     EditDiscounts,
+    EditStudioSettings,
 }

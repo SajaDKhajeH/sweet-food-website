@@ -1,0 +1,27 @@
+@model string?
+@inject CurrentSite Sites
+@inject StudioSiteReader Studio
+@{
+  // The model: the slug of the service that the page is about.
+  var contact = ContactWays.Of(await Sites.GetAsync(Context.RequestAborted));
+  var frame = await Studio.GetFrameAsync(Context.RequestAborted);
+}
+<section class="call">
+  <div class="wide call__row">
+    <div>
+      <h2>@L["Public.Studio.CallTitle"]</h2>
+      <p>@L["Public.Studio.CallText"]</p>
+    </div>
+    <div class="actions">
+      <a class="button button--main" href="@StudioAddress.Request(Model)">@L["Public.Studio.SendRequest"]</a>
+      @if (frame.BookingAddress is { } booking)
+      {
+        <a class="button button--main button--quiet" href="@booking" rel="noopener">@L["Public.Studio.Booking"]</a>
+      }
+      else if (contact.Phone is { } phone)
+      {
+        <a class="button button--main button--quiet" href="tel:@phone">@L["Public.Product.Call"] <bdi dir="ltr">@FaDigits.ToPersian(phone)</bdi></a>
+      }
+    </div>
+  </div>
+</section>

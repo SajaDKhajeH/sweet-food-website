@@ -1,0 +1,47 @@
+@page "/studio/testimonials/new"
+@page "/studio/testimonials/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits EditPage<TestimonialInput>
+@inject TestimonialService Quotes
+
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Testimonial.NewTitle"]))" Back="@Back" BackText="@L["Cms.Testimonials.Title"]" Narrow="true" />
+
+@if (Input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="Input.Author" Field="@nameof(Input.Author)" Label="@L["Cms.Testimonial.Author"]" Required="true"
+                MaxLength="StudioText.TitleMaxLength" />
+      <FormText @bind-Value="Input.Occasion" Field="@nameof(Input.Occasion)" Label="@L["Cms.Testimonial.Occasion"]"
+                Help="@L["Cms.Testimonial.OccasionHelp"]" MaxLength="StudioText.TitleMaxLength" />
+      <FormText @bind-Value="Input.Body" Field="@nameof(Input.Body)" Label="@L["Cms.Testimonial.Body"]" Required="true" Lines="4"
+                MaxLength="StudioText.LongTextMaxLength" />
+      <MudSwitch @bind-Value="Input.IsShown" Label="@L["Cms.Studio.ShowOnSite"]" Color="Color.Primary" />
+    </MudPaper>
+    <SaveBar Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" Menu="@(Id is null ? null : DeleteItem)" />
+  </CmsForm>
+}
+
+@code {
+  protected override string List => "/studio/testimonials";
+
+  private RenderFragment DeleteItem =>
+    @<AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
+      <MudMenuItem Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudMenuItem>
+    </AuthorizeView>;
+
+  protected override string? NameOf(TestimonialInput input) => input.Author;
+
+  protected override (string Title, string Question) AskToDelete(string name) =>
+    (L["Cms.Testimonial.DeleteTitle"], L["Cms.Studio.DeleteQuestion", name]);
+
+  protected override Task<Result<TestimonialInput>> ReadAsync(Guid id) => Quotes.GetAsync(id, CancellationToken.None);
+
+  protected override async Task<Result> StoreAsync(TestimonialInput input) => await Quotes.SaveAsync(Id, input, CancellationToken.None);
+
+  protected override Task<Result> RemoveAsync(Guid id) => Quotes.DeleteAsync(id, CancellationToken.None);
+}

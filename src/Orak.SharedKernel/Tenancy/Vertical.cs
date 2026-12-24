@@ -6,4 +6,7 @@ public enum Vertical : byte
     Bakery = 1,
     CookingTeacher = 2,
     Shop = 3,
+
+    /// <summary>A photography and film studio.</summary>
+    Studio = 4,
 }

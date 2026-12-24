@@ -1,0 +1,42 @@
+@page "/studio/films"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject FilmService FilmArchive
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.Films.Title"]" Narrow="true">
+  <Actions><AddButton Href="/studio/films/new" Text="@L["Cms.Films.Add"]" /></Actions>
+</PageHeader>
+<MudAlert Severity="Severity.Info" Class="mb-4">@L["Cms.Films.Intro"]</MudAlert>
+<OrderedList TItem="FilmItem" Read="@(() => FilmArchive.ListAsync(CancellationToken.None))"
+             Place="@((id, place) => FilmArchive.PlaceAsync(id, place, CancellationToken.None))"
+             IdOf="@(film => film.Id)" NameOf="@(film => film.Title)" Help="@L["Cms.Films.OrderHelp"]">
+  <Row Context="film">
+    @if (film.CoverMediaId is { } image)
+    {
+      <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="" loading="lazy" draggable="false" />
+    }
+    else
+    {
+      <span class="item-list__no-image"><MudIcon Icon="@Icons.Material.Filled.Movie" aria-hidden="true" /></span>
+    }
+    <span class="item-list__name">
+      <a href="@($"/studio/films/{film.Id}")" draggable="false">@FaDigits.ToPersian(film.Title)</a>
+      <span class="item-list__facts help">
+        @if (film.OfferingTitle is not null)
+        {
+          <span>@FaDigits.ToPersian(film.OfferingTitle)</span>
+        }
+        @if (film.DurationSeconds is { } seconds)
+        {
+          <bdi dir="ltr">@StudioTexts.Duration(seconds)</bdi>
+        }
+        <span>@L["Cms.Films.Use", FaDigits.ToPersian(film.LinkCount), FaDigits.ToPersian(film.ViewCount)]</span>
+      </span>
+    </span>
+    <StatusChip Text="@(film.IsPublic ? L["Cms.Films.Public"] : L["Cms.Films.Private"])" Tone="@(film.IsPublic ? StatusTone.Done : StatusTone.Off)"
+                Icon="@(film.IsPublic ? Icons.Material.Filled.Public : Icons.Material.Filled.Lock)" />
+  </Row>
+  <Empty>
+    <EmptyState Icon="@Icons.Material.Outlined.Movie" Text="@L["Cms.Films.Empty"]" />
+  </Empty>
+</OrderedList>

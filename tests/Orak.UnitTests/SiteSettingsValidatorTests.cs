@@ -1,5 +1,6 @@
 using Orak.Modules.Content.Domain;
 using Orak.Modules.Content.Services;
+using Orak.SharedKernel.Tenancy;
 
 namespace Orak.UnitTests;
 
@@ -175,8 +176,20 @@ public sealed class SiteSettingsValidatorTests
         }
 
         var css = File.ReadAllText(Path.Combine(root.FullName, "src/Orak.Web.Public/wwwroot/themes/orak-base/theme.css"));
-        css.ShouldContain($"--color-primary: {SiteSettingsService.DefaultPrimaryColor};");
-        css.ShouldContain($"--color-primary: {ThemeColor.ForDark(SiteSettingsService.DefaultPrimaryColor)};");
+        css.ShouldContain($"--color-primary: {ThemeColor.DefaultFor(Vertical.Shop)};");
+        css.ShouldContain($"--color-primary: {ThemeColor.ForDark(ThemeColor.DefaultFor(Vertical.Shop))};");
         css.ShouldContain($"--color-surface: {ThemeColor.DarkSurface};");
+
+        File.ReadAllText(Path.Combine(root.FullName, "src/Orak.Web.Public/wwwroot/css/studio.css"))
+            .ShouldContain($"--color-primary: {ThemeColor.DefaultFor(Vertical.Studio)};");
+    }
+
+    [Fact]
+    public void ThemeColour_OfAStudio_IsNotStored()
+    {
+        var input = Input(i => i.PrimaryColor = ThemeColor.DefaultFor(Vertical.Studio));
+
+        SiteSettingsValidator.Validate(input, ThemeColor.DefaultFor(Vertical.Studio)).Value.ThemeTokensJson.ShouldBe("{}");
+        SiteSettingsValidator.Validate(input).Value.ThemeTokensJson.ShouldNotBe("{}");
     }
 }

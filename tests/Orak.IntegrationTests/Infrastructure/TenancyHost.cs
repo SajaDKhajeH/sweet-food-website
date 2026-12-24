@@ -12,6 +12,7 @@ using Orak.Modules.Identity.Services;
 using Orak.Modules.Media;
 using Orak.Modules.Platform;
 using Orak.Modules.Shop;
+using Orak.Modules.Studio;
 using Orak.Persistence;
 using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Configuration;
@@ -65,6 +66,7 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
         BakeryModuleRegistration.Assembly,
         CookingTeacherModuleRegistration.Assembly,
         ShopModuleRegistration.Assembly,
+        StudioModuleRegistration.Assembly,
         typeof(TenancyHost).Assembly,
     ];
 

@@ -1,0 +1,20 @@
+@model bool
+@inject CurrentSite Sites
+@{
+  // The model: whether the site is ready, and so can be put on the screen of a phone.
+  var site = await Sites.GetAsync(Context.RequestAborted);
+}
+@if (SiteIcon.AddressFor(site) is { } icon)
+{
+  <link rel="icon" href="@icon">
+}
+@if (Model)
+{
+  <link rel="manifest" href="@WebManifest.Path">
+  <link rel="apple-touch-icon" href="@AppIcon.Apple.AddressFor(site)">
+  <meta name="apple-mobile-web-app-title" content="@site.BusinessName">
+}
+@if (TenantStylesheet.AddressFor(site) is { } stylesheet)
+{
+  <link rel="stylesheet" href="@stylesheet">
+}

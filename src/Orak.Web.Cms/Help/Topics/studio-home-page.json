@@ -1,0 +1,38 @@
+{
+  "title": "صفحه اول و درباره ما را کامل کنم",
+  "permission": "EditStudioSettings",
+  "href": "/studio/settings",
+  "page": "Cms.StudioSettings.Title",
+  "words": [
+    "عکس بزرگ",
+    "تیتر",
+    "بنر",
+    "صفحه اصلی",
+    "درباره ما",
+    "سال تجربه",
+    "فیلم معرفی",
+    "نوبت‌دهی",
+    "رزرو"
+  ],
+  "steps": [
+    {
+      "text": "در {Cms.StudioSettings.Title}، بخش {Cms.StudioSettings.Hero}، تیتر و یک عکس افقی باکیفیت بگذارید."
+    },
+    {
+      "text": "در {Cms.StudioSettings.Figures} چند عدد واقعی بنویسید، مثل سال‌های تجربه."
+    },
+    {
+      "text": "متن و عکس {Cms.StudioSettings.About} را کامل کنید و ذخیره کنید."
+    }
+  ],
+  "notes": [
+    {
+      "when": "نوبت‌دهی آنلاین دارید؟",
+      "text": "نشانی آن را در {Cms.StudioSettings.BookingAddress} بنویسید تا دکمه‌اش در سایت دیده شود."
+    },
+    {
+      "when": "فیلم معرفی در فهرست نیست؟",
+      "text": "اول در {Cms.Films.Title}، {Cms.Film.IsPublic} را برای آن فیلم روشن کنید."
+    }
+  ]
+}

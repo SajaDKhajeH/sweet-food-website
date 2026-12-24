@@ -1,0 +1,225 @@
+@page "/studio/requests/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject StudioRequestService RequestService
+@inject ViewingLinkService LinkService
+@inject OpenWork Work
+@inject ListAddresses Lists
+@inject NavigationManager Navigation
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject PageProgress Progress
+@inject IStringLocalizer<SharedResource> L
+
+@if (_file is null)
+{
+  <PageHeader Title="@L["Cms.Requests.One"]" Back="@Lists.Of("/studio/requests")" BackText="@L["Cms.Requests.Title"]" />
+  <LoadPanel Error="@_error" Retry="LoadAsync" />
+}
+else
+{
+  <PageHeader Title="@FaDigits.ToPersian(_file.FullName)" Code="@_file.ReferenceCode" Back="@Lists.Of("/studio/requests")" BackText="@L["Cms.Requests.Title"]">
+    <Status>
+      <StatusChip Text="@StudioTexts.For(L, _file.Status)" Tone="@StudioTexts.ToneOf(_file.Status)" />
+      @if (_file.IsDue)
+      {
+        <StatusChip Text="@L["Cms.Requests.IsDue"]" Tone="StatusTone.Problem" Icon="@Icons.Material.Filled.Event" />
+      }
+    </Status>
+  </PageHeader>
+
+  <MudPaper Class="form-section">
+    <div class="copyable">
+      @if (_file.CanSendFilms)
+      {
+        <ActionButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Filled.Movie" Disabled="_busy"
+                      OnClick="CreateLinkAsync">@L["Cms.Requests.SendFilms"]</ActionButton>
+      }
+      <MudButton Href="@($"tel:{_file.Mobile}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Phone">@L["Cms.Requests.Call"]</MudButton>
+      @foreach (var next in _file.NextStatuses)
+      {
+        <ActionButton @key="next" Variant="@(next == StudioRequestStatus.Won ? Variant.Outlined : Variant.Text)" Color="@(next == StudioRequestStatus.Won ? Color.Primary : Color.Default)"
+                      Disabled="_busy" OnClick="@(() => MoveAsync(next))" data-next="@next">@StudioTexts.MoveTo(L, next)</ActionButton>
+      }
+    </div>
+  </MudPaper>
+
+  <div class="order-columns">
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Requests.WhatTheyWant"]</h2>
+      <dl class="order-facts">
+        <dt>@L["Cms.Requests.Kind"]</dt>
+        <dd>@StudioTexts.For(L, _file.Kind)</dd>
+        <dt>@L["Cms.Studio.Offering"]</dt>
+        <dd>@FaDigits.ToPersian(_file.OfferingTitle ?? L["Cms.Studio.NoOffering"])</dd>
+        @if (_file.EventText is not null)
+        {
+          <dt>@L["Cms.Requests.EventDate"]</dt>
+          <dd>@FaDigits.ToPersian(_file.EventText)</dd>
+        }
+        @if (_file.City is not null)
+        {
+          <dt>@L["Studio.Request.City"]</dt>
+          <dd>@FaDigits.ToPersian(_file.City)</dd>
+        }
+        <dt>@L["Studio.Request.Mobile"]</dt>
+        <dd class="copyable">
+          <a class="text-link" href="tel:@_file.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(_file.Mobile)</bdi></a>
+          <CopyButton Text="@_file.Mobile" Label="@L["Studio.Request.Mobile"]" />
+        </dd>
+        <dt>@L["Cms.Requests.Source"]</dt>
+        <dd>@StudioTexts.For(L, _file.Source)</dd>
+        <dt>@L["Cms.Requests.ReceivedAt"]</dt>
+        <dd>@Dates.FormatDateTime(_file.CreatedAt)</dd>
+        @if (_file.OtherCount > 0)
+        {
+          <dt>@L["Cms.Requests.Others"]</dt>
+          <dd><a class="text-link" href="@($"/studio/requests?queue=0&q={_file.Mobile}")">@L["Cms.Requests.OthersCount", FaDigits.ToPersian(_file.OtherCount)]</a></dd>
+        }
+      </dl>
+      @if (_file.Message is not null)
+      {
+        <div class="buyer-note"><p>@FaDigits.ToPersian(_file.Message)</p></div>
+      }
+      <ActionButton Variant="Variant.Outlined" Disabled="_busy" StartIcon="@Icons.Material.Filled.Edit" OnClick="CorrectAsync">@L["Cms.Requests.Correct"]</ActionButton>
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Requests.Work"]</h2>
+      <dl class="order-facts">
+        <dt>@L["Cms.Requests.AssignedTo"]</dt>
+        <dd class="copyable">
+          @FaDigits.ToPersian(_file.AssignedName ?? L["Cms.Requests.Nobody"])
+          <ActionButton Variant="Variant.Text" Color="Color.Primary" Disabled="_busy" OnClick="AssignAsync">@(_file.AssignedTo is null ? L["Cms.Requests.Assign"] : L["Cms.Requests.Reassign"])</ActionButton>
+        </dd>
+        @if (_file.CanSendFilms)
+        {
+          <dt>@L["Cms.Requests.FollowUp"]</dt>
+          <dd class="copyable">
+            @(_file.FollowUpOn is { } day ? Dates.FormatDate(day) : L["Cms.Requests.NoFollowUp"].Value)
+            <ActionButton Variant="Variant.Text" Color="Color.Primary" Disabled="_busy" OnClick="FollowUpAsync">@L["Cms.Requests.SetFollowUp"]</ActionButton>
+          </dd>
+        }
+        @if (_file.CanUseAutomation || _file.Automation != AutomationState.NotSent)
+        {
+          <dt>@L["Cms.Requests.Automation"]</dt>
+          <dd class="copyable">
+            <StatusChip Text="@StudioTexts.For(L, _file.Automation)" Tone="@StudioTexts.ToneOf(_file.Automation)" />
+            @if (_file.AutomationReference is not null)
+            {
+              <bdi dir="ltr" class="help">@_file.AutomationReference</bdi>
+            }
+            @if (_file.CanUseAutomation && _file.Automation is AutomationState.NotSent or AutomationState.Failed)
+            {
+              <ActionButton Variant="Variant.Text" Color="Color.Primary" Disabled="_busy" OnClick="SendToAutomationAsync">@L["Cms.Requests.Automation.Send"]</ActionButton>
+            }
+          </dd>
+        }
+      </dl>
+    </MudPaper>
+  </div>
+
+  @if (_file.Links.Count > 0)
+  {
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Requests.Links"]</h2>
+      <ul class="order-payments">
+        @foreach (var link in _file.Links)
+        {
+          <li @key="link.Id">
+            <span class="copyable">
+              <StatusChip Text="@StateOf(link)" Tone="@(link.IsOver ? StatusTone.Off : link.OpenCount > 0 ? StatusTone.Done : StatusTone.Waiting)" />
+              <span class="help">@L["Cms.Requests.LinkUntil", Dates.FormatDateTime(link.ExpiresAt)]</span>
+            </span>
+            <ul class="film-views">
+              @foreach (var film in link.Films)
+              {
+                <li @key="film.FilmId">
+                  @FaDigits.ToPersian(film.Title)
+                  <span class="help">@(film.ViewCount == 0 ? L["Cms.Requests.NotWatched"] : L["Cms.Requests.Watched", FaDigits.ToPersian(film.ViewCount)])</span>
+                </li>
+              }
+            </ul>
+            @if (link.LastOpenedAt is { } opened)
+            {
+              <span class="help">@L["Cms.Requests.LastOpened", Dates.FormatDateTime(opened)]</span>
+            }
+            @if (link.RevokedAt is null)
+            {
+              <span class="copyable">
+                @if (!link.IsOver && link.Address is { } address)
+                {
+                  <CopyButton Text="@address" ButtonText="@L["Cms.Requests.CopyLink"]" />
+                }
+                <ActionButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ExtendAsync(link))">@L["Cms.Requests.ExtendLink"]</ActionButton>
+                @if (!link.IsOver)
+                {
+                  <ActionButton Variant="Variant.Text" Color="Color.Error" Disabled="_busy" OnClick="@(() => RevokeAsync(link))">@L["Cms.Requests.RevokeLink"]</ActionButton>
+                }
+              </span>
+            }
+            @if (link.Address is null)
+            {
+              <span class="help">@L["Cms.Requests.NoAddress"]</span>
+            }
+          </li>
+        }
+      </ul>
+    </MudPaper>
+  }
+
+  <div class="order-columns">
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Order.History"]</h2>
+      <ActionButton Variant="Variant.Outlined" Disabled="_busy" StartIcon="@Icons.Material.Filled.EditNote" OnClick="AddNoteAsync">@L["Cms.Order.NoteAdd"]</ActionButton>
+      <ul class="order-payments">
+        @foreach (var step in _file.History.Reverse())
+        {
+          <li @key="step">
+            <strong>@StudioTexts.For(L, step)</strong>
+            @if (step.Kind == StudioRequestEventKind.Note)
+            {
+              <span class="order-history__note">@FaDigits.ToPersian(step.Note ?? string.Empty)</span>
+            }
+            <span class="help">@Dates.FormatDateTime(step.At)@By(step.By)</span>
+          </li>
+        }
+        <li>
+          <strong>@L["Cms.Requests.Step.Received"]</strong>
+          <span class="help">@Dates.FormatDateTime(_file.CreatedAt)@By(_file.CreatedBy)</span>
+        </li>
+      </ul>
+    </MudPaper>
+
+    @if (_file.Messages.Count > 0)
+    {
+      <MudPaper Class="form-section">
+        <h2 class="section-title">@L["Cms.Order.Messages"]</h2>
+        <ul class="order-payments">
+          @foreach (var message in _file.Messages)
+          {
+            <li @key="message.Id">
+              <strong>@StudioTexts.For(L, message.Kind)</strong>
+              <span class="copyable">
+                <StatusChip Text="@OrderTexts.For(L, message.Status)" Tone="@StudioTexts.ToneOf(message.Status)" />
+                <span class="help"><bdi dir="ltr">@FaDigits.ToPersian(message.To)</bdi> · @Dates.FormatDateTime(message.SentAt ?? message.CreatedAt)</span>
+              </span>
+              @if (message.CanBeRetried)
+              {
+                <span>
+                  <ActionButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_busy" OnClick="@(() => RetryAsync(message))">@L["Cms.Order.Message.Retry"]</ActionButton>
+                </span>
+              }
+            </li>
+          }
+        </ul>
+      </MudPaper>
+    }
+  </div>
+
+  <AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteSubmissions)">
+    <div class="danger-zone">
+      <ActionButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="DeleteAsync">@L["Cms.Requests.Delete"]</ActionButton>
+    </div>
+  </AuthorizeView>
+}

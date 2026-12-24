@@ -8,7 +8,7 @@
     <input id="@($"{Field}-input")" type="color" value="@Value" @onchange="@(e => ChangeAsync(e.Value as string))" />
     <span class="color-field__sample" style="@($"background-color: {Shown}")" aria-hidden="true">@L["Cms.Settings.ColorSample"]</span>
     <span class="color-field__link" style="@($"color: {Shown}")" aria-hidden="true">@L["Cms.Settings.ColorLink"]</span>
-    <MudButton Variant="Variant.Text" OnClick="@(() => ChangeAsync(SiteSettingsService.DefaultPrimaryColor))">@L["Cms.Settings.ResetColor"]</MudButton>
+    <MudButton Variant="Variant.Text" OnClick="@(() => ChangeAsync(Default))">@L["Cms.Settings.ResetColor"]</MudButton>
   </div>
   @if (Errors.Of(Field) is { } error)
   {
@@ -35,11 +35,15 @@
   [Parameter, EditorRequired]
   public string Field { get; set; } = string.Empty;
 
+  /// <summary>What the site has while the owner has not chosen one.</summary>
+  [Parameter, EditorRequired]
+  public string Default { get; set; } = string.Empty;
+
   [Parameter, EditorRequired]
   public string Label { get; set; } = string.Empty;
 
   // It becomes a style: only what the picker of a browser gives.
-  private string Shown => VariantFields.IsColor(Value) ? Value! : SiteSettingsService.DefaultPrimaryColor;
+  private string Shown => VariantFields.IsColor(Value) ? Value! : Default;
 
   protected override void OnParametersSet() => Errors.Name(Field, Label);
 

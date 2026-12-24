@@ -1,0 +1,45 @@
+@page "/studio/services/new"
+@page "/studio/services/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits PublishPage<OfferingInput>
+@inject OfferingService Offers
+
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Offering.NewTitle"]))" Back="@Back" BackText="@L["Cms.Offerings.Title"]" Narrow="true">
+  <Status>
+    @if (Input is not null)
+    {
+      <PublishStatusChip Status="Status" />
+    }
+  </Status>
+  <Actions>
+    @if (Input is not null && Status == PublishStatus.Published)
+    {
+      <SiteLink Path="@_path" />
+    }
+  </Actions>
+</PageHeader>
+
+@if (Input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="Input.Title" Field="@nameof(Input.Title)" Label="@L["Cms.Offering.Name"]" Help="@L["Cms.Offering.NameHelp"]"
+                Required="true" MaxLength="StudioText.TitleMaxLength" />
+      <FormText @bind-Value="Input.Summary" Field="@nameof(Input.Summary)" Label="@L["Cms.Studio.Summary"]" Help="@L["Cms.Offering.SummaryHelp"]"
+                Lines="2" MaxLength="StudioText.TextMaxLength" />
+      <ImageUpload @bind-Value="Input.CoverMediaId" UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsSaving"
+                   Label="@L["Cms.Studio.Cover"]" Help="@L["Cms.Image.Help"]" Field="@nameof(Input.CoverMediaId)" />
+      <RichTextEditor @ref="_body" InitialHtml="@Input.BodyHtml" Label="@L["Cms.Offering.Body"]" Field="@nameof(Input.BodyHtml)"
+                      ToolUsed="@(() => Form?.Touch())" />
+      <FormText @bind-Value="Input.PriceText" Field="@nameof(Input.PriceText)" Label="@L["Cms.Offering.Price"]" Help="@L["Cms.Offering.PriceHelp"]"
+                MaxLength="StudioText.TitleMaxLength" />
+    </MudPaper>
+    <SeoFields @bind-Slug="Input.Slug" @bind-Title="Input.SeoTitle" @bind-Description="Input.SeoDescription" Name="@Input.Title"
+               Summary="@Input.Summary" Path="@StudioPath.Offering" />
+    <PublishBar Status="Status" Id="Id" Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" OnSaveAs="SaveAsAsync" OnDelete="DeleteAsync" />
+  </CmsForm>
+}

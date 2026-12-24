@@ -13,6 +13,8 @@ internal sealed class FormTokens(IDataProtectionProvider protection, ITenantCont
 {
     public const string Checkout = "checkout";
 
+    public const string StudioRequest = "studio-request";
+
     private const string Purpose = "Orak.FormToken";
 
     private static readonly TimeSpan Lifetime = TimeSpan.FromHours(2);

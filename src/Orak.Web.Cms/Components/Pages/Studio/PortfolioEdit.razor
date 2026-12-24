@@ -1,0 +1,60 @@
+@page "/studio/portfolio/new"
+@page "/studio/portfolio/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits PublishPage<PortfolioItemInput>
+@inject PortfolioService Works
+@inject OfferingService Offers
+@inject FilmService Films
+
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Work.NewTitle"]))" Back="@Back" BackText="@L["Cms.Portfolio.Title"]" Narrow="true">
+  <Status>
+    @if (Input is not null)
+    {
+      <PublishStatusChip Status="Status" />
+    }
+  </Status>
+  <Actions>
+    @if (Input is not null && Status == PublishStatus.Published)
+    {
+      <SiteLink Path="@_path" />
+    }
+  </Actions>
+</PageHeader>
+
+@if (Input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="Input.Title" Field="@nameof(Input.Title)" Label="@L["Cms.Work.Name"]" Help="@L["Cms.Work.NameHelp"]"
+                Required="true" MaxLength="StudioText.TitleMaxLength" />
+      <FormSelect T="Guid?" @bind-Value="Input.OfferingId" Field="@nameof(Input.OfferingId)" Label="@L["Cms.Studio.Offering"]"
+                  Options="@([null, .. _offerings.Select(o => (Guid?)o.Id)])" NameOf="OfferingName" />
+      <FormText @bind-Value="Input.Summary" Field="@nameof(Input.Summary)" Label="@L["Cms.Studio.Summary"]" Lines="2"
+                MaxLength="StudioText.TextMaxLength" />
+      <div class="field-row">
+        <FormText @bind-Value="Input.Place" Field="@nameof(Input.Place)" Label="@L["Cms.Work.Place"]" MaxLength="StudioText.ShortMaxLength" />
+        <FormText @bind-Value="Input.DateText" Field="@nameof(Input.DateText)" Label="@L["Cms.Work.Date"]" Help="@L["Cms.Work.DateHelp"]"
+                  MaxLength="StudioText.ShortMaxLength" />
+      </div>
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Work.Images"]</h2>
+      <ImageGallery Images="_images" MaxCount="PortfolioItemInput.MaxImages" TooManyText="@L["Studio.Error.TooManyImages"]" Label="@L["Cms.Work.Images"]"
+                    Help="@L["Cms.Work.ImagesHelp"]" Field="@nameof(Input.ImageIds)" Disabled="IsSaving"
+                    UploadingChanged="@(uploading => IsUploading = uploading)" />
+      <FormSelect T="Guid?" @bind-Value="Input.FilmId" Field="@nameof(Input.FilmId)" Label="@L["Cms.Work.Film"]" Help="@L["Cms.Work.FilmHelp"]"
+                  Options="@([null, .. _films.Select(f => (Guid?)f.Id)])" NameOf="FilmName" />
+      <RichTextEditor @ref="_body" InitialHtml="@Input.BodyHtml" Label="@L["Cms.Work.Body"]" Field="@nameof(Input.BodyHtml)"
+                      ToolUsed="@(() => Form?.Touch())" />
+      <MudSwitch @bind-Value="Input.IsFeatured" Label="@L["Cms.Work.Featured"]" Color="Color.Primary" />
+    </MudPaper>
+    <SeoFields @bind-Slug="Input.Slug" @bind-Title="Input.SeoTitle" @bind-Description="Input.SeoDescription" Name="@Input.Title"
+               Summary="@Input.Summary" Path="@StudioPath.Work" />
+    <PublishBar Status="Status" Id="Id" Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" OnSaveAs="SaveAsAsync" OnDelete="DeleteAsync" />
+  </CmsForm>
+}

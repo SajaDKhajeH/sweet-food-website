@@ -1,0 +1,10 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* For what has no page of its own: visitors see it or not. *@
+<StatusChip Text="@(IsShown ? L["Cms.Studio.Shown"] : L["Cms.Studio.Hidden"])" Tone="@(IsShown ? StatusTone.Done : StatusTone.Off)"
+            Icon="@(IsShown ? null : Icons.Material.Filled.VisibilityOff)" />
+
+@code {
+  [Parameter, EditorRequired]
+  public bool IsShown { get; set; }
+}

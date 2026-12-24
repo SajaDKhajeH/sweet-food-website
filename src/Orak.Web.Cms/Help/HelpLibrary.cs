@@ -76,5 +76,6 @@ internal sealed class HelpLibrary(CmsRoutes routes, IStringLocalizer<SharedResou
 
     private bool IsFor(HelpTopic topic, ClaimsPrincipal user) =>
         routes.Exists(topic.Href)
+        && (topic.Needs is not { } needs || routes.Exists(needs))
         && (topic.Permission is not { } permission || Permissions.RolesFor(permission).Any(user.IsInRole));
 }

@@ -1,0 +1,24 @@
+@model StudioFrame
+@{
+  var path = Context.Request.Path;
+  string? Current(string address) => path.StartsWithSegments(address) ? "page" : null;
+}
+<ul>
+  @if (Model.HasPortfolio)
+  {
+    <li><a href="@StudioPath.Portfolio" aria-current="@Current(StudioPath.Portfolio)">@L["Public.Studio.Works"]</a></li>
+  }
+  @if (Model.Offerings.Count > 0)
+  {
+    <li><a href="@StudioPath.Offerings" aria-current="@Current(StudioPath.Offerings)">@L["Public.Studio.Services"]</a></li>
+  }
+  @if (Model.HasAbout)
+  {
+    <li><a href="@StudioPath.About" aria-current="@Current(StudioPath.About)">@L["Public.Studio.About"]</a></li>
+  }
+  <li><a href="@StudioPath.Contact" aria-current="@Current(StudioPath.Contact)">@L["Public.Studio.Contact"]</a></li>
+  @if (Model.BookingAddress is { } booking)
+  {
+    <li><a href="@booking" rel="noopener">@L["Public.Studio.Booking"]</a></li>
+  }
+</ul>

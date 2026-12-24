@@ -44,6 +44,7 @@ AppIcon.MapAll(app);
 app.MapWebManifest();
 app.MapSearchEngineFiles();
 app.MapMedia("public");
+app.MapFilms();
 app.MapRazorPages();
 
 await app.RunAsync();

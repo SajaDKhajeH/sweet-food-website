@@ -1,0 +1,55 @@
+@page "/about"
+@model AboutModel
+@{
+  var about = Model.About;
+  new SeoModel(L["Public.Studio.About"], Image: about.Image).AddTo(ViewData);
+}
+<div class="wide page">
+  <div class="offering">
+    <div class="offering__text">
+      <h1>@L["Public.Studio.About"]</h1>
+      <div class="rich-text">@SafeHtml.From(about.BodyHtml)</div>
+    </div>
+    @if (about.Image is { } image)
+    {
+      <div class="offering__picture">
+        <partial name="_Image" model="@(new ImageModel(image, string.Empty, "(min-width: 60rem) 36rem, 100vw", IsFirst: true, Place: ImagePlace.Wide))" />
+      </div>
+    }
+  </div>
+</div>
+@if (about.Figures.Count > 0)
+{
+  <section class="figures" aria-label="@L["Public.Studio.Figures"]">
+    <partial name="_Figures" model="about.Figures" />
+  </section>
+}
+@if (about.Team.Count > 0)
+{
+  <section class="wide scene">
+    <h2>@L["Public.Studio.Team"]</h2>
+    <ul class="team">
+      @foreach (var member in about.Team)
+      {
+        <li>
+          <span class="team__photo">
+            @if (member.Photo is { } photo)
+            {
+              <partial name="_Image" model="@(new ImageModel(photo, string.Empty, "(min-width: 60rem) 16rem, 50vw", Place: ImagePlace.Card))" />
+            }
+            else
+            {
+              <partial name="_Icon" model="Icon.Account" />
+            }
+          </span>
+          <strong>@member.Name</strong>
+          @if (member.Role is not null)
+          {
+            <span class="team__role">@member.Role</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+<partial name="_StudioCall" model="@((string?)null)" />

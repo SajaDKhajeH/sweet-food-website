@@ -1,0 +1,40 @@
+@page "/portfolio"
+@model PortfolioModel
+@{
+  var works = Model.Works;
+  var service = works.Offering;
+  var title = (service is null ? L["Public.Studio.Works"] : L["Public.Studio.WorksOf", FaDigits.ToPersian(service.Title)]).Value;
+  new SeoModel(title, L["Public.Studio.WorksIntro"], StudioAddress.Works(service?.Slug, Model.PageNumber)).AddTo(ViewData);
+}
+<div class="wide page">
+  <header class="page__head">
+    <h1>@title</h1>
+    <p>@L["Public.Studio.WorksIntro"]</p>
+  </header>
+  @if (works.Offerings.Count > 1)
+  {
+    <nav class="choices filter" aria-label="@L["Public.Studio.Filter"]">
+      <a href="@StudioPath.Portfolio" aria-current="@(service is null ? "page" : null)">@L["Public.Studio.AllKinds"]</a>
+      @foreach (var offering in works.Offerings)
+      {
+        <a href="@StudioAddress.Works(offering.Slug)" aria-current="@(service?.Slug == offering.Slug ? "page" : null)">@FaDigits.ToPersian(offering.Title)</a>
+      }
+    </nav>
+  }
+  <partial name="_Works" model="new WorksModel(works.Items)" />
+  @if (Model.PageCount > 1)
+  {
+    <nav class="pager" aria-label="@L["Public.Shop.Pages"]">
+      @if (Model.PageNumber > 1)
+      {
+        <a class="button button--quiet" rel="prev" href="@StudioAddress.Works(service?.Slug, Model.PageNumber - 1)">@L["Public.Shop.PreviousPage"]</a>
+      }
+      <span>@L["Public.Shop.PageOf", FaDigits.ToPersian(Model.PageNumber), FaDigits.ToPersian(Model.PageCount)]</span>
+      @if (Model.PageNumber < Model.PageCount)
+      {
+        <a class="button button--quiet" rel="next" href="@StudioAddress.Works(service?.Slug, Model.PageNumber + 1)">@L["Public.Shop.NextPage"]</a>
+      }
+    </nav>
+  }
+</div>
+<partial name="_StudioCall" model="service?.Slug" />

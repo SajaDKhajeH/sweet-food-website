@@ -1,0 +1,49 @@
+@inject IStringLocalizer<SharedResource> L
+@inject FilmService FilmArchive
+
+@* The file of a film. It is stored at once; the form decides with its own save whether it is used. *@
+<div class="film-upload" data-field="@Field" role="group" aria-label="@Label">
+  <p class="field-title">@Label</p>
+  @if (File is { } film)
+  {
+    <p class="film-upload__file">
+      <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" aria-hidden="true" />
+      @L["Cms.Film.FileReady"]
+      <span class="help">
+        @FileSizeText.For(L, film.Bytes)
+        @if (film.DurationSeconds is { } seconds)
+        {
+          <text>· </text><bdi dir="ltr">@StudioTexts.Duration(seconds)</bdi>
+        }
+      </span>
+    </p>
+  }
+  @if (Stored is { } id)
+  {
+    <video class="film-upload__player" controls preload="metadata" src="@FilmEndpoint.AddressOf(id)"></video>
+  }
+  @if (_uploading)
+  {
+    <div role="status">
+      <MudProgressLinear Color="Color.Primary" Value="_percent" Rounded="true" Size="Size.Medium" aria-label="@L["Cms.Film.Uploading", FaDigits.ToPersian(_percent)]" />
+      <p class="help">@L["Cms.Film.Uploading", FaDigits.ToPersian(_percent)]</p>
+      <MudButton Variant="Variant.Text" OnClick="Cancel">@L["Cms.Form.Cancel"]</MudButton>
+    </div>
+  }
+  @* It stays in the page during the upload: the browser reads the file through this very element. *@
+  <div hidden="@_uploading">
+    <MudFileUpload T="IBrowserFile" Accept="video/mp4,.mp4,.m4v" FilesChanged="UploadAsync" Disabled="Disabled">
+      <CustomContent Context="picker">
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.UploadFile" Disabled="Disabled" OnClick="@picker.OpenFilePickerAsync">
+          @(File is null ? L["Cms.Film.Choose"] : L["Cms.Film.Replace"])
+        </MudButton>
+      </CustomContent>
+      <SelectedTemplate Context="chosen"></SelectedTemplate>
+    </MudFileUpload>
+  </div>
+  <p class="help">@L["Cms.Film.FileHelp", FileSizeText.For(L, FilmArchive.MaxBytes)]</p>
+  @if ((_error ?? Errors?.Of(Field)) is { } error)
+  {
+    <p class="field-error" role="alert">@error</p>
+  }
+</div>

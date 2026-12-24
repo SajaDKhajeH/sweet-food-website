@@ -1,0 +1,117 @@
+@page "/v/{token}"
+@model ViewingModel
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+@inject CurrentSite Sites
+@{
+  new SeoModel(L["Public.Viewing.Title"], NoIndex: true).AddTo(ViewData);
+  ViewData.Use(StudioHeader.NameOnly);
+}
+@if (Model.Room is { } room)
+{
+  <div class="wide page">
+    <header class="page__head">
+      <h1>@L["Public.Viewing.Hello", room.CustomerName]</h1>
+      @if (room.Message is not null)
+      {
+        <p class="viewing__message">@FaDigits.ToPersian(room.Message)</p>
+      }
+      <p class="viewing__until"><partial name="_Icon" model="Icon.Clock" />@L["Public.Viewing.Until", Dates.FormatDateTime(room.ExpiresAt)]</p>
+    </header>
+    <ul class="works">
+      @foreach (var film in room.Films)
+      {
+        <li class="work">
+          <a href="@StudioAddress.Watch(Model.LinkToken, film.Id)">
+            <span class="work__picture work__picture--film">
+              @if (film.Cover is { } cover)
+              {
+                <partial name="_Image" model="@(new ImageModel(cover, string.Empty, "(min-width: 60rem) 36rem, 100vw", IsFirst: film == room.Films[0], Place: ImagePlace.Wide))" />
+              }
+              <span class="work__film"><partial name="_Icon" model="Icon.Play" /></span>
+              @if (film.DurationSeconds is { } seconds)
+              {
+                <span class="work__time"><bdi dir="ltr">@FilmLength.Text(seconds)</bdi></span>
+              }
+            </span>
+            <span class="work__name">@FaDigits.ToPersian(film.Title)</span>
+            @if (film.OfferingTitle is not null)
+            {
+              <span class="work__facts">@FaDigits.ToPersian(film.OfferingTitle)</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+    <p class="viewing__note">@L["Public.Viewing.Note"] <bdi dir="ltr">@FaDigits.ToPersian(room.Mobile)</bdi></p>
+    @if (ContactWays.Of(await Sites.GetAsync(HttpContext.RequestAborted)) is { Any: true } ways)
+    {
+      <section class="viewing__next">
+        <h2>@L["Public.Viewing.Liked"]</h2>
+        <partial name="_ContactWays" model="ways" view-data='@(new ViewDataDictionary(ViewData) { ["IsMain"] = true })' />
+      </section>
+    }
+  </div>
+}
+else if (Model.Door.IsOver)
+{
+  <div class="wide page narrow">
+    <h1>@L["Public.Viewing.OverTitle"]</h1>
+    <p>@L["Public.Viewing.OverText"]</p>
+    <div class="actions"><a class="button button--main" href="@StudioPath.Request">@L["Public.Viewing.AskAgain"]</a></div>
+    <partial name="_ContactWays" model="ContactWays.Of(await Sites.GetAsync(HttpContext.RequestAborted))" />
+  </div>
+}
+else
+{
+  var door = Model.Door;
+  var secondsLeft = (int)Math.Ceiling(door.CodeTimeLeft.TotalSeconds);
+  <div class="wide page">
+    <div class="login">
+      <h1>@L["Public.Viewing.Title"]</h1>
+      <p>@L["Public.Viewing.Intro", FaDigits.ToPersian(door.FilmCount)]</p>
+      @if (secondsLeft <= 0)
+      {
+        <p>@L["Public.Viewing.WillSend"] <bdi dir="ltr">@L["Public.Viewing.MobileEnd", FaDigits.ToPersian(door.MobileEnd)]</bdi></p>
+        <form method="post" action="@StudioAddress.ViewingSend(Model.LinkToken)" asp-antiforgery="false" data-once>
+          @if (Model.Problem is not null)
+          {
+            <p class="field__error" role="alert">@L[Model.Problem.MessageKey]</p>
+          }
+          <button class="button button--main">@L["Public.Viewing.Send"]</button>
+        </form>
+      }
+      else
+      {
+        @if (door.ShownCode is not null)
+        {
+          <div class="notice notice--plain" role="status">
+            <p>@L["Public.LoginCode.Shown"]</p>
+            <p class="login__shown"><bdi dir="ltr">@FaDigits.ToPersian(door.ShownCode)</bdi></p>
+          </div>
+        }
+        else
+        {
+          <p role="status">@L["Public.LoginCode.Sent"] <bdi dir="ltr">@L["Public.Viewing.MobileEnd", FaDigits.ToPersian(door.MobileEnd)]</bdi></p>
+        }
+        <form method="post" action="@StudioAddress.Viewing(Model.LinkToken)" asp-antiforgery="false" novalidate data-code-form>
+          <div class="field">
+            <label for="viewing-code">@L["Public.LoginCode.Code"]</label>
+            <input class="login__code" id="viewing-code" name="code" inputmode="numeric" dir="ltr" autocomplete="one-time-code" maxlength="@Orak.SharedKernel.Security.OneTimeCode.InputMaxLength" required autofocus aria-invalid="@(Model.Problem is null ? null : "true")" aria-describedby="@(Model.Problem is null ? null : "viewing-error")" data-code-length="@Orak.SharedKernel.Security.OneTimeCode.Length">
+            @if (Model.Problem is not null)
+            {
+              <p class="field__error" id="viewing-error" role="alert">@L[Model.Problem.MessageKey]</p>
+            }
+          </div>
+          <button class="button button--main">@L["Public.Viewing.Open"]</button>
+        </form>
+        <form method="post" action="@StudioAddress.ViewingSend(Model.LinkToken)" asp-antiforgery="false">
+          <p class="login__time" hidden data-countdown="@secondsLeft">@L["Public.LoginCode.TimeLeft"] <bdi data-countdown-time></bdi></p>
+          <button class="button button--quiet" data-countdown-end>@L["Public.LoginCode.Resend"]</button>
+        </form>
+        <script src="~/js/login.js" asp-append-version="true" defer></script>
+      }
+      <p class="login__more">@L["Public.Viewing.NotYours"]</p>
+    </div>
+  </div>
+  <script src="~/js/once.js" asp-append-version="true" defer></script>
+}

@@ -9,6 +9,7 @@
 @inject ISiteProfileReader Profiles
 @inject AccountService Accounts
 @inject OrderService Orders
+@inject StudioRequestService Requests
 @inject OpenWork Work
 @inject SiteAddress Site
 
@@ -22,9 +23,9 @@
       <h2 class="main-menu__group">@L["Cms.Nav.GroupSale"]</h2>
       <MudNavLink Href="/shop/orders" Icon="@Icons.Material.Filled.ReceiptLong">
         @L["Cms.Nav.Orders"]
-        @if (Work.Orders > 0)
+        @if (Work.Count > 0)
         {
-          <span class="main-menu__count" title="@L["Cms.Nav.OrdersWaiting", FaDigits.ToPersian(Work.Orders)]">@FaDigits.ToPersian(Work.Orders)</span>
+          <span class="main-menu__count" title="@L["Cms.Nav.OrdersWaiting", FaDigits.ToPersian(Work.Count)]">@FaDigits.ToPersian(Work.Count)</span>
         }
       </MudNavLink>
       <AuthorizeView Policy="@Permissions.PolicyFor(Permission.ViewBuyers)" Context="owner">
@@ -42,6 +43,24 @@
       <h2 class="main-menu__group">@L["Cms.Nav.GroupSite"]</h2>
       <MudNavLink Href="/shop/pages" Icon="@Icons.Material.Filled.Article">@L["Cms.Nav.Pages"]</MudNavLink>
     }
+    else if (Existing.Exists("/studio"))
+    {
+      <MudNavLink Href="/studio/requests" Icon="@Icons.Material.Filled.Inbox">
+        @L["Cms.Requests.Title"]
+        @if (Work.Count > 0)
+        {
+          <span class="main-menu__count" title="@L["Cms.Nav.RequestsWaiting", FaDigits.ToPersian(Work.Count)]">@FaDigits.ToPersian(Work.Count)</span>
+        }
+      </MudNavLink>
+      <MudNavLink Href="/studio/films" Icon="@Icons.Material.Filled.Movie">@L["Cms.Films.Title"]</MudNavLink>
+      <h2 class="main-menu__group">@L["Cms.Nav.GroupSite"]</h2>
+      <MudNavLink Href="/studio/services" Icon="@Icons.Material.Filled.CameraAlt">@L["Cms.Offerings.Title"]</MudNavLink>
+      <MudNavLink Href="/studio/portfolio" Icon="@Icons.Material.Filled.Collections">@L["Cms.Portfolio.Title"]</MudNavLink>
+      <MudNavLink Href="/studio/testimonials" Icon="@Icons.Material.Filled.FormatQuote">@L["Cms.Testimonials.Title"]</MudNavLink>
+      <MudNavLink Href="/studio/questions" Icon="@Icons.Material.Filled.Quiz">@L["Cms.Questions.Title"]</MudNavLink>
+      <MudNavLink Href="/studio/team" Icon="@Icons.Material.Filled.Groups">@L["Cms.Team.Title"]</MudNavLink>
+      <MudNavLink Href="/media" Icon="@Icons.Material.Filled.PhotoLibrary">@L["Cms.Nav.Media"]</MudNavLink>
+    }
     else
     {
       <MudNavLink Href="/media" Icon="@Icons.Material.Filled.PhotoLibrary">@L["Cms.Nav.Media"]</MudNavLink>
@@ -56,6 +75,10 @@
       {
         <MudNavLink Href="/shop/shipping" Icon="@Icons.Material.Filled.LocalShipping">@L["Cms.Nav.Shipping"]</MudNavLink>
         <MudNavLink Href="/shop/settings" Icon="@Icons.Material.Filled.Storefront">@L["Cms.Nav.ShopSettings"]</MudNavLink>
+      }
+      @if (Existing.Exists("/studio"))
+      {
+        <MudNavLink Href="/studio/settings" Icon="@Icons.Material.Filled.Tune">@L["Cms.StudioSettings.Title"]</MudNavLink>
       }
       <MudNavLink Href="/users" Icon="@Icons.Material.Filled.People">@L["Cms.Nav.Users"]</MudNavLink>
     </AuthorizeView>
@@ -95,6 +118,10 @@
       if (tenant.Vertical == Vertical.Shop && await Orders.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } open)
       {
         Work.Report(open.Value);
+      }
+      else if (tenant.Vertical == Vertical.Studio && await Requests.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } waiting)
+      {
+        Work.Report(waiting.Value);
       }
     }
 

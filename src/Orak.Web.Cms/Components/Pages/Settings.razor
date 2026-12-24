@@ -2,6 +2,7 @@
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
 @inherits FormPage
 @inject SiteSettingsService SettingsService
+@inject CmsRoutes Existing
 
 <PageHeader Title="@L["Cms.Settings.Title"]" Narrow="true" />
 
@@ -37,17 +38,18 @@ else
       <p class="help">@L["Cms.Settings.NotificationsHelp"]</p>
       <FormText @bind-Value="_input.NotificationMobile" Field="@nameof(_input.NotificationMobile)" Label="@L["Cms.Settings.NotificationMobile"]"
                 InputType="InputType.Telephone" Direction="ltr" />
-      <FormText @bind-Value="_input.NotificationMobile2" Field="@nameof(_input.NotificationMobile2)" Label="@L["Cms.Settings.NotificationMobile2"]"
+      <FormText @bind-Value="_input.NotificationMobile2" Field="@nameof(_input.NotificationMobile2)" Label="@(IsStudio ? L["Cms.Settings.StudioMobile2"] : L["Cms.Settings.NotificationMobile2"])"
                 InputType="InputType.Telephone" Direction="ltr" />
-      <FormText @bind-Value="_input.NotificationMobile3" Field="@nameof(_input.NotificationMobile3)" Label="@L["Cms.Settings.NotificationMobile3"]"
-                InputType="InputType.Telephone" Direction="ltr" Help="@L["Cms.Settings.NotificationMobilesHelp"]" />
+      <FormText @bind-Value="_input.NotificationMobile3" Field="@nameof(_input.NotificationMobile3)" Label="@(IsStudio ? L["Cms.Settings.StudioMobile3"] : L["Cms.Settings.NotificationMobile3"])"
+                InputType="InputType.Telephone" Direction="ltr" Help="@(IsStudio ? L["Cms.Settings.StudioMobilesHelp"] : L["Cms.Settings.NotificationMobilesHelp"])" />
       <FormText @bind-Value="_input.NotificationEmail" Field="@nameof(_input.NotificationEmail)" Label="@L["Cms.Settings.NotificationEmail"]"
                 InputType="InputType.Email" Direction="ltr" MaxLength="SiteSettingsInput.EmailMaxLength" />
     </MudPaper>
 
     <MudPaper Class="form-section">
       <h2 class="section-title">@L["Cms.Settings.Appearance"]</h2>
-      <ColorField @bind-Value="_input.PrimaryColor" Field="@nameof(_input.PrimaryColor)" Label="@L["Cms.Settings.PrimaryColor"]" />
+      <ColorField @bind-Value="_input.PrimaryColor" Field="@nameof(_input.PrimaryColor)" Label="@L["Cms.Settings.PrimaryColor"]"
+                  Default="@SettingsService.DefaultPrimaryColor" />
     </MudPaper>
 
     <MudPaper Class="form-section">
@@ -86,6 +88,8 @@ else
 @code {
   private SiteSettingsInput? _input;
 
+  private bool IsStudio => Existing.Exists("/studio");
+
   protected override Task OnInitializedAsync() => LoadAsync();
 
   private async Task LoadAsync()
@@ -123,7 +127,7 @@ else
   // A colour input cannot be empty, so it shows the theme's colour; the service does not store that one.
   private void Show(SiteSettingsInput settings)
   {
-    settings.PrimaryColor ??= SiteSettingsService.DefaultPrimaryColor;
+    settings.PrimaryColor ??= SettingsService.DefaultPrimaryColor;
     _input = settings;
   }
 }

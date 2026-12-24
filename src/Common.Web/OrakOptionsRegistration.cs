@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using Orak.Persistence;
 using Orak.SharedKernel.Configuration;
+using Orak.SharedKernel.Text;
 
 namespace Orak.Web.Common;
 
@@ -84,6 +85,17 @@ internal static class OrakOptionsRegistration
 
         services.AddOptions<MediaOptions>().BindConfiguration(MediaOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
+
+        services.AddOptions<StudioOptions>().BindConfiguration(StudioOptions.Section)
+            .ValidateDataAnnotations()
+            .Validate(o => o.EmbedHosts.All(IsHostName), "Studio:EmbedHosts must contain host names only, without scheme or port.")
+            .Validate(
+                o => string.IsNullOrEmpty(o.AutomationAddress)
+                    || (o.AutomationAddress.EndsWith('/') && WebAddress.IsHttps(o.AutomationAddress))
+                    || (builder.Environment.IsDevelopment() && Uri.TryCreate(o.AutomationAddress, UriKind.Absolute, out _)),
+                "Studio:AutomationAddress must be an https address that ends with a slash.")
+            .PostConfigure(o => o.AutomationAddress = string.IsNullOrWhiteSpace(o.AutomationAddress) ? null : o.AutomationAddress)
+            .ValidateOnStart();
 
         services.AddOptions<FeatureOptions>()
             .Configure(o =>
