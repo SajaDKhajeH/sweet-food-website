@@ -1,0 +1,49 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* Which measures of the body or a garment: the columns of a size chart, or what a buyer is asked for. *@
+<fieldset class="check-set" data-field="@Field">
+  <legend class="field-title">@Label</legend>
+  @foreach (var measure in MeasureValues.Known)
+  {
+    <label class="row-check">
+      <input type="checkbox" checked="@Value.Contains(measure)" @onchange="@(() => Change(measure))" />
+      @GarmentNames.For(L, measure)
+    </label>
+  }
+  @if (Errors.Of(Field) is { } error)
+  {
+    <p class="field-error" role="alert">@error</p>
+  }
+</fieldset>
+
+@code {
+  [CascadingParameter]
+  private FormErrors Errors { get; set; } = null!;
+
+  /// <summary>Changed in place.</summary>
+  [Parameter, EditorRequired]
+  public List<BodyMeasure> Value { get; set; } = [];
+
+  [Parameter]
+  public EventCallback Changed { get; set; }
+
+  /// <inheritdoc cref="FormText.Field"/>
+  [Parameter, EditorRequired]
+  public string Field { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  protected override void OnParametersSet() => Errors.Name(Field, Label);
+
+  private Task Change(BodyMeasure measure)
+  {
+    if (!Value.Remove(measure))
+    {
+      Value.Add(measure);
+    }
+
+    Errors.Clear(Field);
+    return Changed.InvokeAsync();
+  }
+}

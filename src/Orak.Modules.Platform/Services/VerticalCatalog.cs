@@ -16,6 +16,7 @@ internal sealed class VerticalCatalog : IVerticalCatalog
         new(VerticalModule.CookingTeacher, ["instructor", "courses", "course-registration"], ["cooking"]),
         new(VerticalModule.Shop, ["shop", "p", "cart", "checkout", "order", "account"], ["shop"]),
         new(VerticalModule.Fabric, [], ["shop/length-guide"]),
+        new(VerticalModule.Clothing, [], ["shop/size-charts"]),
         new(VerticalModule.Studio, ["services", "portfolio", "request", "v", "film"], ["studio"]),
     ];
 
@@ -26,6 +27,7 @@ internal sealed class VerticalCatalog : IVerticalCatalog
         Define(Vertical.FabricShop, [VerticalModule.Shop, VerticalModule.Fabric], BaseTheme),
         Define(Vertical.Studio, [VerticalModule.Studio], BaseTheme),
         Define(Vertical.GeneralShop, [VerticalModule.Shop], BaseTheme),
+        Define(Vertical.ClothingShop, [VerticalModule.Shop, VerticalModule.Clothing], BaseTheme),
     }.ToDictionary(d => d.Vertical);
 
     public VerticalDefinition Get(Vertical vertical) =>

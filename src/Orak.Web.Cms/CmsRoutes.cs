@@ -9,6 +9,9 @@ internal sealed class CmsRoutes(ITenantContext tenantContext, IVerticalCatalog v
     /// <summary>Whether the shop sells fabric; if not, nothing in the panel speaks of metres.</summary>
     public bool HasFabric => !modules.Lacks(VerticalModule.Fabric);
 
+    /// <summary>Whether the shop sells clothing, which comes in sizes.</summary>
+    public bool HasClothing => modules.Has(VerticalModule.Clothing);
+
     /// <param name="path">A decoded path. Without a tenant the policy of the page alone decides.</param>
     public bool Exists(string path) =>
         tenantContext.Tenant is not { } tenant || verticals.Get(tenant.Vertical).AllowsCmsPath(path);

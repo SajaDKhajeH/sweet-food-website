@@ -61,7 +61,7 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, TimeProvid
                 order.CreatedAt,
                 order.TotalRial / ShopProductValidator.RialPerToman,
                 order.TrackingCode,
-                [.. lines.Take(ShownLines).Select(l => $"{l.ProductName} {l.ColorName}".TrimEnd())],
+                [.. lines.Take(ShownLines).Select(l => new GoodsName(l.ProductName, l.ColorName, l.SizeName))],
                 Math.Max(0, lines.Count - ShownLines),
                 [
                     .. lines.Select(l => products.GetValueOrDefault(l.VariantId)?.Image).OfType<MediaImage>()
@@ -117,7 +117,7 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, TimeProvid
             order.TotalRial / rial,
             [
                 .. order.Lines.OrderBy(l => l.LineNumber).Select(l => new OrderDetailsLine(
-                    l.VariantId, l.ProductName, l.ColorName, l.SaleUnit, l.ListPriceRial / rial, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial)),
+                    l.VariantId, l.ProductName, l.ColorName, l.SizeName, l.SaleUnit, l.ListPriceRial / rial, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial, l.Measures)),
             ])
         {
             DiscountToman = order.DiscountRial / rial,

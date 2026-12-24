@@ -31,6 +31,9 @@ internal sealed class ExportSheets(
 {
     private const int MaxPages = 400;
 
+    // Only clothes come in sizes.
+    private string[] SizeColumn => routes.HasClothing ? [L["Public.Size.Title"]] : [];
+
     /// <returns>Null for a file that does not exist.</returns>
     public Func<IQueryCollection, CancellationToken, Task<Result<IReadOnlyList<Sheet>>>>? Find(string file) => file switch
     {
@@ -74,11 +77,13 @@ internal sealed class ExportSheets(
                 L["Cms.Export.Lines"],
                 [
                     L["Cms.Export.OrderCode"], L["Cms.Report.Date"], L["Cms.Orders.Status"], L["Cms.BestSellers.Product"], L["Cms.Export.Color"],
-                    L["Cms.Export.Unit"], L["Cms.Export.ListPrice"], L["Cms.Export.UnitPrice"], L["Cms.Export.Quantity"], L["Cms.Report.Amount"],
+                    .. SizeColumn, L["Cms.Export.Unit"], L["Cms.Export.ListPrice"], L["Cms.Export.UnitPrice"], L["Cms.Export.Quantity"], L["Cms.Report.Amount"],
+                    .. routes.HasClothing ? [L["Cms.Export.Measures"].Value] : Array.Empty<string>(),
                 ],
                 Rows(found.SelectMany(x => x.Lines.Select(line => (x.Order, Line: line))), x => [
                     x.Order.ReferenceCode, ExportText.Day(x.Order.PlacedAt), OrderStatusNames.For(L, x.Order.Status), x.Line.ProductName,
-                    x.Line.ColorName, SaleUnitNames.For(L, x.Line.SaleUnit), x.Line.ListPriceToman, x.Line.PriceToman, x.Line.Quantity, x.Line.TotalToman,
+                    x.Line.ColorName, .. Size(x.Line.SizeName), SaleUnitNames.For(L, x.Line.SaleUnit), x.Line.ListPriceToman, x.Line.PriceToman, x.Line.Quantity,
+                    x.Line.TotalToman, .. routes.HasClothing ? [GarmentNames.Of(L, x.Line.Measures)] : Array.Empty<object?>(),
                 ])),
         });
     }
@@ -89,13 +94,13 @@ internal sealed class ExportSheets(
             new Sheet(
                 L["Cms.Products.Title"],
                 [
-                    L["Cms.Product.Category"], L["Cms.BestSellers.Product"], L["Cms.Export.Color"], L["Cms.Catalog.Status"], L["Cms.Export.IsOffered"],
+                    L["Cms.Product.Category"], L["Cms.BestSellers.Product"], L["Cms.Export.Color"], .. SizeColumn, L["Cms.Catalog.Status"], L["Cms.Export.IsOffered"],
                     L["Cms.Export.Unit"], L["Cms.Export.UnitPrice"], L["Cms.Report.Stock"], L["Cms.Report.Value"], L["Cms.ShopSettings.LowStock"],
                 ],
                 Rows(found, x => [
-                    x.CategoryName, x.ProductName, x.ColorName, PublishStatusNames.For(L, x.Status),
+                    x.CategoryName, x.ProductName, x.ColorName, .. Size(x.SizeName), PublishStatusNames.For(L, x.Status),
                     x.IsActive ? L["Cms.Audit.Yes"] : L["Cms.Audit.No"], SaleUnitNames.For(L, x.Unit), x.PriceToman, x.Stock,
-                    x.PriceToman * x.Stock, x.LowStockQuantity,
+                    x.SizeName == SizeNames.MadeToMeasure ? null : x.PriceToman * x.Stock, x.LowStockQuantity,
                 ])),
         });
 
@@ -119,11 +124,11 @@ internal sealed class ExportSheets(
                 L["Cms.Export.Lines"],
                 [
                     L["Cms.Report.Date"], L["Cms.Export.OrderCode"], L["Cms.Export.Kind"], L["Cms.Report.Source"], L["Cms.BestSellers.Product"],
-                    L["Cms.Export.Color"], L["Cms.Export.Unit"], L["Cms.Export.Quantity"], L["Cms.Report.Amount"],
+                    L["Cms.Export.Color"], .. SizeColumn, L["Cms.Export.Unit"], L["Cms.Export.Quantity"], L["Cms.Report.Amount"],
                 ],
                 Rows(lines, x => [
                     ExportText.Day(x.At), x.ReferenceCode, x.IsReturn ? L["Cms.Report.Returned"] : L["Cms.Report.Sales"], OrderTexts.For(L, x.Source),
-                    x.ProductName, x.ColorName, SaleUnitNames.For(L, x.Unit), x.Quantity, x.AmountToman,
+                    x.ProductName, x.ColorName, .. Size(x.SizeName), SaleUnitNames.For(L, x.Unit), x.Quantity, x.AmountToman,
                 ])),
         });
     }
@@ -159,11 +164,11 @@ internal sealed class ExportSheets(
                 new Sheet(
                     L["Cms.Reports.Stock"],
                     [
-                        L["Cms.BestSellers.Product"], L["Cms.Export.Color"], L["Cms.Product.Category"], L["Cms.Export.Unit"], L["Cms.Report.Stock"],
+                        L["Cms.BestSellers.Product"], L["Cms.Export.Color"], .. SizeColumn, L["Cms.Product.Category"], L["Cms.Export.Unit"], L["Cms.Report.Stock"],
                         L["Cms.Report.StockState"], L["Cms.Report.Value"],
                     ],
                     Rows(items, x => [
-                        x.ProductName, x.ColorName, x.CategoryName, SaleUnitNames.For(L, x.Unit), x.Stock, ReportTexts.For(L, x.State), x.ValueToman,
+                        x.ProductName, x.ColorName, .. Size(x.SizeName), x.CategoryName, SaleUnitNames.For(L, x.Unit), x.Stock, ReportTexts.For(L, x.State), x.ValueToman,
                     ])),
             });
     }
@@ -171,17 +176,17 @@ internal sealed class ExportSheets(
     private async Task<Result<IReadOnlyList<Sheet>>> BestSellersAsync(IQueryCollection query, CancellationToken ct) =>
         Map(
             await bestSellers.GetAsync(
-                Range(query), Choice<BestSellerGroup>(query, "group") ?? BestSellerGroup.Product, query["sort"] == "quantity", ct),
+                Range(query), GroupOf(query), query["sort"] == "quantity", ct),
             items => new[]
             {
                 new Sheet(
                     L["Cms.Reports.BestSellers"],
                     [
-                        L["Cms.Export.Name"], L["Cms.Export.Color"], .. routes.HasFabric ? [L["Cms.Report.Metres"].Value] : Array.Empty<string>(),
+                        L["Cms.Export.Name"], L["Cms.Export.Color"], .. SizeColumn, .. routes.HasFabric ? [L["Cms.Report.Metres"].Value] : Array.Empty<string>(),
                         L["Cms.Report.Pieces"], L["Cms.Report.Amount"], L["Cms.Export.SharePercent"],
                     ],
                     Rows(items, x => [
-                        x.Name, x.ColorName, .. routes.HasFabric ? [x.Metres] : Array.Empty<object?>(), x.Pieces, x.AmountToman, Math.Round(x.Share, 2),
+                        x.Name, x.ColorName, .. Size(x.SizeName), .. routes.HasFabric ? [x.Metres] : Array.Empty<object?>(), x.Pieces, x.AmountToman, Math.Round(x.Share, 2),
                     ])),
             });
 
@@ -271,12 +276,17 @@ internal sealed class ExportSheets(
 
     private string[] TurnColumns() =>
     [
-        L["Cms.BestSellers.Product"], L["Cms.Export.Color"], L["Cms.Export.Unit"], L["Cms.Report.Stock"], L["Cms.StockTurn.Sold"],
+        L["Cms.BestSellers.Product"], L["Cms.Export.Color"], .. SizeColumn, L["Cms.Export.Unit"], L["Cms.Report.Stock"], L["Cms.StockTurn.Sold"],
         L["Cms.StockTurn.DaysLeft"], L["Cms.Report.Value"],
     ];
 
     private object?[] TurnRow(StockTurnItem x) =>
-        [x.ProductName, x.ColorName, SaleUnitNames.For(L, x.Unit), x.Stock, x.Sold, x.DaysLeft, x.ValueToman];
+        [x.ProductName, x.ColorName, .. Size(x.SizeName), SaleUnitNames.For(L, x.Unit), x.Stock, x.Sold, x.DaysLeft, x.ValueToman];
+
+    private object?[] Size(string? size) => routes.HasClothing ? [size is null ? null : GoodsNames.Size(L, size)] : [];
+
+    private BestSellerGroup GroupOf(IQueryCollection query) =>
+        Choice<BestSellerGroup>(query, "group") is { } group && (group != BestSellerGroup.Size || routes.HasClothing) ? group : BestSellerGroup.Product;
 
     private ReportRange Range(IQueryCollection query) => ReportRange.Of(
         (ReportPeriod)(Number(query, "period") ?? 0), TehranTime.DayOf(clock.GetUtcNow()), DayOf(query, "from"), DayOf(query, "to"));

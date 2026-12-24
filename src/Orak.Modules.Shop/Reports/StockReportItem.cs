@@ -15,6 +15,7 @@ public sealed record StockReportItem(
     Guid ProductId,
     string ProductName,
     string? ColorName,
+    string? SizeName,
     string CategoryName,
     SaleUnit Unit,
     decimal Stock,

@@ -2,7 +2,7 @@
 
 @* One colour: what changes often is in the first line, the rest opens. *@
 <div class="variant">
-  <div class="variant__line">
+  <div class="variant__line @(IsGarment ? "variant__line--short" : null)">
     <span class="variant__swatch" style="@(IsColor(Input.ColorHex) ? $"background: {Input.ColorHex}" : null)" aria-hidden="true">
       @if (Input.ColorHex is null && Input.ImageMediaId is { } image)
       {
@@ -11,8 +11,11 @@
     </span>
     <FormText @bind-Value="Input.ColorName" Field="@Field(nameof(Input.ColorName))" Label="@L["Cms.Product.ColorName"]" Group="@Name"
               MaxLength="ShopProductInput.NameMaxLength" />
-    <FormText @bind-Value="Input.Stock" Field="@Field(nameof(Input.Stock))" Label="@L["Cms.Product.Stock"]" Group="@Name" Unit="@Unit"
-              InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
+    @if (!IsGarment)
+    {
+      <FormText @bind-Value="Input.Stock" Field="@Field(nameof(Input.Stock))" Label="@L["Cms.Product.Stock"]" Group="@Name" Unit="@Unit"
+                InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
+    }
     <span class="variant__tools">
       <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Disabled="IsFirst" aria-label="@L["Cms.List.MoveUp", Name]" OnClick="@(() => Move.InvokeAsync(-1))" />
       <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Disabled="IsLast" aria-label="@L["Cms.List.MoveDown", Name]" OnClick="@(() => Move.InvokeAsync(1))" />
@@ -20,7 +23,7 @@
   </div>
   <details class="disclosure" open="@_startsOpen">
     <summary>
-      @L["Cms.Product.ColorMore"]
+      @(IsGarment ? L["Cms.Garment.ColorMore"] : L["Cms.Product.ColorMore"])
       @if (!Input.IsActive)
       {
         <StatusChip Text="@L["Cms.Product.ColorHidden"]" Tone="StatusTone.Off" />
@@ -44,7 +47,10 @@
     }
     <ImageUpload @bind-Value="Input.ImageMediaId" UploadingChanged="UploadingChanged" Disabled="IsBusy"
                  Label="@L["Cms.Product.ColorImage"]" Field="@Field(nameof(Input.ImageMediaId))" />
-    <MudSwitch @bind-Value="Input.IsActive" Label="@L["Cms.Product.ColorActive"]" Color="Color.Primary" />
+    @if (!IsGarment)
+    {
+      <MudSwitch @bind-Value="Input.IsActive" Label="@L["Cms.Product.ColorActive"]" Color="Color.Primary" />
+    }
     @if (!(IsFirst && IsLast))
     {
       <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete" Disabled="IsBusy" OnClick="Remove">
@@ -69,8 +75,16 @@
   public int Index { get; set; }
 
   /// <summary>Of the stock.</summary>
-  [Parameter, EditorRequired]
-  public string Unit { get; set; } = string.Empty;
+  [Parameter]
+  public string? Unit { get; set; }
+
+  /// <summary>It comes in sizes, so the stock and whether it is offered stand in a table of their own.</summary>
+  [Parameter]
+  public bool IsGarment { get; set; }
+
+  /// <summary>Names the field of a property in the errors, if it is not at the place <see cref="Index"/> of the form.</summary>
+  [Parameter]
+  public Func<string, string>? FieldOf { get; set; }
 
   [Parameter]
   public bool IsFirst { get; set; }
@@ -105,5 +119,5 @@
   // It becomes a style, and comes from a form.
   internal static bool IsColor(string? text) => text is { Length: 7 } && text[0] == '#' && text.AsSpan(1).IndexOfAnyExcept("0123456789abcdefABCDEF") < 0;
 
-  private string Field(string property) => ShopProductService.VariantField(Index, property);
+  private string Field(string property) => FieldOf?.Invoke(property) ?? ShopProductService.VariantField(Index, property);
 }

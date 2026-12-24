@@ -30,19 +30,27 @@ public sealed class BestSellersReportService(OrakDbContext db, IPermissionGuard 
         var categories = group == BestSellerGroup.Category ? await ReadCategoriesAsync(ct) : [];
         var total = lines.Sum(l => l.AmountRial);
         var items = lines
+            .Where(l => group != BestSellerGroup.Size || l.SizeName is not null)
             .GroupBy(l => group switch
             {
                 BestSellerGroup.Category => categories[l.ProductId].Id,
                 BestSellerGroup.Color => l.VariantId,
+                BestSellerGroup.Size => (object)l.SizeName!,
                 _ => l.ProductId,
             })
             .Select(g =>
             {
                 var first = g.First();
                 return new BestSellersItem(
-                    group == BestSellerGroup.Category ? null : first.ProductId,
-                    group == BestSellerGroup.Category ? categories[first.ProductId].Name : first.ProductName,
+                    group is BestSellerGroup.Category or BestSellerGroup.Size ? null : first.ProductId,
+                    group switch
+                    {
+                        BestSellerGroup.Category => categories[first.ProductId].Name,
+                        BestSellerGroup.Size => string.Empty,
+                        _ => first.ProductName,
+                    },
                     group == BestSellerGroup.Color ? first.ColorName : null,
+                    group is BestSellerGroup.Color or BestSellerGroup.Size ? first.SizeName : null,
                     g.Where(l => l.Unit == SaleUnit.Metre).Sum(l => l.Quantity),
                     g.Where(l => l.Unit == SaleUnit.Piece).Sum(l => l.Quantity),
                     g.Sum(l => l.AmountRial) / ShopProductValidator.RialPerToman,

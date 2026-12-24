@@ -2,6 +2,7 @@
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
 @inherits FormPage
 @inject OrderReturnService ReturnService
+@inject CmsRoutes Existing
 
 <PageHeader Title="@L["Cms.Return.Title"]" Back="@Order" BackText="@L["Public.Order.Heading"]" Narrow="true" />
 
@@ -15,7 +16,7 @@ else
   <CmsForm @ref="Form" Model="input" Errors="Errors" OnSave="SaveAsync">
     <MudPaper Class="form-section">
       <FormSelect T="OrderReturnReason?" @bind-Value="input.Reason" Field="@nameof(input.Reason)" Label="@L["Cms.Return.ReasonLabel"]" Required="true"
-                  Options="@(Enum.GetValues<OrderReturnReason>().Cast<OrderReturnReason?>())"
+                  Options="@Reasons"
                   NameOf="@(reason => reason is { } value ? OrderTexts.For(L, value) : null)" />
       <FormText @bind-Value="input.Note" Field="@nameof(input.Note)" Label="@L["Cms.Order.RefundNote"]" Lines="2" MaxLength="OrderService.TextMaxLength" />
     </MudPaper>
@@ -29,7 +30,7 @@ else
         {
           var line = input.Lines[i];
           var index = i;
-          var name = FaDigits.ToPersian($"{line.ProductName} {line.ColorName}".TrimEnd());
+          var name = GoodsNames.Full(L, line.ProductName, line.ColorName, line.SizeName);
           <div @key="line.LineId" class="form-line">
             <p class="field-title">@name</p>
             <p class="help">@L["Cms.Return.Left", PersianNumber.Format(line.QuantityLeft), SaleUnitNames.For(L, line.SaleUnit), PersianNumber.Format(line.AmountLeftToman)]</p>
@@ -39,7 +40,11 @@ else
               <FormText @bind-Value="line.AmountToman" Field="@OrderReturnService.LineField(index, nameof(line.AmountToman))"
                         Label="@L["Cms.Return.Amount"]" Group="@name" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
             </div>
-            <MudCheckBox T="bool" @bind-Value="line.Restock" Label="@L["Cms.Return.Restock"]" Color="Color.Primary" />
+            @* What was sewn to the measures of one person fits nobody else. *@
+            @if (line.SizeName != SizeNames.MadeToMeasure)
+            {
+              <MudCheckBox T="bool" @bind-Value="line.Restock" Label="@L["Cms.Return.Restock"]" Color="Color.Primary" />
+            }
           </div>
         }
       </MudPaper>
@@ -62,6 +67,11 @@ else
 
   [Parameter]
   public Guid Id { get; set; }
+
+  // Fabric can be cut too short, and only clothes come in sizes.
+  private IEnumerable<OrderReturnReason?> Reasons => Enum.GetValues<OrderReturnReason>()
+    .Where(r => r != (Existing.HasClothing ? OrderReturnReason.TooShort : OrderReturnReason.WrongSize))
+    .OrderByDescending(r => r == OrderReturnReason.WrongSize).Cast<OrderReturnReason?>();
 
   private string Order => $"/shop/orders/{Id}";
 

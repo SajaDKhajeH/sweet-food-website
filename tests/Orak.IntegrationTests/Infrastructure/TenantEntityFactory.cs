@@ -36,6 +36,7 @@ internal static class TenantEntityFactory
         },
         [typeof(OutboxMessage)] = e => SetEmptyJson(e, nameof(OutboxMessage.Body)),
         [typeof(LengthGuide)] = e => SetEmptyJson(e, nameof(LengthGuide.NumbersJson)),
+        [typeof(SizeChart)] = e => SetEmptyJson(e, nameof(SizeChart.RowsJson)),
         [typeof(OrderLine)] = e => typeof(OrderLine).GetProperty(nameof(OrderLine.Quantity))!.SetValue(e, 1m),
         [typeof(Discount)] = e => typeof(Discount).GetProperty(nameof(Discount.Value))!.SetValue(e, 1m),
         [typeof(DiscountTier)] = e =>

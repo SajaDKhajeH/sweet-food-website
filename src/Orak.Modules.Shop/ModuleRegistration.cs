@@ -72,6 +72,7 @@ public static class ShopModuleRegistration
         services.AddScoped<ShopSettingsService>();
         services.AddScoped<LengthGuideReader>();
         services.AddScoped<LengthGuideService>();
+        services.AddScoped<SizeChartService>();
         services.AddScoped<ShopSetupReader>();
         services.AddScoped<ShopHealthService>();
         services.AddScoped<StorePageService>();

@@ -49,7 +49,8 @@
 
   const fields = Array.from(document.querySelectorAll("[data-quantity]"), (element) => {
     const { dataset } = element;
-    const [min, step, available] = [dataset.min, dataset.step, dataset.available].map((n) => Math.round(Number(n) * 100));
+    const [min, step] = [dataset.min, dataset.step].map((n) => Math.round(Number(n) * 100));
+    let available = Math.round(Number(dataset.available) * 100);
     const input = element.querySelector("input");
     const error = element.querySelector(".field__error");
     const rule = element.querySelector(".field__hint");
@@ -288,6 +289,20 @@
     // From the guide of lengths.
     element.addEventListener("length", (event) => go(Math.round(event.detail * 100), 5));
 
+    // There is not as much of each size.
+    element.closest("form").querySelectorAll("[data-size]").forEach((size) => {
+      const choose = () => {
+        if (size.checked) {
+          available = Math.round(Number(size.dataset.available) * 100);
+          dataset.notEnough = size.dataset.notEnough;
+          dataset.all = size.dataset.all;
+          changed();
+        }
+      };
+      size.addEventListener("change", choose);
+      choose(); // The browser may have kept a choice from before.
+    });
+
     const canvas = element.querySelector("canvas");
     if (canvas && globalThis.createTape && available > 0) {
       let buzzed = 0;
@@ -393,6 +408,10 @@
     const address = new URL(button.formAction);
     address.hash = "";
     address.searchParams.set(button.name, button.value);
+    const size = form.querySelector("[data-size]:checked");
+    if (size) {
+      address.searchParams.set(size.name, size.value);
+    }
     if (quantity !== form.dataset.buy) {
       address.searchParams.set("quantity", quantity);
     }

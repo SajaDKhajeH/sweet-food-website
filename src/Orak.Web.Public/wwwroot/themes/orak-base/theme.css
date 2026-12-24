@@ -704,8 +704,10 @@ main {
   overflow-wrap: anywhere;
 }
 
+/* Not mixed up with the Latin letters of a size before it. */
 .order-lines__quantity {
   color: var(--color-muted);
+  unicode-bidi: isolate;
 }
 
 .order-lines .order-line {
@@ -2646,6 +2648,274 @@ main {
   }
 }
 
+/* Clothing (SHOP.md §12): the sizes of a garment. */
+.sizes {
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sizes legend {
+  float: inline-start;
+  padding: 0;
+  line-height: 44px;
+  font-weight: 700;
+}
+
+.sizes__guide {
+  float: inline-end;
+  line-height: 44px;
+}
+
+.sizes__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  clear: both;
+}
+
+.size {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 52px;
+  min-block-size: 48px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius);
+}
+
+.size input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.size:has(:checked) {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+  font-weight: 700;
+}
+
+.size:has(:focus-visible) {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.size:has(.size__gone, :disabled) {
+  border-style: dashed;
+  color: var(--color-muted);
+  background: var(--color-surface);
+}
+
+.size input:disabled {
+  cursor: not-allowed;
+}
+
+.size--sewn {
+  clear: both;
+  justify-content: flex-start;
+  max-inline-size: 28rem;
+  padding-block: var(--space-2);
+}
+
+.sizes__list + .size--sewn {
+  margin-block-start: var(--space-2);
+}
+
+.size__help {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--font-size-s);
+  font-weight: 400;
+}
+
+.sizes .field__error {
+  margin-block-start: var(--space-2);
+}
+
+.product__model {
+  color: var(--color-muted);
+}
+
+.card__sizes {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: var(--font-size-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Clothes are taller than wide. */
+.cards:has(.card__sizes) .card__image {
+  aspect-ratio: 3 / 4;
+}
+
+.cards:has(.card__sizes) :is(.card, .card a) {
+  grid-row: span 5;
+}
+
+.product:has(.sizes) .gallery__pictures img {
+  aspect-ratio: 3 / 4;
+}
+
+/* The chart. Without the script its link opens it here. */
+.size-guide:target {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  max-inline-size: none;
+  border: 1px solid var(--color-line);
+}
+
+.guide__close:any-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.size-guide :is(h3, p) {
+  margin: 0;
+}
+
+.size-guide h3 {
+  font-size: var(--font-size-l);
+}
+
+.size-guide section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.size-guide__ask {
+  padding: var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
+.size-guide :is(.size-guide__ask, .size-guide__answer > *)[hidden] {
+  display: none;
+}
+
+.size-guide__ask .guide__input {
+  background: var(--color-bg);
+}
+
+.size-guide__answer {
+  display: grid;
+  gap: var(--space-3);
+  font-weight: 700;
+}
+
+.size-table {
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.size-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.size-table :is(th, td) {
+  padding: var(--space-2) var(--space-3);
+}
+
+.size-table tr + tr,
+.size-table tbody tr {
+  border-block-start: 1px solid var(--color-line);
+}
+
+/* Stays in sight while the others are pulled aside. */
+.size-table tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--color-surface);
+}
+
+.size-table .size-table__found > :is(th, td, :first-child) {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.measure-how {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.measure-how ol {
+  display: grid;
+  list-style: persian;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.measure-how strong {
+  display: block;
+}
+
+.measure-how__figure {
+  inline-size: 100%;
+}
+
+.measure-how__body {
+  fill: var(--color-line);
+}
+
+.measure-how__tape {
+  fill: none;
+  stroke: var(--color-sale);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.measure-how__dot {
+  fill: var(--color-sale);
+}
+
+.measure-how__figure text {
+  fill: var(--color-on-sale);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.checkout__measures summary {
+  min-block-size: 44px;
+  line-height: 44px;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.checkout__measures legend {
+  margin-block-end: var(--space-2);
+  font-size: var(--font-size-m);
+}
+
+.checkout__numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+
 /* Discounts (DISCOUNTS.md). The price of now, then the one before it, crossed out. */
 :is(.price del, .price__before) {
   color: var(--color-muted);
@@ -3431,7 +3701,7 @@ body:has(.contact) .site-footer {
     display: none;
   }
 
-  .checkout :is(.checkout__recipient, .checkout__shipping) {
+  .checkout :is(.checkout__recipient, .checkout__measures, .checkout__shipping) {
     grid-column: 1;
   }
 
@@ -3443,6 +3713,14 @@ body:has(.contact) .site-footer {
     padding: 1.25rem;
     border-radius: var(--radius-l);
     background: var(--color-surface);
+  }
+
+  .checkout:has(.checkout__measures) {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .checkout:has(.checkout__measures) .checkout__summary {
+    grid-row: 1 / span 3;
   }
 
   .checkout__summary .order-lines li {

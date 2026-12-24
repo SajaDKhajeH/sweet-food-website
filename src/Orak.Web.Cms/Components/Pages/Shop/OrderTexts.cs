@@ -33,6 +33,7 @@ internal static class OrderTexts
         OrderReturnReason.Defective => localizer["Cms.Return.Reason.Defective"],
         OrderReturnReason.WrongItem => localizer["Cms.Return.Reason.WrongItem"],
         OrderReturnReason.BuyerChangedMind => localizer["Cms.Return.Reason.BuyerChangedMind"],
+        OrderReturnReason.WrongSize => localizer["Cms.Return.Reason.WrongSize"],
         OrderReturnReason.Other => localizer["Cms.Return.Reason.Other"],
         _ => throw Unnamed(reason),
     };

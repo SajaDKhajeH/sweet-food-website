@@ -106,6 +106,14 @@ public sealed class CheckoutService(
             errors[nameof(input.ShippingMethodId)] = ShopErrors.CheckoutShippingRequired;
         }
 
+        // Only of those lines: nobody else is asked, and what is sent for them is not kept.
+        var measures = quote.Price.Lines.Where(l => l.AskedMeasures.Count > 0).ToDictionary(
+            l => l.VariantId,
+            l => MeasureValues.Read(
+                l.AskedMeasures,
+                measure => input.Measures.GetValueOrDefault(CheckoutInput.MeasureKey(l.VariantId, measure)),
+                (measure, error) => errors[CheckoutInput.MeasureField(l.VariantId, measure)] = error));
+
         var isPriceChanged = quote.Fingerprint != seenFingerprint;
         if (isPriceChanged || shipping is null || errors.Count > 0)
         {
@@ -122,7 +130,7 @@ public sealed class CheckoutService(
         var order = await OrderPlacement.StoreAsync(
             db,
             cache,
-            () => Create(checkoutId, quote, recipient, shipping, buyer),
+            () => Create(checkoutId, quote, recipient, measures, shipping, buyer),
             async placed =>
             {
                 if (placed.CodeDiscountId is { } used
@@ -162,7 +170,12 @@ public sealed class CheckoutService(
     }
 
     private Order Create(
-        Guid checkoutId, CheckoutQuote quote, OrderRecipient recipient, CheckoutShipping shipping, SignedInBuyer? buyer)
+        Guid checkoutId,
+        CheckoutQuote quote,
+        OrderRecipient recipient,
+        Dictionary<Guid, MeasureValues> measures,
+        CheckoutShipping shipping,
+        SignedInBuyer? buyer)
     {
         const int rial = ShopProductValidator.RialPerToman;
         var now = clock.GetUtcNow();
@@ -183,13 +196,15 @@ public sealed class CheckoutService(
                 l.VariantId,
                 l.ProductName,
                 l.ColorName,
+                l.SizeName,
                 l.SaleUnit,
                 l.PriceToman * rial,
                 l.Quantity,
                 l.TotalToman * rial,
                 l.Price.ListToman * rial,
                 l.Price.At(l.Quantity).DiscountId,
-                (discount?.Shares[index] ?? 0) * rial)),
+                (discount?.Shares[index] ?? 0) * rial,
+                measures.GetValueOrDefault(l.VariantId)?.ToString())),
             now + ReservationTime,
             clientIp.GetIpHash(),
             buyer?.Id,

@@ -1,0 +1,163 @@
+@page "/shop/size-charts/new"
+@page "/shop/size-charts/{Id:guid}"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits EditPage<SizeChartInput>
+@inject SizeChartService Charts
+
+<PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.SizeChart.NewTitle"]))" Back="@Back" BackText="@L["Cms.SizeCharts.Title"]" Narrow="true" />
+
+@if (Input is null)
+{
+  <LoadPanel Error="@LoadError" Retry="LoadAsync" />
+}
+else
+{
+  <CmsForm @ref="Form" Model="Input" Errors="Errors" OnSave="SaveAsync">
+    <MudPaper Class="form-section">
+      <FormText @bind-Value="Input.Name" Field="@nameof(Input.Name)" Label="@L["Cms.SizeChart.Name"]" Help="@L["Cms.SizeChart.NameHelp"]"
+                Required="true" MaxLength="SizeChartInput.NameMaxLength" />
+      <div data-field="@nameof(Input.Kind)">
+        <p class="field-title" id="chart-kind">@L["Cms.SizeChart.Kind"]</p>
+        <MudRadioGroup T="SizeChartKind" @bind-Value="Input.Kind" aria-labelledby="chart-kind">
+          <MudRadio T="SizeChartKind" Value="SizeChartKind.Body" Color="Color.Primary">@L["Cms.SizeChart.Body"]</MudRadio>
+          <MudRadio T="SizeChartKind" Value="SizeChartKind.Garment" Color="Color.Primary">@L["Cms.SizeChart.Garment"]</MudRadio>
+        </MudRadioGroup>
+        <p class="help">@(Input.Kind == SizeChartKind.Body ? L["Cms.SizeChart.BodyHelp"] : L["Cms.SizeChart.GarmentHelp"])</p>
+      </div>
+    </MudPaper>
+
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.SizeChart.Numbers"]</h2>
+      <MeasurePicker Value="Input.Measures" Field="@nameof(Input.Measures)" Label="@L["Cms.SizeChart.Measures"]" />
+      @if (Errors.Of(nameof(Input.Rows)) is { } error)
+      {
+        <p class="field-error" role="alert">@error</p>
+      }
+      <p class="help">@L["Cms.SizeChart.NumbersHelp"]</p>
+      <div class="grid-frame" data-field="@nameof(Input.Rows)">
+        <table class="grid-table">
+          <thead>
+            <tr>
+              <th scope="col">@L["Public.Size.Title"]</th>
+              @foreach (var measure in Columns)
+              {
+                <th scope="col">@GarmentNames.For(L, measure)</th>
+              }
+              <th scope="col"><span class="visually-hidden">@L["Cms.SizeChart.RemoveRow"]</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (var i = 0; i < Input.Rows.Count; i++)
+            {
+              var (index, row) = (i, Input.Rows[i]);
+              var name = RowName(index);
+              <tr @key="row">
+                <th scope="row">
+                  <GridCell @bind-Value="row.Size" Field="@SizeChartInput.FieldOf(index)" Label="@L["Cms.SizeChart.SizeOfRow", FaDigits.ToPersian(index + 1)]"
+                            InputMode="text" MaxLength="SizeNames.MaxLength" />
+                </th>
+                @foreach (var measure in Columns)
+                {
+                  <td>
+                    <GridCell Value="@row.Values.GetValueOrDefault(measure)" ValueChanged="@(typed => row.Values[measure] = typed)"
+                              Field="@SizeChartInput.FieldOf(index, measure)" Label="@L["Cms.Form.LabelInGroup", name, GarmentNames.For(L, measure)]" />
+                  </td>
+                }
+                <td>
+                  <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled="@(IsBusy || Input.Rows.Count == 1)" aria-label="@L["Cms.SizeChart.RemoveNamed", name]"
+                                 OnClick="@(() => RemoveRow(index))" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="button-row">
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" Disabled="@(Input.Rows.Count >= SizeChartInput.MaxRows)"
+                   OnClick="@(() => Input.Rows.Add(new SizeChartRowInput()))">@L["Cms.SizeChart.AddRow"]</MudButton>
+        @if (IsEmpty)
+        {
+          <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.AutoFixHigh" OnClick="FillExample">@L["Cms.SizeChart.Example"]</MudButton>
+        }
+      </div>
+      @if (_isExample)
+      {
+        <MudAlert Severity="Severity.Warning">@L["Cms.SizeChart.ExampleWarning"]</MudAlert>
+      }
+      <FormText @bind-Value="Input.Note" Field="@nameof(Input.Note)" Label="@L["Cms.SizeChart.Note"]" Help="@L["Cms.SizeChart.NoteHelp"]" Lines="2"
+                MaxLength="SizeChartInput.NoteMaxLength" />
+    </MudPaper>
+    <SaveBar Back="@Back" IsBusy="IsBusy" IsSaving="IsSaving" Menu="@(Id is null ? null : DeleteItem)" />
+  </CmsForm>
+}
+
+@code {
+  private bool _isExample;
+
+  protected override string List => "/shop/size-charts";
+
+  private IReadOnlyList<BodyMeasure> Columns => [.. MeasureValues.Known.Where(Input!.Measures.Contains)];
+
+  private bool IsEmpty => Input!.Rows.TrueForAll(r => string.IsNullOrWhiteSpace(r.Size) && r.Values.Values.All(string.IsNullOrWhiteSpace));
+
+  private RenderFragment DeleteItem =>
+    @<AuthorizeView Policy="@Permissions.PolicyFor(Permission.DeleteCatalog)" Context="owner">
+      <MudMenuItem Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" OnClick="DeleteAsync">@L["Cms.Form.Delete"]</MudMenuItem>
+    </AuthorizeView>;
+
+  protected override string? NameOf(SizeChartInput input) => input.Name;
+
+  protected override (string Title, string Question) AskToDelete(string name) =>
+    (L["Cms.SizeChart.DeleteTitle"], L["Cms.SizeChart.DeleteQuestion", name]);
+
+  protected override async Task<Result<SizeChartInput>> ReadAsync(Guid id)
+  {
+    var chart = await Charts.GetAsync(id, CancellationToken.None);
+    if (chart.IsSuccess)
+    {
+      ShowPersian(chart.Value.Rows);
+    }
+
+    return chart;
+  }
+
+  private void ShowPersian(List<SizeChartRowInput> rows) => rows.ForEach(row => row.Size = GoodsNames.Size(L, row.Size!));
+
+  // Finished even if the page is closed meanwhile: the user has pressed the button.
+  protected override async Task<Result> StoreAsync(SizeChartInput input) => await Charts.SaveAsync(Id, input, CancellationToken.None);
+
+  protected override Task<Result> RemoveAsync(Guid id) => Charts.DeleteAsync(id, CancellationToken.None);
+
+  private string RowName(int index) => Input!.Rows[index].Size is { Length: > 0 } size
+    ? GoodsNames.SizeInText(L, size)
+    : L["Cms.SizeChart.SizeOfRow", FaDigits.ToPersian(index + 1)];
+
+  // Only in the form, so that it can be looked at first.
+  private void FillExample()
+  {
+    Input!.Rows = SizeChartInput.Example();
+    ShowPersian(Input.Rows);
+    Input.Measures = [BodyMeasure.Bust, BodyMeasure.Waist, BodyMeasure.Hip];
+    _isExample = true;
+    Errors.Clear();
+  }
+
+  // An error belongs to a position, which now holds another size.
+  private void RemoveRow(int index)
+  {
+    var rows = Input!.Rows;
+    var row = rows[index];
+    var name = RowName(index);
+    rows.RemoveAt(index);
+    Errors.ClearAll(nameof(Input.Rows));
+    UndoNotice.Show(Snackbar, L, L["Cms.SizeChart.RowRemoved", name], () => InvokeAsync(() =>
+    {
+      if (Input.Rows == rows && !rows.Contains(row))
+      {
+        rows.Insert(Math.Min(index, rows.Count), row);
+        Errors.ClearAll(nameof(Input.Rows));
+        StateHasChanged();
+      }
+    }));
+  }
+}

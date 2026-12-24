@@ -91,10 +91,10 @@ internal static class SaleEntryReader
         o.ShippingPriceRial,
         o.TotalRial,
         o.Lines.Select(l => new SaleOrderLine(
-            l.Id, l.ProductId, l.VariantId, l.ProductName, l.ColorName, l.SaleUnit, l.Quantity, l.LineTotalRial - l.OrderDiscountRial)).ToList()));
+            l.Id, l.ProductId, l.VariantId, l.ProductName, l.ColorName, l.SizeName, l.SaleUnit, l.Quantity, l.LineTotalRial - l.OrderDiscountRial)).ToList()));
 
     private static SaleEntryLine Whole(SaleOrderLine line) => Part(line, line.Quantity, line.NetRial);
 
     private static SaleEntryLine Part(SaleOrderLine line, decimal quantity, decimal amountRial) =>
-        new(line.ProductId, line.VariantId, line.ProductName, line.ColorName, line.SaleUnit, quantity, amountRial);
+        new(line.ProductId, line.VariantId, line.ProductName, line.ColorName, line.SizeName, line.SaleUnit, quantity, amountRial);
 }

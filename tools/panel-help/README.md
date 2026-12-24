@@ -17,4 +17,10 @@ A shop that sells no fabric gets its own version of the pictures that would show
 CMS_SHOP=general node tools/panel-help/capture.mjs
 ```
 
+A shop for clothes has its own ones, `<name>-clothing`, and those that only it has, without an ending. `demo-clothing.json` lists them. They need a demo shop of that kind with a product found by "پالتو" that has two images, and one paid order whose first line is a ready size:
+
+```bash
+CMS_SHOP=clothing node tools/panel-help/capture.mjs
+```
+
 Look at every new picture before it is committed: no real name, number or address may be in it.

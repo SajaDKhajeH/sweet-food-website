@@ -16,6 +16,18 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
     /// <summary>The chosen colour; without a choice the first that is available. Null if there is none at all.</summary>
     public ShopProductColor? Color { get; private set; }
 
+    /// <summary>One variant for each colour, whatever sizes it comes in.</summary>
+    public IReadOnlyList<ShopProductColor> Colors { get; private set; } = [];
+
+    /// <summary>The variants of the chosen colour that a size has to be chosen of; none for what has no sizes.</summary>
+    public IReadOnlyList<ShopProductColor> Sizes { get; private set; } = [];
+
+    /// <summary>Of <see cref="Sizes"/>. Null until the buyer has chosen one: nobody should get a size by oversight.</summary>
+    public ShopProductColor? ChosenSize { get; private set; }
+
+    /// <summary>What of the chosen colour can be bought: of the chosen size, or else of the one there is the most of.</summary>
+    public decimal Available => ChosenSize?.Available ?? Sizes.Select(s => s.Available).Append(Color?.Available ?? 0).Max();
+
     /// <summary>The picture of the chosen colour first.</summary>
     public IReadOnlyList<MediaImage> Gallery { get; private set; } = [];
 
@@ -36,7 +48,7 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
     /// <summary>The page about sending something back; null while it is not published.</summary>
     public StorePageLink? Returns { get; private set; }
 
-    public async Task<IActionResult> OnGetAsync(string slug, string? color, string? quantity, CancellationToken ct)
+    public async Task<IActionResult> OnGetAsync(string slug, string? color, string? variant, string? quantity, CancellationToken ct)
     {
         if (await catalog.FindProductAsync(slug, ct) is not { } product)
         {
@@ -51,7 +63,23 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
             PageCachePolicy.DoNotKeep(HttpContext);
         }
 
-        Color = chosen ?? product.Variants.FirstOrDefault(v => v.IsAvailable) ?? product.Variants.FirstOrDefault();
+        // The one with the size says the colour too, unless another one was chosen.
+        var sized = Guid.TryParse(variant, out var sizedId)
+            ? product.Variants.FirstOrDefault(v => v.Id == sizedId && v.SizeName is not null)
+            : null;
+        Color = chosen ?? sized ?? product.Variants.FirstOrDefault(v => v.IsAvailable) ?? product.Variants.FirstOrDefault();
+        if (product.Variants.Any(v => v.SizeName is not null))
+        {
+            Colors = [.. product.Variants.GroupBy(v => v.Name).Select(c => c.FirstOrDefault(v => v.IsAvailable) ?? c.First())];
+            Color = Colors.FirstOrDefault(c => c.Name == Color?.Name);
+            Sizes = [.. product.Variants.Where(v => v.Name == Color?.Name && v.SizeName is not null)];
+            ChosenSize = Sizes.FirstOrDefault(s => s.SizeName == sized?.SizeName && s.IsAvailable)
+                ?? (Sizes is [{ IsAvailable: true } only] ? only : null);
+        }
+        else
+        {
+            Colors = product.Variants;
+        }
 
         // Without a choice the cover stays first; the other colours' own pictures follow the gallery.
         var pictures = new[] { chosen?.Image }.Concat(product.Images).Concat(product.Variants.Select(v => v.Image));

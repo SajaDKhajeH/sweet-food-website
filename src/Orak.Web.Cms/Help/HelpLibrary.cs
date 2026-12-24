@@ -18,6 +18,9 @@ internal sealed class HelpLibrary(CmsRoutes routes, IStringLocalizer<SharedResou
     /// <summary>The end of the name of a picture that has no fabric in it.</summary>
     internal const string GeneralPicture = "-general";
 
+    /// <summary>The end of the name of a picture that shows clothes.</summary>
+    internal const string ClothingPicture = "-clothing";
+
     public IReadOnlyList<HelpGroup> GroupsFor(ClaimsPrincipal user) =>
     [
         .. HelpCatalog.Groups
@@ -29,7 +32,7 @@ internal sealed class HelpLibrary(CmsRoutes routes, IStringLocalizer<SharedResou
     public HelpTopic? Find(string? slug, ClaimsPrincipal user) =>
         slug is not null && HelpCatalog.Topics.TryGetValue(slug, out var topic) && IsFor(topic, user) ? InWordsOfTheShop(topic) : null;
 
-    public string IntroOf(HelpPage page) => routes.HasFabric ? page.Intro : page.IntroWithoutFabric ?? page.Intro;
+    public string IntroOf(HelpPage page) => InWordsOfTheShop(page.Intro, page.IntroWithoutFabric, page.IntroForClothing);
 
     public IReadOnlyList<HelpTopic> TopicsOf(HelpPage page, ClaimsPrincipal user) =>
         [.. page.Topics.Select(slug => Find(slug, user)).OfType<HelpTopic>()];
@@ -81,12 +84,17 @@ internal sealed class HelpLibrary(CmsRoutes routes, IStringLocalizer<SharedResou
 
     private HelpTopic InWordsOfTheShop(HelpTopic topic) => routes.HasFabric ? topic : topic with
     {
-        Steps = [.. topic.Steps.Select(s => s with { Text = s.WithoutFabric ?? s.Text, Image = GeneralOf(s.Image) })],
-        Notes = [.. topic.Notes.Select(n => n with { Text = n.WithoutFabric ?? n.Text })],
+        Steps = [.. topic.Steps.Select(s => s with { Text = InWordsOfTheShop(s.Text, s.WithoutFabric, s.ForClothing), Image = PictureOf(s.Image) })],
+        Notes = [.. topic.Notes.Select(n => n with { Text = InWordsOfTheShop(n.Text, n.WithoutFabric, n.ForClothing) })],
     };
 
-    private static string? GeneralOf(string? image) =>
-        image is not null && HelpCatalog.Images.ContainsKey(image + GeneralPicture) ? image + GeneralPicture : image;
+    private string InWordsOfTheShop(string text, string? withoutFabric, string? forClothing) =>
+        routes.HasFabric ? text : (routes.HasClothing ? forClothing : null) ?? withoutFabric ?? text;
+
+    private string? PictureOf(string? image) =>
+        (routes.HasClothing ? Existing(image + ClothingPicture) : null) ?? Existing(image + GeneralPicture) ?? image;
+
+    private static string? Existing(string image) => HelpCatalog.Images.ContainsKey(image) ? image : null;
 
     private bool IsFor(HelpTopic topic, ClaimsPrincipal user) =>
         routes.Exists(topic.Href)

@@ -45,7 +45,7 @@ public sealed class TenantCreateTests : IAsyncDisposable
     {
         var page = _context.Render<TenantCreate>();
 
-        Choices(page).ShouldBe(["Cms.TenantNew.IsShopYes", "Cms.TenantNew.IsShopNo", "Cms.TenantNew.SellsFabricYes", "Cms.TenantNew.SellsFabricNo"]);
+        Choices(page).ShouldBe(["Cms.TenantNew.IsShopYes", "Cms.TenantNew.IsShopNo", "Cms.TenantNew.SellsFabric", "Cms.TenantNew.SellsClothing", "Cms.TenantNew.SellsOther"]);
         page.Markup.ShouldContain(Text("Cms.TenantNew.FabricShopHelp"));
         (await Send(page)).ShouldBe(Vertical.FabricShop);
     }
@@ -57,26 +57,37 @@ public sealed class TenantCreateTests : IAsyncDisposable
         _context.Render<TenantCreate>().Markup.ShouldContain("studio.platform.example");
 
     [Fact]
-    public async Task ShopWithoutFabric_IsAGeneralShop()
+    [Trait("Feature", "F-PLT-17")]
+    public async Task ShopForClothes_IsAClothingShop()
     {
         var page = _context.Render<TenantCreate>();
         await Choose(page, 3);
+
+        page.Markup.ShouldContain(Text("Cms.TenantNew.ClothingShopHelp"));
+        (await Send(page)).ShouldBe(Vertical.ClothingShop);
+    }
+
+    [Fact]
+    public async Task ShopForOtherThings_IsAGeneralShop()
+    {
+        var page = _context.Render<TenantCreate>();
+        await Choose(page, 4);
 
         page.Markup.ShouldContain(Text("Cms.TenantNew.GeneralShopHelp"));
         (await Send(page)).ShouldBe(Vertical.GeneralShop);
     }
 
     [Fact]
-    public async Task NoShop_IsNotAskedAboutFabric()
+    public async Task NoShop_IsNotAskedWhatItSells()
     {
         var page = _context.Render<TenantCreate>();
-        await Choose(page, 3);
+        await Choose(page, 4);
         await Choose(page, 1);
 
         Choices(page).ShouldBe(["Cms.TenantNew.IsShopYes", "Cms.TenantNew.IsShopNo"]);
         (await Send(page)).ShouldBe(Vertical.Studio);
 
-        // The answer about fabric is still known when it is a shop after all.
+        // What it sells is still known when it is a shop after all.
         await Choose(page, 0);
         (await Send(page)).ShouldBe(Vertical.GeneralShop);
     }
@@ -93,7 +104,7 @@ public sealed class TenantCreateTests : IAsyncDisposable
 
     private string[] Choices(IRenderedComponent<TenantCreate> page)
     {
-        var names = new[] { "IsShopYes", "IsShopNo", "SellsFabricYes", "SellsFabricNo" }.Select(k => $"Cms.TenantNew.{k}").ToDictionary(Text);
+        var names = new[] { "IsShopYes", "IsShopNo", "SellsFabric", "SellsClothing", "SellsOther" }.Select(k => $"Cms.TenantNew.{k}").ToDictionary(Text);
         return [.. page.FindAll("label.mud-radio").Select(l => names[l.TextContent.Trim()])];
     }
 

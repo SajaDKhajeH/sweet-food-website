@@ -15,6 +15,7 @@ internal sealed class ShopProductVariantConfiguration : IEntityTypeConfiguration
         builder.HasKey(v => v.Id);
 
         builder.Property(v => v.ColorName).HasMaxLength(ShopProductInput.NameMaxLength);
+        builder.Property(v => v.SizeName).HasMaxLength(SizeNames.MaxLength);
         builder.Property(v => v.ColorHex).HasMaxLength(7);
         builder.Property(v => v.StockQuantity).HasPrecision(9, 2);
 
@@ -25,6 +26,6 @@ internal sealed class ShopProductVariantConfiguration : IEntityTypeConfiguration
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(v => new { v.TenantId, v.ProductId, v.SortOrder })
-            .IncludeProperties(v => new { v.IsActive, v.StockQuantity, v.ColorName, v.ColorHex });
+            .IncludeProperties(v => new { v.IsActive, v.StockQuantity, v.ColorName, v.ColorHex, v.SizeName });
     }
 }

@@ -25,7 +25,19 @@
     (L["Public.Product.Composition"], product.Composition),
     (L["Public.Product.Usage"], product.UsageText),
     (L["Public.Product.Care"], product.CareText),
+    (L["Shop.Fit.Title"], product.Garment?.Fit is { } fit ? GarmentNames.For(L, fit) : null),
+    (L["Shop.Stretch.Title"], product.Garment?.Stretch is { } stretch ? GarmentNames.For(L, stretch) : null),
+    (L["Shop.Sheerness.Title"], product.Garment?.Sheerness is { } sheerness ? GarmentNames.For(L, sheerness) : null),
   }.Where(f => f.Value is not null).ToList();
+  var garment = product.Garment;
+  var worn = (garment?.ModelHeightCm, garment?.ModelSize) switch
+  {
+    ({ } height, { } size) => L["Public.Product.Model", FaDigits.ToPersian(height), GoodsNames.Size(L, size)].Value,
+    ({ } height, null) => L["Public.Product.ModelHeight", FaDigits.ToPersian(height)].Value,
+    (null, { } size) => L["Public.Product.ModelSize", GoodsNames.Size(L, size)].Value,
+    _ => null,
+  };
+  var canBuy = Model.Color is { IsAvailable: true };
   var isMeasured = product.SaleUnit == SaleUnit.Metre;
   var guide = Model.LengthGuide is { } numbers ? LengthGuideModel.For(L, product, Model.Color!, numbers, Model.Contact.Any) : null;
 }
@@ -55,26 +67,33 @@
     }
     else
     {
-      <p class="product__price">@L["Shop.Price.PerUnit", PersianNumber.Format(product.Price.Toman), SaleUnitNames.For(L, product.SaleUnit)]</p>
+      <p class="product__price"><partial name="_Price" model="@(new PriceText(product.Price.Toman, product.Price.Toman, product.SaleUnit))" /></p>
     }
     @if (Model.IsOrderingEnabled && Model.Color is { } chosen)
     {
       @* Sold out, it only leads to the other colours. *@
-      <form class="buy" method="@(chosen.IsAvailable ? "post" : "get")" action="@(chosen.IsAvailable ? ShopAddress.CartAdd : ShopAddress.Colors(product.Slug))" asp-antiforgery="false" data-line data-buy="@PersianNumber.Format(product.MinQuantity)">
-        @if (chosen.IsAvailable)
+      <form class="buy" method="@(canBuy ? "post" : "get")" action="@(canBuy ? ShopAddress.CartAdd : ShopAddress.Colors(product.Slug))" asp-antiforgery="false" data-line data-buy="@PersianNumber.Format(product.MinQuantity)">
+        @if (canBuy)
         {
-          <input type="hidden" name="variant" value="@chosen.Id.ToString("N")">
+          if (Model.Sizes.Count == 0)
+          {
+            <input type="hidden" name="variant" value="@chosen.Id.ToString("N")">
+          }
           @* Enter in the quantity presses the first button of a form, which would be a colour. *@
           <button class="visually-hidden" tabindex="-1" aria-hidden="true">@L["Public.Cart.Add"]</button>
         }
         <partial name="_ProductColors" model="Model" />
+        @if (Model.Sizes.Count > 0)
+        {
+          <partial name="_ProductSizes" model="Model" />
+        }
         @if (product.Price.HasTiers)
         {
           <partial name="_PriceTiers" model="product" />
         }
-        @if (chosen.IsAvailable)
+        @if (canBuy)
         {
-          <partial name="_QuantityField" model="@(new QuantityField("quantity", ShopAddress.QuantityName, Model.Quantity, product.SaleUnit, product.Price, product.MinQuantity, product.QuantityStep, chosen.Available) { TakesFocus = true, IsMeasured = isMeasured, ColorHex = chosen.Hex, HasGuide = guide is not null })" />
+          <partial name="_QuantityField" model="@(new QuantityField("quantity", ShopAddress.QuantityName, Model.Quantity, product.SaleUnit, product.Price, product.MinQuantity, product.QuantityStep, Model.Available) { TakesFocus = true, IsMeasured = isMeasured, ColorHex = chosen.Hex, HasGuide = guide is not null })" />
           <p class="buy__total" data-total="@L["Shop.Price.Amount", "{0}"]" aria-live="polite" hidden>@L["Public.Cart.Total"] <span class="price"><del hidden></del> <strong></strong></span></p>
           <button class="button button--main" data-buy-button>@L["Public.Cart.Add"]</button>
           @* On a phone, while the button above is out of sight. *@
@@ -89,7 +108,7 @@
           <p class="sold-out">@L["Shop.Stock.SoldOut"]</p>
         }
       </form>
-      @if (isMeasured && chosen.IsAvailable)
+      @if (isMeasured && canBuy)
       {
         <script src="~/js/tape.js" asp-append-version="true" defer></script>
       }
@@ -103,21 +122,34 @@
     else
     {
       <partial name="_ProductColors" model="Model" />
+      if (Model.Sizes.Count > 0)
+      {
+        <partial name="_ProductSizes" model="Model" />
+      }
       if (product.Price.HasTiers)
       {
         <partial name="_PriceTiers" model="product" />
       }
-      if (Model.Color is { IsAvailable: true })
+      if (canBuy)
       {
         <p>
           <strong>@L["Public.Product.Available"]</strong>
-          @QuantityText.Rule(L, product.MinQuantity, product.QuantityStep, product.SaleUnit)
+          @(garment is null ? QuantityText.Rule(L, product.MinQuantity, product.QuantityStep, product.SaleUnit) : null)
         </p>
       }
       else
       {
         <p class="sold-out">@L["Shop.Stock.SoldOut"]</p>
       }
+    }
+    @if (Model.Sizes.Count > 0)
+    {
+      @* Not inside the form: Enter in it would put something into the cart. *@
+      if (garment!.Chart is { } chart)
+      {
+        <partial name="_SizeGuide" model="@(new SizeGuideModel(chart, [.. product.Variants.Select(v => v.SizeName).OfType<string>()], Model.Contact.Any && Model.IsOrderingEnabled))" />
+      }
+      <script src="~/js/sizes.js" asp-append-version="true" defer></script>
     }
     @if (Model.Shipping.Count > 0 || Model.Returns is not null)
     {
@@ -156,6 +188,10 @@
         }
       </dl>
     }
+    @if (worn is not null)
+    {
+      <p class="product__model">@worn</p>
+    }
     @if (Model.Contact.Any && Model.IsOrderingEnabled)
     {
       <section class="product__ask" id="ask">
@@ -171,6 +207,13 @@
   <section>
     <h2>@L["Public.Product.Description"]</h2>
     <div class="rich-text">@SafeHtml.From(product.DescriptionHtml)</div>
+  </section>
+}
+@if (garment?.Matches.Count > 0)
+{
+  <section>
+    <h2>@L["Public.Product.Matches"]</h2>
+    <partial name="_ProductCards" model="garment.Matches" />
   </section>
 }
 @if (product.Related.Count > 0)

@@ -913,6 +913,165 @@ body:has(.save-bar) .mud-snackbar-location-bottom-center {
   white-space: nowrap;
 }
 
+.variant__line--short {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+}
+
+/* Numbers of a form in rows and columns: the sizes of a garment, a size chart. */
+.grid-frame {
+  position: relative; /* Holds the words that only a screen reader finds. */
+  margin-block: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+}
+
+.grid-table {
+  min-inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.grid-table :is(th, td) {
+  padding: 0.25rem;
+  text-align: center;
+  vertical-align: top;
+}
+
+.grid-table thead th {
+  padding-block: 0.5rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--mud-palette-text-secondary);
+}
+
+.grid-table tbody tr {
+  border-block-start: 1px solid var(--mud-palette-lines-default);
+}
+
+/* Stays in sight while the numbers are pulled aside. */
+.grid-table tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 6rem;
+  max-inline-size: 11rem;
+  padding-inline: 0.75rem;
+  text-align: start;
+  background: #fff;
+}
+
+.grid-table tbody th {
+  font-weight: 500;
+  line-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+/* The parts of one section that belong together: colours, sizes, how many. */
+h3.field-title {
+  margin-block: 1.75rem 0.25rem;
+  font-size: 1rem;
+}
+
+.grid-table__swatch {
+  display: inline-block;
+  margin-inline-end: 0.375rem;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  vertical-align: middle;
+  border: 1px solid var(--mud-palette-lines-inputs);
+  border-radius: 50%;
+}
+
+.grid-cell {
+  display: block;
+  min-inline-size: 4.5rem;
+}
+
+.grid-cell input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 0.5rem;
+  font: inherit;
+  font-weight: 400;
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--mud-palette-lines-inputs);
+  border-radius: var(--mud-default-borderradius);
+}
+
+.grid-cell input:focus-visible {
+  outline: 2px solid var(--mud-palette-primary);
+  outline-offset: 0;
+}
+
+.grid-cell [aria-invalid] {
+  border-color: var(--mud-palette-error);
+}
+
+.grid-cell .field-error {
+  display: block;
+  min-inline-size: 8rem;
+  margin: 0.25rem 0;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: start;
+}
+
+.check-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.check-set legend {
+  padding: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  padding-inline-start: 0.875rem;
+  background: #ececf1;
+  border-radius: 99px;
+}
+
+.chips button {
+  inline-size: 44px;
+  block-size: 44px;
+  font-size: 1.25rem;
+  border-radius: 50%;
+}
+
+.size-adder {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) auto;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.size-adder > .mud-button-root {
+  justify-self: start;
+  min-block-size: 44px;
+  margin-block-start: 0.75rem;
+}
+
+.nested-fields {
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--mud-palette-lines-default);
+}
+
 /* Lists. */
 .list-filter {
   display: grid;

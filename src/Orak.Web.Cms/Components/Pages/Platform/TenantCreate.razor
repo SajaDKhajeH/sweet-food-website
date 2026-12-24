@@ -43,12 +43,20 @@ else
       </MudRadioGroup>
       @if (_input.IsShop)
       {
-        <p class="field-title" id="sells-fabric">@L["Cms.TenantNew.SellsFabric"]</p>
-        <MudRadioGroup T="bool" @bind-Value="_input.SellsFabric" aria-labelledby="sells-fabric">
-          <MudRadio T="bool" Value="true" Color="Color.Primary">@L["Cms.TenantNew.SellsFabricYes"]</MudRadio>
-          <MudRadio T="bool" Value="false" Color="Color.Primary">@L["Cms.TenantNew.SellsFabricNo"]</MudRadio>
+        <p class="field-title" id="sells">@L["Cms.TenantNew.Sells"]</p>
+        <MudRadioGroup T="Vertical" @bind-Value="_input.ShopVertical" aria-labelledby="sells">
+          <MudRadio T="Vertical" Value="Vertical.FabricShop" Color="Color.Primary">@L["Cms.TenantNew.SellsFabric"]</MudRadio>
+          <MudRadio T="Vertical" Value="Vertical.ClothingShop" Color="Color.Primary">@L["Cms.TenantNew.SellsClothing"]</MudRadio>
+          <MudRadio T="Vertical" Value="Vertical.GeneralShop" Color="Color.Primary">@L["Cms.TenantNew.SellsOther"]</MudRadio>
         </MudRadioGroup>
-        <p class="help">@(_input.SellsFabric ? L["Cms.TenantNew.FabricShopHelp"] : L["Cms.TenantNew.GeneralShopHelp"])</p>
+        <p class="help">
+          @(_input.ShopVertical switch
+          {
+            Vertical.FabricShop => L["Cms.TenantNew.FabricShopHelp"],
+            Vertical.ClothingShop => L["Cms.TenantNew.ClothingShopHelp"],
+            _ => L["Cms.TenantNew.GeneralShopHelp"],
+          })
+        </p>
       }
       else
       {

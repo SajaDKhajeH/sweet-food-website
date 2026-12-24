@@ -18,7 +18,7 @@ internal sealed record FilterChoices(string Name, string Title, string MoreText,
 }
 
 /// <param name="Value">In the address.</param>
-/// <param name="Text">What the visitor reads.</param>
+/// <param name="Text">What the visitor reads, with its digits as they are to be shown.</param>
 /// <param name="Hex">Of a colour; null for one without a code.</param>
 /// <param name="IsChosen">Whether it is ticked.</param>
 internal sealed record FilterChoice(string Value, string Text, string? Hex, bool IsChosen);

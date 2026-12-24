@@ -50,6 +50,7 @@ public sealed class OrderReturnService(
                         LineId = l.Line.Id,
                         ProductName = l.Line.ProductName,
                         ColorName = l.Line.ColorName,
+                        SizeName = l.Line.SizeName,
                         SaleUnit = l.Line.SaleUnit,
                         UnitPriceToman = l.Line.NetRial / l.Line.Quantity / rial,
                         QuantityLeft = l.Quantity,
@@ -214,7 +215,9 @@ public sealed class OrderReturnService(
             }
             else
             {
-                lines.Add((sold.Line.VariantId, new OrderReturnLine(sold.Line.Id, quantity, amount, typed.Restock)));
+                // What was sewn for one person cannot be sold to another, and its stock counts orders, not goods.
+                var isRestocked = typed.Restock && sold.Line.SizeName != SizeNames.MadeToMeasure;
+                lines.Add((sold.Line.VariantId, new OrderReturnLine(sold.Line.Id, quantity, amount, isRestocked)));
             }
         }
 

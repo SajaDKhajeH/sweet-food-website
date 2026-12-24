@@ -236,6 +236,6 @@ public sealed class DiscountTests
     private static ProductPrice PriceOf(decimal list, params DiscountRule[] live) => DiscountMath.PriceOf(list, Crepe, Dresses, SaleUnit.Metre, live);
 
     private static ShopCartLine Line(decimal list, decimal quantity, DiscountRule[]? live = null, Guid? product = null, Guid? category = null) => new(
-        product ?? Crepe, Guid.NewGuid(), category ?? Dresses, "Name", "slug", null, null, SaleUnit.Metre,
-        DiscountMath.PriceOf(list, product ?? Crepe, category ?? Dresses, SaleUnit.Metre, live ?? []), 1, 0.5m, 100, quantity);
+        product ?? Crepe, Guid.NewGuid(), category ?? Dresses, "Name", "slug", null, null, null, SaleUnit.Metre,
+        DiscountMath.PriceOf(list, product ?? Crepe, category ?? Dresses, SaleUnit.Metre, live ?? []), 1, 0.5m, 100, quantity, [], null);
 }

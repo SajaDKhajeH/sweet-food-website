@@ -11,6 +11,7 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="ProductName">The name of its product.</param>
 /// <param name="ProductSlug">The address of its product.</param>
 /// <param name="ColorName">Null for a product without colours.</param>
+/// <param name="SizeName">Null for what has no sizes; may be <see cref="SizeNames.MadeToMeasure"/>.</param>
 /// <param name="Image">In this colour, or else the cover.</param>
 /// <param name="SaleUnit">The unit of the price and the quantities.</param>
 /// <param name="Price">For one unit, by quantity.</param>
@@ -18,6 +19,8 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="QuantityStep">What a larger quantity grows by.</param>
 /// <param name="Available">The largest quantity that can be bought now; zero when it is sold out.</param>
 /// <param name="Quantity">What the buyer wants.</param>
+/// <param name="AskedMeasures">Of the buyer; none for what is not sewn to measure.</param>
+/// <param name="PreparationDays">Working days to sew it; null for what is ready.</param>
 public sealed record ShopCartLine(
     Guid ProductId,
     Guid VariantId,
@@ -25,13 +28,16 @@ public sealed record ShopCartLine(
     string ProductName,
     string ProductSlug,
     string? ColorName,
+    string? SizeName,
     MediaImage? Image,
     SaleUnit SaleUnit,
     ProductPrice Price,
     decimal MinQuantity,
     decimal QuantityStep,
     decimal Available,
-    decimal Quantity)
+    decimal Quantity,
+    IReadOnlyList<BodyMeasure> AskedMeasures,
+    int? PreparationDays)
 {
     public SaleQuantityProblem Problem => SaleQuantity.Check(Quantity, MinQuantity, QuantityStep, Available);
 

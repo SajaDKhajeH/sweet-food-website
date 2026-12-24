@@ -1,0 +1,237 @@
+@inject IStringLocalizer<SharedResource> L
+@inject ISnackbar Snackbar
+
+@* The colours, the sizes and how many there are of each colour in each size. *@
+<h3 class="field-title">@L["Cms.Garment.Colors"]</h3>
+<ol class="variant-list">
+  @for (var i = 0; i < Stock.Colors.Count; i++)
+  {
+    var (index, color) = (i, Stock.Colors[i]);
+    <li @key="color" class="variant-list__item">
+      <VariantFields Input="color.Look" Index="index" FieldOf="@(property => ColorField(color, property))" IsGarment="true" IsBusy="IsBusy"
+                     IsFirst="@(index == 0)" IsLast="@(index == Stock.Colors.Count - 1)" UploadingChanged="UploadingChanged"
+                     Move="@(step => MoveColor(index, index + step))" Remove="@(() => RemoveColor(index))" />
+    </li>
+  }
+</ol>
+<MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" Disabled="@(IsBusy || Stock.Colors.Count >= ShopProductInput.MaxVariants)"
+           OnClick="AddColor">@L["Cms.Product.AddColor"]</MudButton>
+
+<h3 class="field-title">@L["Cms.Garment.Sizes"]</h3>
+<p class="help">@L["Cms.Garment.SizesHelp"]</p>
+@if (Ready.Count > 0)
+{
+  <ul class="chips" aria-label="@L["Cms.Garment.Sizes"]">
+    @foreach (var size in Ready)
+    {
+      <li @key="size">
+        @GoodsNames.Size(L, size)
+        <button type="button" aria-label="@L["Cms.Garment.RemoveSize", GoodsNames.Size(L, size)]" disabled="@IsBusy" @onclick="@(() => RemoveSizeAsync(size))">&times;</button>
+      </li>
+    }
+  </ul>
+}
+<div class="size-adder">
+  <MudTextField T="string" @bind-Value="_typed" Label="@L["Cms.Garment.NewSize"]" HelperText="@L["Cms.Garment.NewSizeHelp"]" Variant="Variant.Outlined"
+                MaxLength="TypedMaxLength" Immediate="true" />
+  <MudButton Variant="Variant.Outlined" Disabled="@(IsBusy || string.IsNullOrWhiteSpace(_typed))" OnClick="AddTypedAsync">@L["Cms.Garment.AddSize"]</MudButton>
+</div>
+@if (Ready.Count == 0)
+{
+  <div class="button-row" role="group" aria-label="@L["Cms.Garment.Series"]">
+    @if (Chart is not null)
+    {
+      <MudButton Variant="Variant.Outlined" Disabled="IsBusy" OnClick="@(() => AddSizesAsync(Chart.Sizes))">@L["Cms.Garment.SizesOfChart", FaDigits.ToPersian(Chart.Name)]</MudButton>
+    }
+    @foreach (var series in SizeNames.Series)
+    {
+      <MudButton Variant="Variant.Outlined" Disabled="IsBusy" OnClick="@(() => AddSizesAsync(series))">@L["Cms.Garment.FromTo", GoodsNames.Size(L, series[0]), GoodsNames.Size(L, series[^1])]</MudButton>
+    }
+    <MudButton Variant="Variant.Outlined" Disabled="IsBusy" OnClick="@(() => AddSizesAsync([L["Cms.Garment.OneSize"]]))">@L["Cms.Garment.OneSize"]</MudButton>
+  </div>
+}
+<MudSwitch T="bool" Value="Stock.IsMadeToMeasure" ValueChanged="SewAsync" Label="@L["Cms.Garment.Sewn"]" Color="Color.Primary" Disabled="IsBusy" />
+@if (Stock.IsMadeToMeasure)
+{
+  <div class="nested-fields">
+    <MeasurePicker Value="Input.AskedMeasures" Field="@nameof(Input.AskedMeasures)" Label="@L["Cms.Garment.AskedMeasures"]" />
+    <FormText @bind-Value="Input.PreparationDays" Field="@nameof(Input.PreparationDays)" Label="@L["Cms.Garment.PreparationDays"]"
+              Help="@L["Cms.Garment.PreparationDaysHelp"]" Unit="@L["Cms.Unit.WorkingDay"]" InputMode="InputMode.numeric"
+              MaxLength="ProductEdit.NumberMaxLength" Required="true" />
+  </div>
+}
+
+<h3 class="field-title" id="stock-title">@L["Cms.Garment.Stock"]</h3>
+<p class="help">@L["Cms.Garment.StockHelp"] @(Stock.IsMadeToMeasure ? L["Cms.Garment.SewnStockHelp"].Value : null)</p>
+<div class="grid-frame">
+  <table class="grid-table" aria-labelledby="stock-title">
+    <thead>
+      <tr>
+        <th scope="col">@L["Cms.Garment.Color"]</th>
+        @foreach (var size in Stock.Columns)
+        {
+          <th scope="col">@(size.Length == 0 ? L["Cms.Product.Stock"] : size == SizeNames.MadeToMeasure ? L["Cms.Garment.SewnColumn"] : GoodsNames.Size(L, size))</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var (index, color) in Stock.Colors.Index())
+      {
+        var name = NameOf(color, index);
+        <tr @key="color">
+          <th scope="row">
+            @if (VariantFields.IsColor(color.Look.ColorHex))
+            {
+              <span class="grid-table__swatch" style="background: @color.Look.ColorHex" aria-hidden="true"></span>
+            }
+            @name
+          </th>
+          @foreach (var size in Stock.Columns)
+          {
+            var cell = color.CellOf(size);
+            <td @key="size">
+              <GridCell @bind-Value="cell.Stock" Field="@CellField(cell)" InputMode="numeric" MaxLength="ProductEdit.NumberMaxLength" Placeholder="@("\u2014")"
+                        Label="@L["Cms.QuickEdit.StockOf", size.Length == 0 ? name : GoodsNames.Variant(L, name, size)]" />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@code {
+  private const int TypedMaxLength = 100;
+  private string? _typed;
+
+  [CascadingParameter]
+  private FormErrors Errors { get; set; } = null!;
+
+  /// <summary>Changed in place.</summary>
+  [Parameter, EditorRequired]
+  public GarmentStock Stock { get; set; } = null!;
+
+  /// <summary>The form of the product, for what belongs to sewing to measure. Changed in place.</summary>
+  [Parameter, EditorRequired]
+  public ShopProductInput Input { get; set; } = null!;
+
+  /// <summary>The size chart of the product, whose sizes can be taken over.</summary>
+  [Parameter]
+  public SizeChartItem? Chart { get; set; }
+
+  [Parameter]
+  public bool IsBusy { get; set; }
+
+  [Parameter]
+  public EventCallback<bool> UploadingChanged { get; set; }
+
+  /// <summary>Something was changed other than by typing.</summary>
+  [Parameter]
+  public EventCallback Changed { get; set; }
+
+  private IReadOnlyList<string> Ready => [.. Stock.Sizes.Where(s => s != SizeNames.MadeToMeasure)];
+
+  private static string VariantsPrefix => $"{nameof(ShopProductInput.Variants)}-";
+
+  private string NameOf(GarmentColor color, int index) =>
+    !string.IsNullOrWhiteSpace(color.Look.ColorName) ? FaDigits.ToPersian(color.Look.ColorName)
+    : Stock.Colors.Count == 1 ? L["Cms.Garment.AnyColor"]
+    : L["Cms.Product.ColorNumber", FaDigits.ToPersian(index + 1)];
+
+  // One that was not sent has no place in the form, and no error either.
+  private string CellField(ShopProductVariantInput cell) => Stock.PlaceOf(cell) is { } place
+    ? ShopProductService.VariantField(place, nameof(cell.Stock))
+    : $"{VariantsPrefix}new-{cell.GetHashCode()}";
+
+  // Of the same colour in several sizes only one is told what is wrong with the colour.
+  private string ColorField(GarmentColor color, string property)
+  {
+    var fields = Stock.PlacesOf(color).Select(place => ShopProductService.VariantField(place, property)).ToList();
+    return fields.Find(Errors.Has) ?? fields.FirstOrDefault() ?? $"{VariantsPrefix}new-{color.GetHashCode()}-{property}";
+  }
+
+  private Task AddColor()
+  {
+    Stock.Colors.Add(new GarmentColor(new()));
+    return ChangedAsync();
+  }
+
+  private Task MoveColor(int from, int to)
+  {
+    var color = Stock.Colors[from];
+    Stock.Colors.RemoveAt(from);
+    Stock.Colors.Insert(to, color);
+    return ChangedAsync();
+  }
+
+  // Without a question, because it can be taken back.
+  private Task RemoveColor(int index)
+  {
+    var color = Stock.Colors[index];
+    var name = NameOf(color, index);
+    Stock.Colors.RemoveAt(index);
+    Undo(L["Cms.Product.ColorRemoved", name], () =>
+    {
+      if (!Stock.Colors.Contains(color))
+      {
+        Stock.Colors.Insert(Math.Min(index, Stock.Colors.Count), color);
+      }
+    });
+    return ChangedAsync();
+  }
+
+  private Task RemoveSizeAsync(string size)
+  {
+    Stock.RemoveSize(size);
+    Undo(L["Cms.Garment.SizeRemoved", GoodsNames.Size(L, size)], () => Stock.AddSizes([size]));
+    return ChangedAsync();
+  }
+
+  private Task AddTypedAsync()
+  {
+    var typed = SizeNames.Split(_typed);
+    _typed = null;
+    return AddSizesAsync(typed);
+  }
+
+  private Task AddSizesAsync(IEnumerable<string> sizes)
+  {
+    Stock.AddSizes(sizes);
+    return ChangedAsync();
+  }
+
+  private Task SewAsync(bool isSewn)
+  {
+    if (isSewn)
+    {
+      Stock.AddSizes([SizeNames.MadeToMeasure]);
+      if (Input.AskedMeasures.Count == 0)
+      {
+        Input.AskedMeasures.AddRange([BodyMeasure.Height, BodyMeasure.Bust, BodyMeasure.Waist, BodyMeasure.Hip]);
+      }
+    }
+    else
+    {
+      Stock.RemoveSize(SizeNames.MadeToMeasure);
+      Errors.Clear(nameof(Input.AskedMeasures));
+      Errors.Clear(nameof(Input.PreparationDays));
+    }
+
+    return ChangedAsync();
+  }
+
+  private void Undo(string text, Action undo) => UndoNotice.Show(Snackbar, L, text, () => InvokeAsync(async () =>
+  {
+    undo();
+    await ChangedAsync();
+    StateHasChanged();
+  }));
+
+  // An error may belong to something that is gone.
+  private Task ChangedAsync()
+  {
+    Errors.ClearAll(VariantsPrefix);
+    Errors.Clear(nameof(ShopProductInput.Variants));
+    return Changed.InvokeAsync();
+  }
+}

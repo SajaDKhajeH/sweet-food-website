@@ -1,0 +1,49 @@
+@page "/shop/size-charts"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject SizeChartService Charts
+@inject IStringLocalizer<SharedResource> L
+
+<PageHeader Title="@L["Cms.SizeCharts.Title"]" Narrow="true">
+  <Actions><AddButton Href="/shop/size-charts/new" Text="@L["Cms.SizeCharts.Add"]" /></Actions>
+</PageHeader>
+
+@if (_charts is null)
+{
+  <LoadPanel Error="@_error" Retry="LoadAsync" />
+}
+else if (_charts.Count == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.Straighten" Text="@L["Cms.SizeCharts.Empty"]" />
+}
+else
+{
+  <div class="page-body--narrow">
+    <p class="help">@L["Cms.SizeCharts.Help"]</p>
+    <ul class="item-list">
+      @foreach (var chart in _charts)
+      {
+        <li @key="chart.Id" class="item-list__item">
+          <div class="item-list__name">
+            <a href="/shop/size-charts/@chart.Id">@FaDigits.ToPersian(chart.Name)</a>
+            <span class="help">@string.Join(L["Public.List.Separator"], chart.Sizes.Select(s => GoodsNames.Size(L, s)))</span>
+          </div>
+          <span class="help">@(chart.ProductCount == 0 ? L["Cms.SizeCharts.Unused"] : L["Cms.SizeCharts.Used", FaDigits.ToPersian(chart.ProductCount)])</span>
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+@code {
+  private IReadOnlyList<SizeChartItem>? _charts;
+  private string? _error;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private async Task LoadAsync()
+  {
+    var result = await Charts.ListAsync(CancellationToken.None);
+    _charts = result.IsSuccess ? result.Value : null;
+    _error = result.IsSuccess ? null : L[result.Error!.MessageKey].Value;
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "pictures": [
+    "change-size-reason",
+    "manual-lines",
+    "photo-choose",
+    "photo-cover",
+    "product-add",
+    "product-colors",
+    "product-price",
+    "product-status",
+    "quick-edit",
+    "quick-edit-button",
+    "return-lines",
+    "sewn-stock",
+    "sewn-switch",
+    "size-chart-add",
+    "size-chart-product",
+    "size-chart-rows"
+  ],
+  "productSearch": "پالتو",
+  "product": {
+    "name": "مانتو لینن تابستانی",
+    "price": "۲۴۰۰۰۰۰",
+    "color": "کرم",
+    "sizes": "۳۸، ۴۰، ۴۲",
+    "stocks": [
+      "۳",
+      "۵",
+      "۲"
+    ],
+    "capacity": "۴"
+  }
+}

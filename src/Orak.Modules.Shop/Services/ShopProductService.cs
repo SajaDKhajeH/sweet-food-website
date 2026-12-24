@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Media.Services;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
@@ -26,6 +27,9 @@ public sealed class ShopProductService(
     TenantModules modules)
 {
     public const int PageSize = 25;
+
+    /// <summary>Whether the products of the shop come in sizes.</summary>
+    private bool HasSizes => modules.Has(VerticalModule.Clothing);
 
     /// <summary>
     /// Key in the details of a validation error: the property that caused it, or <see cref="VariantField"/>.
@@ -113,12 +117,36 @@ public sealed class ShopProductService(
         var product = await db.Set<ShopProduct>().AsNoTracking()
             .Include(p => p.Variants)
             .Include(p => p.Images)
+            .Include(p => p.Matches)
             .AsSplitQuery()
             .SingleOrDefaultAsync(p => p.Id == id, ct);
-        return product is null
-            ? Result.Failure<ShopProductInput>(ShopErrors.ProductNotFound)
-            : Result.Success(ToInput(product));
+        if (product is null)
+        {
+            return Result.Failure<ShopProductInput>(ShopErrors.ProductNotFound);
+        }
+
+        var input = ToInput(product, HasSizes);
+        if (input.MatchIds.Count > 0)
+        {
+            // One that cannot be chosen any more could not be taken away either.
+            var offered = await MatchChoices(id).Where(p => input.MatchIds.Contains(p.Id)).Select(p => p.Id).ToListAsync(ct);
+            input.MatchIds.RemoveAll(match => !offered.Contains(match));
+        }
+
+        return Result.Success(input);
     }
+
+    /// <param name="exceptId">Itself; null for a new product.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>The products that can be worn with one, by name.</returns>
+    public async Task<Result<IReadOnlyList<DiscountChoice>>> ListMatchChoicesAsync(Guid? exceptId, CancellationToken ct) =>
+        guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied
+            ? Result.Failure<IReadOnlyList<DiscountChoice>>(denied.Error!)
+            : Result.Success<IReadOnlyList<DiscountChoice>>(await MatchChoices(exceptId)
+                .OrderBy(p => p.Name).Select(p => new DiscountChoice(p.Id, p.Name)).ToListAsync(ct));
+
+    private IQueryable<ShopProduct> MatchChoices(Guid? exceptId) =>
+        db.Set<ShopProduct>().Where(p => p.Status != PublishStatus.Archived && p.Id != exceptId);
 
     /// <returns>
     /// The form of a new product that is like this one, a draft without stock. Nothing is stored before the form is.
@@ -159,14 +187,14 @@ public sealed class ShopProductService(
             return Result.Failure<Guid>(denied.Error!);
         }
 
-        var validated = ShopProductValidator.Validate(input, hasFabric: !modules.Lacks(VerticalModule.Fabric));
+        var validated = ShopProductValidator.Validate(input, hasFabric: !modules.Lacks(VerticalModule.Fabric), hasSizes: HasSizes);
         if (!validated.IsSuccess)
         {
             return Result.Failure<Guid>(validated.Error!);
         }
 
         var values = validated.Value;
-        if (await FindMissingReferenceAsync(values, ct) is { } missing)
+        if (await FindMissingReferenceAsync(id, values, ct) is { } missing)
         {
             return Result.Failure<Guid>(missing);
         }
@@ -184,6 +212,7 @@ public sealed class ShopProductService(
             var stored = await db.Set<ShopProduct>()
                 .Include(p => p.Variants)
                 .Include(p => p.Images)
+                .Include(p => p.Matches)
                 .AsSplitQuery()
                 .SingleOrDefaultAsync(p => p.Id == id, ct);
             if (stored is null)
@@ -204,11 +233,18 @@ public sealed class ShopProductService(
             return Result.Failure<Guid>(ShopErrors.SlugTaken.For(nameof(input.Slug)));
         }
 
+        var revived = HasSizes ? Revive(product, values) : [];
+        values = values with { Variants = [.. values.Variants.Select((v, i) => revived.TryGetValue(i, out var old) ? v with { Id = old } : v)] };
         var removed = product.Variants.Select(v => v.Id).Except(values.Variants.Select(v => v.Id).OfType<Guid>()).ToList();
-        if (await IsAnyOrderedAsync(removed, ct))
+        var ordered = await OrderedOfAsync(removed, ct);
+        if (ordered.Count > 0 && !HasSizes)
         {
             return Result.Failure<Guid>(ShopErrors.VariantOrdered);
         }
+
+        // A size that has orders stays for them, out of sight and without stock.
+        var retired = product.Variants.Where(v => ordered.Contains(v.Id)).ToList();
+        removed.RemoveAll(ordered.Contains);
 
         var before = id is null ? "-" : product.Status.ToString();
         var priceBefore = product.UnitPriceRial;
@@ -226,12 +262,13 @@ public sealed class ShopProductService(
             db.Entry(product).Property(p => p.Name).IsModified = true;
         }
 
-        if (ApplyVariants(product, values.Variants) is not { } variants)
+        if (ApplyVariants(product, values.Variants, retired) is not { } variants)
         {
             return Result.Failure<Guid>(ShopErrors.ProductConflict);
         }
 
         ApplyImages(product, values.ImageIds);
+        ApplyMatches(product, values.Garment.MatchIds);
         if (before != product.Status.ToString())
         {
             audit.Record(new AuditEntry(
@@ -274,12 +311,12 @@ public sealed class ShopProductService(
                 return Result.Failure<Guid>(ShopErrors.SlugTaken.For(nameof(input.Slug)));
             }
 
-            if (await IsAnyOrderedAsync(removed, ct))
+            if ((await OrderedOfAsync(removed, ct)).Count > 0)
             {
                 return Result.Failure<Guid>(ShopErrors.VariantOrdered);
             }
 
-            if (await FindMissingReferenceAsync(values, ct) is { } gone)
+            if (await FindMissingReferenceAsync(id, values, ct) is { } gone)
             {
                 return Result.Failure<Guid>(gone);
             }
@@ -287,9 +324,16 @@ public sealed class ShopProductService(
             throw;
         }
 
+        foreach (var variant in retired)
+        {
+            await ChangeStockAsync(product, variant, -await StockOfAsync(variant.Id, ct), ct);
+        }
+
         for (var i = 0; i < variants.Count; i++)
         {
-            if (!await ChangeStockAsync(product, variants[i], values.Variants[i].StockChange, ct))
+            // Nobody saw what a size that was away still had, so what was typed is all of it.
+            var change = values.Variants[i].StockChange - (revived.ContainsKey(i) ? await StockOfAsync(variants[i].Id, ct) : 0);
+            if (!await ChangeStockAsync(product, variants[i], change, ct))
             {
                 return Result.Failure<Guid>(ShopErrors.StockTooLow.For(
                     VariantField(i, nameof(ShopProductVariantInput.Stock))));
@@ -322,6 +366,7 @@ public sealed class ShopProductService(
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await mediaUsage.SetAsync(nameof(ShopProduct), id, [], ct);
+        await db.Set<ShopProductMatch>().Where(m => m.MatchedProductId == id).ExecuteDeleteAsync(ct);
         var variants = await db.Set<ShopProductVariant>().Where(v => v.ProductId == id).Select(v => v.Id).ToListAsync(ct);
         await StockReservation.LockAsync(db, variants, ct);
 
@@ -358,8 +403,35 @@ public sealed class ShopProductService(
     private Task<bool> IsOrderedAsync(Guid productId, CancellationToken ct) =>
         db.Set<OrderLine>().AnyAsync(l => l.ProductId == productId, ct);
 
-    private async Task<bool> IsAnyOrderedAsync(List<Guid> variantIds, CancellationToken ct) =>
-        variantIds.Count > 0 && await db.Set<OrderLine>().AnyAsync(l => variantIds.Contains(l.VariantId), ct);
+    /// <returns>Those that somebody has ordered.</returns>
+    private async Task<IReadOnlyList<Guid>> OrderedOfAsync(List<Guid> variantIds, CancellationToken ct) =>
+        variantIds.Count == 0
+            ? []
+            : await db.Set<OrderLine>().Where(l => variantIds.Contains(l.VariantId)).Select(l => l.VariantId).Distinct().ToListAsync(ct);
+
+    /// <summary>The stock now, whatever was read before. The caller holds the lock on it.</summary>
+    private Task<decimal> StockOfAsync(Guid variantId, CancellationToken ct) =>
+        db.Set<ShopProductVariant>().Where(v => v.Id == variantId).Select(v => v.StockQuantity).SingleAsync(ct);
+
+    /// <summary>Finds what is new in the form but was there before, so that it does not begin a second life.</summary>
+    /// <returns>The stored variant for a place in the form.</returns>
+    private static Dictionary<int, Guid> Revive(ShopProduct product, ShopProductValues values)
+    {
+        var away = product.Variants.Where(v => values.Variants.All(w => w.Id != v.Id)).ToList();
+        var found = new Dictionary<int, Guid>();
+        foreach (var (i, variant) in values.Variants.Index().Where(v => v.Item.Id is null))
+        {
+            if (away.Find(v => IsSame(v.ColorName, variant.ColorName) && IsSame(v.SizeName, variant.SizeName)) is { } old)
+            {
+                away.Remove(old);
+                found[i] = old.Id;
+            }
+        }
+
+        return found;
+
+        static bool IsSame(string? one, string? other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
+    }
 
     internal static AuditEntry PriceChanged(ShopProduct product, decimal fromRial) => new AuditEntry(
         "ShopProduct.PriceChanged",
@@ -372,7 +444,7 @@ public sealed class ShopProductService(
             ["toRial"] = product.UnitPriceRial.ToString("0", CultureInfo.InvariantCulture),
         });
 
-    private static ShopProductInput ToInput(ShopProduct product) => new()
+    private static ShopProductInput ToInput(ShopProduct product, bool hasSizes) => new()
     {
         Version = product.RowVersion,
         CategoryId = product.CategoryId,
@@ -389,6 +461,15 @@ public sealed class ShopProductService(
         Composition = product.Composition,
         UsageText = product.UsageText,
         CareText = product.CareText,
+        SizeChartId = product.SizeChartId,
+        Fit = product.Fit,
+        Stretch = product.Stretch,
+        Sheerness = product.Sheerness,
+        ModelHeightCm = product.ModelHeightCm is { } height ? PersianNumber.Format(height) : null,
+        ModelSize = product.ModelSize,
+        AskedMeasures = [.. MeasureValues.In(product.AskedMeasures)],
+        PreparationDays = product.PreparationDays is { } days ? PersianNumber.Format(days) : null,
+        MatchIds = [.. product.Matches.OrderBy(m => m.SortOrder).Select(m => m.MatchedProductId)],
         IsFeatured = product.IsFeatured,
         Status = product.Status,
         SortOrder = PersianNumber.Format(product.SortOrder),
@@ -396,10 +477,11 @@ public sealed class ShopProductService(
         SeoDescription = product.SeoDescription,
         Variants =
         [
-            .. product.Variants.OrderBy(v => v.SortOrder).Select(v => new ShopProductVariantInput
+            .. product.Variants.Where(v => v.IsActive || !hasSizes).OrderBy(v => v.SortOrder).Select(v => new ShopProductVariantInput
             {
                 Id = v.Id,
                 ColorName = v.ColorName,
+                SizeName = v.SizeName,
                 ColorHex = v.ColorHex,
                 ImageMediaId = v.ImageMediaId,
                 Stock = PersianNumber.Format(v.StockQuantity),
@@ -411,7 +493,8 @@ public sealed class ShopProductService(
     };
 
     /// <returns>The variants in the order of the form, or null when the form has one that is not stored.</returns>
-    private List<ShopProductVariant>? ApplyVariants(ShopProduct product, IReadOnlyList<ShopProductVariantValues> wanted)
+    private List<ShopProductVariant>? ApplyVariants(
+        ShopProduct product, IReadOnlyList<ShopProductVariantValues> wanted, IReadOnlyCollection<ShopProductVariant> retired)
     {
         var stored = product.Variants.ToDictionary(v => v.Id);
         var variants = new List<ShopProductVariant>();
@@ -433,17 +516,45 @@ public sealed class ShopProductService(
             variants.Add(variant);
         }
 
+        foreach (var variant in retired)
+        {
+            stored.Remove(variant.Id);
+            if (variant.IsActive)
+            {
+                variant.Retire();
+                RecordGone(variant);
+            }
+        }
+
         foreach (var removed in stored.Values)
         {
             db.Remove(removed);
-            audit.Record(new AuditEntry(
-                "ShopProductVariant.Deleted",
-                nameof(ShopProductVariant),
-                removed.Id,
-                new Dictionary<string, string> { ["name"] = NameOf(product, removed) }));
+            RecordGone(removed);
         }
 
         return variants;
+
+        void RecordGone(ShopProductVariant variant) => audit.Record(new AuditEntry(
+            "ShopProductVariant.Deleted",
+            nameof(ShopProductVariant),
+            variant.Id,
+            new Dictionary<string, string> { ["name"] = NameOf(product, variant) }));
+    }
+
+    /// <summary>As with the gallery.</summary>
+    private void ApplyMatches(ShopProduct product, IReadOnlyList<Guid> wanted)
+    {
+        if (product.Matches.OrderBy(m => m.SortOrder).Select(m => m.MatchedProductId).SequenceEqual(wanted))
+        {
+            return;
+        }
+
+        db.RemoveRange(product.Matches);
+        foreach (var match in wanted.Select((id, index) => ShopProductMatch.At(index, id)))
+        {
+            product.Matches.Add(match);
+            db.Entry(match).State = EntityState.Added;
+        }
     }
 
     /// <summary>A place in the gallery has nothing of its own to keep: a changed gallery is written anew.</summary>
@@ -500,13 +611,13 @@ public sealed class ShopProductService(
 
     /// <summary>What the log calls a colour: it has no name when the product comes in one only.</summary>
     private static string NameOf(ShopProduct product, ShopProductVariant variant) =>
-        $"{product.Name} {variant.ColorName}".TrimEnd();
+        string.Join(' ', new[] { product.Name, variant.ColorName, variant.SizeName }.OfType<string>());
 
     /// <summary>Of the gallery and the colours.</summary>
     private static IEnumerable<Guid> ImagesOf(ShopProductValues values) =>
         [.. values.ImageIds, .. values.Variants.Select(v => v.ImageMediaId).OfType<Guid>()];
 
-    private async Task<Error?> FindMissingReferenceAsync(ShopProductValues values, CancellationToken ct)
+    private async Task<Error?> FindMissingReferenceAsync(Guid? id, ShopProductValues values, CancellationToken ct)
     {
         if (!await db.Set<ShopCategory>().AnyAsync(c => c.Id == values.CategoryId, ct))
         {
@@ -525,6 +636,18 @@ public sealed class ShopProductService(
             {
                 return ShopErrors.ImageNotFound.For(VariantField(i, nameof(ShopProductVariantInput.ImageMediaId)));
             }
+        }
+
+        if (values.Garment.SizeChartId is { } chart && !await db.Set<SizeChart>().AnyAsync(c => c.Id == chart, ct))
+        {
+            return ShopErrors.SizeChartNotFound.For(nameof(ShopProductInput.SizeChartId));
+        }
+
+        var matches = values.Garment.MatchIds;
+        if (matches.Count > 0
+            && (matches.Any(m => m == id) || await db.Set<ShopProduct>().CountAsync(p => matches.Contains(p.Id), ct) < matches.Count))
+        {
+            return ShopErrors.ProductNotFound.For(nameof(ShopProductInput.MatchIds));
         }
 
         return null;

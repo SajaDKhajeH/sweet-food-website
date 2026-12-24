@@ -97,17 +97,12 @@ public sealed partial class TenantCreate
         public bool IsShop { get; set; } = true;
 
         /// <summary>Counts only for a shop.</summary>
-        public bool SellsFabric { get; set; } = true;
+        public Vertical ShopVertical { get; set; } = Vertical.FabricShop;
 
         /// <summary>Counts only for a site that is not a shop.</summary>
         public Vertical OtherVertical { get; set; } = OtherVerticals[0];
 
-        public Vertical Vertical => (IsShop, SellsFabric) switch
-        {
-            (false, _) => OtherVertical,
-            (true, true) => Vertical.FabricShop,
-            (true, false) => Vertical.GeneralShop,
-        };
+        public Vertical Vertical => IsShop ? ShopVertical : OtherVertical;
 
         public string? OwnerName { get; set; }
 

@@ -47,6 +47,18 @@
     <partial name="_ProductCards" model="Model.Featured" />
   </section>
 }
+@if (Model.Sizes.Count > 2)
+{
+  <section class="home-section">
+    <h2>@L["Public.Home.Sizes"]</h2>
+    <nav class="choices" aria-label="@L["Public.Home.Sizes"]">
+      @foreach (var size in Model.Sizes)
+      {
+        <a href="@ShopAddress.Size(size)" rel="nofollow">@GoodsNames.Size(L, size)</a>
+      }
+    </nav>
+  </section>
+}
 @if (Model.Usages.Count > 2)
 {
   <section class="home-section">
@@ -65,7 +77,14 @@
     <h2>@L["Public.HowToBuy.Title"]</h2>
     <ol>
       <li><strong>@L["Public.HowToBuy.Choose"]</strong> @L["Public.HowToBuy.ChooseHelp"]</li>
-      <li><strong>@L["Public.HowToBuy.Quantity"]</strong> @L["Public.HowToBuy.QuantityHelp"]</li>
+      @if (Model.Sizes.Count > 0)
+      {
+        <li><strong>@L["Public.HowToBuy.Size"]</strong> @L["Public.HowToBuy.SizeHelp"]</li>
+      }
+      else
+      {
+        <li><strong>@L["Public.HowToBuy.Quantity"]</strong> @L["Public.HowToBuy.QuantityHelp"]</li>
+      }
       <li><strong>@L["Public.HowToBuy.Pay"]</strong> @L["Public.HowToBuy.PayHelp"]</li>
     </ol>
   </section>

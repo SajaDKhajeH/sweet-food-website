@@ -1,7 +1,10 @@
 @model PriceText
+@inject TenantModules Modules
 @{
+  // Clothes are sold by the piece only, which goes without saying.
+  var text = Modules.Has(VerticalModule.Clothing) ? L["Shop.Price.Amount", "{0}"].Value : L["Shop.Price.PerUnit", "{0}", SaleUnitNames.For(L, Model.Unit)].Value;
   // The number is the large part of it on the page of a product.
-  var parts = L["Shop.Price.PerUnit", "{0}", SaleUnitNames.For(L, Model.Unit)].Value.Split("{0}");
+  var parts = text.Split("{0}");
 }
 @if (Model.Toman < Model.ListToman)
 {
@@ -11,5 +14,5 @@
 }
 else
 {
-  @L["Shop.Price.PerUnit", PersianNumber.Format(Model.Toman), SaleUnitNames.For(L, Model.Unit)]
+  @(parts[0] + PersianNumber.Format(Model.Toman) + parts[1])
 }

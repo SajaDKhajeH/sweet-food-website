@@ -81,7 +81,7 @@ internal sealed class PageCachePolicy(Func<IQueryCollection, string?> keyOf) : I
     public static string? ProductKey(IQueryCollection query)
     {
         var color = query[ShopAddress.ColorName];
-        return query.ContainsKey(ShopAddress.QuantityName) ? null
+        return query.ContainsKey(ShopAddress.QuantityName) || query.ContainsKey(ShopAddress.SizeName) ? null
             : color.Count == 0 ? string.Empty
             : Guid.TryParseExact(color, "N", out var id) ? id.ToString("N")
             : null;

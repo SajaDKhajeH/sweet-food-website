@@ -120,16 +120,20 @@
           <span class="order-line__name">
             @if (product?.Slug is { } slug)
             {
-              <a href="@ShopAddress.Color(slug, line.VariantId)">@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName)</a>
+              <a href="@ShopAddress.Color(slug, line.VariantId)">@GoodsNames.Full(L, line.ProductName, line.ColorName, line.SizeName)</a>
             }
             else
             {
-              <span>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName)</span>
+              <span>@GoodsNames.Full(L, line.ProductName, line.ColorName, line.SizeName)</span>
             }
             <span class="order-lines__quantity">@L["Public.Order.LineQuantity", PersianNumber.Format(line.Quantity), SaleUnitNames.For(L, line.SaleUnit), PersianNumber.Format(line.PriceToman)]@if (line.ListPriceToman > line.PriceToman)
               {
                 <text> </text><del class="price__before"><span class="visually-hidden">@L["Public.Price.Before"]</span> @PersianNumber.Format(line.ListPriceToman)</del>
               }</span>
+            @if (GarmentNames.Of(L, line.Measures) is { } measures)
+            {
+              <span class="order-lines__quantity">@L["Public.Order.Measures", measures]</span>
+            }
           </span>
           <span>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</span>
         </li>

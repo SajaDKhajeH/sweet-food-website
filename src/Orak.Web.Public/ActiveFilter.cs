@@ -28,6 +28,11 @@ internal sealed record ActiveFilter(string Text, string Without)
             Add(usage, query with { Usages = Except(query.Usages, usage) });
         }
 
+        foreach (var size in query.Sizes)
+        {
+            AddAsIs(GoodsNames.SizeInText(localizer, size), query with { Sizes = Except(query.Sizes, size) });
+        }
+
         foreach (var color in query.Colors)
         {
             Add(ColorFamilyNames.Named(localizer, color), query with { Colors = Except(query.Colors, color) });
@@ -64,8 +69,10 @@ internal sealed record ActiveFilter(string Text, string Without)
 
         return filters;
 
-        void Add(string text, ProductListQuery without) =>
-            filters.Add(new ActiveFilter(FaDigits.ToPersian(text), ShopAddress.List(list.Path, without, 1)));
+        void Add(string text, ProductListQuery without) => AddAsIs(FaDigits.ToPersian(text), without);
+
+        void AddAsIs(string text, ProductListQuery without) =>
+            filters.Add(new ActiveFilter(text, ShopAddress.List(list.Path, without, 1)));
 
         static string[] Except(IReadOnlyList<string> all, string one) => [.. all.Where(x => x != one)];
     }

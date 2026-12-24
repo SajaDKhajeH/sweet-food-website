@@ -43,6 +43,13 @@
             }
           </span>
         }
+        @if (product.Sizes.Count > 0)
+        {
+          <span class="card__sizes"><span class="visually-hidden">@L["Public.Size.Title"]:</span> @foreach (var (index, size) in product.Sizes.Index())
+            {
+              @(index == 0 ? null : " \u00b7 ")<bdi>@GoodsNames.Size(L, size)</bdi>
+            }</span>
+        }
       </a>
     </li>
   }

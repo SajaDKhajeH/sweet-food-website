@@ -1,0 +1,49 @@
+@* A number or a short word in a table of a form, with its error below it. What it is about stands in the header cells. *@
+<span class="grid-cell">
+  <input value="@Value" @onchange="ChangeAsync" aria-label="@Label" inputmode="@InputMode" maxlength="@MaxLength" autocomplete="off"
+         placeholder="@Placeholder" data-field="@Field" aria-invalid="@(Text is null ? null : "true")" aria-describedby="@(Text is null ? null : ErrorId)" />
+  @if (Text is not null)
+  {
+    <span class="field-error" id="@ErrorId">@Text</span>
+  }
+</span>
+
+@code {
+  [CascadingParameter]
+  private FormErrors Errors { get; set; } = null!;
+
+  [Parameter]
+  public string? Value { get; set; }
+
+  [Parameter]
+  public EventCallback<string?> ValueChanged { get; set; }
+
+  /// <inheritdoc cref="FormText.Field"/>
+  [Parameter, EditorRequired]
+  public string Field { get; set; } = string.Empty;
+
+  /// <summary>Of its row and column, for whoever does not see them.</summary>
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = string.Empty;
+
+  [Parameter]
+  public string? Placeholder { get; set; }
+
+  [Parameter]
+  public string InputMode { get; set; } = "decimal";
+
+  [Parameter]
+  public int MaxLength { get; set; } = 20;
+
+  private string? Text => Errors.Of(Field);
+
+  private string ErrorId => $"{Field}-error";
+
+  protected override void OnParametersSet() => Errors.Name(Field, Label);
+
+  private Task ChangeAsync(ChangeEventArgs change)
+  {
+    Errors.Clear(Field);
+    return ValueChanged.InvokeAsync(change.Value as string);
+  }
+}

@@ -36,6 +36,9 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
     private string _address = null!;
     private Guid _tenant;
 
+    /// <summary>For the services of the staff, where it matters to them; the site finds it out by itself.</summary>
+    private Vertical? _kind;
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     public async ValueTask InitializeAsync() => (_address, _tenant) = await AddTenant(Vertical.FabricShop);
@@ -730,10 +733,22 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         return ($"http://{slug}.orak.localhost", tenant.Id);
     }
 
+    /// <summary>As a request of the panel of the shop has it.</summary>
+    private IDisposable? Enter(IServiceProvider services)
+    {
+        if (_kind is not { } kind)
+        {
+            return services.GetRequiredService<ITenantContext>().BeginScope(_tenant);
+        }
+
+        services.GetRequiredService<ITenantContextAccessor>().Set(new TenantInfo(_tenant, "test", "Test shop", kind, TenantStatus.Active, null));
+        return null;
+    }
+
     private async Task<T> InTenant<T>(Func<IServiceProvider, Task<Result<T>>> action)
     {
         await using var scope = site.App.Services.CreateAsyncScope();
-        using var _ = scope.ServiceProvider.GetRequiredService<ITenantContext>().BeginScope(_tenant);
+        using var _ = Enter(scope.ServiceProvider);
         var result = await action(scope.ServiceProvider);
         result.Error.ShouldBeNull();
         return result.Value;

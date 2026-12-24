@@ -29,7 +29,8 @@
       "text": "اگر منتشر شده ولی دیده نمی‌شود، به {Cms.Categories.Title} بروید. دسته آن محصول هم باید {Publish.Status.Published} باشد."
     },
     {
-      "text": "فقط یک رنگ نیست؟ در محصول، زیر همان رنگ {Cms.Product.ColorMore} را باز و {Cms.Product.ColorActive} را روشن کنید."
+      "text": "فقط یک رنگ نیست؟ در محصول، زیر همان رنگ {Cms.Product.ColorMore} را باز و {Cms.Product.ColorActive} را روشن کنید.",
+      "forClothing": "فقط یک سایز نیست؟ در محصول، جدول {Cms.Garment.Stock} را ببینید. سایزی که خانه‌اش خالی است در سایت نمی‌آید."
     }
   ],
   "notes": [

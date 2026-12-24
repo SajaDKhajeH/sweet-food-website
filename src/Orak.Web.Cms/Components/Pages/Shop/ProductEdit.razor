@@ -4,6 +4,7 @@
 @inherits PublishPage<ShopProductInput>
 @inject ShopProductService ProductService
 @inject ShopCategoryService CategoryService
+@inject SizeChartService ChartService
 @inject CmsRoutes Existing
 
 <PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Product.NewTitle"]))" Back="@Back" BackText="@L["Cms.Products.Title"]">
@@ -54,14 +55,17 @@ else
             <FormSelect T="SaleUnit" Value="Input.SaleUnit" ValueChanged="ChangeUnit" Field="@nameof(Input.SaleUnit)" Label="@L["Cms.Product.SaleUnit"]"
                         Options="Enum.GetValues<SaleUnit>()" NameOf="@(unit => SaleUnitNames.For(L, unit))" />
           }
-          <FormText @bind-Value="Input.PriceToman" Field="@nameof(Input.PriceToman)" Label="@L["Cms.Product.Price"]" Help="@L["Cms.Product.PriceHelp"]"
+          <FormText @bind-Value="Input.PriceToman" Field="@nameof(Input.PriceToman)" Label="@L["Cms.Product.Price"]" Help="@(Existing.HasClothing ? L["Cms.Garment.PriceHelp"] : L["Cms.Product.PriceHelp"])"
                     Required="true" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="NumberMaxLength" />
-          <div class="field-row">
-            <FormText @bind-Value="Input.MinQuantity" Field="@nameof(Input.MinQuantity)" Label="@L["Cms.Product.MinQuantity"]" Required="true"
-                      Unit="@Unit" InputMode="@(InputMode.@decimal)" MaxLength="NumberMaxLength" />
-            <FormText @bind-Value="Input.QuantityStep" Field="@nameof(Input.QuantityStep)" Label="@L["Cms.Product.QuantityStep"]" Required="true"
-                      Unit="@Unit" InputMode="@(InputMode.@decimal)" MaxLength="NumberMaxLength" />
-          </div>
+          @if (!Existing.HasClothing)
+          {
+            <div class="field-row">
+              <FormText @bind-Value="Input.MinQuantity" Field="@nameof(Input.MinQuantity)" Label="@L["Cms.Product.MinQuantity"]" Required="true"
+                        Unit="@Unit" InputMode="@(InputMode.@decimal)" MaxLength="NumberMaxLength" />
+              <FormText @bind-Value="Input.QuantityStep" Field="@nameof(Input.QuantityStep)" Label="@L["Cms.Product.QuantityStep"]" Required="true"
+                        Unit="@Unit" InputMode="@(InputMode.@decimal)" MaxLength="NumberMaxLength" />
+            </div>
+          }
           @if (Input.SaleUnit == SaleUnit.Metre)
           {
             <p class="help">@L["Cms.Product.QuantityHelp"]</p>
@@ -71,35 +75,43 @@ else
         </MudPaper>
 
         <MudPaper Class="form-section" id="section-colors" data-field="@nameof(Input.Variants)">
-          <h2 class="section-title">@L["Cms.Product.Colors"]</h2>
-          <p class="help">@L["Cms.Product.ColorsHelp"]</p>
+          <h2 class="section-title">@ColorsTitle</h2>
+          <p class="help">@(_stock is null ? L["Cms.Product.ColorsHelp"] : L["Cms.Garment.ColorsHelp"])</p>
           @if (Errors.Of(nameof(Input.Variants)) is { } error)
           {
             <p class="field-error" role="alert">@error</p>
           }
-          <ol class="variant-list">
-            @for (var i = 0; i < Input.Variants.Count; i++)
-            {
-              var (index, variant) = (i, Input.Variants[i]);
-              <li @key="variant" class="@($"variant-list__item {(_over == index && _dragged != index ? "variant-list__item--target" : null)}")"
-                  @ondragenter="@(() => _over = index)" @ondragover:preventDefault="true"
-                  @ondrop="@(() => DropVariant(index))" @ondrop:preventDefault="true">
-                <span class="variant-list__grip" draggable="true" title="@L["Cms.List.Drag"]" aria-hidden="true"
-                      @ondragstart="@(() => _dragged = index)" @ondragend="@(() => _dragged = _over = null)">
-                  <MudIcon Icon="@Icons.Material.Filled.DragIndicator" />
-                </span>
-                <VariantFields Input="variant" Index="index" Unit="@Unit" IsBusy="IsBusy"
-                               IsFirst="@(index == 0)" IsLast="@(index == Input.Variants.Count - 1)"
-                               UploadingChanged="@(uploading => IsUploading = uploading)"
-                               Move="@(step => MoveVariant(index, index + step))" Remove="@(() => RemoveVariant(index))" />
-              </li>
-            }
-          </ol>
-          <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add"
-                     Disabled="@(Input.Variants.Count >= ShopProductInput.MaxVariants)"
-                     OnClick="@(() => Input.Variants.Add(new ShopProductVariantInput()))">
-            @L["Cms.Product.AddColor"]
-          </MudButton>
+          @if (_stock is not null)
+          {
+            <GarmentStockFields Stock="_stock" Input="Input" Chart="Chart" IsBusy="IsBusy"
+                                UploadingChanged="@(uploading => IsUploading = uploading)" Changed="@(() => Form?.Touch())" />
+          }
+          else
+          {
+            <ol class="variant-list">
+              @for (var i = 0; i < Input.Variants.Count; i++)
+              {
+                var (index, variant) = (i, Input.Variants[i]);
+                <li @key="variant" class="@($"variant-list__item {(_over == index && _dragged != index ? "variant-list__item--target" : null)}")"
+                    @ondragenter="@(() => _over = index)" @ondragover:preventDefault="true"
+                    @ondrop="@(() => DropVariant(index))" @ondrop:preventDefault="true">
+                  <span class="variant-list__grip" draggable="true" title="@L["Cms.List.Drag"]" aria-hidden="true"
+                        @ondragstart="@(() => _dragged = index)" @ondragend="@(() => _dragged = _over = null)">
+                    <MudIcon Icon="@Icons.Material.Filled.DragIndicator" />
+                  </span>
+                  <VariantFields Input="variant" Index="index" Unit="@Unit" IsBusy="IsBusy"
+                                 IsFirst="@(index == 0)" IsLast="@(index == Input.Variants.Count - 1)"
+                                 UploadingChanged="@(uploading => IsUploading = uploading)"
+                                 Move="@(step => MoveVariant(index, index + step))" Remove="@(() => RemoveVariant(index))" />
+                </li>
+              }
+            </ol>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add"
+                       Disabled="@(Input.Variants.Count >= ShopProductInput.MaxVariants)"
+                       OnClick="@(() => Input.Variants.Add(new ShopProductVariantInput()))">
+              @L["Cms.Product.AddColor"]
+            </MudButton>
+          }
         </MudPaper>
 
         <MudPaper Class="form-section" id="section-images">
@@ -108,6 +120,35 @@ else
                         UploadingChanged="@(uploading => IsUploading = uploading)" Disabled="IsBusy" Help="@L["Cms.Product.ImagesHelp"]"
                         Label="@L["Cms.Product.Images"]" Field="@nameof(Input.ImageIds)" />
         </MudPaper>
+
+        @if (Existing.HasClothing)
+        {
+          <MudPaper Class="form-section" id="section-garment">
+            <h2 class="section-title">@L["Cms.Garment.Title"]</h2>
+            <FormSelect T="Guid?" @bind-Value="Input.SizeChartId" Field="@nameof(Input.SizeChartId)" Label="@L["Cms.Garment.Chart"]"
+                        Help="@(_charts.Count == 0 ? L["Cms.Garment.ChartMissing"] : L["Cms.Garment.ChartHelp"])" Options="@([null, .. _charts.Select(c => (Guid?)c.Id)])"
+                        NameOf="@(id => id is null ? L["Cms.Garment.NoChart"] : FaDigits.ToPersian(_charts.FirstOrDefault(c => c.Id == id)?.Name))" />
+            @if (Chart is not null && _stock?.MissingIn(Chart) is { Count: > 0 } missing)
+            {
+              <MudAlert Severity="Severity.Warning" role="status">@L["Cms.Garment.NotInChart", string.Join(L["Public.List.Separator"], missing.Select(s => GoodsNames.Size(L, s)))]</MudAlert>
+            }
+            <p><a href="/shop/size-charts" class="text-link">@L["Cms.SizeCharts.Title"]</a></p>
+            <div class="field-row">
+              <FormSelect T="GarmentFit?" @bind-Value="Input.Fit" Field="@nameof(Input.Fit)" Label="@L["Shop.Fit.Title"]"
+                          Options="@([null, .. Enum.GetValues<GarmentFit>().Cast<GarmentFit?>()])" NameOf="@(fit => fit is { } value ? GarmentNames.For(L, value) : L["Cms.Garment.NotSaid"])" />
+              <FormSelect T="GarmentStretch?" @bind-Value="Input.Stretch" Field="@nameof(Input.Stretch)" Label="@L["Shop.Stretch.Title"]"
+                          Options="@([null, .. Enum.GetValues<GarmentStretch>().Cast<GarmentStretch?>()])" NameOf="@(stretch => stretch is { } value ? GarmentNames.For(L, value) : L["Cms.Garment.NotSaid"])" />
+              <FormSelect T="GarmentSheerness?" @bind-Value="Input.Sheerness" Field="@nameof(Input.Sheerness)" Label="@L["Shop.Sheerness.Title"]"
+                          Options="@([null, .. Enum.GetValues<GarmentSheerness>().Cast<GarmentSheerness?>()])" NameOf="@(sheerness => sheerness is { } value ? GarmentNames.For(L, value) : L["Cms.Garment.NotSaid"])" />
+            </div>
+            <div class="field-row">
+              <FormText @bind-Value="Input.ModelHeightCm" Field="@nameof(Input.ModelHeightCm)" Label="@L["Cms.Garment.ModelHeight"]" Unit="@L["Cms.Unit.Centimetre"]"
+                        InputMode="InputMode.numeric" MaxLength="NumberMaxLength" />
+              <FormText @bind-Value="Input.ModelSize" Field="@nameof(Input.ModelSize)" Label="@L["Cms.Garment.ModelSize"]" MaxLength="SizeNames.MaxLength" />
+            </div>
+            <p class="help">@L["Cms.Garment.ModelHelp"]</p>
+          </MudPaper>
+        }
 
         <MudPaper Class="form-section" id="section-details">
           <h2 class="section-title">@L["Cms.Product.Details"]</h2>
@@ -127,6 +168,15 @@ else
           <FormText @bind-Value="Input.SortOrder" Field="@nameof(Input.SortOrder)" Label="@L["Cms.Product.SortOrder"]" Help="@L["Cms.Product.SortOrderHelp"]"
                     InputMode="InputMode.numeric" MaxLength="NumberMaxLength" />
         </MudPaper>
+
+        @if (_matches.Count > 0)
+        {
+          <MudPaper Class="form-section" id="section-matches">
+            <h2 class="section-title">@L["Cms.Garment.Matches"]</h2>
+            <p class="help">@L["Cms.Garment.MatchesHelp"]</p>
+            <DiscountTargets Choices="_matches" Value="Input.MatchIds" Field="@nameof(Input.MatchIds)" Label="@L["Cms.Garment.Matches"]" />
+          </MudPaper>
+        }
 
         <SeoFields @bind-Slug="Input.Slug" @bind-Title="Input.SeoTitle" @bind-Description="Input.SeoDescription" Name="@Input.Name"
                    Summary="@Input.ShortDescription" Path="@ShopPath.Product" />

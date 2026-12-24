@@ -66,6 +66,7 @@ internal sealed class StructuredData(string origin)
             ["description"] = product.ShortDescription ?? product.SeoDescription,
             ["category"] = product.CategoryName,
             ["material"] = product.Composition,
+            ["size"] = Array(product.Variants.Select(v => v.SizeName).OfType<string>().Where(s => s != SizeNames.MadeToMeasure).Distinct()),
             ["image"] = Array(product.Images.Select(Address)),
             ["offers"] = Node("Offer", new()
             {

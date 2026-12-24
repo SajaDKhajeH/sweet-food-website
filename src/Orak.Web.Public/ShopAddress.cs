@@ -30,6 +30,9 @@ internal static class ShopAddress
     /// <summary>Of a product: the variant to show.</summary>
     public const string ColorName = "color";
 
+    /// <summary>Of a product: the variant with the chosen size, which goes along to another colour.</summary>
+    public const string SizeName = "variant";
+
     /// <summary>Of a product: what the buyer typed.</summary>
     public const string QuantityName = "quantity";
 
@@ -52,8 +55,12 @@ internal static class ShopAddress
     public static string Colors(string slug) => $"{Product(slug)}#colors";
 
     /// <summary>The product page with a quantity typed in, which it checks.</summary>
-    public static string Quantity(string slug, Guid variant, string? quantity) =>
-        $"{Color(slug, variant)}&{QuantityName}={Uri.EscapeDataString(quantity ?? string.Empty)}";
+    /// <param name="slug">Of the product.</param>
+    /// <param name="variant">What was chosen.</param>
+    /// <param name="hasSize">Whether that is a size as well.</param>
+    /// <param name="quantity">As typed.</param>
+    public static string Quantity(string slug, Guid variant, bool hasSize, string? quantity) =>
+        $"{Color(slug, variant)}{(hasSize ? $"&{SizeName}={variant:N}" : null)}&{QuantityName}={Uri.EscapeDataString(quantity ?? string.Empty)}";
 
     public static string Page(string slug) => $"{ShopPath.Page}{Uri.EscapeDataString(slug)}";
 
@@ -62,6 +69,9 @@ internal static class ShopAddress
 
     /// <summary>What is for one use.</summary>
     public static string Usage(string usage) => List(All, ProductListQuery.None with { Usages = [usage] }, 1);
+
+    /// <summary>What can be bought in one size.</summary>
+    public static string Size(string size) => List(All, ProductListQuery.None with { Sizes = [size] }, 1);
 
     /// <param name="path">The address of a list.</param>
     /// <param name="query">What to keep of the choices of the visitor.</param>
@@ -79,6 +89,7 @@ internal static class ShopAddress
             (ProductListQuery.SortName, Name(query.Sort)),
             (ProductListQuery.PageName, page > 1 ? page.ToString(CultureInfo.InvariantCulture) : null),
         };
+        values.InsertRange(2, query.Sizes.Select(s => (ProductListQuery.SizeName, (string?)s)));
         values.InsertRange(2, query.Colors.Select(c => (ProductListQuery.ColorName, (string?)c)));
         values.InsertRange(2, query.Usages.Select(u => (ProductListQuery.UsageName, (string?)u)));
         values.InsertRange(2, query.Materials.Select(m => (ProductListQuery.MaterialName, (string?)m)));

@@ -3,6 +3,7 @@
 @inherits FormPage
 @inject ManualOrderService ManualOrders
 @inject PageProgress Progress
+@inject CmsRoutes Existing
 
 <PageHeader Title="@L["Cms.ManualOrder.Title"]" Back="@Lists.Of("/shop/orders")" BackText="@L["Cms.Orders.Title"]" Narrow="true" />
 
@@ -42,10 +43,22 @@ else
                         Help="@L["Cms.ManualOrder.UnitPriceHelp"]" />
             </AuthorizeView>
           </div>
+          @if (product.AskedMeasures.Count > 0)
+          {
+            <p class="help">@L["Cms.ManualOrder.Measures"]</p>
+            <div class="field-row">
+              @foreach (var measure in product.AskedMeasures)
+              {
+                <FormText @key="measure" Value="@line.Measures.GetValueOrDefault(measure)" ValueChanged="@(value => line.Measures[measure] = value)"
+                          Field="@ManualOrderService.LineField(index, $"{nameof(line.Measures)}-{measure}")" Label="@GarmentNames.For(L, measure)" Group="@name"
+                          Unit="@L["Cms.Unit.Centimetre"]" InputMode="@(InputMode.@decimal)" MaxLength="10" Required="true" />
+              }
+            </div>
+          }
           <p>@L["Shop.Price.Amount", PersianNumber.Format(TotalOf(product, line))]</p>
         </div>
       }
-      <SearchField Value="@_search" ValueChanged="SearchAsync" Label="@L["Cms.ManualOrder.Search"]" />
+      <SearchField Value="@_search" ValueChanged="SearchAsync" Label="@(Existing.HasClothing ? L["Cms.ManualOrder.Search.Clothing"] : L["Cms.ManualOrder.Search"])" />
       @if (_found is { Count: 0 })
       {
         <p class="help" role="status">@L["Cms.List.NoMatch"]</p>
@@ -53,7 +66,7 @@ else
       else if (_found is not null)
       {
         <ul class="item-list item-list--choices">
-          @foreach (var product in _found)
+          @foreach (var product in _found.Take(ManualOrderService.ShownProducts))
           {
             <li @key="product.VariantId" class="item-list__item">
               <div class="item-list__name">
@@ -65,6 +78,10 @@ else
             </li>
           }
         </ul>
+        @if (_found.Count > ManualOrderService.ShownProducts)
+        {
+          <p class="help" role="status">@L["Cms.ManualOrder.More"]</p>
+        }
       }
     </MudPaper>
 

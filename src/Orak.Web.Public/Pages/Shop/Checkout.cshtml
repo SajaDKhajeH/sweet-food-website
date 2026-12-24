@@ -8,10 +8,17 @@
   var termsProblem = Problem(nameof(input.AcceptsTerms));
   var note = new CheckoutField(nameof(input.Note), L["Public.Checkout.Note"], input.Note, Problem(nameof(input.Note)), CheckoutInput.TextMaxLength, "off", Rows: 2, IsRequired: false);
   var recipient = RecipientFields.For(L, input, Model.Errors);
+
+  // Two lines of it are two garments, which may be for two people.
+  var sewn = Model.Quote.Price.Lines.Where(l => l.AskedMeasures.Count > 0).Select(line => (Line: line, Fields: line.AskedMeasures.Select(measure =>
+  {
+    var field = CheckoutInput.MeasureField(line.VariantId, measure);
+    return new CheckoutField(field, L["Public.Checkout.MeasureLabel", GarmentNames.For(L, measure)], input.Measures.GetValueOrDefault(CheckoutInput.MeasureKey(line.VariantId, measure)), Problem(field), 10, "off", "decimal");
+  }).ToList())).ToList();
   var addressProblem = Problem(nameof(input.AddressId));
 
   // The page goes to the first thing that is wrong.
-  var firstWrong = recipient.Append(note).FirstOrDefault(f => f.Error is not null);
+  var firstWrong = recipient.Append(note).Concat(sewn.SelectMany(s => s.Fields)).FirstOrDefault(f => f.Error is not null);
   var isShippingFirst = firstWrong is null && shippingProblem is not null;
   var isTermsFirst = firstWrong is null && shippingProblem is null && termsProblem is not null;
   var chosenShipping = Model.Quote.ShippingMethods.FirstOrDefault(m => m.Id == input.ShippingMethodId);
@@ -98,6 +105,29 @@
     <partial name="_CheckoutField" model="note with { HasFocus = note == firstWrong }" />
   </section>
 
+  @if (sewn.Count > 0)
+  {
+    <section class="checkout__measures" aria-labelledby="measures">
+      <h2 id="measures">@L["Public.Checkout.Measures"]</h2>
+      <p>@L["Public.Checkout.MeasuresHelp"]</p>
+      <details>
+        <summary>@L["Public.SizeGuide.HowTo"]</summary>
+        <partial name="_HowToMeasure" model="MeasureValues.Known.Where(m => sewn.Any(s => s.Line.AskedMeasures.Contains(m))).ToList()" />
+      </details>
+      @foreach (var (line, fields) in sewn)
+      {
+        <fieldset>
+          <legend>@GoodsNames.Full(L, line.ProductName, line.ColorName, null)</legend>
+          <div class="checkout__numbers">
+            @foreach (var field in fields)
+            {
+              <partial name="_CheckoutField" model="field with { HasFocus = field == firstWrong }" />
+            }
+          </div>
+        </fieldset>
+      }
+    </section>
+  }
   <fieldset class="checkout__shipping" aria-describedby="@(shippingProblem is null ? null : "shipping-error")">
     <legend>@L["Public.Checkout.Shipping"]</legend>
     @foreach (var (index, method) in Model.Quote.ShippingMethods.Index())
@@ -132,7 +162,7 @@
       @foreach (var line in Model.Quote.Price.Lines)
       {
         <li>
-          <span>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName) <span class="order-lines__quantity">@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</span></span>
+          <span>@GoodsNames.Full(L, line.ProductName, line.ColorName, line.SizeName) <span class="order-lines__quantity">@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</span></span>
           <span>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</span>
         </li>
       }

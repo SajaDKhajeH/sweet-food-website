@@ -1,0 +1,58 @@
+@model Orak.Web.Public.Pages.Shop.ProductModel
+@{
+  var garment = Model.Product.Garment!;
+  var ready = Model.Sizes.Where(s => s.SizeName != SizeNames.MadeToMeasure).ToList();
+  var sewn = Model.Sizes.FirstOrDefault(s => s.SizeName == SizeNames.MadeToMeasure);
+  var canChoose = Model.IsOrderingEnabled && Model.Sizes.Any(s => s.IsAvailable);
+  var unit = SaleUnitNames.For(L, Model.Product.SaleUnit);
+
+  // The script tells the field of the quantity.
+  string NotEnough(ShopProductColor size) => L["Public.Cart.NotEnough", PersianNumber.Format(size.Available), unit];
+  string All(ShopProductColor size) => L["Public.Cart.All", PersianNumber.Format(size.Available), unit];
+  string Number(ShopProductColor size) => size.Available.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+@* Nothing is chosen for the buyer: a size nobody looked at comes back. The script only says it more clearly than the browser. *@
+<fieldset class="sizes" id="sizes" data-sizes data-choose="@L["Public.Size.Choose"]">
+  <legend>@L["Public.Size.Title"]</legend>
+  @if (garment.Chart is not null)
+  {
+    <a class="sizes__guide" href="#@SizeGuideModel.Id" data-size-guide-open>@L["Public.Size.Guide"]</a>
+  }
+  @if (ready.Count > 0)
+  {
+    <div class="sizes__list">
+      @foreach (var size in ready)
+      {
+        var name = GoodsNames.Size(L, size.SizeName!);
+        <label class="size">
+          @if (canChoose)
+          {
+            <input type="radio" name="variant" value="@size.Id.ToString("N")" checked="@(size == Model.ChosenSize)" disabled="@(!size.IsAvailable)" required data-size="@size.SizeName" data-available="@Number(size)" data-not-enough="@NotEnough(size)" data-all="@All(size)">
+          }
+          @if (size.IsAvailable)
+          {
+            <span>@name</span>
+          }
+          else
+          {
+            <span class="size__gone"><span class="visually-hidden">@L["Public.Size.SoldOut", name]</span><s aria-hidden="true">@name</s></span>
+          }
+        </label>
+      }
+    </div>
+  }
+  @if (sewn is not null)
+  {
+    <label class="size size--sewn">
+      @if (canChoose)
+      {
+        <input type="radio" name="variant" value="@sewn.Id.ToString("N")" checked="@(sewn == Model.ChosenSize)" disabled="@(!sewn.IsAvailable)" required data-size="@SizeNames.MadeToMeasure" data-available="@Number(sewn)" data-not-enough="@NotEnough(sewn)" data-all="@All(sewn)">
+      }
+      <span>
+        <strong>@L["Public.Size.Sewn"]</strong>
+        <span class="size__help">@(!sewn.IsAvailable ? L["Public.Size.SewnFull"] : garment.PreparationDays is { } days ? L["Public.Size.SewnHelp", FaDigits.ToPersian(days)] : L["Public.Size.SewnHelpShort"])</span>
+      </span>
+    </label>
+  }
+  <p class="field__error" data-size-error role="alert" hidden></p>
+</fieldset>

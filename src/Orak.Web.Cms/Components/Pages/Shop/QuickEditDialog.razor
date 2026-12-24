@@ -10,7 +10,7 @@
   {
     var variant = Input.Variants[i];
     <FormText @key="variant.Id" @bind-Value="variant.Stock" Field="@ShopProductService.VariantField(i, nameof(variant.Stock))"
-              Label="@(variant.ColorName is { } color ? L["Cms.QuickEdit.StockOf", FaDigits.ToPersian(color)] : L["Cms.Product.Stock"])"
+              Label="@(GoodsNames.Variant(L, variant.ColorName, variant.SizeName) is { Length: > 0 } name ? L["Cms.QuickEdit.StockOf", name] : L["Cms.Product.Stock"])"
               Unit="@SaleUnitNames.For(L, Input.SaleUnit)" InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
   }
 </ActionDialog>
