@@ -54,7 +54,7 @@ The database is changed with an idempotent SQL script, not with a migration bund
 ```bash
 dotnet Orak.Web.Cms.dll seed                 # idempotent; after every migration
 dotnet Orak.Web.Cms.dll create-superadmin --mobile 09xxxxxxxxx --name "<display name>"   # first deployment
-dotnet Orak.Web.Cms.dll create-tenant --name "<business name>" --slug <slug> --vertical <FabricShop|GeneralShop|Studio> --owner-name "<name>" --owner-mobile 09xxxxxxxxx
+dotnet Orak.Web.Cms.dll create-tenant --name "<business name>" --slug <slug> --vertical <FabricShop|GeneralShop|ClothingShop|Studio> --owner-name "<name>" --owner-mobile 09xxxxxxxxx
 dotnet Orak.Web.Cms.dll set-domain --slug <slug> --domain www.customer.ir       # DNS and certificate first
 dotnet Orak.Web.Cms.dll activate-tenant --slug <slug>                          # ends the "coming soon" state
 dotnet Orak.Web.Cms.dll reset-owner-password --mobile 09xxxxxxxxx

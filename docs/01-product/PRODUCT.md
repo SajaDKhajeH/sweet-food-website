@@ -30,7 +30,7 @@ Typical visitor device: mid/low-end Android on mobile data in Iran — performan
 | Forms | submissions inbox, workflow, notifications | [ADR-0008](../02-architecture/adr/ADR-0008-requests-as-form-submissions.md) |
 | Bakery | profile, catalog, galleries, cake/order requests, branches/hours | [BAKERY.md](../04-modules/BAKERY.md) |
 | Cooking Teacher | instructor, courses, curriculum, registration requests | [COOKING-TEACHER.md](../04-modules/COOKING-TEACHER.md) |
-| Shop (for fabric, or for other goods) | products by metre or piece, cart, guest checkout, online payment, orders | [SHOP.md](../04-modules/SHOP.md) |
+| Shop (for fabric, for clothing, or for other goods) | products by metre or piece, clothes in sizes with size charts and sewing to measure, cart, guest checkout, online payment, orders | [SHOP.md](../04-modules/SHOP.md) |
 | SEO / PWA | meta, sitemap, structured data, manifest, service worker | [SEO-PWA.md](../04-modules/SEO-PWA.md) |
 
 Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-management/FEATURES.md). Delivery order: [ROADMAP.md](../07-project-management/ROADMAP.md).
@@ -77,6 +77,8 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | A-23 | Studio: a private link opens with an **SMS code to the number of the request** and ends after **7 days** unless the studio says otherwise. Not confirmed by the product owner. | Setting; without the code the number over the film proves nothing |
 | A-24 | Studio: requests are followed up **in our panel** and also sent to the automation system, once that has the endpoint of [STUDIO.md](../04-modules/STUDIO.md) §6. Not confirmed. | Where the staff works |
 | A-25 | Studio: films may lie **on our server** (MP4, 500 MB each, 20 GB per studio) or at a video service. Not confirmed. | Disk and line of the server |
+| A-26 | Clothing shop: the **example numbers of a size chart** are those of European patterns for women. Every shop compares them with its own clothes. Not confirmed. | Texts and an example only |
+| A-27 | Clothing shop: **sewing to measure costs the same** as the ready size, is paid in full with the order, and its measures are asked at the checkout. Not confirmed by the product owner or a boutique. | A surcharge or a deposit changes the price rules of the checkout |
 
 ### Open questions (Q-xx)
 
@@ -110,3 +112,4 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | Q-26 | **Returns policy** for fabric cut to length, and the text of the terms page | Publishing the legal pages, therefore online ordering | Placeholder drafts, not publishable as they are |
 | Q-27 | **Domain** of the fabric shop: registered, and in whose name? | Pilot go-live, e-Namad, gateway | Platform subdomain on staging |
 | Q-28 | **Metres per garment, size and pattern** in the length guide: who confirms them, a tailor or the seller? | Relying on the guide in real sales | Estimates of the designer ([METRE-PICKER](../03-design/METRE-PICKER.md) §6), changeable in the panel, called "about" on the site |
+| Q-29 | Clothing shop: may a garment **sewn to measure be sent back**? The sample text says no, except for a defect. | The text of the page "returns" | The shop writes its own rule before it publishes the page |

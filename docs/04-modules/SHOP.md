@@ -1,6 +1,6 @@
 # Module: Shop
 
-> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical` is `FabricShop` or `GeneralShop` (§1.1). Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md), [ADR-0020](../02-architecture/adr/ADR-0020-orders-made-by-staff.md), [ADR-0021](../02-architecture/adr/ADR-0021-discounts-of-the-shop.md), [ADR-0024](../02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
+> **Project:** `Orak.Modules.Shop` · **Schema:** `shop` · **Enabled when:** `Tenant.Vertical` is `FabricShop`, `GeneralShop` or `ClothingShop` (§1.1). Decisions: [ADR-0015](../02-architecture/adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md), [ADR-0020](../02-architecture/adr/ADR-0020-orders-made-by-staff.md), [ADR-0021](../02-architecture/adr/ADR-0021-discounts-of-the-shop.md), [ADR-0024](../02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md), [ADR-0025](../02-architecture/adr/ADR-0025-clothing-shop.md). Entities: [DOMAIN-MODEL.md](../02-architecture/DOMAIN-MODEL.md) §3.8. Acceptance criteria: `F-SHP-*` in [FEATURES.md](../07-project-management/FEATURES.md). First customer: a fabric seller.
 
 ## 1. Scope
 
@@ -14,12 +14,13 @@
 | Online payment | `IPaymentGateway`, `OrderPayment`, reconciliation worker |
 | Shipping | `ShippingMethod` with a flat price, free from an amount if wanted, or "paid on delivery to the carrier" (Q-24) |
 | Order handling | CMS order list, statuses, tracking code, refund record, history, returns, orders made by the staff |
+| Clothing: sizes, size charts, sewing to measure, worn together | `SizeName` of a variant, `SizeChart`, `ShopProductMatch` (§12) |
 | Reports | sales, payments, stock, discounts (§11) |
 | Text pages | `StorePage` (about, contact, terms, returns, privacy, buying guides) |
 
-### 1.1 Two kinds of shop
+### 1.1 Three kinds of shop
 
-The Super Admin chooses the kind when the site is made (F-PLT-15, [ADR-0024](../02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md)); it does not change later. Everything in this document holds for both, except for this:
+The Super Admin chooses the kind when the site is made (F-PLT-15, F-PLT-17, [ADR-0024](../02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md)); it does not change later. Everything in this document holds for all of them, except for this and for what §12 says about a `ClothingShop`, which is otherwise like a `GeneralShop`:
 
 | | `FabricShop` | `GeneralShop` |
 |---|---|---|
@@ -30,7 +31,7 @@ The Super Admin chooses the kind when the site is made (F-PLT-15, [ADR-0024](../
 | Examples in texts, help, pictures of the help, starter page of returns | with fabric | with other goods |
 | Composition, use, care, colours, filters by them | yes | yes, all optional |
 
-A new text or page of the shop that names fabric, metres or a width needs its counterpart: `L["….General"]` beside `L["…"]` with `CmsRoutes.HasFabric`, `withoutFabric` in a help topic, `introWithoutFabric` in `Help/index.json`, a picture `<name>-general` ([tools/panel-help](../../tools/panel-help/README.md)). On the site everything about length depends on `SaleUnit.Metre`, which a general shop cannot have.
+A new text or page of the shop that names fabric, metres or a width needs its counterpart: `L["….General"]` beside `L["…"]` with `CmsRoutes.HasFabric`, `withoutFabric` in a help topic, `introWithoutFabric` in `Help/index.json`, a picture `<name>-general` ([tools/panel-help](../../tools/panel-help/README.md)). Where a shop for clothing says it better or does it otherwise there is a third one, `.Clothing`, `forClothing`, `introForClothing`, `-clothing`; without it that shop shows the general one. On the site everything about length depends on `SaleUnit.Metre`, which a general shop cannot have.
 
 ## 2. Public routes
 
@@ -236,7 +237,7 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 
 ## 9. Out of scope in this release
 
-Ordering the same again from an old order (F-SHP-21), discounts for one colour, many single-use codes at once, links that apply a code, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
+Ordering the same again from an old order (F-SHP-21), discounts for one colour, many single-use codes at once, links that apply a code, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour or size, a message when a size is back, a surcharge for sewing to measure, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
 
 ## 10. SMS texts (F-SHP-10, F-SHP-19)
 
@@ -278,3 +279,39 @@ More reports (F-SHP-30):
 | Speed | Orders shipped in the period, from payment to shipping; and all that wait for more than 2 days now | staff |
 | Discounts (F-SHP-49) | For each discount the paid orders of the period that had it, their goods after the discount, and what was given. An order with two of them stands in both rows and once in the total | owner |
 | Buyers | People who bought in the period: new, or with a purchase before it. Sales in the shop without a number are only counted | owner |
+
+## 12. Shop for clothing (F-PLT-17, F-SHP-50 to F-SHP-53)
+
+`Vertical.ClothingShop`, `VerticalModule.Clothing` ([ADR-0025](../02-architecture/adr/ADR-0025-clothing-shop.md)). What is here was found by looking at what shops for clothes do and why clothes come back, not asked for one by one by the product owner: the assumptions are A-26 and A-27 in [PRODUCT.md](../01-product/PRODUCT.md).
+
+### 12.1 Colours in sizes
+
+- A variant is a colour in a size: `ColorName` and `SizeName`, each pair once. What has no size (a scarf) is as in a general shop. At most 200 variants for a product.
+- **In the panel** the form has a table, a row for each colour and a column for each size, with the stock in the cells (`GarmentStock`). An empty cell means that this is not offered, 0 that it is sold out. Sizes are typed several at once, taken from a usual series or from the size chart of the product, and sort themselves (`SizeNames.Sort`): numbers, then S to XL, then words.
+- **A size that has orders** cannot be deleted. Taken away in the form, it becomes inactive with no stock; when it is added again, it is the same variant, so the reports go on.
+- Sold by the piece only. The minimum and the step are not asked; they are 1. Prices stand without "a piece".
+- Fit, stretch and sheerness are chosen from short lists; the height of the model and the size worn are optional. All of them stand among the facts of the product.
+- **On the page of a product** the sizes of the chosen colour are buttons. None is chosen unless there is only one: a size that nobody looked at comes back. Sold-out sizes are shown, crossed out. A chosen size goes along to another colour.
+
+### 12.2 Size charts and "which size do I need?"
+
+- `/shop/size-charts`, owner and editor (delete: owner). A chart has a name, up to 20 sizes, a note and any of eight measures (`BodyMeasure`) in centimetres, 10 to 250 with one decimal. Two people cannot save over each other. One that is on a product cannot be deleted.
+- A chart is of the **body** or of the **garment** laid flat (`SizeChartKind`). Only with a chart of the body does the site answer "which size?".
+- The answer (`js/sizes.js`) is the smallest size of the chart whose every measure is at least that of the buyer, of at most three asked measures; one is enough. Between two sizes it says so and takes the larger. A size that is sold out in this colour or that the product does not have is named as such, with sewing to measure as the way out where it is offered. Nothing is asked when the chart calls the sizes something else than the product does (38 against M); the form of the product warns of that. What is typed stays in the browser.
+- "How do I measure?" is drawn by us and explained for the measures of the chart only.
+- The numbers of "fill in an example" are close to European patterns and not those of the shop; the panel says so.
+
+### 12.3 Sewn to the measures of the buyer
+
+- A switch on the product. It is one more size, stored as `*` (`SizeNames.MadeToMeasure`), which nobody can type as a name; its stock is **how many more orders the shop takes**. An order takes one, a cancelled order gives it back, a return never does. It is not counted as goods in the value of the stock.
+- The shop chooses which measures are asked and how many working days it takes; both are needed. The buyer reads the days before buying and in the cart, and gives the measures at the checkout, one set for each such line. The server asks for exactly those; more that is sent is dropped.
+- The measures are kept with the line of the order, as the snapshot of it, and are shown to the staff, on the packing slip, in Excel and on the page of the order. They are personal data: they are not in the log or the audit log.
+- An order written down by the staff asks for them too.
+- The price is that of the product. Something else for a large size is a product of its own.
+
+### 12.4 Finding and buying
+
+- `?size=` in the lists (each may be repeated). It finds only what can be bought in that size, with a colour in that colour. The home page has "shop by size". Sewing to measure is no size to look for.
+- "Wear it with": up to four products, chosen by the shop, below the product, as long as they are published.
+- The wrong size is a reason of its own for a return (`WrongSize`), in place of the cut that is too short. An exchange is a return without money and a new order of the staff; the help topic `change-size` explains it.
+- The report of the best sellers can be grouped by size.

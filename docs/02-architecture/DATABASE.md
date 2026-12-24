@@ -13,7 +13,7 @@
 - Enums stored as `tinyint`/`smallint` via EF value conversion **with a CHECK constraint**; the numeric values are fixed in code and never reordered. (String storage is avoided for index size.)
 - JSON columns: `nvarchar(max)` + `CHECK (ISJSON(col) = 1)`.
 - Soft delete (`IsDeleted bit`) only on `MediaAsset`; filtered index `WHERE IsDeleted = 0` for unique constraints.
-- FK delete behaviour: `NO ACTION` by default; `CASCADE` only for pure owned children (`PageVersion`, `MenuItem`, `ProductImage`, `BranchOpeningHours`, `CurriculumSection/Item`, `MediaVariant`, `SubmissionNote`, `ShopProductVariant`, `ShopProductImage`, `OrderLine`, `DiscountTier`, `DiscountTarget`, `BuyerSession`, `BuyerAddress`).
+- FK delete behaviour: `NO ACTION` by default; `CASCADE` only for pure owned children (`PageVersion`, `MenuItem`, `ProductImage`, `BranchOpeningHours`, `CurriculumSection/Item`, `MediaVariant`, `SubmissionNote`, `ShopProductVariant`, `ShopProductImage`, `ShopProductMatch`, `OrderLine`, `DiscountTier`, `DiscountTarget`, `BuyerSession`, `BuyerAddress`).
 - Max lengths: names 200, slugs 200, short text 500, URLs 2048, phone 20, mobile 11, email 256.
 
 ## 2. Tables
@@ -91,7 +91,9 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 | `ShopSettings` | UQ `(T)`; CHECK `LowStockQuantity > 0` |
 | `LengthGuides` | UQ `(T)`; `NumbersJson` 4000, CHECK `ISJSON` |
 | `ShopCategories` | UQ `(T, Slug)`; IX `(T, Status, SortOrder)` |
-| `ShopProducts` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; covering IX `(T, Status, CreatedAt DESC)` for the lists of the site; composite FK `(T, CategoryId)`; CHECK `UnitPriceRial > 0`, `MinQuantity > 0`, `QuantityStep > 0`, `LowStockQuantity >= 0` |
+| `ShopProducts` | UQ `(T, Slug)`; IX `(T, CategoryId, Status, SortOrder)`; covering IX `(T, Status, CreatedAt DESC)` for the lists of the site; composite FK `(T, CategoryId)`; CHECK `UnitPriceRial > 0`, `MinQuantity > 0`, `QuantityStep > 0`, `LowStockQuantity >= 0`, `AskedMeasures` 0 to 255, `Fit`, `Stretch`, `Sheerness` in their lists; composite FK `(T, SizeChartId)` `NO ACTION` |
+| `SizeCharts` | UQ `(T, Name)`; `RowsJson` 4000, CHECK `ISJSON`; CHECK `Kind` |
+| `ShopProductMatches` | IX `(T, ProductId, SortOrder)`; composite FKs to both products, `NO ACTION` for the matched one, which is therefore taken off first when that one is deleted; CHECK that they differ |
 | `ShopProductVariants` | covering IX `(T, ProductId, SortOrder)`; CHECK `StockQuantity >= 0` |
 | `ShopProductImages` | IX `(T, ProductId, SortOrder)`; filtered UQ `(T, ProductId) WHERE IsCover=1`; `MediaAssetId` plain Guid |
 | `ShippingMethods` | IX `(T, IsActive, SortOrder)`; CHECK `PriceRial >= 0`; CHECK `FreeFromRial` is NULL, or > 0 and not `IsPaidToCarrier` |
