@@ -7,6 +7,7 @@ using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop.Services;
 
@@ -28,7 +29,7 @@ public sealed class PaymentReconciliation(
         IReadOnlyList<Guid> shops;
         await using (var scope = scopes.CreateAsyncScope())
         {
-            shops = await scope.ServiceProvider.GetRequiredService<ITenantDirectory>().ListAsync(Vertical.Shop, ct);
+            shops = await scope.ServiceProvider.GetRequiredService<ITenantDirectory>().ListAsync(VerticalModule.Shop, ct);
         }
 
         await Parallel.ForEachAsync(

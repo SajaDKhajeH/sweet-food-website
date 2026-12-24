@@ -8,6 +8,7 @@ using Orak.Modules.Studio.Services;
 using Orak.Persistence;
 using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Studio.Automation;
 
@@ -34,7 +35,7 @@ public sealed class AutomationDispatcher(
         IReadOnlyList<Guid> studios;
         await using (var scope = scopes.CreateAsyncScope())
         {
-            studios = await scope.ServiceProvider.GetRequiredService<ITenantDirectory>().ListAsync(Vertical.Studio, ct);
+            studios = await scope.ServiceProvider.GetRequiredService<ITenantDirectory>().ListAsync(VerticalModule.Studio, ct);
         }
 
         foreach (var studio in studios)

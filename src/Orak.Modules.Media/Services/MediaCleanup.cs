@@ -5,6 +5,7 @@ using Orak.Modules.Media.Domain;
 using Orak.Modules.Media.Storage;
 using Orak.Persistence;
 using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Media.Services;
 
@@ -17,14 +18,10 @@ public sealed class MediaCleanup(IServiceScopeFactory scopes, TimeProvider clock
 
     public async Task RunAsync(CancellationToken ct)
     {
-        var tenants = new List<Guid>();
+        IReadOnlyList<Guid> tenants;
         await using (var scope = scopes.CreateAsyncScope())
         {
-            var directory = scope.ServiceProvider.GetRequiredService<ITenantDirectory>();
-            foreach (var vertical in Enum.GetValues<Vertical>())
-            {
-                tenants.AddRange(await directory.ListAsync(vertical, ct));
-            }
+            tenants = await scope.ServiceProvider.GetRequiredService<ITenantDirectory>().ListAsync(VerticalModule.Core, ct);
         }
 
         foreach (var tenant in tenants)

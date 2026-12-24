@@ -183,6 +183,7 @@
       "path": "/shop/categories",
       "name": "Cms.Categories.Title",
       "intro": "هر محصول داخل یک دسته می‌رود، مثل «پارچه پرده‌ای». خریدار در سایت از روی دسته‌ها جستجو می‌کند.",
+      "introWithoutFabric": "هر محصول داخل یک دسته می‌رود، مثل «کیف». خریدار در سایت از روی دسته‌ها جستجو می‌کند.",
       "topics": [
         "new-product",
         "product-not-visible"

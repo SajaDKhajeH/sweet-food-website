@@ -1,6 +1,8 @@
 @using Orak.SharedKernel.Tenancy
+@using Orak.SharedKernel.Verticals
 @inject CurrentSite Sites
 @inject ITenantContext TenantContext
+@inject TenantModules Modules
 @inject ShopCartReader Carts
 @inject ShopCatalogReader Catalog
 @inject LoginCodeDelivery LoginCodes
@@ -9,7 +11,7 @@
   var site = await Sites.GetAsync(Context.RequestAborted);
   var isReady = TenantContext.Tenant?.Status != TenantStatus.PendingSetup;
   var seo = isReady ? SeoModel.From(ViewData) : new SeoModel(L["Public.Home.Title"], NoIndex: true);
-  var isShop = isReady && TenantContext.Tenant?.Vertical == Vertical.Shop;
+  var isShop = isReady && Modules.Has(VerticalModule.Shop);
   var categories = isShop ? await Catalog.ListCategoryLinksAsync(Context.RequestAborted) : [];
   var hasCart = isShop && await Carts.IsOrderingEnabledAsync(Context.RequestAborted);
   var hasAccount = hasCart && await LoginCodes.WorksAsync(Context.RequestAborted);

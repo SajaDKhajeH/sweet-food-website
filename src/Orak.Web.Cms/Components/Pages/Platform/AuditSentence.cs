@@ -95,6 +95,8 @@ internal static class AuditSentence
             StudioTexts.For(localizer, request),
         _ when action.EndsWith(".StatusChanged", StringComparison.Ordinal) && Enum.TryParse<PublishStatus>(value, out var publish)
             && Enum.IsDefined(publish) => PublishStatusNames.For(localizer, publish),
+        // The name of the only kind of shop before ADR-0024.
+        "Shop" when action == "Tenant.Created" => VerticalNames.For(localizer, Vertical.FabricShop),
         _ when action == "Tenant.Created" && Enum.TryParse<Vertical>(value, out var vertical) && Enum.IsDefined(vertical) =>
             VerticalNames.For(localizer, vertical),
         _ when action == "Export.Downloaded" => FileName(localizer, value),

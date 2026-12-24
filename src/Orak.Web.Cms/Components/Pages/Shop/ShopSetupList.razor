@@ -1,4 +1,5 @@
 @inject HelpSheet Help
+@inject CmsRoutes Existing
 @inject IStringLocalizer<SharedResource> L
 
 @* The way to the first order, one step after the other. When everything is there it says so, until that order comes. *@
@@ -63,7 +64,7 @@ else if (!Setup.HasOrders)
   [
     new(Setup.HasContact, L["Cms.Setup.Contact"], L["Cms.Setup.ContactText"], "/settings#section-contact", "contact-and-logo"),
     new(Setup.HasNotificationMobile, L["Cms.Setup.NotificationMobile"], L["Cms.Setup.NotificationMobileText"], "/settings#section-notifications", "contact-and-logo"),
-    new(Setup.HasCategory, L["Cms.Setup.Category"], L["Cms.Setup.CategoryText"], "/shop/categories", "new-product"),
+    new(Setup.HasCategory, L["Cms.Setup.Category"], Existing.HasFabric ? L["Cms.Setup.CategoryText"] : L["Cms.Setup.CategoryText.General"], "/shop/categories", "new-product"),
     new(Setup.HasProduct, L["Cms.Setup.Product"], L["Cms.Setup.ProductText"], "/shop/products", "new-product"),
     new(Setup.HasShipping, L["Cms.Setup.Shipping"], L["Cms.Setup.ShippingText"], "/shop/shipping", "shipping-price"),
     new(Setup.HasTexts, L["Cms.Setup.Texts"], L["Cms.Setup.TextsText"], AddressOf(Setup.Terms.IsPublished ? Setup.Returns : Setup.Terms), "terms-and-returns"),

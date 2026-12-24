@@ -89,16 +89,20 @@ public sealed class LengthGuideTests(PlatformEntitiesTests.Database database, Sq
     public async Task Page_IsForTheStaffOfAShop()
     {
         await using var cms = await CmsApp.StartAsync(sql);
-        var shop = await cms.CreateTenant(vertical: Vertical.Shop);
+        var shop = await cms.CreateTenant(vertical: Vertical.FabricShop);
         await cms.CreateUser("09121110161", Roles.TenantEditor, tenantId: shop);
         await cms.CreateUser("09121110162", Roles.TenantOwner);
-        var (editor, baker) = (cms.Client(), cms.Client());
+        await cms.CreateUser("09121110163", Roles.TenantOwner, tenantId: await cms.CreateTenant(vertical: Vertical.GeneralShop));
+        var (editor, baker, grocer) = (cms.Client(), cms.Client(), cms.Client());
         await SignIn(editor, "09121110161");
         await SignIn(baker, "09121110162");
+        await SignIn(grocer, "09121110163");
 
         (await editor.GetAsync("/shop/length-guide", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
         (await editor.GetStringAsync("/", Ct)).ShouldContain("href=\"/shop/length-guide\"");
         (await baker.GetAsync("/shop/length-guide", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await grocer.GetAsync("/shop/length-guide", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await grocer.GetStringAsync("/", Ct)).ShouldNotContain("href=\"/shop/length-guide\"");
     }
 
     private async Task<T> Run<TService, T>(Func<TService, Task<T>> action, Guid? tenant = null)

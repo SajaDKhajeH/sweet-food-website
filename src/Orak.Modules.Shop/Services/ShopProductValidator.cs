@@ -17,8 +17,10 @@ internal static partial class ShopProductValidator
     /// <summary>The name of a field of a variant in the details of an error.</summary>
     public static string VariantField(int index, string property) => $"{nameof(ShopProductInput.Variants)}-{index}-{property}";
 
+    /// <param name="input">The form.</param>
+    /// <param name="hasFabric">Whether the shop sells fabric; any other one sells by the piece and knows no width.</param>
     /// <returns>The values to store, or the first problem with its <see cref="ShopErrors.Field"/>.</returns>
-    public static Result<ShopProductValues> Validate(ShopProductInput input)
+    public static Result<ShopProductValues> Validate(ShopProductInput input, bool hasFabric = true)
     {
         // In the order of the form, so that the first problem is the one highest on the page.
         var fields = new CatalogFields();
@@ -32,7 +34,7 @@ internal static partial class ShopProductValidator
         var shortDescription = fields.Text(
             input.ShortDescription, ShopProductInput.TextMaxLength, nameof(input.ShortDescription));
 
-        if (!Enum.IsDefined(input.SaleUnit))
+        if (!Enum.IsDefined(input.SaleUnit) || (!hasFabric && input.SaleUnit != SaleUnit.Piece))
         {
             fields.Fail(ShopErrors.UnitInvalid, nameof(input.SaleUnit));
         }
@@ -66,7 +68,7 @@ internal static partial class ShopProductValidator
             fields.Fail(ShopErrors.TooManyImages, nameof(input.ImageIds));
         }
 
-        var width = Whole(input.WidthCm, 1, MaxWidthCm, ShopErrors.WidthInvalid, nameof(input.WidthCm));
+        var width = Whole(hasFabric ? input.WidthCm : null, 1, MaxWidthCm, ShopErrors.WidthInvalid, nameof(input.WidthCm));
         var values = new ShopProductValues(
             input.CategoryId.GetValueOrDefault(),
             name,

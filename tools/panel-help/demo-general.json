@@ -1,0 +1,18 @@
+{
+  "pictures": [
+    "discount-kinds",
+    "hide-menu",
+    "manual-lines",
+    "photo-choose",
+    "photo-cover",
+    "product-add",
+    "product-colors",
+    "product-price",
+    "product-status",
+    "quick-edit",
+    "quick-edit-button",
+    "return-lines"
+  ],
+  "productSearch": "ماگ",
+  "product": { "name": "ماگ سرامیکی", "price": "۲۴۰۰۰۰", "color": "شیری", "stock": "۲۰" }
+}

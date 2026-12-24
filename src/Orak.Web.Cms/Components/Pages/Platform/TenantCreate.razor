@@ -28,11 +28,28 @@ else
                 MaxLength="TenantManagement.NameMaxLength" />
       <FormText Value="@_input.Slug" ValueChanged="CheckSlugAsync" Field="@nameof(_input.Slug)" DebounceInterval="400" Label="@L["Cms.TenantNew.Slug"]"
                 Required="true" MaxLength="TenantManagement.SlugMaxLength" Help="@SlugHelp" Direction="ltr" />
-      <FormSelect T="Vertical" @bind-Value="_input.Vertical" Field="@nameof(_input.Vertical)" Label="@L["Cms.Tenants.Vertical"]"
-                  Help="@L["Cms.TenantNew.VerticalHelp"]" Options="Enum.GetValues<Vertical>()" NameOf="@(vertical => VerticalNames.For(L, vertical))" />
-      @if (_input.Vertical is not (Vertical.Shop or Vertical.Studio))
+    </MudPaper>
+    <MudPaper Class="form-section">
+      <h2 class="section-title">@L["Cms.Tenants.Vertical"]</h2>
+      <p class="help">@L["Cms.TenantNew.VerticalHelp"]</p>
+      <p class="field-title" id="is-shop">@L["Cms.TenantNew.IsShop"]</p>
+      <MudRadioGroup T="bool" @bind-Value="_input.IsShop" aria-labelledby="is-shop">
+        <MudRadio T="bool" Value="true" Color="Color.Primary">@L["Cms.TenantNew.IsShopYes"]</MudRadio>
+        <MudRadio T="bool" Value="false" Color="Color.Primary">@L["Cms.TenantNew.IsShopNo"]</MudRadio>
+      </MudRadioGroup>
+      @if (_input.IsShop)
       {
-        <MudAlert Severity="Severity.Warning">@L["Cms.TenantNew.VerticalNotBuilt"]</MudAlert>
+        <p class="field-title" id="sells-fabric">@L["Cms.TenantNew.SellsFabric"]</p>
+        <MudRadioGroup T="bool" @bind-Value="_input.SellsFabric" aria-labelledby="sells-fabric">
+          <MudRadio T="bool" Value="true" Color="Color.Primary">@L["Cms.TenantNew.SellsFabricYes"]</MudRadio>
+          <MudRadio T="bool" Value="false" Color="Color.Primary">@L["Cms.TenantNew.SellsFabricNo"]</MudRadio>
+        </MudRadioGroup>
+        <p class="help">@(_input.SellsFabric ? L["Cms.TenantNew.FabricShopHelp"] : L["Cms.TenantNew.GeneralShopHelp"])</p>
+      }
+      else
+      {
+        <FormSelect T="Vertical" @bind-Value="_input.OtherVertical" Field="@nameof(_input.OtherVertical)" Label="@L["Cms.TenantNew.OtherVertical"]"
+                    Options="OtherVerticals" NameOf="@(vertical => VerticalNames.For(L, vertical))" />
       }
     </MudPaper>
     <MudPaper Class="form-section">

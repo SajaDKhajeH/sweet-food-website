@@ -77,7 +77,7 @@ public sealed partial class DiscountEdit : IDisposable
             return Result.Success(new DiscountInput());
         }
 
-        return Result.Success(new DiscountInput { Kind = known.Kind, Tiers = [new DiscountTierInput(), new DiscountTierInput()] });
+        return Result.Success(new DiscountInput { Kind = known.Kind, SaleUnit = DiscountService.UsualUnit, Tiers = [new DiscountTierInput(), new DiscountTierInput()] });
     }
 
     protected override async Task<Result<DiscountInput>> ReadAsync(Guid id)

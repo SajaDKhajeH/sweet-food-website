@@ -79,7 +79,7 @@ public sealed partial class ShopSiteTests
         var (_, reference, _) = await PlaceOrder();
         Gateway.Decide(reference, PaymentOutcome.Succeeded);
         var (address, tenant) = (_address, _tenant);
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
 
         foreach (var query in new[] { string.Empty, "?reference=", "?reference=x", $"?reference={reference}", $"?reference={new string('0', 32)}" })
         {

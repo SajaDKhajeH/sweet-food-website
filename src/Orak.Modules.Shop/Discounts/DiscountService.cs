@@ -9,12 +9,13 @@ using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Time;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop.Discounts;
 
 /// <summary>The discounts of the shop (F-SHP-48). For the owner only: they give money away (SECURITY.md §3).</summary>
 public sealed class DiscountService(
-    OrakDbContext db, IPermissionGuard guard, IAuditService audit, ICacheInvalidationPublisher cache, TimeProvider clock)
+    OrakDbContext db, IPermissionGuard guard, IAuditService audit, ICacheInvalidationPublisher cache, TimeProvider clock, TenantModules modules)
 {
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = ShopErrors.Field;
@@ -23,6 +24,9 @@ public sealed class DiscountService(
 
     /// <summary>The goods of the example when the discount names no amount.</summary>
     private const decimal ExampleToman = 1_000_000;
+
+    /// <summary>What a new discount for a quantity counts in this shop. A shop without fabric has no other unit.</summary>
+    public SaleUnit UsualUnit => modules.Lacks(VerticalModule.Fabric) ? SaleUnit.Piece : SaleUnit.Metre;
 
     /// <returns>What counts now first, then what is to come, then the rest; the newest of each first.</returns>
     public async Task<Result<IReadOnlyList<DiscountItem>>> ListAsync(CancellationToken ct)
@@ -95,7 +99,7 @@ public sealed class DiscountService(
                 AmountToman = stored.ValueKind == DiscountValueKind.Amount ? Number(stored.Value / Rial) : null,
                 MaxAmountToman = Number(stored.MaxAmountRial / Rial),
                 MinGoodsToman = Number(stored.MinGoodsRial / Rial),
-                SaleUnit = stored.SaleUnit ?? SaleUnit.Metre,
+                SaleUnit = stored.SaleUnit ?? UsualUnit,
                 Tiers = [.. stored.Tiers.OrderBy(t => t.FromQuantity)
                     .Select(t => new DiscountTierInput { From = Number(t.FromQuantity), Percent = Number(t.Percent) })],
                 Scope = stored.Scope,
@@ -162,13 +166,13 @@ public sealed class DiscountService(
             var goods = Math.Max(rule.MinGoodsToman ?? 0, ExampleToman);
             var first = products.FirstOrDefault().Product;
             return Result.Success<DiscountPreview?>(new DiscountPreview(
-                products.Count, products.Count, first?.Name, first?.SaleUnit ?? SaleUnit.Metre, null, goods, DiscountMath.AmountOf(rule, goods)));
+                products.Count, products.Count, first?.Name, first?.SaleUnit ?? UsualUnit, null, goods, DiscountMath.AmountOf(rule, goods)));
         }
 
         var reduced = products.Where(p => p.Price.IsOnSale || p.Price.HasTiers).ToList();
         var example = reduced.FirstOrDefault();
         return Result.Success<DiscountPreview?>(new DiscountPreview(
-            products.Count, reduced.Count, example.Product?.Name, example.Product?.SaleUnit ?? SaleUnit.Metre, example.Price, 0, 0));
+            products.Count, reduced.Count, example.Product?.Name, example.Product?.SaleUnit ?? UsualUnit, example.Price, 0, 0));
     }
 
     /// <param name="id">Null for a new one.</param>
@@ -197,6 +201,11 @@ public sealed class DiscountService(
         if (!validated.IsSuccess)
         {
             return Result.Failure<Guid>(validated.Error!);
+        }
+
+        if (validated.Value.SaleUnit is SaleUnit.Metre && modules.Lacks(VerticalModule.Fabric))
+        {
+            return Result.Failure<Guid>(ShopErrors.UnitInvalid.For(nameof(input.SaleUnit)));
         }
 
         var values = await WithKnownTargetsAsync(validated.Value, ct);

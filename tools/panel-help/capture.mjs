@@ -8,7 +8,9 @@ const { chromium } = createRequire(`${process.env.NODE_PATH ?? process.cwd()}/`)
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const cms = join(root, 'src/Orak.Web.Cms');
 const url = process.env.CMS_URL ?? 'http://cms.orak.localhost:5001';
-const only = process.argv.slice(2);
+
+// Of a shop that sells no fabric: only the pictures that would show some, beside those with fabric.
+const ending = process.env.CMS_SHOP === 'general' ? '-general' : '';
 
 // The words on the buttons come from the same file as in the panel.
 const resources = readFileSync(join(root, 'src/Common.Web/SharedResource.resx'), 'utf8');
@@ -18,7 +20,9 @@ const t = key => {
   if (!found) throw new Error(`No resource ${key}`);
   return unescape(found[1]);
 };
-const demo = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'demo.json'), 'utf8'));
+const typed = file => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf8'));
+const demo = ending ? { ...typed('demo.json'), ...typed(`demo${ending}.json`) } : typed('demo.json');
+const only = process.argv.length > 2 ? process.argv.slice(2) : demo.pictures ?? [];
 
 const width = 360;
 const style = `
@@ -109,7 +113,7 @@ const lists = [
     await page.locator('.mud-popover-open .mud-list-item').first().click();
     const price = page.getByLabel(t('Cms.Product.Price'), { exact: false }).first();
     await price.fill(demo.product.price);
-    await shot(page, 'product-price', page.locator('#section-sale .mud-input-control').nth(1), { height: 300 });
+    await shot(page, 'product-price', page.locator('#section-sale .mud-input-control').filter({ has: price }), { height: 300 });
     const color = page.locator('#section-colors .mud-input-control');
     await color.nth(0).locator('input').fill(demo.product.color);
     await color.nth(1).locator('input').fill(demo.product.stock);
@@ -258,6 +262,6 @@ async function shot(page, name, target, { height = 240, at = 0.5, bar = false } 
     canvas.getContext('2d').drawImage(image, 0, 0);
     return canvas.toDataURL('image/webp', 0.8);
   }, `data:image/png;base64,${png.toString('base64')}`);
-  writeFileSync(join(cms, `wwwroot/help/${name}.webp`), Buffer.from(webp.split(',')[1], 'base64'));
-  sizes[name] = { width, height };
+  writeFileSync(join(cms, `wwwroot/help/${name}${ending}.webp`), Buffer.from(webp.split(',')[1], 'base64'));
+  sizes[name + ending] = { width, height };
 }

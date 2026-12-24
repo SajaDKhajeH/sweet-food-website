@@ -69,7 +69,7 @@ public sealed partial class ShopSiteTests
         robots.ShouldContain($"Sitemap: {_address}/sitemap.xml\n");
         robots.ShouldNotContain("Disallow: /\n");
 
-        (_address, _tenant) = await AddTenant(Vertical.Shop, TenantStatus.PendingSetup);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop, TenantStatus.PendingSetup);
         (await Html("/robots.txt")).ShouldBe("User-agent: *\nDisallow: /\n");
         (await Status("/sitemap.xml")).ShouldBe(HttpStatusCode.NotFound);
 
@@ -189,7 +189,7 @@ public sealed partial class ShopSiteTests
         await Moved("/p/guide", "/p/help");
 
         // Another shop knows nothing of it.
-        var (other, _) = await AddTenant(Vertical.Shop);
+        var (other, _) = await AddTenant(Vertical.FabricShop);
         (await _client.GetAsync($"{other}/p/guide", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
@@ -224,7 +224,7 @@ public sealed partial class ShopSiteTests
         Policy(response).ShouldBe(Policy(before).Replace("data:", $"data: https://{Host}", StringComparison.Ordinal));
         Policy(await _client.GetAsync(_address + "/robots.txt", Ct)).ShouldNotContain(Host);
 
-        var (other, _) = await AddTenant(Vertical.Shop);
+        var (other, _) = await AddTenant(Vertical.FabricShop);
         Policy(await _client.GetAsync(other + "/shop", Ct)).ShouldNotContain(Host);
     }
 

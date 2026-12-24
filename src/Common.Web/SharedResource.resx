@@ -120,6 +120,7 @@
   <data name="Cms.Categories.Title" xml:space="preserve"><value>دسته‌بندی‌ها</value></data>
   <data name="Cms.Categories.Add" xml:space="preserve"><value>دسته جدید</value></data>
   <data name="Cms.Categories.Empty" xml:space="preserve"><value>هنوز دسته‌ای نساخته‌اید. با «دسته جدید» شروع کنید، مثلاً پارچه پرده‌ای یا مبلی.</value></data>
+  <data name="Cms.Categories.Empty.General" xml:space="preserve"><value>هنوز دسته‌ای نساخته‌اید. با «دسته جدید» شروع کنید، مثلاً کیف یا لوازم خانه.</value></data>
   <data name="Cms.Categories.OrderHelp" xml:space="preserve"><value>دسته‌ها با همین ترتیب در سایت دیده می‌شوند.</value></data>
   <data name="Cms.Category.NewTitle" xml:space="preserve"><value>دسته جدید</value></data>
   <data name="Cms.Category.Name" xml:space="preserve"><value>نام دسته</value></data>
@@ -220,6 +221,7 @@
   <data name="Shop.GarmentSize.To48" xml:space="preserve"><value>۴۶ و ۴۸</value></data>
   <data name="Shop.GarmentSize.To52" xml:space="preserve"><value>۵۰ و ۵۲</value></data>
   <data name="Shop.GarmentSize.Above" xml:space="preserve"><value>بالای ۵۲</value></data>
+  <data name="Shop.Guide.NotFound" xml:space="preserve"><value>این فروشگاه راهنمای متراژ ندارد.</value></data>
   <data name="Shop.Guide.LengthInvalid" xml:space="preserve"><value>متراژ باید بین ۰٫۱ و ۲۰ متر باشد؛ حداکثر با دو رقم اعشار.</value></data>
   <data name="Shop.Guide.WideTakesMore" xml:space="preserve"><value>پارچه پهن‌تر نباید متراژ بیشتری بخواهد.</value></data>
   <data name="Shop.Guide.PercentInvalid" xml:space="preserve"><value>درصد باید یک عدد صحیح بین ۰ و ۱۰۰ باشد.</value></data>
@@ -587,7 +589,8 @@
   <data name="Cms.TenantStatus.Archived" xml:space="preserve"><value>بایگانی‌شده</value></data>
   <data name="Cms.Vertical.Bakery" xml:space="preserve"><value>شیرینی‌پزی</value></data>
   <data name="Cms.Vertical.CookingTeacher" xml:space="preserve"><value>آموزش آشپزی</value></data>
-  <data name="Cms.Vertical.Shop" xml:space="preserve"><value>فروشگاه</value></data>
+  <data name="Cms.Vertical.FabricShop" xml:space="preserve"><value>فروشگاه پارچه</value></data>
+  <data name="Cms.Vertical.GeneralShop" xml:space="preserve"><value>فروشگاه</value></data>
   <data name="Cms.Tenants.Title" xml:space="preserve"><value>سایت‌ها</value></data>
   <data name="Cms.Tenants.New" xml:space="preserve"><value>سایت جدید</value></data>
   <data name="Cms.Tenants.Search" xml:space="preserve"><value>نام یا نشانی سایت</value></data>
@@ -602,7 +605,15 @@
   <data name="Cms.TenantNew.SlugHelp" xml:space="preserve"><value>حروف کوچک انگلیسی، رقم و خط تیره؛ بعداً تغییر نمی‌کند.</value></data>
   <data name="Cms.TenantNew.SlugFree" xml:space="preserve"><value>این نشانی آزاد است: {0}</value></data>
   <data name="Cms.TenantNew.VerticalHelp" xml:space="preserve"><value>بعداً تغییر نمی‌کند.</value></data>
-  <data name="Cms.TenantNew.VerticalNotBuilt" xml:space="preserve"><value>امکانات این نوع سایت هنوز ساخته نشده است. فعلاً فقط نوع «فروشگاه» کامل است.</value></data>
+  <data name="Cms.TenantNew.IsShop" xml:space="preserve"><value>این سایت فروشگاهی است؟</value></data>
+  <data name="Cms.TenantNew.IsShopYes" xml:space="preserve"><value>بله، در سایت خرید می‌کنند</value></data>
+  <data name="Cms.TenantNew.IsShopNo" xml:space="preserve"><value>نه</value></data>
+  <data name="Cms.TenantNew.SellsFabric" xml:space="preserve"><value>پارچه می‌فروشد؟</value></data>
+  <data name="Cms.TenantNew.SellsFabricYes" xml:space="preserve"><value>بله، پارچه‌فروشی است</value></data>
+  <data name="Cms.TenantNew.SellsFabricNo" xml:space="preserve"><value>نه، چیز دیگری می‌فروشد</value></data>
+  <data name="Cms.TenantNew.FabricShopHelp" xml:space="preserve"><value>فروش متری، عرض پارچه و راهنمای متراژ هم دارد.</value></data>
+  <data name="Cms.TenantNew.GeneralShopHelp" xml:space="preserve"><value>کالاها دانه‌ای فروخته می‌شوند. هیچ چیز مربوط به پارچه در پنل و سایتش نیست.</value></data>
+  <data name="Cms.TenantNew.OtherVertical" xml:space="preserve"><value>چه نوع سایتی است؟</value></data>
   <data name="Cms.TenantNew.OwnerName" xml:space="preserve"><value>نام</value></data>
   <data name="Cms.TenantNew.OwnerMobile" xml:space="preserve"><value>شماره موبایل</value></data>
   <data name="Cms.TenantNew.OwnerMobileHelp" xml:space="preserve"><value>صاحب سایت با همین شماره وارد پنل می‌شود.</value></data>
@@ -1268,6 +1279,7 @@
   <data name="Cms.ShopSettings.Stock" xml:space="preserve"><value>هشدار موجودی کم</value></data>
   <data name="Cms.ShopSettings.LowStock" xml:space="preserve"><value>حد موجودی کم</value></data>
   <data name="Cms.ShopSettings.LowStockHelp" xml:space="preserve"><value>وقتی از یک رنگ این مقدار یا کمتر بماند، صفحه اول پنل و گزارش موجودی نشان می‌دهند. برای همه کالاهاست (متر یا عدد). خالی یعنی بدون هشدار.</value></data>
+  <data name="Cms.ShopSettings.LowStockHelp.General" xml:space="preserve"><value>وقتی از یک رنگ این تعداد یا کمتر بماند، صفحه اول پنل و گزارش موجودی نشان می‌دهند. برای همه کالاهاست. خالی یعنی بدون هشدار.</value></data>
   <data name="Cms.Product.LowStock" xml:space="preserve"><value>حد موجودی کم برای این کالا</value></data>
   <data name="Cms.Product.LowStockHelp" xml:space="preserve"><value>خالی یعنی همان حدی که در تنظیمات فروشگاه آمده؛ صفر یعنی برای این کالا هشدار نده.</value></data>
   <data name="Cms.Home.LowStock" xml:space="preserve"><value>رنگ با موجودی کم</value></data>
@@ -1596,7 +1608,9 @@
   <data name="Cms.Discount.Kind.Cart" xml:space="preserve"><value>تخفیف مبلغ خرید</value></data>
   <data name="Cms.Discount.Kind.Code" xml:space="preserve"><value>کد تخفیف</value></data>
   <data name="Cms.Discount.Help.ProductSale" xml:space="preserve"><value>قیمت قبلی خط می‌خورد و قیمت تازه کنارش می‌آید. مثلا ۲۰٪ تخفیف کرپ‌ها تا آخر هفته.</value></data>
+  <data name="Cms.Discount.Help.ProductSale.General" xml:space="preserve"><value>قیمت قبلی خط می‌خورد و قیمت تازه کنارش می‌آید. مثلا ۲۰٪ تخفیف کیف‌ها تا آخر هفته.</value></data>
   <data name="Cms.Discount.Help.Quantity" xml:space="preserve"><value>هرچه مشتری بیشتر بخرد، هر متر ارزان‌تر می‌شود. مثلا از ۵ متر ۱۰٪ و از ۱۰ متر ۱۵٪.</value></data>
+  <data name="Cms.Discount.Help.Quantity.General" xml:space="preserve"><value>هرچه مشتری بیشتر بخرد، هر عدد ارزان‌تر می‌شود. مثلا از ۵ عدد ۱۰٪ و از ۱۰ عدد ۱۵٪.</value></data>
   <data name="Cms.Discount.Help.Cart" xml:space="preserve"><value>وقتی خرید از مبلغی بیشتر شد، خودش حساب می‌شود. مثلا ۵٪ برای خرید بالای ۲ میلیون تومان.</value></data>
   <data name="Cms.Discount.Help.Code" xml:space="preserve"><value>مشتری کد را در سبد خرید می‌نویسد. مثلا YALDA برای ۱۰٪ تخفیف یا ارسال رایگان.</value></data>
   <data name="Cms.Discount.Value.Percent" xml:space="preserve"><value>درصد</value></data>
@@ -1640,6 +1654,7 @@
   <data name="Cms.Discount.MaxAmountHelp" xml:space="preserve"><value>اختیاری. تخفیف هر سفارش از این بیشتر نمی‌شود.</value></data>
   <data name="Cms.Discount.Amount" xml:space="preserve"><value>مبلغ تخفیف</value></data>
   <data name="Cms.Discount.AmountHelpUnit" xml:space="preserve"><value>از قیمت هر متر یا هر عدد کم می‌شود. کالایی که با این مبلغ بیش از ۹۰٪ ارزان شود، تخفیف نمی‌گیرد.</value></data>
+  <data name="Cms.Discount.AmountHelpUnit.General" xml:space="preserve"><value>از قیمت هر عدد کم می‌شود. کالایی که با این مبلغ بیش از ۹۰٪ ارزان شود، تخفیف نمی‌گیرد.</value></data>
   <data name="Cms.Discount.AmountHelpOrder" xml:space="preserve"><value>یک بار از جمع سفارش کم می‌شود.</value></data>
   <data name="Cms.Discount.Large" xml:space="preserve"><value>این تخفیف خیلی زیاد است. درست نوشته‌اید؟</value></data>
   <data name="Cms.Discount.MinGoods" xml:space="preserve"><value>حداقل مبلغ خرید</value></data>
@@ -1718,6 +1733,7 @@
   <data name="Cms.Setup.ContactText" xml:space="preserve"><value>خریدار باید بداند شما کجا هستید و چطور زنگ بزند.</value></data>
   <data name="Cms.Setup.NotificationMobileText" xml:space="preserve"><value>خبر هر سفارش تازه به این شماره پیامک می‌شود.</value></data>
   <data name="Cms.Setup.CategoryText" xml:space="preserve"><value>مثلاً «پارچه پرده‌ای». هر محصول داخل یک دسته می‌رود.</value></data>
+  <data name="Cms.Setup.CategoryText.General" xml:space="preserve"><value>مثلاً «کیف» یا «لوازم خانه». هر محصول داخل یک دسته می‌رود.</value></data>
   <data name="Cms.Setup.ProductText" xml:space="preserve"><value>یک عکس، قیمت و موجودی کافی است. بقیه را بعداً کامل کنید.</value></data>
   <data name="Cms.Setup.ShippingText" xml:space="preserve"><value>مثلاً پست یا پیک، و هزینه آن.</value></data>
   <data name="Cms.Setup.TextsText" xml:space="preserve"><value>متن آماده است. جاهای خالی را پر کنید و «انتشار» را بزنید.</value></data>

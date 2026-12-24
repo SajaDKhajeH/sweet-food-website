@@ -176,8 +176,8 @@ public sealed class SiteSettingsValidatorTests
         }
 
         var css = File.ReadAllText(Path.Combine(root.FullName, "src/Orak.Web.Public/wwwroot/themes/orak-base/theme.css"));
-        css.ShouldContain($"--color-primary: {ThemeColor.DefaultFor(Vertical.Shop)};");
-        css.ShouldContain($"--color-primary: {ThemeColor.ForDark(ThemeColor.DefaultFor(Vertical.Shop))};");
+        css.ShouldContain($"--color-primary: {ThemeColor.DefaultFor(Vertical.FabricShop)};");
+        css.ShouldContain($"--color-primary: {ThemeColor.ForDark(ThemeColor.DefaultFor(Vertical.FabricShop))};");
         css.ShouldContain($"--color-surface: {ThemeColor.DarkSurface};");
 
         File.ReadAllText(Path.Combine(root.FullName, "src/Orak.Web.Public/wwwroot/css/studio.css"))

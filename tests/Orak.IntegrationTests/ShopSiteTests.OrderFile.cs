@@ -23,7 +23,7 @@ public sealed partial class ShopSiteTests
     public async Task History_TellsWhatHappenedWhenAndByWhom()
     {
         var (order, _, _) = await PlacePaidOrder();
-        var foreign = await AddStaff("Somebody else", (await AddTenant(Vertical.Shop)).Id);
+        var foreign = await AddStaff("Somebody else", (await AddTenant(Vertical.FabricShop)).Id);
         var before = CurrentUser.UserId;
         CurrentUser.UserId = await AddStaff("Sara", _tenant);
         try
@@ -122,7 +122,7 @@ public sealed partial class ShopSiteTests
     {
         var (_, payment, _) = await GiveUpAPayment();
         var tenant = _tenant;
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Review(s => s.ReviewAsync(payment.Id, "x", Ct))).Error!.Code.ShouldBe("shop.order.conflict");
         (await Review(s => s.AskAgainAsync(payment.Id, Ct))).Error!.Code.ShouldBe("shop.order.conflict");
         _tenant = tenant;
@@ -318,7 +318,7 @@ public sealed partial class ShopSiteTests
             (await Returns(s => s.CreateAsync(order.Id, new(), Ct))).Error!.Code.ShouldBe("identity.access.denied");
             (await Returns(s => s.RecordRefundAsync(order.Id, "1", Ct))).Error!.Code.ShouldBe("identity.access.denied");
         });
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Returns(s => s.CreateAsync(order.Id, new() { OtherToman = "1", Reason = OrderReturnReason.Other }, Ct)))
             .Error!.Code.ShouldBe("shop.order.conflict");
     }

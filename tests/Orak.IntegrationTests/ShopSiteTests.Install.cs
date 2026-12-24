@@ -71,7 +71,7 @@ public sealed partial class ShopSiteTests
     [Trait("Feature", "F-PWA-01")]
     public async Task TenantInSetup_CannotBeInstalled()
     {
-        (_address, _tenant) = await AddTenant(Vertical.Shop, TenantStatus.PendingSetup);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop, TenantStatus.PendingSetup);
 
         var html = await Html("/");
 

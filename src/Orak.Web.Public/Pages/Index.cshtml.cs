@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.OutputCaching;
 using Orak.Modules.Shop.Services;
 using Orak.Modules.Studio.Services;
-using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Web.Public.Pages;
 
 [OutputCache(PolicyName = PageCachePolicy.Plain)]
-public sealed class IndexModel(ITenantContext tenantContext, ShopCatalogReader catalog, StudioSiteReader studios) : PageModel
+public sealed class IndexModel(TenantModules modules, ShopCatalogReader catalog, StudioSiteReader studios) : PageModel
 {
     /// <summary>Null for another vertical, and for a shop that has nothing to show yet.</summary>
     public ShopHome? Shop { get; private set; }
@@ -17,11 +17,11 @@ public sealed class IndexModel(ITenantContext tenantContext, ShopCatalogReader c
 
     public async Task OnGetAsync(CancellationToken ct)
     {
-        if (tenantContext.Tenant?.Vertical == Vertical.Shop)
+        if (modules.Has(VerticalModule.Shop))
         {
             Shop = await catalog.GetHomeAsync(ct);
         }
-        else if (tenantContext.Tenant?.Vertical == Vertical.Studio)
+        else if (modules.Has(VerticalModule.Studio))
         {
             Studio = await studios.GetHomeAsync(ct);
         }

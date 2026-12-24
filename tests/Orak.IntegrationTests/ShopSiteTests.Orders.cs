@@ -204,7 +204,7 @@ public sealed partial class ShopSiteTests
         ];
 
         var tenant = _tenant;
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Codes()).ShouldBe(["shop.order.not_found", "shop.order.not_found", "shop.order.not_found", "shop.order.conflict", "shop.order.not_found", "ok", "ok", "ok", "shop.order.not_found", "shop.order.not_found", "shop.order.not_found"]);
         (await Handle(s => s.CountAsync(Ct))).Value.Total.ShouldBe(0);
         (await Handle(s => s.CountOpenAsync(Ct))).Value.ShouldBe(0);

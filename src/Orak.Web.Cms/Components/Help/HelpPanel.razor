@@ -54,7 +54,7 @@
     @<text>
       @if (_page is not null)
       {
-        <p class="help-intro">@_page.Intro</p>
+        <p class="help-intro">@Library.IntroOf(_page)</p>
         <HelpTopicList Topics="Library.TopicsOf(_page, User)" OnPick="Open" />
       }
       <button type="button" class="help-all" @onclick="ShowAll">@L["Cms.Help.All"]</button>

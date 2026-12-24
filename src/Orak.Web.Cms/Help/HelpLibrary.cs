@@ -15,16 +15,21 @@ internal sealed class HelpLibrary(CmsRoutes routes, IStringLocalizer<SharedResou
     // Shorter ones would fit the beginning of too many others.
     private const int ShortestStem = 3;
 
+    /// <summary>The end of the name of a picture that has no fabric in it.</summary>
+    internal const string GeneralPicture = "-general";
+
     public IReadOnlyList<HelpGroup> GroupsFor(ClaimsPrincipal user) =>
     [
         .. HelpCatalog.Groups
-            .Select(g => g with { Topics = [.. g.Topics.Where(t => IsFor(t, user))] })
+            .Select(g => g with { Topics = [.. g.Topics.Where(t => IsFor(t, user)).Select(InWordsOfTheShop)] })
             .Where(g => g.Topics.Count > 0),
     ];
 
     /// <returns>Null also for a topic that is not for this user.</returns>
     public HelpTopic? Find(string? slug, ClaimsPrincipal user) =>
-        slug is not null && HelpCatalog.Topics.TryGetValue(slug, out var topic) && IsFor(topic, user) ? topic : null;
+        slug is not null && HelpCatalog.Topics.TryGetValue(slug, out var topic) && IsFor(topic, user) ? InWordsOfTheShop(topic) : null;
+
+    public string IntroOf(HelpPage page) => routes.HasFabric ? page.Intro : page.IntroWithoutFabric ?? page.Intro;
 
     public IReadOnlyList<HelpTopic> TopicsOf(HelpPage page, ClaimsPrincipal user) =>
         [.. page.Topics.Select(slug => Find(slug, user)).OfType<HelpTopic>()];
@@ -73,6 +78,15 @@ internal sealed class HelpLibrary(CmsRoutes routes, IStringLocalizer<SharedResou
         (text ?? string.Empty).Split(text?.Where(c => !char.IsLetterOrDigit(c)).Distinct().ToArray(), StringSplitOptions.RemoveEmptyEntries)
             .Select(SearchText.Fold)
             .Where(w => w.Length > 0);
+
+    private HelpTopic InWordsOfTheShop(HelpTopic topic) => routes.HasFabric ? topic : topic with
+    {
+        Steps = [.. topic.Steps.Select(s => s with { Text = s.WithoutFabric ?? s.Text, Image = GeneralOf(s.Image) })],
+        Notes = [.. topic.Notes.Select(n => n with { Text = n.WithoutFabric ?? n.Text })],
+    };
+
+    private static string? GeneralOf(string? image) =>
+        image is not null && HelpCatalog.Images.ContainsKey(image + GeneralPicture) ? image + GeneralPicture : image;
 
     private bool IsFor(HelpTopic topic, ClaimsPrincipal user) =>
         routes.Exists(topic.Href)

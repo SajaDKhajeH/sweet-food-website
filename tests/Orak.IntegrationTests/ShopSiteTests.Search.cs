@@ -135,7 +135,7 @@ public sealed partial class ShopSiteTests
         wrong.ShouldContain("value=\"cheap\"");
         Found(wrong).Count.ShouldBe(3);
 
-        var (other, _) = await AddTenant(Vertical.Shop);
+        var (other, _) = await AddTenant(Vertical.FabricShop);
         var foreign = await _client.GetStringAsync($"{other}/shop?color={E("آبی")}", Ct);
         foreign.ShouldNotContain("class=\"card\"");
         foreign.ShouldNotContain("name=\"color\"");

@@ -1,11 +1,13 @@
 @using Orak.Modules.Identity.Services
 @using Orak.SharedKernel.Security
 @using Orak.SharedKernel.Tenancy
+@using Orak.SharedKernel.Verticals
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject IStringLocalizer<SharedResource> L
 @inject CmsRoutes Existing
 @inject ITenantContext Tenants
+@inject TenantModules Modules
 @inject ISiteProfileReader Profiles
 @inject AccountService Accounts
 @inject OrderService Orders
@@ -38,7 +40,10 @@
       <h2 class="main-menu__group">@L["Cms.Nav.GroupGoods"]</h2>
       <MudNavLink Href="/shop/products" Icon="@Icons.Material.Filled.Inventory2">@L["Cms.Nav.Products"]</MudNavLink>
       <MudNavLink Href="/shop/categories" Icon="@Icons.Material.Filled.Category">@L["Cms.Nav.Categories"]</MudNavLink>
-      <MudNavLink Href="/shop/length-guide" Icon="@Icons.Material.Filled.Straighten">@L["Cms.LengthGuide.Title"]</MudNavLink>
+      @if (Existing.HasFabric)
+      {
+        <MudNavLink Href="/shop/length-guide" Icon="@Icons.Material.Filled.Straighten">@L["Cms.LengthGuide.Title"]</MudNavLink>
+      }
       <MudNavLink Href="/media" Icon="@Icons.Material.Filled.PhotoLibrary">@L["Cms.Nav.Media"]</MudNavLink>
       <h2 class="main-menu__group">@L["Cms.Nav.GroupSite"]</h2>
       <MudNavLink Href="/shop/pages" Icon="@Icons.Material.Filled.Article">@L["Cms.Nav.Pages"]</MudNavLink>
@@ -109,17 +114,17 @@
   {
     Work.Changed += Refresh;
     var user = (await Authentication).User;
-    if (Tenants.Tenant is { } tenant && user.Identity?.IsAuthenticated == true)
+    if (Tenants.Tenant is not null && user.Identity?.IsAuthenticated == true)
     {
       _profile = await Profiles.GetAsync(CancellationToken.None);
       _logo = _profile.Logo is { } logo ? MediaEndpoint.AddressOf(logo.Id, "thumb") : null;
       _userName = await Accounts.GetAsync(user) is { IsSuccess: true } account ? account.Value.Name : null;
       _roleName = user.IsInRole(Roles.TenantOwner) ? L["Cms.Tenant.Owner"] : L["Cms.Users.Editor"];
-      if (tenant.Vertical == Vertical.Shop && await Orders.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } open)
+      if (Modules.Has(VerticalModule.Shop) && await Orders.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } open)
       {
         Work.Report(open.Value);
       }
-      else if (tenant.Vertical == Vertical.Studio && await Requests.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } waiting)
+      else if (Modules.Has(VerticalModule.Studio) && await Requests.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } waiting)
       {
         Work.Report(waiting.Value);
       }

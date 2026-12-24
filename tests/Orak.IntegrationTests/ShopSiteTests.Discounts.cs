@@ -262,7 +262,7 @@ public sealed partial class ShopSiteTests
         (await Try("LARGE")).ShouldBe(("این کد روی کالای تخفیف‌دار حساب نمی‌شود.", true));
 
         // Another shop has codes of its own.
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
         cart = $"{await AddOrderable():N}-3";
         (await Try("LARGE")).ShouldBe(("این کد پیدا نشد. حروف و عددهایش را بررسی کنید.", false));
 
@@ -562,7 +562,7 @@ public sealed partial class ShopSiteTests
             codes.Distinct().ShouldHaveSingleItem().ShouldContain("denied");
         });
 
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Discounts(s => s.ListAsync(Ct))).Value.ShouldBeEmpty();
         (await Discounts(s => s.GetAsync(id, Ct))).Error!.Code.ShouldBe("shop.discount.not_found");
         (await Discounts(s => s.EndAsync(id, Ct))).Error!.Code.ShouldBe("shop.discount.not_found");

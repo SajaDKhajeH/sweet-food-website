@@ -11,11 +11,11 @@ public sealed class VerticalDefinition(
     Vertical vertical,
     IEnumerable<VerticalModule> modules,
     IEnumerable<string> themeIds,
-    IEnumerable<string> refusedPublicSegments,
-    IEnumerable<string> refusedCmsSegments)
+    IEnumerable<string> refusedPublicPaths,
+    IEnumerable<string> refusedCmsPaths)
 {
-    private readonly FrozenSet<string> _refusedPublic = refusedPublicSegments.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
-    private readonly FrozenSet<string> _refusedCms = refusedCmsSegments.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+    private readonly string[][] _refusedPublic = [.. refusedPublicPaths.Select(Split)];
+    private readonly string[][] _refusedCms = [.. refusedCmsPaths.Select(Split)];
 
     public Vertical Vertical { get; } = vertical;
 
@@ -27,15 +27,22 @@ public sealed class VerticalDefinition(
     public bool HasModule(VerticalModule module) => Modules.Contains(module);
 
     /// <param name="path">A decoded path of the public site, such as <c>/products/cake</c>.</param>
-    public bool AllowsPublicPath(string path) => !_refusedPublic.Contains(FirstSegment(path));
+    public bool AllowsPublicPath(string path) => !IsBelow(_refusedPublic, path);
 
     /// <param name="path">A decoded path of the CMS. Also decides which menu entries are shown.</param>
-    public bool AllowsCmsPath(string path) => !_refusedCms.Contains(FirstSegment(path));
+    public bool AllowsCmsPath(string path) => !IsBelow(_refusedCms, path);
 
-    private static string FirstSegment(string path)
+    // Whole segments: "shop/length-guide" is not the beginning of "shop/length-guides".
+    private static bool IsBelow(string[][] refused, string path)
     {
-        var trimmed = path.TrimStart('/');
-        var end = trimmed.AsSpan().IndexOfAny('/', '?', '#');
-        return end < 0 ? trimmed : trimmed[..end];
+        var segments = Split(path);
+        return Array.Exists(refused, r => segments.Length >= r.Length
+            && r.Zip(segments).All(pair => string.Equals(pair.First, pair.Second, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    private static string[] Split(string path)
+    {
+        var end = path.AsSpan().IndexOfAny('?', '#');
+        return (end < 0 ? path : path[..end]).Split('/', StringSplitOptions.RemoveEmptyEntries);
     }
 }

@@ -7,4 +7,7 @@ public interface IVerticalCatalog
 {
     /// <exception cref="ArgumentOutOfRangeException">The vertical is not in the catalogue.</exception>
     VerticalDefinition Get(Vertical vertical);
+
+    /// <returns>Every vertical that has the module.</returns>
+    IReadOnlyList<Vertical> ListWith(VerticalModule module);
 }

@@ -140,7 +140,7 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
     [Trait("Feature", "F-STU-02")]
     public async Task Pages_OfAStudio_AreNotThoseOfAShop()
     {
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
 
         foreach (var path in new[] { "/services", "/portfolio", "/request", "/about", "/contact", $"/v/{new string('a', 32)}", $"/film/{Guid.CreateVersion7():N}" })
         {

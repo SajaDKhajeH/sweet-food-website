@@ -66,7 +66,7 @@ public sealed partial class ProductEdit
     {
         if (From is not { } from)
         {
-            return await base.StartAsync();
+            return Result.Success(ProductService.Start());
         }
 
         var copy = await ProductService.GetCopyAsync(from, CancellationToken.None);

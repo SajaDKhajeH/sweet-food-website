@@ -11,4 +11,10 @@ node tools/panel-help/capture.mjs                 # all pictures
 node tools/panel-help/capture.mjs quick-edit      # one, by its name in the topic
 ```
 
+A shop that sells no fabric gets its own version of the pictures that would show some, named `<name>-general`; the panel takes it when it is there. `demo-general.json` lists them. They need a second demo shop, made with "no" to the question about fabric, with one paid order:
+
+```bash
+CMS_SHOP=general node tools/panel-help/capture.mjs
+```
+
 Look at every new picture before it is committed: no real name, number or address may be in it.

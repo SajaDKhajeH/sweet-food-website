@@ -1,6 +1,7 @@
 @page "/shop/categories"
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inject ShopCategoryService CategoryService
+@inject CmsRoutes Existing
 @inject IStringLocalizer<SharedResource> L
 
 <PageHeader Title="@L["Cms.Categories.Title"]" Narrow="true">
@@ -19,6 +20,6 @@
     <PublishStatusChip Status="category.Status" />
   </Row>
   <Empty>
-    <EmptyState Icon="@Icons.Material.Outlined.Category" Text="@L["Cms.Categories.Empty"]" />
+    <EmptyState Icon="@Icons.Material.Outlined.Category" Text="@(Existing.HasFabric ? L["Cms.Categories.Empty"] : L["Cms.Categories.Empty.General"])" />
   </Empty>
 </OrderedList>

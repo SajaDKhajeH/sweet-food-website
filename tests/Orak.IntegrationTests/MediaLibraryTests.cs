@@ -408,7 +408,7 @@ public sealed class MediaLibraryTests(PlatformEntitiesTests.Database database, S
     {
         await using var session = Host.Open();
         using var platform = session.Services.GetRequiredService<IPlatformOperationScope>().Begin();
-        var tenant = Tenant.Create("Sweet", $"t{Guid.NewGuid():N}", Vertical.Shop).Value;
+        var tenant = Tenant.Create("Sweet", $"t{Guid.NewGuid():N}", Vertical.FabricShop).Value;
         session.Db.Add(tenant);
         await session.Db.SaveChangesAsync(Ct);
         return tenant.Id;

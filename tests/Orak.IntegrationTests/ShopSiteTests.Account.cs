@@ -133,14 +133,14 @@ public sealed partial class ShopSiteTests
         var code = ShownCode(await buyer.Html("/account/code"));
         var first = (_address, _tenant);
 
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
         await EnableLogin();
         (await buyer.Post("/account/code", ("code", code))).ShouldBeRedirectTo("/account/login?over=true");
 
         (_address, _tenant) = first;
         (await buyer.Post("/account/code", ("code", code))).ShouldBeRedirectTo("/account");
 
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
         await EnableLogin();
         (await buyer.Location("/account")).ShouldBe("/account/login");
     }
@@ -351,7 +351,7 @@ public sealed partial class ShopSiteTests
         (await stranger.Html("/account/addresses")).ShouldNotContain("Street 1");
 
         // The same number in another shop is another buyer.
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
         await EnableLogin();
         (await (await SignIn(Mobile)).Html("/account")).ShouldNotContain("SH-");
     }

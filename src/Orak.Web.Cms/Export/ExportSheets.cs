@@ -26,6 +26,7 @@ internal sealed class ExportSheets(
     BuyersReportService buyers,
     BuyerFileService buyerFiles,
     TimeProvider clock,
+    CmsRoutes routes,
     IStringLocalizer<SharedResource> L)
 {
     private const int MaxPages = 400;
@@ -176,10 +177,12 @@ internal sealed class ExportSheets(
                 new Sheet(
                     L["Cms.Reports.BestSellers"],
                     [
-                        L["Cms.Export.Name"], L["Cms.Export.Color"], L["Cms.Report.Metres"], L["Cms.Report.Pieces"], L["Cms.Report.Amount"],
-                        L["Cms.Export.SharePercent"],
+                        L["Cms.Export.Name"], L["Cms.Export.Color"], .. routes.HasFabric ? [L["Cms.Report.Metres"].Value] : Array.Empty<string>(),
+                        L["Cms.Report.Pieces"], L["Cms.Report.Amount"], L["Cms.Export.SharePercent"],
                     ],
-                    Rows(items, x => [x.Name, x.ColorName, x.Metres, x.Pieces, x.AmountToman, Math.Round(x.Share, 2)])),
+                    Rows(items, x => [
+                        x.Name, x.ColorName, .. routes.HasFabric ? [x.Metres] : Array.Empty<object?>(), x.Pieces, x.AmountToman, Math.Round(x.Share, 2),
+                    ])),
             });
 
     private async Task<Result<IReadOnlyList<Sheet>>> StockTurnAsync(IQueryCollection query, CancellationToken ct) =>

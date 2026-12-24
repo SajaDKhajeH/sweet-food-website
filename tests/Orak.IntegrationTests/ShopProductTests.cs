@@ -438,7 +438,7 @@ public sealed class ShopProductTests(PlatformEntitiesTests.Database database, Sq
     public async Task ProductPages_ExistForAShopOnly()
     {
         await using var cms = await CmsApp.StartAsync(sql);
-        var shop = await cms.CreateTenant(vertical: Vertical.Shop);
+        var shop = await cms.CreateTenant(vertical: Vertical.FabricShop);
         await cms.CreateUser("09121110051", Roles.TenantEditor, tenantId: shop);
         await cms.CreateUser("09121110052", Roles.TenantOwner);
         var (seller, baker) = (cms.Client(), cms.Client());

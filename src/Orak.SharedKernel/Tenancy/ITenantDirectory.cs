@@ -1,3 +1,5 @@
+using Orak.SharedKernel.Verticals;
+
 namespace Orak.SharedKernel.Tenancy;
 
 /// <summary>
@@ -8,6 +10,6 @@ public interface ITenantDirectory
 {
     Task<TenantInfo?> FindAsync(Guid tenantId, CancellationToken ct);
 
-    /// <summary>Every tenant of a vertical, whatever its status, for background jobs that then open a scope for each.</summary>
-    Task<IReadOnlyList<Guid>> ListAsync(Vertical vertical, CancellationToken ct);
+    /// <summary>Every tenant that has a module, whatever its status, for background jobs that then open a scope for each.</summary>
+    Task<IReadOnlyList<Guid>> ListAsync(VerticalModule module, CancellationToken ct);
 }

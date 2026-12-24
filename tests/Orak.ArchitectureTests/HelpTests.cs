@@ -88,6 +88,7 @@ public sealed class HelpTests
     public void Pictures_ExistAndAreAllUsed()
     {
         var used = Topics.SelectMany(t => t.Steps).Select(s => s.Image).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        used.UnionWith([.. used.Select(name => name + HelpLibrary.GeneralPicture).Where(HelpCatalog.Images.ContainsKey)]);
         var files = Directory.GetFiles(Path.Combine(Cms, "wwwroot", "help")).Select(f => Path.GetFileName(f));
 
         files.ShouldBe(used.Select(name => $"{name}.webp"), ignoreOrder: true);

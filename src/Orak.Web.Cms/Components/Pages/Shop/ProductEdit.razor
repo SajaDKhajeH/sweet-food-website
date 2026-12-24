@@ -4,6 +4,7 @@
 @inherits PublishPage<ShopProductInput>
 @inject ShopProductService ProductService
 @inject ShopCategoryService CategoryService
+@inject CmsRoutes Existing
 
 <PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Product.NewTitle"]))" Back="@Back" BackText="@L["Cms.Products.Title"]">
   <Status>
@@ -48,8 +49,11 @@ else
 
         <MudPaper Class="form-section" id="section-sale">
           <h2 class="section-title">@L["Cms.Product.Sale"]</h2>
-          <FormSelect T="SaleUnit" Value="Input.SaleUnit" ValueChanged="ChangeUnit" Field="@nameof(Input.SaleUnit)" Label="@L["Cms.Product.SaleUnit"]"
-                      Options="Enum.GetValues<SaleUnit>()" NameOf="@(unit => SaleUnitNames.For(L, unit))" />
+          @if (Existing.HasFabric)
+          {
+            <FormSelect T="SaleUnit" Value="Input.SaleUnit" ValueChanged="ChangeUnit" Field="@nameof(Input.SaleUnit)" Label="@L["Cms.Product.SaleUnit"]"
+                        Options="Enum.GetValues<SaleUnit>()" NameOf="@(unit => SaleUnitNames.For(L, unit))" />
+          }
           <FormText @bind-Value="Input.PriceToman" Field="@nameof(Input.PriceToman)" Label="@L["Cms.Product.Price"]" Help="@L["Cms.Product.PriceHelp"]"
                     Required="true" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="NumberMaxLength" />
           <div class="field-row">
@@ -107,8 +111,11 @@ else
 
         <MudPaper Class="form-section" id="section-details">
           <h2 class="section-title">@L["Cms.Product.Details"]</h2>
-          <FormText @bind-Value="Input.WidthCm" Field="@nameof(Input.WidthCm)" Label="@L["Cms.Product.Width"]" Unit="@L["Cms.Unit.Centimetre"]"
-                    InputMode="InputMode.numeric" MaxLength="NumberMaxLength" />
+          @if (Existing.HasFabric)
+          {
+            <FormText @bind-Value="Input.WidthCm" Field="@nameof(Input.WidthCm)" Label="@L["Cms.Product.Width"]" Unit="@L["Cms.Unit.Centimetre"]"
+                      InputMode="InputMode.numeric" MaxLength="NumberMaxLength" />
+          }
           <FormText @bind-Value="Input.Composition" Field="@nameof(Input.Composition)" Label="@L["Cms.Product.Composition"]"
                     MaxLength="ShopProductInput.TextMaxLength" />
           <FormText @bind-Value="Input.UsageText" Field="@nameof(Input.UsageText)" Label="@L["Cms.Product.Usage"]"

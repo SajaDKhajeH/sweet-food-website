@@ -17,7 +17,7 @@ public sealed class StorePageReader(OrakDbContext db, ITenantCache cache)
     public const string ReturnsSlug = "returns";
 
     // What every shop has says something about the shop; the pages it writes itself help to choose.
-    private static readonly HashSet<string> StarterSlugs = [.. StorePageStarter.ReadAll().Select(p => p.Slug)];
+    private static readonly HashSet<string> StarterSlugs = [.. StorePageStarter.ReadAll(hasFabric: true).Select(p => p.Slug)];
 
     private IReadOnlyList<PageRow>? _pages;
 

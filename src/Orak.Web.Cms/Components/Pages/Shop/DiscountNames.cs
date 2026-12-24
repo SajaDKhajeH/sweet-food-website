@@ -31,10 +31,10 @@ internal static class DiscountNames
     };
 
     /// <summary>What it is good for, with an example.</summary>
-    public static string HelpFor(IStringLocalizer<SharedResource> localizer, DiscountKind kind) => kind switch
+    public static string HelpFor(IStringLocalizer<SharedResource> localizer, DiscountKind kind, bool hasFabric) => kind switch
     {
-        DiscountKind.ProductSale => localizer["Cms.Discount.Help.ProductSale"],
-        DiscountKind.Quantity => localizer["Cms.Discount.Help.Quantity"],
+        DiscountKind.ProductSale => hasFabric ? localizer["Cms.Discount.Help.ProductSale"] : localizer["Cms.Discount.Help.ProductSale.General"],
+        DiscountKind.Quantity => hasFabric ? localizer["Cms.Discount.Help.Quantity"] : localizer["Cms.Discount.Help.Quantity.General"],
         DiscountKind.Cart => localizer["Cms.Discount.Help.Cart"],
         DiscountKind.Code => localizer["Cms.Discount.Help.Code"],
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A kind without a text."),

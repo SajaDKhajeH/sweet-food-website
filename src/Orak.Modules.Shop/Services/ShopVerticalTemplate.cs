@@ -2,7 +2,6 @@ using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.StarterContent;
 using Orak.Persistence;
 using Orak.SharedKernel.Publishing;
-using Orak.SharedKernel.Tenancy;
 using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop.Services;
@@ -10,9 +9,9 @@ namespace Orak.Modules.Shop.Services;
 /// <summary>Starter content of a shop (SHOP.md §8); grows with the entities of the module.</summary>
 internal sealed class ShopVerticalTemplate(OrakDbContext db) : IVerticalTemplate
 {
-    public Vertical Vertical => Vertical.Shop;
+    public VerticalModule Module => VerticalModule.Shop;
 
-    public Task SeedAsync(CancellationToken cancellationToken)
+    public Task SeedAsync(VerticalDefinition vertical, CancellationToken cancellationToken)
     {
         db.Add(new ShopSettings());
 
@@ -24,7 +23,7 @@ internal sealed class ShopVerticalTemplate(OrakDbContext db) : IVerticalTemplate
         db.Add(method);
 
         var order = 0;
-        foreach (var starter in StorePageStarter.ReadAll())
+        foreach (var starter in StorePageStarter.ReadAll(vertical.HasModule(VerticalModule.Fabric)))
         {
             var page = new StorePage();
             page.Apply(new StorePageValues(

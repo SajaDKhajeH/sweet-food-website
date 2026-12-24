@@ -204,7 +204,7 @@ public sealed partial class ShopSiteTests
                 ],
                 ignoreOrder: true);
 
-        (_address, _tenant) = await AddTenant(Vertical.Shop, TenantStatus.PendingSetup);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop, TenantStatus.PendingSetup);
         Tag(await _client.GetAsync(_address + "/shop", Ct)).ShouldBeNull();
     }
 
@@ -376,7 +376,7 @@ public sealed partial class ShopSiteTests
     private async Task UseCachedShop()
     {
         _client = site.CachedClient;
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
         var image = await AddImage();
         await AddProduct(await AddCategory("Curtain"), "Velvet", p =>
         {

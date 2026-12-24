@@ -1,5 +1,6 @@
 @page "/shop/discounts/new"
 @attribute [Authorize(Policy = Policies.RequireTenantOwner)]
+@inject CmsRoutes Existing
 @inject IStringLocalizer<SharedResource> L
 
 @* The first step of a new discount: which kind. Each has a form of its own. *@
@@ -12,7 +13,7 @@
       <MudIcon Icon="@icon" Color="Color.Primary" aria-hidden="true" />
       <div class="item-list__name">
         <a href="/shop/discounts/new/@word">@DiscountNames.For(L, kind)</a>
-        <span class="help">@DiscountNames.HelpFor(L, kind)</span>
+        <span class="help">@DiscountNames.HelpFor(L, kind, Existing.HasFabric)</span>
       </div>
       <MudIcon Icon="@Icons.Material.Filled.ChevronLeft" Class="item-list__arrow" aria-hidden="true" />
     </li>

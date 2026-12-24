@@ -1,8 +1,10 @@
 @page "/"
 @using Orak.SharedKernel.Tenancy
+@using Orak.SharedKernel.Verticals
 @using Orak.Web.Cms.Components.Pages.Studio
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
 @inject ITenantContext Tenants
+@inject TenantModules Modules
 @inject IStringLocalizer<SharedResource> L
 
 <PageHeader Title="@L["Cms.Nav.Home"]" />
@@ -10,11 +12,11 @@
 {
   <MudAlert Severity="Severity.Warning" Class="mb-4">@L["Cms.Setup.NotActive"]</MudAlert>
 }
-@if (Tenants.Tenant is { Vertical: Vertical.Shop })
+@if (Modules.Has(VerticalModule.Shop))
 {
   <ShopDashboard />
 }
-else if (Tenants.Tenant is { Vertical: Vertical.Studio })
+else if (Modules.Has(VerticalModule.Studio))
 {
   <StudioDashboard />
 }

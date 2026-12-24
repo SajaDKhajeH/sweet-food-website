@@ -7,6 +7,9 @@ namespace Orak.Web.Cms.Components.Pages.Platform;
 
 public sealed partial class TenantCreate
 {
+    /// <summary>The kinds of sites that are no shop and are finished: one that is not would only ever say "coming soon".</summary>
+    private static readonly Vertical[] OtherVerticals = [Vertical.Studio];
+
     private readonly Input _input = new();
 
     // The slug is checked while the form is filled in, and the database context does one thing at a time.
@@ -91,7 +94,20 @@ public sealed partial class TenantCreate
 
         public string? Slug { get; set; }
 
-        public Vertical Vertical { get; set; } = Vertical.Shop;
+        public bool IsShop { get; set; } = true;
+
+        /// <summary>Counts only for a shop.</summary>
+        public bool SellsFabric { get; set; } = true;
+
+        /// <summary>Counts only for a site that is not a shop.</summary>
+        public Vertical OtherVertical { get; set; } = OtherVerticals[0];
+
+        public Vertical Vertical => (IsShop, SellsFabric) switch
+        {
+            (false, _) => OtherVertical,
+            (true, true) => Vertical.FabricShop,
+            (true, false) => Vertical.GeneralShop,
+        };
 
         public string? OwnerName { get; set; }
 

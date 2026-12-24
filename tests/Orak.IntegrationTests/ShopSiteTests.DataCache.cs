@@ -80,7 +80,7 @@ public sealed partial class ShopSiteTests
         var path = $"/media/{image}/thumb";
         (await Status(path)).ShouldBe(HttpStatusCode.OK);
         (await Queries(path)).ShouldBe(0);
-        var other = await AddTenant(Vertical.Shop);
+        var other = await AddTenant(Vertical.FabricShop);
         (await _client.GetAsync(other.Address + path, Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
         await Do<IMediaLibrary>(async s => await s.DeleteAsync(image, Ct));

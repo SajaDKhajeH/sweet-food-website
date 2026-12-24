@@ -4,6 +4,7 @@
 @inherits EditPage<DiscountInput>
 @inject DiscountService DiscountService
 @inject TimeProvider Clock
+@inject CmsRoutes Existing
 
 <PageHeader Title="@(FaDigits.ToPersian(StoredName ?? L["Cms.Discounts.NewTitle"]))" Back="@Back" BackText="@L["Cms.Discounts.Title"]">
   <Status>
@@ -26,7 +27,7 @@ else
       <div>
         <MudPaper Class="form-section">
           <h2 class="section-title">@DiscountNames.For(L, Input.Kind)</h2>
-          <p class="help">@DiscountNames.HelpFor(L, Input.Kind)</p>
+          <p class="help">@DiscountNames.HelpFor(L, Input.Kind, Existing.HasFabric)</p>
           <FormText @bind-Value="Input.Name" Field="@nameof(Input.Name)" Label="@L["Cms.Discount.Name"]" Required="true"
                     Help="@(isOrder && Input.Kind == DiscountKind.Cart ? L["Cms.Discount.NameHelpCart"] : L["Cms.Discount.NameHelp"])" MaxLength="DiscountInput.NameMaxLength" />
           @if (Input.Kind == DiscountKind.Code)
@@ -44,8 +45,11 @@ else
           <h2 class="section-title">@L["Cms.Discount.HowMuch"]</h2>
           @if (Input.Kind == DiscountKind.Quantity)
           {
-            <FormSelect T="SaleUnit" @bind-Value="Input.SaleUnit" Field="@nameof(Input.SaleUnit)" Label="@L["Cms.Discount.SaleUnit"]"
-                        Help="@L["Cms.Discount.SaleUnitHelp"]" Options="@(Enum.GetValues<SaleUnit>())" NameOf="@(unit => SaleUnitNames.For(L, unit))" />
+            @if (Existing.HasFabric)
+            {
+              <FormSelect T="SaleUnit" @bind-Value="Input.SaleUnit" Field="@nameof(Input.SaleUnit)" Label="@L["Cms.Discount.SaleUnit"]"
+                          Help="@L["Cms.Discount.SaleUnitHelp"]" Options="@(Enum.GetValues<SaleUnit>())" NameOf="@(unit => SaleUnitNames.For(L, unit))" />
+            }
             <div data-field="@nameof(Input.Tiers)">
               @for (var i = 0; i < Input.Tiers.Count; i++)
               {
@@ -104,7 +108,7 @@ else
             else if (Input.ValueKind == DiscountValueKind.Amount)
             {
               <FormText @bind-Value="Input.AmountToman" Field="@nameof(Input.AmountToman)" Required="true" Label="@L["Cms.Discount.Amount"]"
-                        Help="@(isOrder ? L["Cms.Discount.AmountHelpOrder"] : L["Cms.Discount.AmountHelpUnit"])" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
+                        Help="@(isOrder ? L["Cms.Discount.AmountHelpOrder"] : Existing.HasFabric ? L["Cms.Discount.AmountHelpUnit"] : L["Cms.Discount.AmountHelpUnit.General"])" Unit="@L["Cms.Unit.Toman"]" InputMode="InputMode.numeric" MaxLength="20" />
             }
           }
           @if (IsLarge)

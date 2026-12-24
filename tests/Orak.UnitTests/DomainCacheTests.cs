@@ -12,7 +12,7 @@ public sealed class DomainCacheTests
     public void Set_WithAnAnswerFromBeforeTheTenantChanged_KeepsNothing()
     {
         using var cache = new DomainCache(TimeProvider.System);
-        var tenant = new TenantInfo(Guid.CreateVersion7(), "parche", "Parche", Vertical.Shop, TenantStatus.Active, null, null);
+        var tenant = new TenantInfo(Guid.CreateVersion7(), "parche", "Parche", Vertical.FabricShop, TenantStatus.Active, null, null);
 
         var version = cache.Version;
         cache.Forget(tenant.Id);

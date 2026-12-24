@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -8,6 +9,7 @@ using Microsoft.Extensions.Localization;
 using Orak.Modules.Platform.Services;
 using Orak.SharedKernel.Security;
 using Orak.SharedKernel.Tenancy;
+using Orak.Web.Cms;
 using Orak.Web.Cms.Components.Help;
 using Orak.Web.Cms.Components.Shared;
 using Orak.Web.Cms.Help;
@@ -18,7 +20,7 @@ namespace Orak.ComponentTests;
 /// <summary>The help of the panel: what is found, who sees it, and that it leaves the page below it alone.</summary>
 [Trait("Feature", "F-CNT-20")]
 [Trait("Feature", "F-CNT-22")]
-public sealed class HelpTests : IAsyncDisposable
+public sealed partial class HelpTests : IAsyncDisposable
 {
     private readonly MediaTestContext _context = new();
 
@@ -64,7 +66,7 @@ public sealed class HelpTests : IAsyncDisposable
     [MemberData(nameof(Questions))]
     public void Search_EverydayWords_FindsTheTopicAmongTheFirstThree(string slug, string[] questions)
     {
-        Work(slug.StartsWith("studio-", StringComparison.Ordinal) ? Vertical.Studio : Vertical.Shop);
+        Work(slug.StartsWith("studio-", StringComparison.Ordinal) ? Vertical.Studio : Vertical.FabricShop);
         foreach (var question in questions)
         {
             Library().Search(question, Owner).Take(3).Select(t => t.Slug).ShouldContain(slug, question);
@@ -104,7 +106,7 @@ public sealed class HelpTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData(Vertical.Shop, "new-order", "studio-private-link")]
+    [InlineData(Vertical.FabricShop, "new-order", "studio-private-link")]
     [InlineData(Vertical.Studio, "studio-private-link", "new-order")]
     public void Topics_OfAShopAndAStudio_AreNotMixed(Vertical vertical, string own, string other)
     {
@@ -117,6 +119,48 @@ public sealed class HelpTests : IAsyncDisposable
         slugs.ShouldNotContain(other);
         slugs.Exists(s => s.StartsWith("studio-", StringComparison.Ordinal)).ShouldBe(vertical == Vertical.Studio);
     }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-15")]
+    public void ShopWithoutFabric_HasTheHelpOfAShop_WithoutAWordOfFabric()
+    {
+        // Everything exists while no site is known, in the words for fabric.
+        var ofFabric = Library().GroupsFor(Owner).SelectMany(g => g.Topics)
+            .Where(t => !t.Slug.StartsWith("studio-", StringComparison.Ordinal)).ToDictionary(t => t.Slug);
+        Work(Vertical.GeneralShop);
+
+        var topics = Library().GroupsFor(Owner).SelectMany(g => g.Topics).ToList();
+
+        topics.Select(t => t.Slug).ShouldBe(ofFabric.Keys, ignoreOrder: true);
+        var localizer = _context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
+        var texts = topics.Select(t => t.Title)
+            .Concat(topics.SelectMany(t => t.Steps.Select(s => s.Text).Concat(t.Notes.SelectMany(n => new[] { n.When, n.Text })))
+                .Select(text => string.Concat(HelpText.Parts(text, localizer).Select(p => p.Text))))
+            .Concat(HelpCatalog.Pages.Where(p => _context.Services.GetRequiredService<CmsRoutes>().Exists(p.Path)).Select(Library().IntroOf));
+        texts.Where(text => FabricWord().IsMatch(text)).ShouldBeEmpty();
+
+        // The others are the same, word for word.
+        topics.Count(t => !t.Steps.Select(s => s.Text).SequenceEqual(ofFabric[t.Slug].Steps.Select(s => s.Text))
+            || !t.Notes.SequenceEqual(ofFabric[t.Slug].Notes)).ShouldBe(2);
+        ofFabric["new-product"].ShouldBe(HelpCatalog.Topics["new-product"]);
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-15")]
+    public void TextsForAShopWithoutFabric_NameNone()
+    {
+        var localizer = _context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
+
+        var texts = localizer.GetAllStrings(includeParentCultures: true).Where(s => s.Name.EndsWith(".General", StringComparison.Ordinal)).ToList();
+
+        texts.ShouldNotBeEmpty();
+        texts.Where(s => FabricWord().IsMatch(s.Value)).ShouldBeEmpty();
+        texts.Where(s => localizer[s.Name[..^".General".Length]].ResourceNotFound).ShouldBeEmpty();
+    }
+
+    // The word for a metre is also the end of the one for "less".
+    [GeneratedRegex("پارچه|(?<!ک)متر")]
+    private static partial Regex FabricWord();
 
     [Fact]
     public void Text_WithTheNameOfAButton_ShowsItsWords()

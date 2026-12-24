@@ -265,7 +265,7 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
     public async Task Pages_ExistForTheOwnerOfAShopOnly()
     {
         await using var cms = await CmsApp.StartAsync(sql);
-        var shop = await cms.CreateTenant(vertical: Vertical.Shop);
+        var shop = await cms.CreateTenant(vertical: Vertical.FabricShop);
         await cms.CreateUser("09121110151", Roles.TenantOwner, tenantId: shop);
         await cms.CreateUser("09121110152", Roles.TenantEditor, tenantId: shop);
         await cms.CreateUser("09121110153", Roles.TenantOwner);
@@ -305,7 +305,7 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
     {
         await using var session = database.Host.Open();
         session.Services.GetRequiredService<ITenantContextAccessor>()
-            .Set(new TenantInfo(_tenant, "parche", "Parche", Vertical.Shop, TenantStatus.Active, null));
+            .Set(new TenantInfo(_tenant, "parche", "Parche", Vertical.FabricShop, TenantStatus.Active, null));
         return await action(session.Services.GetRequiredService<TService>());
     }
 

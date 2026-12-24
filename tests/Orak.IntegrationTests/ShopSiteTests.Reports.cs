@@ -150,7 +150,7 @@ public sealed partial class ShopSiteTests
             (await Use<SalesReportService, Result<(decimal, decimal)>>(s => s.GetTotalsAsync(Ct))).IsSuccess.ShouldBeFalse();
         });
 
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Sales(today)).Value.IsEmpty.ShouldBeTrue();
         (await Payments(today)).Value.Items.ShouldBeEmpty();
         (await StockLeft(new())).Value.TotalCount.ShouldBe(0);

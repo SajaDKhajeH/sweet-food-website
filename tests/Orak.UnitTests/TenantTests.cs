@@ -110,7 +110,7 @@ public sealed class TenantTests
     [Trait("Feature", "F-PLT-05")]
     public void Reactivate_NeverActivated_ReturnsToSetupAndForgetsTheReason()
     {
-        var tenant = Tenant.Create("Sweet", "sweet", Vertical.Shop).Value;
+        var tenant = Tenant.Create("Sweet", "sweet", Vertical.FabricShop).Value;
         tenant.Suspend("unpaid").IsSuccess.ShouldBeTrue();
         tenant.SuspendedReason.ShouldBe("unpaid");
 
@@ -134,7 +134,7 @@ public sealed class TenantTests
     [Trait("Feature", "F-PLT-04")]
     public void Rename_InvalidName_KeepsTheOldOne()
     {
-        var tenant = Tenant.Create("Sweet", "sweet", Vertical.Shop).Value;
+        var tenant = Tenant.Create("Sweet", "sweet", Vertical.FabricShop).Value;
 
         tenant.Rename(" ").Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.name_required");
         tenant.Name.ShouldBe("Sweet");
@@ -145,7 +145,7 @@ public sealed class TenantTests
     // The status after the change, or null when it is refused, which must leave the tenant as it was.
     private static TenantStatus? Outcome(TenantStatus from, Func<Tenant, Result> change)
     {
-        var tenant = Tenant.Create("Sweet", "sweet", Vertical.Shop).Value;
+        var tenant = Tenant.Create("Sweet", "sweet", Vertical.FabricShop).Value;
         if (from != TenantStatus.PendingSetup)
         {
             tenant.Activate(Now).IsSuccess.ShouldBeTrue();

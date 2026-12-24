@@ -31,7 +31,7 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static string[] CreateTenant(
-        string slug = "parche", string mobile = OwnerMobile, string vertical = "shop", string name = "Parche") =>
+        string slug = "parche", string mobile = OwnerMobile, string vertical = "fabricshop", string name = "Parche") =>
         ["create-tenant", "--name", name, "--slug", slug, "--vertical", vertical, "--owner-name", "Sara", "--owner-mobile", mobile];
 
     private static async Task<(int Exit, string Output)> Cli(CmsApp cms, params string[] args)
@@ -98,7 +98,7 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
         {
             var db = services.GetRequiredService<OrakDbContext>();
             var tenant = await db.Set<Tenant>().SingleAsync(Ct);
-            tenant.Vertical.ShouldBe(Vertical.Shop);
+            tenant.Vertical.ShouldBe(Vertical.FabricShop);
             tenant.Status.ShouldBe(TenantStatus.PendingSetup);
             (await db.Set<Subscription>().SingleAsync(Ct)).Status.ShouldBe(SubscriptionStatus.Trialing);
 
@@ -126,6 +126,34 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
                 services.GetRequiredService<IConfiguration>().GetConnectionString("Orak")!);
             (await publicApp.CreateClient().GetStringAsync("http://parche.orak.localhost/", Ct))
                 .ShouldContain("Parche</title>");
+        });
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-15")]
+    public async Task CreateTenant_ShopWithoutFabric_BeginsLikeAShopButNamesNoFabric()
+    {
+        await using var cms = await CmsApp.StartAsync(sql);
+
+        (await Cli(cms, CreateTenant(vertical: "generalshop"))).Exit.ShouldBe(CliRunner.Succeeded);
+        (await Cli(cms, CreateTenant("fabrics", "09121110032"))).Exit.ShouldBe(CliRunner.Succeeded);
+
+        await cms.InScope(async services =>
+        {
+            var db = services.GetRequiredService<OrakDbContext>();
+            var tenants = await db.Set<Tenant>().ToDictionaryAsync(t => t.Vertical, t => t.Id, Ct);
+            (await Texts(Vertical.GeneralShop)).ShouldNotContain("پارچه");
+            (await Texts(Vertical.FabricShop)).ShouldContain("پارچه بریده‌شده");
+
+            async Task<string> Texts(Vertical vertical)
+            {
+                using var _ = services.GetRequiredService<ITenantContext>().BeginScope(tenants[vertical]);
+                (await db.Set<ShopSettings>().CountAsync(Ct)).ShouldBe(1);
+                (await db.Set<ShippingMethod>().CountAsync(Ct)).ShouldBe(1);
+                var pages = await db.Set<StorePage>().Select(p => p.Title + p.BodyHtml).ToListAsync(Ct);
+                pages.Count.ShouldBe(5);
+                return string.Concat(pages);
+            }
         });
     }
 
@@ -315,13 +343,13 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
 
     private sealed class FailingTemplate : IVerticalTemplate
     {
-        public Vertical Vertical => Vertical.Shop;
+        public VerticalModule Module => VerticalModule.Shop;
 
         public bool Fails { get; set; } = true;
 
         public int Runs { get; private set; }
 
-        public Task SeedAsync(CancellationToken cancellationToken)
+        public Task SeedAsync(VerticalDefinition vertical, CancellationToken cancellationToken)
         {
             Runs++;
             return Fails ? throw new InvalidOperationException("boom") : Task.CompletedTask;

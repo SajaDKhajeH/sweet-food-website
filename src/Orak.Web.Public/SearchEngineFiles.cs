@@ -2,6 +2,7 @@ using System.Xml.Linq;
 using Orak.Modules.Shop.Services;
 using Orak.Modules.Studio.Services;
 using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Web.Public;
 
@@ -25,15 +26,15 @@ internal static class SearchEngineFiles
                     ? $"User-agent: *\nAllow: /\nDisallow: /__preview/\nDisallow: /forms/\n\nSitemap: {context.Request.Origin()}{SitemapPath}\n"
                     : "User-agent: *\nDisallow: /\n"));
 
-        endpoints.MapMethods(SitemapPath, Reads, async (HttpContext context, ITenantContext tenantContext, ShopSitemapReader shops, StudioSitemapReader studios) =>
+        endpoints.MapMethods(SitemapPath, Reads, async (HttpContext context, ITenantContext tenantContext, TenantModules modules, ShopSitemapReader shops, StudioSitemapReader studios) =>
         {
             if (!IsReady(tenantContext))
             {
                 return Results.NotFound();
             }
 
-            var shop = tenantContext.Tenant!.Vertical == Vertical.Shop ? await shops.GetAsync(context.RequestAborted) : null;
-            var studio = tenantContext.Tenant.Vertical == Vertical.Studio ? await studios.GetAsync(context.RequestAborted) : null;
+            var shop = modules.Has(VerticalModule.Shop) ? await shops.GetAsync(context.RequestAborted) : null;
+            var studio = modules.Has(VerticalModule.Studio) ? await studios.GetAsync(context.RequestAborted) : null;
             return Results.Text(Sitemap(context.Request.Origin(), shop, studio), "application/xml");
         }).CacheOutput(PageCachePolicy.Plain);
     }

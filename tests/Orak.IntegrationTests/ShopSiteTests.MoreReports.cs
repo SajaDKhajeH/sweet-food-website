@@ -169,7 +169,7 @@ public sealed partial class ShopSiteTests
             (await Handle(s => s.GetAsync(phone, Ct))).Value.EarlierPurchases.ShouldBe(1);
         });
 
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Buyer(first.Id)).IsSuccess.ShouldBeFalse();
         (await Listed(new())).TotalCount.ShouldBe(0);
 
@@ -214,7 +214,7 @@ public sealed partial class ShopSiteTests
         (order.GoodsToman, order.ShippingToman, order.Order.TotalToman, order.Lines.Count).ShouldBe((185_000, 45_000, 230_000, 1));
         (await Use<ShopExportService, Result<IReadOnlyList<ExportedStock>>>(s => s.ListStockAsync(Ct))).Value
             .ShouldHaveSingleItem().Stock.ShouldBe(9);
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Exported(new())).ShouldBeEmpty();
 
         async Task<IReadOnlyList<ExportedOrder>> Exported(OrderFilter filter) =>

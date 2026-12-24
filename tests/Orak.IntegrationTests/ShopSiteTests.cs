@@ -38,7 +38,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public async ValueTask InitializeAsync() => (_address, _tenant) = await AddTenant(Vertical.Shop);
+    public async ValueTask InitializeAsync() => (_address, _tenant) = await AddTenant(Vertical.FabricShop);
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
@@ -243,7 +243,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
     public async Task ProductOfAnotherShop_IsNotFound()
     {
         await AddProduct(await AddCategory("Curtain"), "Velvet");
-        var (other, _) = await AddTenant(Vertical.Shop);
+        var (other, _) = await AddTenant(Vertical.FabricShop);
 
         (await _client.GetAsync($"{other}/shop/p/velvet", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await _client.GetAsync($"{other}/shop/c/curtain", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
@@ -327,7 +327,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
     [Trait("Feature", "F-PUB-05")]
     public async Task TenantInSetup_ShowsComingSoonOnEveryPage()
     {
-        (_address, _tenant) = await AddTenant(Vertical.Shop, TenantStatus.PendingSetup);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop, TenantStatus.PendingSetup);
         await AddProduct(await AddCategory("Curtain"), "Velvet");
 
         foreach (var path in new[] { "/", "/shop", "/shop/p/velvet" })
@@ -346,8 +346,8 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
     [Trait("Feature", "F-PUB-05")]
     public async Task SuspendedTenant_IsUnavailableAndArchivedIsUnknown()
     {
-        var (suspended, _) = await AddTenant(Vertical.Shop, TenantStatus.Suspended);
-        var (archived, _) = await AddTenant(Vertical.Shop, TenantStatus.Archived);
+        var (suspended, _) = await AddTenant(Vertical.FabricShop, TenantStatus.Suspended);
+        var (archived, _) = await AddTenant(Vertical.FabricShop, TenantStatus.Archived);
 
         foreach (var path in new[] { "/", "/shop", "/theme.css" })
         {
@@ -583,7 +583,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         await EnableOrdering();
         await AddProduct(await AddCategory("Curtain"), "Foreign");
         var foreign = await Variant("foreign");
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
         await EnableOrdering();
 
         var response = await Get("/cart", $"{foreign:N}-1_{Guid.CreateVersion7():N}-1");

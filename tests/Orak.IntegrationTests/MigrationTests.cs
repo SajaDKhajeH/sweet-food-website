@@ -66,7 +66,7 @@ public sealed class MigrationTests(SqlServerFixture sql)
         {
             await session.Db.Database.MigrateAsync(Ct);
             using var platform = session.Services.GetRequiredService<IPlatformOperationScope>().Begin();
-            var shop = Tenant.Create("Shop", "shop", Vertical.Shop).Value;
+            var shop = Tenant.Create("Shop", "shop", Vertical.FabricShop).Value;
             session.Db.Add(shop);
             await session.Db.SaveChangesAsync(Ct);
             tenant = shop.Id;
@@ -108,7 +108,7 @@ public sealed class MigrationTests(SqlServerFixture sql)
         {
             await session.Db.Database.MigrateAsync(Ct);
             using var platform = session.Services.GetRequiredService<IPlatformOperationScope>().Begin();
-            var shop = Tenant.Create("Shop", "shop", Vertical.Shop).Value;
+            var shop = Tenant.Create("Shop", "shop", Vertical.FabricShop).Value;
             session.Db.Add(shop);
             await session.Db.SaveChangesAsync(Ct);
             tenant = shop.Id;

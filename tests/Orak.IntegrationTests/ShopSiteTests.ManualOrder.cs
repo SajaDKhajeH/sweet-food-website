@@ -153,7 +153,7 @@ public sealed partial class ShopSiteTests
         (await Manual(s => s.SearchAsync("silk", Ct))).Value.ShouldBeEmpty();
         var id = await PlaceByPhone(variant, days: 1);
 
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Manual(s => s.SearchAsync(null, Ct))).Value.ShouldBeEmpty();
         (await Manual(s => s.RecordPaymentAsync(id, ManualPaymentMethod.Cash, null, Ct))).IsSuccess.ShouldBeFalse();
         (await Manual(s => s.PlaceAsync(

@@ -10,6 +10,7 @@ using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Text;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop.Services;
 
@@ -21,7 +22,8 @@ public sealed class ShopProductService(
     IMediaReader media,
     IMediaUsageWriter mediaUsage,
     Redirects redirects,
-    ICacheInvalidationPublisher cache)
+    ICacheInvalidationPublisher cache,
+    TenantModules modules)
 {
     public const int PageSize = 25;
 
@@ -141,6 +143,11 @@ public sealed class ShopProductService(
         return product;
     }
 
+    /// <returns>The form of a new product, with what is usual in this shop.</returns>
+    public ShopProductInput Start() => modules.Lacks(VerticalModule.Fabric)
+        ? new() { SaleUnit = SaleUnit.Piece, QuantityStep = PersianNumber.Format(1) }
+        : new();
+
     /// <param name="id">Null for a new product.</param>
     /// <param name="input">The form.</param>
     /// <param name="ct">Cancels the operation.</param>
@@ -152,7 +159,7 @@ public sealed class ShopProductService(
             return Result.Failure<Guid>(denied.Error!);
         }
 
-        var validated = ShopProductValidator.Validate(input);
+        var validated = ShopProductValidator.Validate(input, hasFabric: !modules.Lacks(VerticalModule.Fabric));
         if (!validated.IsSuccess)
         {
             return Result.Failure<Guid>(validated.Error!);

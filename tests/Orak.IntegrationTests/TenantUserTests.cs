@@ -270,7 +270,7 @@ public sealed class TenantUserTests(SqlServerFixture sql)
                 plan.LimitsJson.Replace("\"maxUsers\":20", $"\"maxUsers\":{maxUsers}", StringComparison.Ordinal);
             plan.LimitsJson.ShouldContain($"\"maxUsers\":{maxUsers}");
 
-            var tenant = Tenant.Create("Parche", "parche", Vertical.Shop).Value;
+            var tenant = Tenant.Create("Parche", "parche", Vertical.FabricShop).Value;
             tenant.Activate(cms.Clock.GetUtcNow());
             var now = cms.Clock.GetUtcNow();
             db.Add(tenant);

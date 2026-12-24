@@ -27,6 +27,7 @@
     },
     {
       "text": "واحد فروش را انتخاب کنید و {Cms.Product.Price} را به تومان بنویسید.",
+      "withoutFabric": "{Cms.Product.Price} را به تومان بنویسید.",
       "image": "product-price"
     },
     {

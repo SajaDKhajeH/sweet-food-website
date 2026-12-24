@@ -31,7 +31,7 @@ public sealed partial class ShopSiteTests
         (await Handle(s => s.PrepareAsync([phone], Ct))).Value.ShouldBe(1);
         (await Handle(s => s.ListToShipAsync(Ct))).Value.Select(o => o.Id).ShouldBe([paid.Id, phone], "the oldest payment comes first");
 
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Handle(s => s.PrepareAsync([paid.Id], Ct))).Value.ShouldBe(0);
         (await Handle(s => s.ListToShipAsync(Ct))).Value.ShouldBeEmpty();
     }
@@ -119,7 +119,7 @@ public sealed partial class ShopSiteTests
         });
 
         var tenant = _tenant;
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Prices(s => s.PreviewAsync(new() { Value = "10" }, Ct))).Value.ShouldBeEmpty();
         (await Prices(s => s.ApplyAsync([.. items], Ct))).Error!.Code.ShouldBe("shop.price_change.conflict");
         _tenant = tenant;
@@ -149,7 +149,7 @@ public sealed partial class ShopSiteTests
         var stored = (await Use<ShopProductService, Result<ShopProductInput>>(s => s.GetAsync(original, Ct))).Value;
         (stored.Name, stored.Variants[0].Stock).ShouldBe(("Velvet", "۱۰"));
 
-        (_, _tenant) = await AddTenant(Vertical.Shop);
+        (_, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Use<ShopProductService, Result<ShopProductInput>>(s => s.GetCopyAsync(original, Ct))).Error!.Code.ShouldBe("shop.product.not_found");
     }
 

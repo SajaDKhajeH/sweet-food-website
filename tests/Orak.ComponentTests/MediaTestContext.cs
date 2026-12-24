@@ -20,7 +20,8 @@ namespace Orak.ComponentTests;
 /// <summary>What the media components need around them.</summary>
 internal sealed class MediaTestContext : BunitContext
 {
-    public MediaTestContext()
+    /// <param name="more">Services of one test; none can be added later.</param>
+    public MediaTestContext(Action<IServiceCollection, MediaTestContext>? more = null)
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddMudServices(options => options.PopoverOptions.CheckForPopoverProvider = false);
@@ -33,10 +34,12 @@ internal sealed class MediaTestContext : BunitContext
         Services.AddSingleton<ITenantContext>(Tenants);
         Services.AddSingleton<IVerticalCatalog, FakeVerticals>();
         Services.AddSingleton<ISupportContactReader>(Support);
+        Services.AddScoped<TenantModules>();
         Services.AddScoped<CmsRoutes>();
         Services.AddScoped<HelpLibrary>();
         Services.AddScoped<HelpSheet>();
         Services.AddScoped<SiteAddress>();
+        more?.Invoke(Services, this);
         User = AddAuthorization();
         User.SetAuthorized("editor");
         Dialogs = Render<MudDialogProvider>();
@@ -69,7 +72,15 @@ internal sealed class MediaTestContext : BunitContext
 
     private sealed class FakeVerticals : IVerticalCatalog
     {
-        public VerticalDefinition Get(Vertical vertical) =>
-            new(vertical, [VerticalModule.Core], ["theme"], [], new[] { (Vertical.Shop, "shop"), (Vertical.Studio, "studio") }.Where(m => m.Item1 != vertical).Select(m => m.Item2));
+        public VerticalDefinition Get(Vertical vertical) => vertical switch
+        {
+            Vertical.FabricShop => new(vertical, [VerticalModule.Core, VerticalModule.Shop, VerticalModule.Fabric], ["theme"], [], ["studio"]),
+            Vertical.GeneralShop => new(vertical, [VerticalModule.Core, VerticalModule.Shop], ["theme"], [], ["studio", "shop/length-guide"]),
+            Vertical.Studio => new(vertical, [VerticalModule.Core, VerticalModule.Studio], ["theme"], [], ["shop"]),
+            _ => new(vertical, [VerticalModule.Core], ["theme"], [], ["shop", "studio"]),
+        };
+
+        public IReadOnlyList<Vertical> ListWith(VerticalModule module) =>
+            [.. Enum.GetValues<Vertical>().Where(v => Get(v).HasModule(module))];
     }
 }

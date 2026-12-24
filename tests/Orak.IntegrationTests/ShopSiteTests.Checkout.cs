@@ -59,7 +59,7 @@ public sealed partial class ShopSiteTests
         html.ShouldNotContain("۰۹۱۲۱۲۳۴۵۶۷");
         (await Status($"/order/{new string('0', 32)}")).ShouldBe(HttpStatusCode.NotFound);
         (await Status("/order/x")).ShouldBe(HttpStatusCode.NotFound);
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
         (await Status($"/order/{order.AccessToken}")).ShouldBe(HttpStatusCode.NotFound);
     }
 
@@ -195,7 +195,7 @@ public sealed partial class ShopSiteTests
         var old = await OpenCheckout(cart);
         site.Clock.Advance(TimeSpan.FromMinutes(121));
         var (address, tenant) = (_address, _tenant);
-        (_address, _tenant) = await AddTenant(Vertical.Shop);
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop);
         var foreign = await OpenCheckout($"{await AddOrderable():N}-1");
         (_address, _tenant) = (address, tenant);
 

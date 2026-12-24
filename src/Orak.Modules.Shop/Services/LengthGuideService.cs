@@ -6,12 +6,13 @@ using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Text;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>The page of the CMS for the numbers of the guide of lengths. They belong to the fabrics, so whoever edits those may.</summary>
 public sealed class LengthGuideService(
-    OrakDbContext db, IPermissionGuard guard, IAuditService audit, ICacheInvalidationPublisher cache)
+    OrakDbContext db, IPermissionGuard guard, IAuditService audit, ICacheInvalidationPublisher cache, TenantModules modules)
 {
     public const decimal MaxLength = 20;
     public const int MaxPercent = 100;
@@ -28,6 +29,11 @@ public sealed class LengthGuideService(
             return Result.Failure<LengthGuideInput>(denied.Error!);
         }
 
+        if (modules.Lacks(VerticalModule.Fabric))
+        {
+            return Result.Failure<LengthGuideInput>(ShopErrors.GuideNotFound);
+        }
+
         var stored = await db.Set<LengthGuide>().AsNoTracking().SingleOrDefaultAsync(ct);
         return Result.Success(stored is null ? First() : ToInput(stored));
     }
@@ -38,6 +44,11 @@ public sealed class LengthGuideService(
         if (guard.Require(Permission.EditCatalog) is { IsSuccess: false } denied)
         {
             return Result.Failure<LengthGuideInput>(denied.Error!);
+        }
+
+        if (modules.Lacks(VerticalModule.Fabric))
+        {
+            return Result.Failure<LengthGuideInput>(ShopErrors.GuideNotFound);
         }
 
         var validated = Validate(input);

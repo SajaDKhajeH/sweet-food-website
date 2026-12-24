@@ -7,5 +7,8 @@ public enum VerticalModule
     Bakery,
     CookingTeacher,
     Shop,
+
+    /// <summary>What only a shop for fabric needs: sale by the metre, the width of a fabric, the guide of lengths.</summary>
+    Fabric,
     Studio,
 }

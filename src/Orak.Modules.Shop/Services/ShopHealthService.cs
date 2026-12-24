@@ -5,6 +5,7 @@ using Orak.Persistence;
 using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop.Services;
 
@@ -25,7 +26,7 @@ public sealed class ShopHealthService(
 
         var now = clock.GetUtcNow();
         List<ShopHealth> shops = [];
-        foreach (var id in await tenants.ListAsync(Vertical.Shop, ct))
+        foreach (var id in await tenants.ListAsync(VerticalModule.Shop, ct))
         {
             if (await tenants.FindAsync(id, ct) is not { Status: not TenantStatus.Archived } tenant)
             {

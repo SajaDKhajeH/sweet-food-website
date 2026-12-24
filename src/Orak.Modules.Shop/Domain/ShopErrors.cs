@@ -109,6 +109,9 @@ internal static class ShopErrors
     public static readonly Error SettingsConflict =
         new Error("shop.settings.conflict", "Shop.Settings.Conflict");
 
+    /// <summary>The shop sells no fabric.</summary>
+    public static readonly Error GuideNotFound = new Error("shop.guide.not_found", "Shop.Guide.NotFound");
+
     /// <summary>Of the guide of lengths, as the two below.</summary>
     public static readonly Error GuideLengthInvalid =
         new Error("shop.guide.length_invalid", "Shop.Guide.LengthInvalid");

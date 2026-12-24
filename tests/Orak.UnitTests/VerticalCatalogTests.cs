@@ -13,17 +13,58 @@ public sealed class VerticalCatalogTests
         .BuildServiceProvider()
         .GetRequiredService<IVerticalCatalog>();
 
-    [Fact]
-    public void Get_EveryVertical_HasCoreItsOwnModuleAndATheme()
+    [Theory]
+    [InlineData(Vertical.Bakery, VerticalModule.Bakery)]
+    [InlineData(Vertical.CookingTeacher, VerticalModule.CookingTeacher)]
+    [InlineData(Vertical.FabricShop, VerticalModule.Shop, VerticalModule.Fabric)]
+    [InlineData(Vertical.Studio, VerticalModule.Studio)]
+    [InlineData(Vertical.GeneralShop, VerticalModule.Shop)]
+    public void Get_EveryVertical_HasCoreItsOwnModulesAndATheme(Vertical vertical, params VerticalModule[] own)
     {
-        foreach (var vertical in Enum.GetValues<Vertical>())
-        {
-            var definition = Catalog.Get(vertical);
+        var definition = Catalog.Get(vertical);
 
-            definition.Vertical.ShouldBe(vertical);
-            definition.Modules.ShouldBe([VerticalModule.Core, Enum.Parse<VerticalModule>(vertical.ToString())], ignoreOrder: true);
-            definition.ThemeIds.ShouldContain("orak-base");
-        }
+        definition.Vertical.ShouldBe(vertical);
+        definition.Modules.ShouldBe([VerticalModule.Core, .. own], ignoreOrder: true);
+        definition.ThemeIds.ShouldContain("orak-base");
+    }
+
+    // The jobs of a module look for its tenants with this: a shop left out would wait for its payments for ever.
+    [Fact]
+    [Trait("Feature", "F-PLT-15")]
+    public void ListWith_Module_NamesEveryVerticalThatHasIt()
+    {
+        Catalog.ListWith(VerticalModule.Core).ShouldBe(Enum.GetValues<Vertical>(), ignoreOrder: true);
+        Catalog.ListWith(VerticalModule.Shop).ShouldBe([Vertical.FabricShop, Vertical.GeneralShop], ignoreOrder: true);
+        Catalog.ListWith(VerticalModule.Fabric).ShouldBe([Vertical.FabricShop]);
+        Catalog.ListWith(VerticalModule.Studio).ShouldBe([Vertical.Studio]);
+    }
+
+    [Theory]
+    [Trait("Feature", "F-PLT-15")]
+    [InlineData("/shop/length-guide", false)]
+    [InlineData("/SHOP/Length-Guide/", false)]
+    [InlineData("/shop/length-guide?x=1", false)]
+    [InlineData("/shop/length-guides", true)]
+    [InlineData("/shop", true)]
+    [InlineData("/shop/products", true)]
+    [InlineData("/studio/requests", false)]
+    public void AllowsCmsPath_ShopWithoutFabric_HasEverythingOfAShopButTheFabric(string path, bool isAllowed)
+    {
+        Catalog.Get(Vertical.GeneralShop).AllowsCmsPath(path).ShouldBe(isAllowed);
+        Catalog.Get(Vertical.FabricShop).AllowsCmsPath(path).ShouldBe(!path.StartsWith("/studio", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [Trait("Feature", "F-PLT-15")]
+    [InlineData("/shop/p/bag")]
+    [InlineData("/cart")]
+    [InlineData("/checkout/return")]
+    [InlineData("/order/abc")]
+    [InlineData("/account")]
+    public void AllowsPublicPath_BothShops_HaveTheSamePages(string path)
+    {
+        Catalog.Get(Vertical.GeneralShop).AllowsPublicPath(path).ShouldBeTrue();
+        Catalog.Get(Vertical.FabricShop).AllowsPublicPath(path).ShouldBeTrue();
     }
 
     [Fact]
@@ -48,18 +89,18 @@ public sealed class VerticalCatalogTests
     [InlineData(Vertical.CookingTeacher, Vertical.Bakery, "/instructor")]
     [InlineData(Vertical.CookingTeacher, Vertical.Bakery, "/courses/bread")]
     [InlineData(Vertical.CookingTeacher, Vertical.Bakery, "/course-registration")]
-    [InlineData(Vertical.Shop, Vertical.Bakery, "/shop/p/cotton")]
-    [InlineData(Vertical.Shop, Vertical.Bakery, "/p/terms")]
-    [InlineData(Vertical.Shop, Vertical.CookingTeacher, "/cart")]
-    [InlineData(Vertical.Shop, Vertical.CookingTeacher, "/checkout/return")]
-    [InlineData(Vertical.Shop, Vertical.Bakery, "/order/abc")]
-    [InlineData(Vertical.Bakery, Vertical.Shop, "/products")]
-    [InlineData(Vertical.Studio, Vertical.Shop, "/services/wedding")]
-    [InlineData(Vertical.Studio, Vertical.Shop, "/portfolio")]
+    [InlineData(Vertical.FabricShop, Vertical.Bakery, "/shop/p/cotton")]
+    [InlineData(Vertical.FabricShop, Vertical.Bakery, "/p/terms")]
+    [InlineData(Vertical.FabricShop, Vertical.CookingTeacher, "/cart")]
+    [InlineData(Vertical.FabricShop, Vertical.CookingTeacher, "/checkout/return")]
+    [InlineData(Vertical.FabricShop, Vertical.Bakery, "/order/abc")]
+    [InlineData(Vertical.Bakery, Vertical.FabricShop, "/products")]
+    [InlineData(Vertical.Studio, Vertical.FabricShop, "/services/wedding")]
+    [InlineData(Vertical.Studio, Vertical.FabricShop, "/portfolio")]
     [InlineData(Vertical.Studio, Vertical.Bakery, "/request/sent")]
-    [InlineData(Vertical.Studio, Vertical.Shop, "/v/abc")]
-    [InlineData(Vertical.Studio, Vertical.Shop, "/film/abc")]
-    [InlineData(Vertical.Shop, Vertical.Studio, "/cart")]
+    [InlineData(Vertical.Studio, Vertical.FabricShop, "/v/abc")]
+    [InlineData(Vertical.Studio, Vertical.FabricShop, "/film/abc")]
+    [InlineData(Vertical.FabricShop, Vertical.Studio, "/cart")]
     public void AllowsPublicPath_ModuleRoute_OnlyForItsVertical(Vertical owner, Vertical other, string path)
     {
         Catalog.Get(owner).AllowsPublicPath(path).ShouldBeTrue();
@@ -84,9 +125,9 @@ public sealed class VerticalCatalogTests
     [Theory]
     [InlineData(Vertical.Bakery, Vertical.CookingTeacher, "/bakery/products")]
     [InlineData(Vertical.CookingTeacher, Vertical.Bakery, "/cooking/courses")]
-    [InlineData(Vertical.Shop, Vertical.Bakery, "/shop/orders")]
-    [InlineData(Vertical.Shop, Vertical.Studio, "/shop/orders")]
-    [InlineData(Vertical.Studio, Vertical.Shop, "/studio/requests")]
+    [InlineData(Vertical.FabricShop, Vertical.Bakery, "/shop/orders")]
+    [InlineData(Vertical.FabricShop, Vertical.Studio, "/shop/orders")]
+    [InlineData(Vertical.Studio, Vertical.FabricShop, "/studio/requests")]
     public void AllowsCmsPath_ModuleScreen_OnlyForItsVertical(Vertical owner, Vertical other, string path)
     {
         Catalog.Get(owner).AllowsCmsPath(path).ShouldBeTrue();
@@ -99,7 +140,8 @@ public sealed class VerticalCatalogTests
     {
         Catalog.Get(Vertical.Bakery).ThemeIds.ShouldBe(["orak-bakery", "orak-base"]);
         Catalog.Get(Vertical.CookingTeacher).ThemeIds.ShouldBe(["orak-base"]);
-        Catalog.Get(Vertical.Shop).ThemeIds.ShouldBe(["orak-base"]);
+        Catalog.Get(Vertical.FabricShop).ThemeIds.ShouldBe(["orak-base"]);
         Catalog.Get(Vertical.Studio).ThemeIds.ShouldBe(["orak-base"]);
+        Catalog.Get(Vertical.GeneralShop).ThemeIds.ShouldBe(["orak-base"]);
     }
 }

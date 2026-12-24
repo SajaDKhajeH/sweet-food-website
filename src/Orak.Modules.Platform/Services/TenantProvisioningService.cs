@@ -21,6 +21,7 @@ internal sealed class TenantProvisioningService(
     ITenantOwnerCreator ownerCreator,
     IEnumerable<ITenantDefaults> defaults,
     IEnumerable<IVerticalTemplate> templates,
+    IVerticalCatalog verticals,
     IAuditService audit,
     TimeProvider timeProvider,
     ILogger<TenantProvisioningService> logger) : ITenantProvisioningService
@@ -84,9 +85,10 @@ internal sealed class TenantProvisioningService(
             module.Add(tenant.Name, ownerMobile);
         }
 
-        foreach (var template in templates.Where(t => t.Vertical == vertical))
+        var definition = verticals.Get(vertical);
+        foreach (var template in templates.Where(t => definition.HasModule(t.Module)))
         {
-            await template.SeedAsync(ct);
+            await template.SeedAsync(definition, ct);
         }
 
         await db.SaveChangesAsync(ct);

@@ -25,6 +25,9 @@ public sealed class AuditSentenceTests : IAsyncDisposable
         For("Order.StatusChanged", ("code", "SH-1"), ("status", "Shipped")).ShouldBe("تغییر وضعیت سفارش: SH-1، به ارسال شده");
         For("User.LoginSucceeded").ShouldBe("ورود به پنل");
 
+        // As the entries named the only shop there was, before there were two kinds of it.
+        For("Tenant.Created", ("vertical", "Shop")).ShouldBe(For("Tenant.Created", ("vertical", "FabricShop")));
+
         // Neither an unknown action nor an unknown state breaks the page.
         For("Something.New", ("from", "a"), ("to", "7")).ShouldContain("Something.New");
     }

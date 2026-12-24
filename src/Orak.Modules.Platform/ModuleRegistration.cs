@@ -32,6 +32,7 @@ public static class PlatformModuleRegistration
         services.AddScoped<AuditLogReader>();
         services.AddScoped<TenantAuditReader>();
         services.AddSingleton<IVerticalCatalog, VerticalCatalog>();
+        services.AddScoped<TenantModules>();
         return services;
     }
 }

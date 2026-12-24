@@ -46,7 +46,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
             var management = services.GetRequiredService<TenantManagement>();
             (await management.CheckSlugAsync("Parche", Ct)).Value.ShouldBe("parche.orak.localhost");
 
-            created = (await management.CreateAsync("Parche", "Parche", Vertical.Shop, "Sara", "+98 912 111 0041", Ct)).Value;
+            created = (await management.CreateAsync("Parche", "Parche", Vertical.FabricShop, "Sara", "+98 912 111 0041", Ct)).Value;
 
             (await management.CheckSlugAsync("parche", Ct)).Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.slug_taken");
             (await management.CheckSlugAsync("cms", Ct)).Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.slug_reserved");
@@ -72,7 +72,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
         {
             var management = services.GetRequiredService<TenantManagement>();
             async Task<string?> Create(string? name, string? slug, string? ownerName, string? mobile) =>
-                (await management.CreateAsync(name, slug, Vertical.Shop, ownerName, mobile, Ct)).Error?.Code;
+                (await management.CreateAsync(name, slug, Vertical.FabricShop, ownerName, mobile, Ct)).Error?.Code;
 
             (await Create(null, "one", "Sara", OwnerMobile)).ShouldBe("platform.tenant.name_required");
             (await Create("One", null, "Sara", OwnerMobile)).ShouldBe("platform.tenant.slug_invalid");
@@ -102,7 +102,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
         await As(cms, probe, Mobile, async services =>
         {
             await services.GetRequiredService<TenantManagement>()
-                .CreateAsync("Parche Sara", "fabric", Vertical.Shop, "Sara", OwnerMobile, Ct);
+                .CreateAsync("Parche Sara", "fabric", Vertical.FabricShop, "Sara", OwnerMobile, Ct);
             var queries = services.GetRequiredService<PlatformTenantQueries>();
             async Task<TenantPage> List(TenantFilter filter, int page = 1) => (await queries.ListAsync(filter, page, Ct)).Value;
 
@@ -120,7 +120,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
                 new TenantFilter("che sar"),
                 new TenantFilter("FABRIC"),
                 new TenantFilter("fabric.orak"),
-                new TenantFilter(Vertical: Vertical.Shop),
+                new TenantFilter(Vertical: Vertical.FabricShop),
                 new TenantFilter(Status: TenantStatus.PendingSetup),
             })
             {
@@ -141,7 +141,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
         await As(cms, probe, Mobile, async services =>
         {
             var management = services.GetRequiredService<TenantManagement>();
-            var id = (await management.CreateAsync("Parche", "parche", Vertical.Shop, "Sara", OwnerMobile, Ct)).Value.Id;
+            var id = (await management.CreateAsync("Parche", "parche", Vertical.FabricShop, "Sara", OwnerMobile, Ct)).Value.Id;
 
             (await management.RenameAsync(id, " Parche Sara ", Ct)).IsSuccess.ShouldBeTrue();
             (await management.RenameAsync(id, "Parche Sara", Ct)).IsSuccess.ShouldBeTrue();
@@ -168,7 +168,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
         await As(cms, probe, Mobile, async services =>
         {
             var management = services.GetRequiredService<TenantManagement>();
-            created = (await management.CreateAsync("Parche", "parche", Vertical.Shop, "Sara", OwnerMobile, Ct)).Value;
+            created = (await management.CreateAsync("Parche", "parche", Vertical.FabricShop, "Sara", OwnerMobile, Ct)).Value;
             (await management.ActivateAsync(created.Id, Ct)).IsSuccess.ShouldBeTrue();
         });
         await cms.CreateUser(OtherMobile, Roles.TenantEditor, tenantId: created.Id);
@@ -250,7 +250,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
             Result[] results =
             [
                 await management.CheckSlugAsync("one", Ct),
-                await management.CreateAsync("One", "one", Vertical.Shop, "Reza", OtherMobile, Ct),
+                await management.CreateAsync("One", "one", Vertical.FabricShop, "Reza", OtherMobile, Ct),
                 await management.RenameAsync(tenant, "Mine", Ct),
                 await management.ActivateAsync(tenant, Ct),
                 await management.SuspendAsync(tenant, "x", Ct),
@@ -466,7 +466,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
         await As(cms, probe, Mobile, async services =>
         {
             var management = services.GetRequiredService<TenantManagement>();
-            var second = (await management.CreateAsync("Two", "two", Vertical.Shop, "Reza", OtherMobile, Ct)).Value.Id;
+            var second = (await management.CreateAsync("Two", "two", Vertical.FabricShop, "Reza", OtherMobile, Ct)).Value.Id;
 
             (await management.SetPrimaryDomainAsync(id, " HTTPS://Parche.example ", Ct)).IsSuccess.ShouldBe(false);
             (await management.SetPrimaryDomainAsync(id, " Parche.example ", Ct)).Error.ShouldBeNull();
@@ -497,7 +497,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
         await using var _ = cms;
         var (id, _) = await CreateShop(cms, probe);
         var bakery = await cms.CreateTenant();
-        var well = await cms.CreateTenant(vertical: Vertical.Shop);
+        var well = await cms.CreateTenant(vertical: Vertical.GeneralShop);
         await cms.InScope(async services =>
         {
             using var scope = services.GetRequiredService<ITenantContext>().BeginScope(id);
@@ -532,7 +532,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
     {
         var (cms, _) = await Ready();
         await using var disposal = cms;
-        var shop = await cms.CreateTenant(vertical: Vertical.Shop);
+        var shop = await cms.CreateTenant(vertical: Vertical.FabricShop);
         await cms.CreateUser(OwnerMobile, Roles.TenantOwner, tenantId: shop);
         await cms.CreateUser(OtherMobile, Roles.TenantEditor, tenantId: shop);
         var (owner, editor) = (cms.Client(), cms.Client());
@@ -567,7 +567,7 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
     {
         ProvisionedTenant created = null!;
         await As(cms, probe, Mobile, async services => created = (await services.GetRequiredService<TenantManagement>()
-            .CreateAsync("Parche", "parche", Vertical.Shop, "Sara", OwnerMobile, Ct)).Value);
+            .CreateAsync("Parche", "parche", Vertical.FabricShop, "Sara", OwnerMobile, Ct)).Value);
         return (created.Id, created.TemporaryPassword);
     }
 
@@ -659,8 +659,8 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
         await As(cms, probe, Mobile, async services =>
         {
             var management = services.GetRequiredService<TenantManagement>();
-            var id = (await management.CreateAsync("Parche", "parche", Vertical.Shop, "Sara", OwnerMobile, Ct)).Value.Id;
-            await management.CreateAsync("Other", "other", Vertical.Shop, "Reza", OtherMobile, Ct);
+            var id = (await management.CreateAsync("Parche", "parche", Vertical.FabricShop, "Sara", OwnerMobile, Ct)).Value.Id;
+            await management.CreateAsync("Other", "other", Vertical.FabricShop, "Reza", OtherMobile, Ct);
             var users = services.GetRequiredService<PlatformUserQueries>();
             var sara = (await users.FindAsync("0912 111 0041", Ct)).Value;
             (await users.FindAsync("09350000000", Ct)).Error.ShouldNotBeNull().Code.ShouldBe("identity.user.not_found");
