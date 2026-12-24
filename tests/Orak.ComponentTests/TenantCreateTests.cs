@@ -5,9 +5,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Orak.Modules.Platform.Services;
 using Orak.Persistence;
 using Orak.SharedKernel.Authorization;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
 using Orak.Web.Cms.Components.Pages.Platform;
@@ -28,10 +30,11 @@ public sealed class TenantCreateTests : IAsyncDisposable
         // The form is refused before anything else of the service is used, and the database is never opened.
         _context = new((services, context) => services
             .AddScoped<ListAddresses>()
+            .AddSingleton(Options.Create(new PlatformOptions { PlatformDomain = "platform.example" }))
             .AddScoped(_ => new TenantManagement(
                 new OrakDbContext(
                     new DbContextOptionsBuilder<OrakDbContext>().UseSqlServer("Server=none").Options, context.Tenants, new OrakModelOptions([])),
-                _provisioning, null!, context.Tenants, new FakeGuard(), null!, null!, context.Clock, NullLogger<TenantManagement>.Instance)));
+                _provisioning, null!, context.Tenants, new FakeGuard(), null!, null!, null!, context.Clock, NullLogger<TenantManagement>.Instance)));
         _context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
     }
 
@@ -46,6 +49,12 @@ public sealed class TenantCreateTests : IAsyncDisposable
         page.Markup.ShouldContain(Text("Cms.TenantNew.FabricShopHelp"));
         (await Send(page)).ShouldBe(Vertical.FabricShop);
     }
+
+    // A whole domain was typed here, and later refused as an extra domain.
+    [Fact]
+    [Trait("Feature", "F-PLT-04")]
+    public void Address_SaysWhichWordOfItIsAskedFor() =>
+        _context.Render<TenantCreate>().Markup.ShouldContain("studio.platform.example");
 
     [Fact]
     public async Task ShopWithoutFabric_IsAGeneralShop()

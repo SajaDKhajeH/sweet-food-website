@@ -89,6 +89,7 @@ public static class IdentityModuleRegistration
         services.AddScoped<PasswordChangeService>();
         services.AddScoped<PlatformUserQueries>();
         services.AddScoped<TenantUserService>();
+        services.AddScoped<OwnerMobileService>();
         services.AddScoped<AccountService>();
         services.AddSingleton<PasswordResetFlows>();
         services.AddSingleton<PasswordResetSender>();

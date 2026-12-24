@@ -54,8 +54,8 @@
 ### 3.1 Platform module
 
 **Tenant [P]** — one customer site.
-`Name`, `Slug` (unique, DNS-label safe, immutable after activation), `Vertical`, `Status` (`TenantStatus`), `ActivatedAt?`, `SuspendedReason?`.
-Rules: `Name` contains at least one letter or digit. `Slug` is one DNS label (1–63 characters of `a-z`, `0-9` and `-`, no leading or trailing hyphen, not starting `xn--`); input is normalized (lower case, ASCII digits) but never transliterated or repaired. `Slug` not in reserved list ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)); `TenantStatus` transitions: `PendingSetup → Active`; `PendingSetup`/`Active → Suspended`; any other status `→ Archived`; `Suspended`/`Archived →` back to `Active`, or to `PendingSetup` if it was never activated. All but the first need a reason, which goes into the audit entry; `SuspendedReason` holds it while suspended. Archiving deletes nothing and keeps slug and hostnames taken; `Vertical` immutable ([ADR-0006](adr/ADR-0006-one-vertical-per-tenant.md)). Creating a tenant atomically creates: `TenantOwner` user, platform subdomain `TenantDomain`, `SiteSettings`, starter `Page`s/`Menu`s from the vertical template, and a `Subscription`.
+`Name`, `Slug` (unique, DNS-label safe, immutable after activation; until then a change moves the platform `TenantDomain` too), `Vertical`, `Status` (`TenantStatus`), `ActivatedAt?`, `SuspendedReason?`.
+Rules: `Name` contains at least one letter or digit. `Slug` is one DNS label (1–63 characters of `a-z`, `0-9` and `-`, no leading or trailing hyphen, not starting `xn--`); input is normalized (lower case, ASCII digits) but never transliterated or repaired. `Slug` not in reserved list ([ADR-0003](adr/ADR-0003-host-based-tenant-resolution.md)); `TenantStatus` transitions: `PendingSetup → Active`; `PendingSetup`/`Active → Suspended`; any other status `→ Archived`; `Suspended`/`Archived →` back to `Active`, or to `PendingSetup` if it was never activated. All but the first need a reason, which goes into the audit entry; `SuspendedReason` holds it while suspended. Archiving deletes nothing and keeps slug and hostnames taken, and the mobiles of its users unless the owner's is freed; `Vertical` immutable ([ADR-0006](adr/ADR-0006-one-vertical-per-tenant.md)). Creating a tenant atomically creates: `TenantOwner` user, platform subdomain `TenantDomain`, `SiteSettings`, starter `Page`s/`Menu`s from the vertical template, and a `Subscription`.
 
 **TenantDomain [P]** — a hostname that resolves to a tenant.
 `TenantId`, `Hostname` (unique globally, normalized), `Kind`, `Status`, `IsPrimary`, `VerificationToken?` (custom domains only), `VerifiedAt?`, `CertificateExpiresAt?`, `LastCheckAt?`, `FailureReason?`.
@@ -75,7 +75,7 @@ Transitions: `Trialing → Active | Expired | Cancelled`; `Active → PastDue | 
 
 ### 3.2 Identity module
 
-**ApplicationUser [U]** (extends `IdentityUser<Guid>`) — `TenantId?` (null only for `SuperAdmin`), `UserName` = normalized mobile `09xxxxxxxxx` (A-06), `Email?`, `DisplayName`, `IsActive`, `MustChangePassword`, `LastLoginAt?`.
+**ApplicationUser [U]** (extends `IdentityUser<Guid>`) — `TenantId?` (null only for `SuperAdmin`), `UserName` = normalized mobile `09xxxxxxxxx` (A-06), or `x` and 10 random characters once the mobile was freed (F-PLT-16; such an account is never active), `Email?`, `DisplayName`, `IsActive`, `MustChangePassword`, `LastLoginAt?`.
 Rules: `MustChangePassword` marks a temporary password: until the user replaces it, the CMS allows nothing else ([SECURITY.md](SECURITY.md) §2), and whoever sets it also changes the security stamp. A user belongs to exactly one tenant (A-05). A tenant has ≥1 active `TenantOwner` at all times (cannot delete/demote the last one). `TenantEditor` cannot manage users, domains, subscription, or settings marked owner-only (see [SECURITY.md](SECURITY.md) §Authorization matrix).
 **ApplicationRole** (`IdentityRole<Guid>`) — the three roles above, seeded.
 

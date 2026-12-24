@@ -10,9 +10,13 @@ internal static class PlatformErrors
 
     public static readonly Error SlugTaken = new Error("platform.tenant.slug_taken", "Platform.Tenant.SlugTaken");
 
+    public static readonly Error SlugFixed = new Error("platform.tenant.slug_fixed", "Platform.Tenant.SlugFixed");
+
     public static readonly Error TenantNotFound = new Error("platform.tenant.not_found", "Platform.Tenant.NotFound");
 
     public static readonly Error DomainInvalid = new Error("platform.domain.invalid", "Platform.Domain.Invalid");
+
+    public static readonly Error DomainOnPlatform = new Error("platform.domain.on_platform", "Platform.Domain.OnPlatform");
 
     public static readonly Error DomainTaken = new Error("platform.domain.taken", "Platform.Domain.Taken");
 

@@ -1,6 +1,6 @@
 @using Orak.SharedKernel.Results
 
-@* A change of a tenant that needs one text: its new name, or the reason, which goes into the audit log. *@
+@* A change of a tenant that needs one text: its new name or address, the number of its owner, or the reason, which goes into the audit log. *@
 <ActionDialog ConfirmText="@ConfirmText" IsDangerous="IsDangerous" Save="@(() => Save(_text))" FieldOf="FieldOf">
   <p class="dialog-text">@Question</p>
   <FormText @bind-Value="_text" Field="@nameof(Text)" Label="@Label" Help="@Help" Lines="Lines" Direction="@Direction" MaxLength="MaxLength" Required="true" />
@@ -48,7 +48,9 @@
   {
     "platform.tenant.name_required" or "platform.tenant.name_too_long" => nameof(Text),
     "platform.tenant.reason_required" or "platform.tenant.reason_too_long" => nameof(Text),
-    "platform.domain.invalid" or "platform.domain.taken" => nameof(Text),
+    "platform.domain.invalid" or "platform.domain.on_platform" or "platform.domain.taken" => nameof(Text),
+    "platform.tenant.slug_invalid" or "platform.tenant.slug_reserved" or "platform.tenant.slug_taken" => nameof(Text),
+    "identity.user.mobile_invalid" or "identity.user.mobile_taken" or "identity.user.mobile_same" => nameof(Text),
     _ => null,
   };
 }

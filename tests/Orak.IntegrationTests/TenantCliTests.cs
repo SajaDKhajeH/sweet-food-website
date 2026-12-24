@@ -237,8 +237,8 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
 
         await ShouldFail(cms, "platform.domain.taken", "set-domain", "--slug", "other", "--domain", "parche.example");
         await ShouldFail(cms, "platform.domain.invalid", "set-domain", "--slug", "other", "--domain", "localhost");
-        await ShouldFail(cms, "platform.domain.invalid", "set-domain", "--slug", "other", "--domain", "x.orak.localhost");
-        await ShouldFail(cms, "platform.domain.invalid", "set-domain", "--slug", "other", "--domain", "orak.localhost");
+        await ShouldFail(cms, "platform.domain.on_platform", "set-domain", "--slug", "other", "--domain", "x.orak.localhost");
+        await ShouldFail(cms, "platform.domain.on_platform", "set-domain", "--slug", "other", "--domain", "orak.localhost");
         await ShouldFail(cms, "platform.tenant.not_found", "set-domain", "--slug", "nobody", "--domain", "new.example");
 
         async Task<List<string>> Domains()

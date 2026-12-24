@@ -60,9 +60,21 @@ public sealed partial class TenantView
         { d => d.Save, name => Management.RenameAsync(Id, name, CancellationToken.None) },
     });
 
+    private Task ChangeSlugAsync() => AskAsync(L["Cms.Tenant.ChangeSlug"], new()
+    {
+        { d => d.Question, L["Cms.Tenant.ChangeSlugHelp"] },
+        { d => d.ConfirmText, L["Cms.Tenant.ChangeSlug"] },
+        { d => d.Label, L["Cms.TenantNew.Slug"] },
+        { d => d.Help, L["Cms.TenantNew.SlugHelp", Platform.Value.PlatformDomain] },
+        { d => d.Text, _tenant!.Slug },
+        { d => d.Direction, "ltr" },
+        { d => d.MaxLength, TenantManagement.SlugMaxLength },
+        { d => d.Save, slug => Management.ChangeSlugAsync(Id, slug, CancellationToken.None) },
+    });
+
     private Task AddDomainAsync() => AskAsync(L["Cms.Tenant.AddDomain"], new()
     {
-        { d => d.Question, L["Cms.Tenant.AddDomainHelp"] },
+        { d => d.Question, L["Cms.Tenant.AddDomainHelp", Platform.Value.PlatformDomain] },
         { d => d.ConfirmText, L["Cms.Tenant.MakePrimary"] },
         { d => d.Label, L["Cms.Tenant.DomainName"] },
         { d => d.Direction, "ltr" },
@@ -92,11 +104,47 @@ public sealed partial class TenantView
             password = result.IsSuccess ? result.Value : null;
             return Tell(result);
         });
-        if (password is not null)
+        await ShowPasswordAsync(owner, password);
+    }
+
+    private async Task ChangeMobileAsync(OwnerContact owner)
+    {
+        string? password = null;
+        await AskAsync(L["Cms.Tenant.ChangeMobile"], new()
+        {
+            { d => d.Question, L["Cms.Tenant.ChangeMobileHelp", owner.Name] },
+            { d => d.ConfirmText, L["Cms.Tenant.ChangeMobile"] },
+            { d => d.Label, L["Cms.TenantNew.OwnerMobile"] },
+            { d => d.Direction, "ltr" },
+            { d => d.MaxLength, LoginService.MobileInputMaxLength },
+            {
+                d => d.Save, async mobile =>
+                {
+                    var result = await OwnerMobiles.ChangeAsync(Id, owner.Id, mobile, CancellationToken.None);
+                    password = result.IsSuccess ? result.Value : null;
+                    return result;
+                }
+            },
+        });
+
+        // As it is stored now, whatever was typed.
+        await ShowPasswordAsync(_owners.FirstOrDefault(o => o.Id == owner.Id), password);
+    }
+
+    private Task FreeMobileAsync(OwnerContact owner) => RunAsync(async () =>
+    {
+        var title = L["Cms.Tenant.FreeMobile"];
+        return await ConfirmDialog.AskAsync(Dialogs, title, L["Cms.Tenant.FreeMobileQuestion", owner.Name], title, isDangerous: true)
+            && Tell(await OwnerMobiles.FreeAsync(Id, owner.Id, CancellationToken.None));
+    });
+
+    private async Task ShowPasswordAsync(OwnerContact? owner, string? password)
+    {
+        if (owner?.Mobile is { } mobile && password is not null)
         {
             await Dialogs.ShowAsync<OneTimePasswordDialog>(
                 L["Cms.Users.ResetDone", owner.Name],
-                new DialogParameters<OneTimePasswordDialog> { { d => d.Mobile, owner.Mobile }, { d => d.Password, password } },
+                new DialogParameters<OneTimePasswordDialog> { { d => d.Mobile, mobile }, { d => d.Password, password } },
                 OneTimePasswordDialog.Options);
         }
     }

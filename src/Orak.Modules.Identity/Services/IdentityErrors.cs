@@ -9,6 +9,10 @@ internal static class IdentityErrors
 
     public static readonly Error MobileTaken = new Error("identity.user.mobile_taken", "Identity.User.MobileTaken");
 
+    public static readonly Error MobileSame = new Error("identity.user.mobile_same", "Identity.User.MobileSame");
+
+    public static readonly Error SiteNotArchived = new Error("identity.user.site_not_archived", "Identity.User.SiteNotArchived");
+
     public static readonly Error OwnerNotFound = new Error("identity.user.owner_not_found", "Identity.User.OwnerNotFound");
 
     public static readonly Error SuperAdminNotFound =

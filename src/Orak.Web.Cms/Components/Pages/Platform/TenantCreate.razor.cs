@@ -20,7 +20,7 @@ public sealed partial class TenantCreate
     private string _ownerMobile = string.Empty;
     private string? _freeHost;
 
-    private string SlugHelp => _freeHost is null ? L["Cms.TenantNew.SlugHelp"] : L["Cms.TenantNew.SlugFree", _freeHost];
+    private string SlugHelp => _freeHost is null ? L["Cms.TenantNew.SlugHelp", Platform.Value.PlatformDomain] : L["Cms.TenantNew.SlugFree", _freeHost];
 
     public void Dispose() => _database.Dispose();
 

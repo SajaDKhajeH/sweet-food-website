@@ -3,7 +3,9 @@
 @inject PlatformTenantQueries TenantQueries
 @inject PlatformUserQueries Users
 @inject OwnerPasswordService OwnerPasswords
+@inject OwnerMobileService OwnerMobiles
 @inject TenantManagement Management
+@inject IOptions<PlatformOptions> Platform
 @inject IDateFormatter Dates
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
@@ -32,7 +34,14 @@ else
           @foreach (var domain in _tenant.Domains)
           {
             <div @key="domain.Hostname">
-              <a class="text-link" href="https://@domain.Hostname" target="_blank" rel="noopener"><bdi dir="ltr">@domain.Hostname</bdi></a>
+              @if (_tenant.Status == TenantStatus.Archived || !domain.IsActive)
+              {
+                <bdi dir="ltr">@domain.Hostname</bdi>
+              }
+              else
+              {
+                <a class="text-link" href="https://@domain.Hostname" target="_blank" rel="noopener"><bdi dir="ltr">@domain.Hostname</bdi></a>
+              }
               @if (domain.IsPrimary && _tenant.Domains.Count > 1)
               {
                 <span class="help">@L["Cms.Tenant.PrimaryDomain"]</span>
@@ -48,8 +57,15 @@ else
               }
             </div>
           }
-          <ActionButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" Disabled="_busy"
-                        OnClick="AddDomainAsync">@L["Cms.Tenant.AddDomain"]</ActionButton>
+          <p class="help">@L["Cms.Tenant.SiteHelp"]</p>
+          <div class="button-row">
+            @if (_tenant.Status == TenantStatus.PendingSetup)
+            {
+              <ActionButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_busy" OnClick="ChangeSlugAsync">@L["Cms.Tenant.ChangeSlug"]</ActionButton>
+            }
+            <ActionButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" Disabled="_busy"
+                          OnClick="AddDomainAsync">@L["Cms.Tenant.AddDomain"]</ActionButton>
+          </div>
         </dd>
         <dt>@L["Cms.Tenants.Vertical"]</dt>
         <dd>@VerticalNames.For(L, _tenant.Vertical)</dd>
@@ -68,15 +84,34 @@ else
       <h2 class="section-title">@L["Cms.Tenant.Owner"]</h2>
       @foreach (var owner in _owners)
       {
-        <dl @key="owner.Mobile" class="order-facts">
+        <dl @key="owner.Id" class="order-facts">
           <dt>@L["Cms.TenantNew.OwnerName"]</dt>
           <dd>@FaDigits.ToPersian(owner.Name)</dd>
           <dt>@L["Cms.TenantNew.OwnerMobile"]</dt>
-          <dd><a class="text-link" href="tel:@owner.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(owner.Mobile)</bdi></a></dd>
+          <dd>
+            @if (owner.Mobile is null)
+            {
+              @L["Cms.Tenant.NoMobile"]
+            }
+            else
+            {
+              <a class="text-link" href="tel:@owner.Mobile"><bdi dir="ltr">@FaDigits.ToPersian(owner.Mobile)</bdi></a>
+            }
+          </dd>
           <dt>@L["Cms.Tenant.LastLogin"]</dt>
           <dd>@(owner.LastLoginAt is { } at ? Dates.FormatDateTime(at) : L["Cms.Tenant.NeverSignedIn"])</dd>
         </dl>
-        <ActionButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ResetPasswordAsync(owner))">@L["Cms.Users.Reset"]</ActionButton>
+        <div class="button-row">
+          @if (owner.Mobile is not null)
+          {
+            <ActionButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ResetPasswordAsync(owner))">@L["Cms.Users.Reset"]</ActionButton>
+          }
+          <ActionButton Variant="Variant.Outlined" Disabled="_busy" OnClick="@(() => ChangeMobileAsync(owner))">@L["Cms.Tenant.ChangeMobile"]</ActionButton>
+          @if (_tenant.Status == TenantStatus.Archived && owner.Mobile is not null)
+          {
+            <ActionButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_busy" OnClick="@(() => FreeMobileAsync(owner))">@L["Cms.Tenant.FreeMobile"]</ActionButton>
+          }
+        </div>
       }
     </MudPaper>
 

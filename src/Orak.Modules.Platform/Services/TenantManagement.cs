@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Orak.Modules.Platform.Domain;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Authorization;
 using Orak.SharedKernel.Caching;
+using Orak.SharedKernel.Configuration;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Tenancy;
 
@@ -22,6 +24,7 @@ public sealed class TenantManagement(
     IPermissionGuard guard,
     IAuditService audit,
     ICacheInvalidationPublisher cache,
+    IOptions<PlatformOptions> options,
     TimeProvider timeProvider,
     ILogger<TenantManagement> logger)
 {
@@ -54,6 +57,56 @@ public sealed class TenantManagement(
     /// <summary>The name in the lists of the platform. The site shows the business name of its own settings.</summary>
     public Task<Result> RenameAsync(Guid id, string? name, CancellationToken ct) =>
         ChangeAsync(id, "Tenant.Renamed", null, tenant => tenant.Rename(name), ct);
+
+    /// <summary>
+    /// Corrects the address of a site that is still being set up, with its host on the platform domain. The old address is
+    /// free again and leads nowhere; a domain of the customer stays as it is.
+    /// </summary>
+    public async Task<Result> ChangeSlugAsync(Guid id, string? slug, CancellationToken ct)
+    {
+        if (guard.Require(Permission.ManagePlatform) is { IsSuccess: false } denied)
+        {
+            return denied;
+        }
+
+        // The context may be as old as the circuit.
+        db.ChangeTracker.Clear();
+        if (await db.Set<Tenant>().SingleOrDefaultAsync(t => t.Id == id, ct) is not { } tenant)
+        {
+            return Result.Failure(PlatformErrors.TenantNotFound);
+        }
+
+        var valid = TenantSlug.Validate(slug);
+        var before = tenant.Slug;
+        if (valid.IsSuccess && valid.Value == before)
+        {
+            return Result.Success();
+        }
+
+        var free = await provisioning.CheckSlugAsync(slug, ct);
+        if (!free.IsSuccess)
+        {
+            return free;
+        }
+
+        var changed = tenant.ChangeSlug(valid.Value);
+        if (!changed.IsSuccess)
+        {
+            return changed;
+        }
+
+        var domain = await db.Set<TenantDomain>().SingleAsync(d => d.TenantId == id && d.Kind == DomainKind.PlatformSubdomain, ct);
+        domain.MoveOnPlatform(tenant, options.Value.PlatformDomain);
+
+        using var scope = tenantContext.BeginScope(id);
+        audit.Record(new AuditEntry(
+            "Tenant.SlugChanged", nameof(Tenant), id, new Dictionary<string, string> { ["from"] = before, ["to"] = tenant.Slug }));
+        cache.Publish(CacheTags.Domains);
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation("Tenant {TenantId} moved to slug {Slug}", id, tenant.Slug);
+        return Result.Success();
+    }
 
     /// <summary>Ends the setup: the site goes public.</summary>
     public Task<Result> ActivateAsync(Guid id, CancellationToken ct) =>

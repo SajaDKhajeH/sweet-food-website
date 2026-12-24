@@ -252,6 +252,9 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
                 await management.CheckSlugAsync("one", Ct),
                 await management.CreateAsync("One", "one", Vertical.FabricShop, "Reza", OtherMobile, Ct),
                 await management.RenameAsync(tenant, "Mine", Ct),
+                await management.ChangeSlugAsync(tenant, "mine", Ct),
+                await services.GetRequiredService<OwnerMobileService>().ChangeAsync(tenant, user, OtherMobile, Ct),
+                await services.GetRequiredService<OwnerMobileService>().FreeAsync(tenant, user, Ct),
                 await management.ActivateAsync(tenant, Ct),
                 await management.SuspendAsync(tenant, "x", Ct),
                 await management.ArchiveAsync(tenant, "x", Ct),
@@ -457,6 +460,147 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
     }
 
     [Fact]
+    [Trait("Feature", "F-PLT-16")]
+    public async Task Slug_ChangesDuringTheSetup_AndTheOldAddressIsFree()
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        var (id, _) = await CreateShop(cms, probe);
+        await As(cms, probe, Mobile, async services =>
+        {
+            var management = services.GetRequiredService<TenantManagement>();
+            async Task<string?> Change(string? slug) => (await management.ChangeSlugAsync(id, slug, Ct)).Error?.Code;
+            async Task<IReadOnlyList<TenantFileDomain>> Domains() =>
+                (await services.GetRequiredService<PlatformTenantQueries>().GetAsync(id, Ct)).Value.Domains;
+            await management.CreateAsync("Two", "two", Vertical.FabricShop, "Reza", OtherMobile, Ct);
+
+            (await Change("two")).ShouldBe("platform.tenant.slug_taken");
+            (await Change("cms")).ShouldBe("platform.tenant.slug_reserved");
+            (await Change("fabric.orak.localhost")).ShouldBe("platform.tenant.slug_invalid");
+            (await Change("parche")).ShouldBeNull();
+            (await management.ChangeSlugAsync(Guid.NewGuid(), "new", Ct)).Error.ShouldNotBeNull().Code.ShouldBe("platform.tenant.not_found");
+            (await Domains()).ShouldBe([new("parche.orak.localhost", true, true)]);
+
+            // Beside a domain of the customer, which stays the primary one.
+            (await management.SetPrimaryDomainAsync(id, "parche.example", Ct)).Error.ShouldBeNull();
+            (await Change(" Fabric ")).ShouldBeNull();
+
+            (await Domains()).ShouldBe([new("parche.example", true, true), new("fabric.orak.localhost", false, true)]);
+            (await management.CheckSlugAsync("parche", Ct)).IsSuccess.ShouldBeTrue();
+            (await SiteStatus(cms)).ShouldBe(HttpStatusCode.NotFound);
+            (await SiteStatus(cms, "parche.example")).ShouldNotBe(HttpStatusCode.NotFound);
+
+            (await management.ActivateAsync(id, Ct)).IsSuccess.ShouldBeTrue();
+            (await Change("later")).ShouldBe("platform.tenant.slug_fixed");
+            await management.SuspendAsync(id, "x", Ct);
+            (await Change("later")).ShouldBe("platform.tenant.slug_fixed");
+            (await Domains()).Count.ShouldBe(2);
+        });
+
+        var entry = await cms.AuditEntry("Tenant.SlugChanged");
+        (entry.TenantId, entry.ActorUserId).ShouldBe((id, cms.SuperAdminId));
+        entry.DetailsJson.ShouldBe("""{"from":"parche","to":"fabric"}""");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-16")]
+    public async Task OwnerMobile_Changed_ClosesTheOldWayIn()
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        var (id, password) = await CreateShop(cms, probe);
+        await FirstSignIn(cms, OwnerMobile, password);
+        var editor = await cms.CreateUser("09121110043", Roles.TenantEditor, tenantId: id);
+        var elsewhere = await cms.CreateTenant();
+        var session = cms.Client();
+        (await SignIn(session, OwnerMobile)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        (await session.GetAsync("/", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        var temporary = string.Empty;
+        await As(cms, probe, Mobile, async services =>
+        {
+            var mobiles = services.GetRequiredService<OwnerMobileService>();
+            var owner = await OwnerOf(services, id);
+            async Task<string?> Change(string? mobile) => (await mobiles.ChangeAsync(id, owner.Id, mobile, Ct)).Error?.Code;
+
+            foreach (var (tenant, user) in new[] { (elsewhere, owner.Id), (id, editor), (id, cms.SuperAdminId), (id, Guid.NewGuid()) })
+            {
+                (await mobiles.ChangeAsync(tenant, user, OtherMobile, Ct)).Error.ShouldNotBeNull().Code.ShouldBe("identity.user.owner_not_found");
+                (await mobiles.FreeAsync(tenant, user, Ct)).Error.ShouldNotBeNull().Code.ShouldBe("identity.user.owner_not_found");
+            }
+
+            // Of nobody, of somebody else, of the platform, and the one there is.
+            (await Change("0912")).ShouldBe("identity.user.mobile_invalid");
+            (await Change("09121110043")).ShouldBe("identity.user.mobile_taken");
+            (await Change(Mobile)).ShouldBe("identity.user.mobile_taken");
+            (await Change("+98 912 111 0041")).ShouldBe("identity.user.mobile_same");
+            (await mobiles.FreeAsync(id, owner.Id, Ct)).Error.ShouldNotBeNull().Code.ShouldBe("identity.user.site_not_archived");
+            (await OwnerOf(services, id)).Mobile.ShouldBe(OwnerMobile);
+        });
+        (await SignIn(cms.Client(), OwnerMobile)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+        await As(cms, probe, Mobile, async services =>
+        {
+            var owner = await OwnerOf(services, id);
+            temporary = (await services.GetRequiredService<OwnerMobileService>().ChangeAsync(id, owner.Id, "0912 111 0042", Ct)).Value;
+            (await OwnerOf(services, id)).Mobile.ShouldBe(OtherMobile);
+        });
+
+        (await SignIn(cms.Client(), OwnerMobile)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await SignIn(cms.Client(), OtherMobile)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        Target(await SignIn(cms.Client(), OtherMobile, temporary)).ShouldNotStartWith(LoginPath);
+        cms.Clock.Advance(cms.SecurityStampInterval + TimeSpan.FromSeconds(1));
+        Target(await session.GetAsync("/", Ct)).ShouldStartWith(LoginPath);
+        var entry = await cms.AuditEntry("User.MobileChanged");
+        (entry.TenantId, entry.ActorUserId).ShouldBe((id, cms.SuperAdminId));
+        (entry.DetailsJson ?? string.Empty).ShouldNotContain("0912");
+    }
+
+    [Fact]
+    [Trait("Feature", "F-PLT-16")]
+    public async Task OwnerMobile_OfAnArchivedSite_IsFreedForAnotherOne()
+    {
+        var (cms, probe) = await Ready();
+        await using var _ = cms;
+        var (id, password) = await CreateShop(cms, probe);
+        await FirstSignIn(cms, OwnerMobile, password);
+        await As(cms, probe, Mobile, async services =>
+        {
+            var management = services.GetRequiredService<TenantManagement>();
+            var mobiles = services.GetRequiredService<OwnerMobileService>();
+            var owner = await OwnerOf(services, id);
+            async Task<Result<ProvisionedTenant>> Again() =>
+                await management.CreateAsync("Studio", "studio", Vertical.Studio, "Sara", OwnerMobile, Ct);
+            (await management.ArchiveAsync(id, "Wrong address", Ct)).IsSuccess.ShouldBeTrue();
+            (await Again()).Error.ShouldNotBeNull().Code.ShouldBe("identity.user.mobile_taken");
+
+            (await mobiles.FreeAsync(id, owner.Id, Ct)).Error.ShouldBeNull();
+            (await mobiles.FreeAsync(id, owner.Id, Ct)).Error.ShouldBeNull();
+
+            (await OwnerOf(services, id)).ShouldBe(owner with { Mobile = null });
+            var second = (await Again()).Value;
+            (await OwnerOf(services, second.Id)).Mobile.ShouldBe(OwnerMobile);
+
+            // Open again, the first site has an owner without a way in, until there is a number.
+            (await management.ReactivateAsync(id, "x", Ct)).IsSuccess.ShouldBeTrue();
+            (await mobiles.ChangeAsync(id, owner.Id, OwnerMobile, Ct)).Error.ShouldNotBeNull().Code.ShouldBe("identity.user.mobile_taken");
+            (await OwnerOf(services, id)).Mobile.ShouldBeNull();
+        });
+
+        // The number opens the new site only, and not with the password of the old one.
+        (await SignIn(cms.Client(), OwnerMobile)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        var freed = await cms.Query(db => db.Set<ApplicationUser>().Where(u => u.TenantId == id).Select(u => u.UserName!).SingleAsync(Ct));
+        (await SignIn(cms.Client(), freed)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var temporary = string.Empty;
+        await As(cms, probe, Mobile, async services =>
+        {
+            var owner = await OwnerOf(services, id);
+            temporary = (await services.GetRequiredService<OwnerMobileService>().ChangeAsync(id, owner.Id, OtherMobile, Ct)).Value;
+        });
+        Target(await SignIn(cms.Client(), OtherMobile, temporary)).ShouldNotStartWith(LoginPath);
+    }
+
+    [Fact]
     [Trait("Feature", "F-PLT-12")]
     public async Task Domain_BecomesPrimaryAndTheFirstAddressCanComeBack()
     {
@@ -570,6 +714,9 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
             .CreateAsync("Parche", "parche", Vertical.FabricShop, "Sara", OwnerMobile, Ct)).Value);
         return (created.Id, created.TemporaryPassword);
     }
+
+    private static async Task<OwnerContact> OwnerOf(IServiceProvider services, Guid tenant) =>
+        (await services.GetRequiredService<PlatformUserQueries>().ListOwnersAsync(tenant, Ct)).Value.ShouldHaveSingleItem();
 
     // A temporary password opens nothing else, so the test sets the usual one.
     private static async Task FirstSignIn(CmsApp cms, string mobile, string temporary)
@@ -740,14 +887,14 @@ public sealed class PlatformAreaTests(SqlServerFixture sql)
     }
 
     // A new public app each time, because each remembers a host for a minute.
-    private static async Task<HttpStatusCode> SiteStatus(CmsApp cms)
+    private static async Task<HttpStatusCode> SiteStatus(CmsApp cms, string host = "parche.orak.localhost")
     {
         var status = HttpStatusCode.Unused;
         await cms.InScope(async services =>
         {
             await using var site = WebHosts.Host<PublicHost>(
                 services.GetRequiredService<IConfiguration>().GetConnectionString("Orak")!);
-            status = (await site.CreateClient().GetAsync("http://parche.orak.localhost/", Ct)).StatusCode;
+            status = (await site.CreateClient().GetAsync($"http://{host}/", Ct)).StatusCode;
         });
         return status;
     }

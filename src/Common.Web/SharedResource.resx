@@ -34,7 +34,7 @@
   <data name="Identity.Password.TooLong" xml:space="preserve"><value>گذرواژه نباید بیش از ۱۲۸ حرف باشد.</value></data>
   <data name="Identity.Password.TooCommon" xml:space="preserve"><value>این گذرواژه بسیار رایج است. گذرواژه دیگری انتخاب کنید.</value></data>
   <data name="Identity.Password.MatchesIdentity" xml:space="preserve"><value>گذرواژه نباید با شماره موبایل یا نام شما یکسان باشد.</value></data>
-  <data name="Platform.Tenant.SlugInvalid" xml:space="preserve"><value>نشانی سایت معتبر نیست. فقط حروف کوچک انگلیسی، رقم و خط تیره (نه در ابتدا یا انتها) و حداکثر ۶۳ حرف مجاز است.</value></data>
+  <data name="Platform.Tenant.SlugInvalid" xml:space="preserve"><value>نشانی سایت معتبر نیست. فقط یک کلمه بنویسید، نه دامنه کامل: حروف کوچک انگلیسی، رقم و خط تیره (نه در ابتدا یا انتها) و حداکثر ۶۳ حرف مجاز است.</value></data>
   <data name="Platform.Tenant.SlugReserved" xml:space="preserve"><value>این نشانی رزرو شده است. نشانی دیگری انتخاب کنید.</value></data>
   <data name="Platform.Tenant.NameRequired" xml:space="preserve"><value>وارد کردن نام کسب‌وکار الزامی است.</value></data>
   <data name="Platform.Tenant.NameTooLong" xml:space="preserve"><value>نام کسب‌وکار بیش از اندازه طولانی است.</value></data>
@@ -182,9 +182,13 @@
   <data name="Cms.Settings.Saved" xml:space="preserve"><value>تنظیمات ذخیره شد.</value></data>
   <data name="Platform.Tenant.SlugTaken" xml:space="preserve"><value>این نشانی پیش‌تر گرفته شده است. نشانی دیگری انتخاب کنید.</value></data>
   <data name="Platform.Tenant.NotFound" xml:space="preserve"><value>سایتی با این نشانی پیدا نشد.</value></data>
-  <data name="Platform.Domain.Invalid" xml:space="preserve"><value>این دامنه معتبر نیست.</value></data>
+  <data name="Platform.Domain.Invalid" xml:space="preserve"><value>این دامنه معتبر نیست. فقط نام آن را بنویسید، بدون https، مانند www.example.com.</value></data>
+  <data name="Platform.Tenant.SlugFixed" xml:space="preserve"><value>نشانی سایتی که فعال شده است تغییر نمی‌کند.</value></data>
+  <data name="Platform.Domain.OnPlatform" xml:space="preserve"><value>این نشانی زیر دامنه خود پلتفرم است و جداگانه اضافه نمی‌شود. هر سایت فقط یک نشانی زیر این دامنه دارد. تا وقتی سایت فعال نشده است، می‌توانید آن را با دکمه «تغییر نشانی» عوض کنید.</value></data>
   <data name="Platform.Domain.Taken" xml:space="preserve"><value>این دامنه پیش‌تر برای سایت دیگری ثبت شده است.</value></data>
   <data name="Identity.User.SuperAdminNotFound" xml:space="preserve"><value>مدیر کلی با این شماره موبایل پیدا نشد.</value></data>
+  <data name="Identity.User.MobileSame" xml:space="preserve"><value>این همان شماره فعلی است.</value></data>
+  <data name="Identity.User.SiteNotArchived" xml:space="preserve"><value>شماره فقط وقتی آزاد می‌شود که سایت بایگانی شده باشد.</value></data>
   <data name="Identity.User.OwnerNotFound" xml:space="preserve"><value>صاحب سایتی با این شماره موبایل پیدا نشد.</value></data>
   <data name="Shop.Category.HasProducts" xml:space="preserve"><value>این دسته محصول دارد و حذف نمی‌شود. اول محصولاتش را به دسته دیگری ببرید یا حذف کنید.</value></data>
   <data name="Shop.Product.NotFound" xml:space="preserve"><value>این محصول پیدا نشد. شاید حذف شده باشد.</value></data>
@@ -601,8 +605,8 @@
   <data name="Cms.Tenants.Summary" xml:space="preserve"><value>{0}، ساخته‌شده در {1}</value></data>
   <data name="Cms.TenantNew.Title" xml:space="preserve"><value>سایت جدید</value></data>
   <data name="Cms.TenantNew.Name" xml:space="preserve"><value>نام کسب‌وکار</value></data>
-  <data name="Cms.TenantNew.Slug" xml:space="preserve"><value>نشانی سایت (انگلیسی)</value></data>
-  <data name="Cms.TenantNew.SlugHelp" xml:space="preserve"><value>حروف کوچک انگلیسی، رقم و خط تیره؛ بعداً تغییر نمی‌کند.</value></data>
+  <data name="Cms.TenantNew.Slug" xml:space="preserve"><value>نشانی سایت (یک کلمه انگلیسی)</value></data>
+  <data name="Cms.TenantNew.SlugHelp" xml:space="preserve"><value>فقط یک کلمه بنویسید، بدون دامنه. مثلاً با studio نشانی سایت می‌شود studio.{0}. حروف کوچک انگلیسی، رقم و خط تیره؛ بعد از فعال شدن سایت تغییر نمی‌کند.</value></data>
   <data name="Cms.TenantNew.SlugFree" xml:space="preserve"><value>این نشانی آزاد است: {0}</value></data>
   <data name="Cms.TenantNew.VerticalHelp" xml:space="preserve"><value>بعداً تغییر نمی‌کند.</value></data>
   <data name="Cms.TenantNew.IsShop" xml:space="preserve"><value>این سایت فروشگاهی است؟</value></data>
@@ -616,7 +620,7 @@
   <data name="Cms.TenantNew.OtherVertical" xml:space="preserve"><value>چه نوع سایتی است؟</value></data>
   <data name="Cms.TenantNew.OwnerName" xml:space="preserve"><value>نام</value></data>
   <data name="Cms.TenantNew.OwnerMobile" xml:space="preserve"><value>شماره موبایل</value></data>
-  <data name="Cms.TenantNew.OwnerMobileHelp" xml:space="preserve"><value>صاحب سایت با همین شماره وارد پنل می‌شود.</value></data>
+  <data name="Cms.TenantNew.OwnerMobileHelp" xml:space="preserve"><value>صاحب سایت با همین شماره وارد پنل می‌شود. شماره‌ای که در سایت دیگری حساب دارد قبول نمی‌شود. اگر آن سایت را بایگانی کرده‌اید، در صفحه همان سایت «آزاد کردن شماره» را بزنید.</value></data>
   <data name="Cms.TenantNew.Submit" xml:space="preserve"><value>ساخت سایت</value></data>
   <data name="Cms.TenantNew.Done" xml:space="preserve"><value>«{0}» ساخته شد.</value></data>
   <data name="Cms.TenantNew.Login" xml:space="preserve"><value>نشانی ورود به پنل</value></data>
@@ -666,9 +670,12 @@
   <data name="Cms.Audit.User.LoginFailed" xml:space="preserve"><value>ورود ناموفق</value></data>
   <data name="Cms.Audit.User.Created" xml:space="preserve"><value>ساخت حساب کاربری</value></data>
   <data name="Cms.Audit.User.PasswordChanged" xml:space="preserve"><value>تغییر گذرواژه</value></data>
+  <data name="Cms.Audit.User.MobileChanged" xml:space="preserve"><value>تغییر شماره موبایل</value></data>
+  <data name="Cms.Audit.User.MobileFreed" xml:space="preserve"><value>آزاد کردن شماره موبایل</value></data>
   <data name="Cms.Audit.User.PasswordReset" xml:space="preserve"><value>گذرواژه موقت جدید</value></data>
   <data name="Cms.Audit.Tenant.Created" xml:space="preserve"><value>ساخت سایت</value></data>
   <data name="Cms.Audit.Tenant.Renamed" xml:space="preserve"><value>تغییر نام سایت</value></data>
+  <data name="Cms.Audit.Tenant.SlugChanged" xml:space="preserve"><value>تغییر نشانی سایت</value></data>
   <data name="Cms.Audit.Tenant.Activated" xml:space="preserve"><value>فعال کردن سایت</value></data>
   <data name="Cms.Audit.Tenant.Suspended" xml:space="preserve"><value>تعلیق سایت</value></data>
   <data name="Cms.Audit.Tenant.Reactivated" xml:space="preserve"><value>فعال کردن دوباره سایت</value></data>
@@ -1301,8 +1308,16 @@
   <data name="Cms.Announcement.LastDayHelp" xml:space="preserve"><value>مانند ۱۴۰۵/۱۲/۲۹. در پایان این روز خودش برداشته می‌شود؛ خالی یعنی تا وقتی خودتان بردارید.</value></data>
   <data name="Cms.Audit.Announcement.Saved" xml:space="preserve"><value>نوار اعلان ذخیره شد</value></data>
   <data name="Cms.Audit.Announcement.Removed" xml:space="preserve"><value>نوار اعلان برداشته شد</value></data>
+  <data name="Cms.Tenant.SiteHelp" xml:space="preserve"><value>هر نشانی وقتی باز می‌شود که رکورد DNS و گواهی SSL آن روی سرور آماده باشد. پنل این را بررسی نمی‌کند.</value></data>
+  <data name="Cms.Tenant.ChangeSlug" xml:space="preserve"><value>تغییر نشانی</value></data>
+  <data name="Cms.Tenant.ChangeSlugHelp" xml:space="preserve"><value>تا وقتی سایت فعال نشده است می‌توانید نشانی را عوض کنید. نشانی قبلی آزاد می‌شود و دیگر به این سایت نمی‌رسد.</value></data>
+  <data name="Cms.Tenant.NoMobile" xml:space="preserve"><value>شماره آزاد شده است</value></data>
+  <data name="Cms.Tenant.ChangeMobile" xml:space="preserve"><value>تغییر شماره</value></data>
+  <data name="Cms.Tenant.ChangeMobileHelp" xml:space="preserve"><value>از این به بعد «{0}» با شماره تازه وارد پنل می‌شود. شماره و گذرواژه قبلی از کار می‌افتد و یک گذرواژه موقت نمایش داده می‌شود. شماره تماسی که روی سایت است عوض نمی‌شود.</value></data>
+  <data name="Cms.Tenant.FreeMobile" xml:space="preserve"><value>آزاد کردن شماره</value></data>
+  <data name="Cms.Tenant.FreeMobileQuestion" xml:space="preserve"><value>شماره «{0}» آزاد می‌شود تا بتوانید با آن سایت دیگری بسازید. اگر روزی این سایت را دوباره فعال کنید، باید شماره تازه‌ای به صاحبش بدهید.</value></data>
   <data name="Cms.Tenant.AddDomain" xml:space="preserve"><value>افزودن دامنه</value></data>
-  <data name="Cms.Tenant.AddDomainHelp" xml:space="preserve"><value>این نشانی، نشانی اصلی سایت می‌شود و بقیه نشانی‌ها به آن هدایت می‌شوند. پس پیش از ثبت باید سه کار انجام شده باشد: رکورد DNS دامنه به همین سرور برسد، دامنه در IIS به سایت عمومی وصل باشد و گواهی SSL آن کار کند. اگر آماده نباشد، سایت برای بازدیدکننده‌ها باز نمی‌شود.</value></data>
+  <data name="Cms.Tenant.AddDomainHelp" xml:space="preserve"><value>برای دامنه خود مشتری است؛ نشانی‌های زیر {0} اینجا اضافه نمی‌شوند. این نشانی، نشانی اصلی سایت می‌شود و بقیه نشانی‌ها به آن هدایت می‌شوند. پس پیش از ثبت باید سه کار انجام شده باشد: رکورد DNS دامنه به همین سرور برسد، دامنه در IIS به سایت عمومی وصل باشد و گواهی SSL آن کار کند. اگر آماده نباشد، سایت برای بازدیدکننده‌ها باز نمی‌شود.</value></data>
   <data name="Cms.Tenant.DomainName" xml:space="preserve"><value>نام دامنه، مانند www.example.com</value></data>
   <data name="Cms.Tenant.MakePrimary" xml:space="preserve"><value>نشانی اصلی شود</value></data>
   <data name="Cms.Tenant.MakePrimaryQuestion" xml:space="preserve"><value>از این به بعد همه نشانی‌های این سایت به {0} هدایت می‌شوند. DNS و گواهی این نشانی باید کار کند.</value></data>

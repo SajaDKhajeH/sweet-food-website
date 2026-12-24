@@ -2,6 +2,7 @@
 @attribute [Authorize(Policy = Policies.RequireSuperAdmin)]
 @inherits FormPage
 @inject TenantManagement Management
+@inject IOptions<PlatformOptions> Platform
 @implements IDisposable
 
 <PageHeader Title="@L["Cms.TenantNew.Title"]" Back="@Lists.Of("/platform")" BackText="@L["Cms.Tenants.Title"]" Narrow="true" />
@@ -13,7 +14,10 @@
     <MudPaper Class="form-section">
       <OneTimePassword Mobile="@_ownerMobile" Password="@_created.TemporaryPassword">
         <dt>@L["Cms.Tenant.Site"]</dt>
-        <dd><CopyableText Text="@($"https://{_created.Hostname}")" Label="@L["Cms.Tenant.Site"]" /></dd>
+        <dd>
+          <CopyableText Text="@($"https://{_created.Hostname}")" Label="@L["Cms.Tenant.Site"]" />
+          <p class="help">@L["Cms.Tenant.SiteHelp"]</p>
+        </dd>
       </OneTimePassword>
     </MudPaper>
     <p>@L["Cms.TenantNew.Next"]</p>

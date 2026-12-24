@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Identity;
 using Orak.SharedKernel.Entities;
 
@@ -11,12 +12,18 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
 {
     public const int DisplayNameMaxLength = 200;
 
+    // No mobile number starts with a letter, so nobody can type a name that leads here.
+    private const char NoMobileMark = 'x';
+
     private ApplicationUser()
     {
     }
 
     /// <summary>Null only for a SuperAdmin.</summary>
     public Guid? TenantId { get; private set; }
+
+    /// <summary>False when the number was freed: nobody can sign in, because the name is not a number.</summary>
+    public bool HasMobile => UserName?.StartsWith(NoMobileMark) == false;
 
     public string DisplayName { get; private set; } = string.Empty;
 
@@ -49,6 +56,9 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
     internal void SetActive(bool isActive) => IsActive = isActive;
 
     internal void CompletePasswordChange() => MustChangePassword = false;
+
+    /// <returns>A name for an account whose number was freed. The column is unique and as long as a number.</returns>
+    internal static string NoMobile() => NoMobileMark + RandomNumberGenerator.GetString("abcdefghijklmnopqrstuvwxyz0123456789", 10);
 
     /// <summary>Stands in where the password hasher needs a user and there is none. Never persisted.</summary>
     internal static ApplicationUser Nobody() => new();

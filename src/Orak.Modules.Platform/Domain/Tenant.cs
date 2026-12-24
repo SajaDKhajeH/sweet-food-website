@@ -79,6 +79,19 @@ internal sealed class Tenant : Entity, IPlatformOwned
         return validName;
     }
 
+    /// <summary>Only during the setup: later the address has been given to visitors and search engines.</summary>
+    /// <param name="slug">Valid and free.</param>
+    internal Result ChangeSlug(string slug)
+    {
+        if (Status != TenantStatus.PendingSetup)
+        {
+            return Result.Failure(PlatformErrors.SlugFixed);
+        }
+
+        Slug = slug;
+        return Result.Success();
+    }
+
     /// <summary>Takes the site offline and closes the CMS to its users. Nothing is deleted.</summary>
     /// <param name="reason">Valid, see <see cref="ValidateReason"/>.</param>
     internal Result Suspend(string reason)

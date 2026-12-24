@@ -58,7 +58,7 @@ internal sealed class TenantAdministration(
         var domain = await db.Set<TenantDomain>().SingleOrDefaultAsync(d => d.Hostname == hostname, ct);
         if (platformHosts.IsOnPlatformDomain(hostname) && domain?.TenantId != tenant.Id)
         {
-            return Result.Failure<string>(PlatformErrors.DomainInvalid);
+            return Result.Failure<string>(PlatformErrors.DomainOnPlatform);
         }
 
         if (domain is not null && domain.TenantId != tenant.Id)

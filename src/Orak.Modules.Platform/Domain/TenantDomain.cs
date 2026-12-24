@@ -38,8 +38,7 @@ internal sealed class TenantDomain : Entity, IPlatformOwned
     internal static TenantDomain ForPlatform(Tenant tenant, string platformDomain) => new()
     {
         TenantId = tenant.Id,
-        Hostname = HostName.Normalize($"{tenant.Slug}.{platformDomain}")
-            ?? throw new ArgumentException("Not a host name.", nameof(platformDomain)),
+        Hostname = PlatformHost(tenant, platformDomain),
         Kind = DomainKind.PlatformSubdomain,
         Status = DomainStatus.Active,
         IsPrimary = true,
@@ -55,6 +54,9 @@ internal sealed class TenantDomain : Entity, IPlatformOwned
         Status = DomainStatus.PendingVerification,
     };
 
+    /// <summary>Follows a changed slug.</summary>
+    internal void MoveOnPlatform(Tenant tenant, string platformDomain) => Hostname = PlatformHost(tenant, platformDomain);
+
     /// <summary>An operator vouches for ownership, DNS and certificate (DOMAIN-MANAGEMENT.md §5).</summary>
     internal void ActivateAsPrimary(DateTimeOffset now)
     {
@@ -65,4 +67,7 @@ internal sealed class TenantDomain : Entity, IPlatformOwned
     }
 
     internal void StopBeingPrimary() => IsPrimary = false;
+
+    private static string PlatformHost(Tenant tenant, string platformDomain) => HostName.Normalize($"{tenant.Slug}.{platformDomain}")
+        ?? throw new ArgumentException("Not a host name.", nameof(platformDomain));
 }
