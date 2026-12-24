@@ -14,7 +14,7 @@
 
 | Enum | Values |
 |---|---|
-| `Vertical` | `Bakery`, `CookingTeacher`, `Shop` |
+| `Vertical` | `Bakery`, `CookingTeacher`, `Shop`, `Studio` |
 | `TenantStatus` | `PendingSetup`, `Active`, `Suspended`, `Archived` |
 | `SubscriptionStatus` | `Trialing`, `Active`, `PastDue`, `Expired`, `Cancelled` |
 | `DomainKind` | `PlatformSubdomain`, `Custom` |
@@ -40,6 +40,12 @@
 | `DiscountValueKind` | `Percent`, `Amount`, `FreeShipping` |
 | `DiscountScope` | `All`, `Categories`, `Products` |
 | `OrderEventKind` | `Paid`, `Preparing`, `Shipped`, `Delivered`, `Cancelled`, `Expired`, `TrackingCodeCorrected`, `RecipientChanged`, `PaymentUnclear`, `PaymentReviewed`, `Refunded`, `MessageRetried`, `Returned`, `Note` |
+| `StudioRequestKind` | `Samples`, `Consultation` |
+| `StudioRequestSource` | `Site`, `Phone`, `InPerson`, `SocialNetwork` |
+| `StudioRequestStatus` | `New`, `InProgress`, `SamplesSent`, `Won`, `Lost`, `Spam` |
+| `StudioRequestEventKind` | `StatusChanged`, `Assigned`, `FollowUpSet`, `Note`, `LinkCreated`, `LinkExtended`, `LinkRevoked`, `LinkOpened`, `ContactCorrected` |
+| `FilmSource` | `File`, `Embed` |
+| `AutomationState` | `NotSent`, `Pending`, `Sent`, `Failed` |
 
 **Roles** (ASP.NET Identity role names, exactly): `SuperAdmin`, `TenantOwner`, `TenantEditor`. (More roles: Q-14.)
 
@@ -149,6 +155,17 @@ Registrations: `FormSubmission` of type `CourseRegistration` (`RelatedEntityType
 **StorePage [T]** — `Title`, `Slug` (unique per tenant), `BodyHtml` (sanitized), `Status` (`PublishStatus`), `ShowInFooter`, `SortOrder`, SEO fields. A simple text page used until the block-based `Page` exists; its content then moves to a `Page` with one `RichText` block and this entity is dropped.
 Transitions, reservation and payment rules: [SHOP.md](../04-modules/SHOP.md) §3–§4. Status changes, cancellation, refund records and credential changes are audited.
 
+### 3.9 Studio module (tenant `Vertical = Studio`, [ADR-0023](adr/ADR-0023-studio-vertical-and-private-films.md))
+
+**StudioSettings [T]** (1:1 per tenant) — `HeroTitle?`, `HeroText?`, `HeroMediaId?`, `ShowreelFilmId?` (public), `AboutHtml?` (sanitized), `AboutMediaId?`, `FiguresJson` (up to four numbers with a label), `BookingAddress?`, `LinkDays` (1 to 90, default 7), `ShowsViewingCode` (counts only on a test site), `SendsToAutomation`, `AutomationKeyProtected?` (encrypted, write-only), `RowVersion`.
+**Offering [T]** (a service of the studio) — `Title`, `Slug` (unique per tenant), `Summary?`, `BodyHtml?` (sanitized), `PriceText?` (text only), `CoverMediaId?`, `SortOrder`, `Status` (`PublishStatus`), SEO fields.
+**PortfolioItem [T]** — `Title`, `Slug` (unique per tenant), `OfferingId?`, `Summary?`, `BodyHtml?` (sanitized), `Place?`, `DateText?`, `FilmId?` (public), `IsFeatured`, `SortOrder`, `Status`, SEO fields. Published only with a picture. **PortfolioImage [T]** — `ItemId`, `MediaAssetId`, `SortOrder`; the first is the cover.
+**Film [T]** — `Title`, `Description?`, `OfferingId?`, `Source` (`FilmSource`), `FileId?` and `FileBytes?`, or `EmbedAddress?`, `DurationSeconds?`, `CoverMediaId?`, `IsPublic`, `SortOrder`. Unless public, seen only through a `ViewingLink`.
+**Testimonial [T]**, **CommonQuestion [T]**, **TeamMember [T]** — texts of the site with an order, shown or not.
+**StudioRequest [T]** — `ReferenceCode` (`ST-…`, unique per tenant), `FormId` (unique per tenant: a form sent twice makes one), `Kind`, `Source`, `Status`, `FullName`, `Mobile`, `OfferingId?` and `OfferingTitle?` (as it was called then), `EventText?`, `City?`, `Message?`, `AssignedTo?` (user), `FollowUpOn?`, `IpHash?`, `Automation` (`AutomationState`) with attempts, next try and reference, `RowVersion`. **StudioRequestEvent [T]** — `RequestId`, `Kind`, `Note?`; never changed, never shown to the customer.
+**ViewingLink [T]** — `RequestId`, `Token` (128 bits, unique per tenant), `Mobile` (of the customer when it was made), `Message?`, `ExpiresAt`, `RevokedAt?`, `OpenCount`, `FirstOpenedAt?`, `LastOpenedAt?`. **ViewingLinkFilm [T]** — `LinkId`, `FilmId`, `SortOrder`, `ViewCount`, `LastViewedAt?`.
+Statuses, links and limits: [STUDIO.md](../04-modules/STUDIO.md) §4–§5. Changes of requests, links, settings and catalogue are audited.
+
 ## 4. Relationships (conceptual ER)
 
 ```mermaid
@@ -208,5 +225,5 @@ Cross-module references (e.g. `Product.ImageMediaId`, `FormSubmission.RelatedEnt
 4. **Counts/limits:** plan limits (pages, media storage, products, courses, users, custom domain allowed) are checked in services, not UI only. Values TBD (Q-01).
 5. **Time:** UTC in storage; Jalali in UI ([ADR-0007](adr/ADR-0007-persian-rtl-first.md)).
 6. **Deletion:** categories with children cannot be deleted (archive instead); pages/products/courses are hard-deleted only when never published, otherwise archived/unpublished.
-7. **Personal data:** `FormSubmission` holds visitor PII (name, mobile), and `Order` and `BuyerAddress` also the postal address; a `Discount` for one buyer has a mobile; retention TBD (Q-15). IP stored only as salted hash.
+7. **Personal data:** `FormSubmission` holds visitor PII (name, mobile), `StudioRequest` and `ViewingLink` hold name and mobile of a customer, and `Order` and `BuyerAddress` also the postal address; a `Discount` for one buyer has a mobile; retention TBD (Q-15). IP stored only as salted hash.
 8. **Auditability:** actions listed under `AuditLog` are always logged.

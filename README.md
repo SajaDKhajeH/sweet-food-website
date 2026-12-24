@@ -47,6 +47,7 @@ Start with [AGENTS.md](AGENTS.md) (rules and the owning-document map). In Persia
 | [0020](docs/02-architecture/adr/ADR-0020-orders-made-by-staff.md) | Orders made by staff |
 | [0021](docs/02-architecture/adr/ADR-0021-discounts-of-the-shop.md) | Discounts of the shop |
 | [0022](docs/02-architecture/adr/ADR-0022-kept-data-in-memory-or-redis.md) | Kept data in memory or Redis |
+| [0023](docs/02-architecture/adr/ADR-0023-studio-vertical-and-private-films.md) | Studio vertical and films by private link |
 
 ## Development
 

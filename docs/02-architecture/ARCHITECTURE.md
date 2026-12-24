@@ -60,6 +60,7 @@ Solution name: `OrakWebPlatform.sln`. Root namespace `Orak`.
 │  ├─ Orak.Modules.Bakery/        # Products, categories, branches, hours, bakery block definitions + submission schemas
 │  ├─ Orak.Modules.CookingTeacher/# Instructor, specialties, courses, curriculum, block definitions + submission schema
 │  ├─ Orak.Modules.Shop/          # Shop catalogue, orders, payments, IPaymentGateway and its adapter (ADR-0015)
+│  ├─ Orak.Modules.Studio/        # Studio: services, works, films, requests, private links, automation system (ADR-0023)
 │  ├─ Orak.Web.Public/            # Razor Pages, view components for blocks, middleware, themes (wwwroot), PWA endpoints
 │  └─ Orak.Web.Cms/               # Blazor app: tenant CMS (/), Super Admin (/platform), editors for blocks
 └─ tests/
@@ -99,6 +100,7 @@ ModuleRegistration.cs   AddXxxModule(IServiceCollection)
 | Bakery | SharedKernel, Persistence, Content (block + SEO contracts), Media, Forms |
 | CookingTeacher | SharedKernel, Persistence, Content, Media, Forms |
 | Shop | SharedKernel, Persistence, Content, Media, Forms (outbox, form token) |
+| Studio | SharedKernel, Persistence, Content, Media, Forms (outbox, form token) |
 | Web.Public | all modules |
 | Web.Cms | all modules |
 

@@ -211,6 +211,20 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 | F-SHP-48 | Discounts in the panel | PILOT | 45, 46, 47 | `/shop/discounts` for the owner only (test): all four kinds, preview with a real product before saving (test), end at once, copy, delete only without orders (test); per tenant (test); in the audit log (test). |
 | F-SHP-49 | Discounts in orders, returns and reports | PILOT | 27, 29, 31, 47 | The order keeps its prices and discounts whatever happens later; a return gives back what was paid; sales, Excel and the report of the discounts count the net amount (test); an order by phone starts with the price of the site (test). |
 
+## F-STU — Studio Module
+
+Rules: [STUDIO.md](../04-modules/STUDIO.md), [ADR-0023](../02-architecture/adr/ADR-0023-studio-vertical-and-private-films.md). Asked for by the product owner on 2026-12-24.
+
+| ID | Feature | Pri | Dep | Acceptance criteria |
+|---|---|---|---|---|
+| F-STU-01 | Studio vertical and its content in the panel | PILOT | PLT-08, IDN-06, MED-02 | `Vertical.Studio`; services, works with pictures, testimonials, questions, team, settings; order, slug and publishing rules; other verticals get 404 on every studio page and a studio on every shop page (test); isolation suite green; help topics for each task |
+| F-STU-02 | Public site of a studio | PILOT | 01, PUB-01 | Routes of STUDIO §2; an empty studio works; drafts and private films never appear; paging; structured data and sitemap; no inline style, no foreign resource |
+| F-STU-03 | Films | PILOT | 01 | Only a playable MP4 is kept, checked by content; limits of size and space; public films in ranges, private ones 404; unused files removed after a day; a film the site shows cannot be made private |
+| F-STU-04 | Requests: register, follow up, refer | PILOT | 01 | Form with validation, limits and one request per form; SMS to studio and customer; list with search and filters, file with history, status rules of STUDIO §4, person in charge with SMS, follow-up day, entry by the staff, Excel; only the owner deletes and reopens |
+| F-STU-05 | Private samples by link | PILOT | 03, 04 | Code to the number of the request; the number over the film; end, extension, revocation at once also for the file; another link, tenant or browser gets 404; wrong codes close the door; views counted |
+| F-STU-06 | Hand-over to the automation system | PILOT | 04 | Contract of STUDIO §6; key encrypted and write-only; tries again, then gives up visibly; never blocks a request |
+| F-STU-07 | Player of a video service (Negavid) | PILOT | 03 | Address or embed code accepted for allowed hosts only; number filled in; frame allowed on those pages only |
+
 ## F-DOM — Domains
 
 | ID | Feature | Pri | Dep | Acceptance criteria |

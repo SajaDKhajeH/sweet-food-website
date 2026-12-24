@@ -109,6 +109,21 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 | `BuyerAddresses` | IX `(T, BuyerId, LastUsedAt)`; composite FK `(T, BuyerId)` `CASCADE` |
 | `StorePages` | UQ `(T, Slug)` |
 
+### studio
+
+| Table | Key columns / constraints |
+|---|---|
+| `StudioSettings` | UQ `(T)`; CHECK `LinkDays` 1 to 90, `ISJSON(FiguresJson)`; composite FK to the showreel `NO ACTION` |
+| `Offerings` | UQ `(T, Slug)`; IX `(T, Status, SortOrder)` |
+| `PortfolioItems` | UQ `(T, Slug)`; IX `(T, Status, SortOrder)`, `(T, OfferingId)`, `(T, FilmId)`; composite FKs to offering and film `NO ACTION` |
+| `PortfolioImages` | covering IX `(T, ItemId, SortOrder)`; composite FK `CASCADE`; `MediaAssetId` plain Guid |
+| `Films` | IX `(T, SortOrder)`, `(T, OfferingId)`; filtered UQ `(T, FileId)`; CHECK: a file or an address, by `Source` |
+| `Testimonials`, `CommonQuestions`, `TeamMembers` | IX `(T, SortOrder)` |
+| `StudioRequests` | UQ `(T, ReferenceCode)`, `(T, FormId)`; IX `(T, Status, CreatedAt DESC)`, `(T, CreatedAt)`, `(T, Mobile)`, `(T, OfferingId)`; filtered IX `(T, FollowUpOn)` and `(T, AutomationNextAt)` |
+| `StudioRequestEvents` | IX `(T, RequestId)`; composite FK `CASCADE` |
+| `ViewingLinks` | UQ `(T, Token)`; IX `(T, RequestId)`; composite FK `CASCADE` |
+| `ViewingLinkFilms` | UQ `(T, LinkId, FilmId)`; IX `(T, FilmId)`; composite FK to the link `CASCADE`, to the film `NO ACTION` (deleting a film takes it out of links first) |
+
 ## 3. Migrations
 
 - Single migration history in `Orak.Persistence`; one migration per feature PR that changes schema; migration names `YYYYMMDD_Feature`.

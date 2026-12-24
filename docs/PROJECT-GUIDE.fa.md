@@ -83,6 +83,7 @@ flowchart LR
 | `src/Orak.Modules.Media` | آپلود، ساخت اندازه‌های عکس، کتابخانه، آیکن سایت |
 | `src/Orak.Modules.Forms` | صف پیامک و وصل شدن به کاوه‌نگار |
 | `src/Orak.Modules.Shop` | کل فروشگاه: محصول، سبد، سفارش، پرداخت، تخفیف، گزارش، خریداران |
+| `src/Orak.Modules.Studio` | سایت آتلیه: خدمات، نمونه‌کار، فیلم، درخواست‌ها، لینک اختصاصی با شماره روی فیلم، ارسال درخواست به سامانه اتوماسیون ([STUDIO.md](04-modules/STUDIO.md)) |
 | `src/Orak.Modules.Bakery` و `CookingTeacher` | فعلاً خالی |
 | `src/Common.Web` | کد مشترک شروع دو برنامه: لاگ، تنظیمات، سلامت، صفحه خطا، متن‌های فارسی. پروژه جدا نیست و در هر دو کامپایل می‌شود |
 | `src/Orak.Web.Public` و `src/Orak.Web.Cms` | دو برنامه‌ای که منتشر می‌شوند |
@@ -121,6 +122,7 @@ flowchart LR
 | `media` | `MediaAssets`، `MediaVariants`، `MediaUsages` |
 | `forms` | `OutboxMessages` (صف پیامک) |
 | `shop` | `ShopProducts`، `ShopProductVariants` (رنگ و موجودی)، `Orders`، `OrderLines`، `OrderPayments`، `OrderReturns`، `Discounts`، `Buyers`، `BuyerSessions`، `BuyerAddresses`، `StorePages`، `ShippingMethods` |
+| `studio` | `StudioRequests`، `StudioRequestEvents`، `ViewingLinks`، `ViewingLinkFilms`، `Films`، `PortfolioItems`، `Offerings`، `StudioSettings` |
 
 چند قرارداد:
 

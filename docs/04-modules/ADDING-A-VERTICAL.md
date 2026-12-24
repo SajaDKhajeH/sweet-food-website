@@ -34,3 +34,4 @@
 - No changes to the Platform, Content, Media or Forms modules should be needed beyond registering new enum values. If one is needed, it is a sign the core is missing an extension point: write an ADR first.
 - One vertical per tenant stays (A-03). Changing an existing tenant's vertical is not supported.
 - Do not copy Bakery code into a shared "generic catalog" abstraction until a third vertical proves the duplication (avoid premature abstraction, ADR-0012).
+- [STUDIO.md](STUDIO.md) is a complete example from 2026-12-24: module, catalogue entry, CMS pages, public pages, help topics and tests in one place.

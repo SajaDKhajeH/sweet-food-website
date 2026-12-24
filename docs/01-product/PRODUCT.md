@@ -74,6 +74,9 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | A-20 | Shop: fabric is sold **by the metre with a minimum and a step** set per product (technical default 1 m and 0.5 m). To confirm with the customer. | Config values only |
 | A-21 | Shop: buyers can order **as guests**; signing in by mobile number and SMS code is optional and gives them their orders and saved addresses. Changed by the product owner on 2026-12-23 (before: no accounts). | Sessions on the public app ([ADR-0019](../02-architecture/adr/ADR-0019-buyer-sign-in.md)) |
 | A-22 | Shop: every tenant has **its own gateway contract**; ORAK never holds buyers' money. | Settlement, legal and accounting scope |
+| A-23 | Studio: a private link opens with an **SMS code to the number of the request** and ends after **7 days** unless the studio says otherwise. Not confirmed by the product owner. | Setting; without the code the number over the film proves nothing |
+| A-24 | Studio: requests are followed up **in our panel** and also sent to the automation system, once that has the endpoint of [STUDIO.md](../04-modules/STUDIO.md) §6. Not confirmed. | Where the staff works |
+| A-25 | Studio: films may lie **on our server** (MP4, 500 MB each, 20 GB per studio) or at a video service. Not confirmed. | Disk and line of the server |
 
 ### Open questions (Q-xx)
 

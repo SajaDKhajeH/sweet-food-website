@@ -15,6 +15,7 @@ ORAK Web Platform: multi-tenant website SaaS (Persian/RTL, Iran). Two apps over 
 | Tenancy (context, filters, write guard) | `src/Orak.SharedKernel/Tenancy/`, `src/Orak.Persistence/OrakDbContext.cs`, `src/Orak.Persistence/Tenancy/` |
 | Host composition shared by both apps (logging, options, health, errors, culture) | `src/Common.Web/` (linked source, not a project) |
 | Persian text, mobile, slug, Jalali | `src/Orak.SharedKernel/Text/`, `Time/` |
+| Site of a studio: private films and their door | `src/Orak.Modules.Studio/Services/Viewing*.cs`, `src/Orak.Web.Public/FilmEndpoints.cs`, `Pages/Studio/` |
 | UI strings | `src/Common.Web/SharedResource.resx`, used as `L["Area.Context.Meaning"]` |
 | Architecture rules as tests | `tests/Orak.ArchitectureTests/` |
 | Isolation release gate | `tests/Orak.IntegrationTests/TenantIsolationTests.cs` |

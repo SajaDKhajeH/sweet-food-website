@@ -77,6 +77,17 @@
 - Where no code could arrive (fake SMS provider without a file, code not shown) there is no link and the pages are 404.
 - Known limits: whoever holds the SIM card holds the account, also after the carrier has given the number to someone else; anyone can use up the codes of a number they know, and buying as a guest still works then.
 
+## 2b. Private films of a studio (public host)
+
+[ADR-0023](adr/ADR-0023-studio-vertical-and-private-films.md), F-STU-05. Not a sign-in: nothing but the films of one link is opened.
+
+- The address holds a 128-bit token and shows only the last four digits of the number. It is masked in the log like the link of an order.
+- The code is made, kept and limited like that of a buyer (§2a), with a count of its own.
+- Cookie `orak.viewing`: signed and encrypted, bound to tenant and link, `HttpOnly`, `SameSite=Lax`, `Path` of the link, no `Domain`, over HTTPS `Secure` and `__Secure-…`; it ends with the link. Each request looks the link up again, so revoking works at once.
+- Files of films are never below a public folder. A private one is answered only to a browser that asks for a `<video>`, never cached, never as a download.
+- A film of a video service needs `frame-src` for the hosts of `Studio:EmbedHosts`; only the pages with such a film get it.
+- Known limits: a recording of the screen, and an expert who reads the pieces of the film with the own cookie. The number over the picture is in the page, not in the file.
+
 ## 3. Authorization
 
 Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `RequireSuperAdmin` (`SuperAdmin` only), `RequireTenantOwner` (`TenantOwner` only), `RequireTenantStaff` (`TenantOwner` or `TenantEditor`). A `SuperAdmin` does not pass the two tenant policies.
@@ -95,19 +106,20 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Pages: publish/unpublish | `PublishPages` | – | ✔ | ✔ |
 | Pages: delete | `DeletePages` | – | ✔ | – |
 | Media: upload, edit, delete (note 1) | `EditMedia` | – | ✔ | ✔ |
-| Products / courses / categories / branches / instructor: create/edit; numbers of the length guide | `EditCatalog` | – | ✔ | ✔ |
-| Products / courses / categories / branches / instructor: delete | `DeleteCatalog` | – | ✔ | – |
+| Products / courses / categories / branches / instructor / services, works, films, testimonials, questions and team of a studio: create/edit; numbers of the length guide | `EditCatalog` | – | ✔ | ✔ |
+| Products / courses / categories / branches / instructor / services, works, films, testimonials, questions and team of a studio: delete | `DeleteCatalog` | – | ✔ | – |
 | Shop: settings, gateway credentials, online ordering, shipping methods | `EditShopSettings` | – | ✔ | – |
 | Shop: discounts and codes, create, change, end | `EditDiscounts` | – | ✔ | – |
+| Studio: home page, texts, booking address, private links, automation key | `EditStudioSettings` | – | ✔ | – |
 | Shop orders: view, change status | `HandleOrders` | – | ✔ | ✔ |
 | Shop orders: cancel, record a refund | `CancelOrders` | – | ✔ | – |
 | Shop reports with money: sales, payments, best sellers, places, unfinished orders, buyers, the value of the stock | `ViewSalesReports` | – | ✔ | – |
 | Shop buyers: list and purchases of one buyer | `ViewBuyers` | – | ✔ | – |
 | Shop: download Excel files | `ExportData` | – | ✔ | – |
 | Shop: change many prices at once | `ChangeManyPrices` | – | ✔ | – |
-| Submissions: view, change status, notes | `HandleSubmissions` | – | ✔ | ✔ |
-| Submissions: delete | `DeleteSubmissions` | – | ✔ | – |
-| Submissions: reopen terminal states | `ReopenSubmissions` | – | ✔ | – |
+| Submissions, requests of a studio: view, change status, notes, private links | `HandleSubmissions` | – | ✔ | ✔ |
+| Submissions, requests of a studio: delete | `DeleteSubmissions` | – | ✔ | – |
+| Submissions, requests of a studio: reopen terminal states | `ReopenSubmissions` | – | ✔ | – |
 | View own-tenant audit log (F-PLT-10) | `ViewTenantAuditLog` | – | ✔ | – |
 
 Note 1: a media asset that is in use cannot be deleted. That is a rule about the data, not the role, and belongs to F-MED-06.
@@ -152,6 +164,9 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 | Unpaid orders that hold stock (Shop) | 3 per mobile and 10 per IP at a time (`RateLimits:UnpaidOrdersPerMobile`, `UnpaidOrdersPerIp`), counted in the database |
 | Discount code of a cart (Shop) | 20 tries/min per IP (`RateLimits:CodePerMinutePerIp`); counted where the code is looked up. The code that a cart has is in a signed cookie and is not counted again |
 | `/account/*` (POST, Shop, public host) | 20/min per IP; sending a code: 3 per mobile per 15 min and 10 per day, 60/hour per IP (many buyers share one at their carrier), 300/hour per tenant |
+| `/request` (POST, Studio) | 5/min per IP; 100/hour per tenant; 3 a day per mobile and 20 a day per IP, counted in the database |
+| Code of a private link (Studio) | the numbers of `/account/*`, counted apart |
+| `/film/*`, `/v/…/film/*` (Studio) | the budget of `/media/*` |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
 | Upload (CMS) | 30/min per user; counted in the media service, because an upload arrives through the circuit |
 | Everything else public | 300/min per IP |
@@ -163,6 +178,7 @@ Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09,
 - Public pages and CMS load **no** resources from foreign hosts: fonts (Vazirmatn), icons (self-hosted SVG sprite), JS, CSS are served from the app origin. CSP enforces this.
 - No Google Analytics/Tag Manager/reCAPTCHA/Maps/Fonts. Analytics are post-MVP (candidate: self-hosted Matomo/Umami).
 - Outbound services (SMTP, SMS, later payment) are server-side only, configured per environment, behind interfaces (`IEmailSender`, `ISmsSender`, `IPaymentGateway`).
+- One exception for Studio tenants: the player of a video service in a frame (§2b, `Studio:EmbedHosts`).
 - One exception for Shop tenants with an e-Namad id: the badge image host is added to `img-src` ([SHOP.md](../04-modules/SHOP.md) §7). Payment pages are reached by redirect, never embedded.
 
 ## 8. Secrets and configuration

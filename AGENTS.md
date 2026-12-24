@@ -4,7 +4,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 
 ## Current status
 
-**Implementation started 2026-12-12** (product owner asked to begin). The Shop vertical, the CMS and the platform panel are built and run on a test host; production is not installed yet. See [ROADMAP, Progress](docs/07-project-management/ROADMAP.md#progress). Continue **one feature id at a time** ([FEATURES.md](docs/07-project-management/FEATURES.md)).
+**Implementation started 2026-12-12** (product owner asked to begin). The Shop and Studio verticals, the CMS and the platform panel are built and run on a test host; production is not installed yet. See [ROADMAP, Progress](docs/07-project-management/ROADMAP.md#progress). Continue **one feature id at a time** ([FEATURES.md](docs/07-project-management/FEATURES.md)).
 
 ## Read order for a new session
 
@@ -24,7 +24,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
 | Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
 | Security holes that were found, fixed or accepted | [SECURITY-REVIEW.md](docs/02-architecture/SECURITY-REVIEW.md) |
-| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0022) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0023) |
 | Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
 | Choosing a length: tape measure and "how much do I need?" | [METRE-PICKER.md](docs/03-design/METRE-PICKER.md) |
 | Look of the discounts on the site and in the panel | [DISCOUNTS.md](docs/03-design/DISCOUNTS.md) |
@@ -33,6 +33,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Bakery module | [BAKERY.md](docs/04-modules/BAKERY.md) |
 | Cooking Teacher module | [COOKING-TEACHER.md](docs/04-modules/COOKING-TEACHER.md) |
 | Shop module (catalogue, orders, payment) | [SHOP.md](docs/04-modules/SHOP.md) |
+| Studio module (portfolio, requests, films by private link) | [STUDIO.md](docs/04-modules/STUDIO.md) |
 | Adding a new vertical | [ADDING-A-VERTICAL.md](docs/04-modules/ADDING-A-VERTICAL.md) |
 | Domains & TLS | [DOMAIN-MANAGEMENT.md](docs/04-modules/DOMAIN-MANAGEMENT.md) |
 | SEO & PWA | [SEO-PWA.md](docs/04-modules/SEO-PWA.md) |
@@ -80,7 +81,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 
 ## Solution conventions
 
-Solution `OrakWebPlatform.sln`, root namespace `Orak`; projects: `Orak.SharedKernel`, `Orak.Persistence`, `Orak.Modules.{Platform|Identity|Content|Media|Forms|Bakery|CookingTeacher|Shop}`, `Orak.Web.Public` (Razor Pages), `Orak.Web.Cms` (Blazor Web App, InteractiveServer), tests under `tests/Orak.{Unit|Integration|Architecture|Component|E2E}Tests`. SQL Server; EF Core 10; migrations in `Orak.Persistence`; Guid v7 keys; UTC times via `TimeProvider`.
+Solution `OrakWebPlatform.sln`, root namespace `Orak`; projects: `Orak.SharedKernel`, `Orak.Persistence`, `Orak.Modules.{Platform|Identity|Content|Media|Forms|Bakery|CookingTeacher|Shop|Studio}`, `Orak.Web.Public` (Razor Pages), `Orak.Web.Cms` (Blazor Web App, InteractiveServer), tests under `tests/Orak.{Unit|Integration|Architecture|Component|E2E}Tests`. SQL Server; EF Core 10; migrations in `Orak.Persistence`; Guid v7 keys; UTC times via `TimeProvider`.
 
 ## Commands (verified)
 
@@ -96,7 +97,7 @@ dotnet ef migrations add <Name> -p src/Orak.Persistence -s src/Orak.Web.Cms
 dotnet ef database update -p src/Orak.Persistence -s src/Orak.Web.Cms   # development only
 dotnet run --project src/Orak.Web.Cms -- seed                  # reference data; idempotent
 dotnet run --project src/Orak.Web.Cms -- create-superadmin --mobile <mobile> --name <name>   # password: prompt, or one line on stdin
-dotnet run --project src/Orak.Web.Cms -- create-tenant --name <name> --slug <slug> --vertical <Bakery|CookingTeacher|Shop> --owner-name <name> --owner-mobile <mobile>   # prints a temporary password once
+dotnet run --project src/Orak.Web.Cms -- create-tenant --name <name> --slug <slug> --vertical <Bakery|CookingTeacher|Shop|Studio> --owner-name <name> --owner-mobile <mobile>   # prints a temporary password once
 ```
 
 Do not guess other commands; add verified ones here.
