@@ -214,7 +214,7 @@ On the server itself IIS shows its detailed page instead (`DetailedLocalOnly`); 
 
    Other live sites share this server, and installing `Web-AppInit` can restart IIS for all of them. It is not installed yet (2026-12-22): install it in a quiet hour, before production. Until then preload does nothing, so open the CMS once after every deployment, recycle or restart; its background work (payments, SMS) does not run before that.
 
-**Schema:** the workflow does not touch the database. Each run puts an idempotent script, `migrations.sql`, in the CMS folder on the host (also attached to the run as `migrations-sql`). After a deployment that has new migrations, back up the database and run the script with a login that may change the schema: in SSMS, or `sqlcmd -I -b -f 65001 -i migrations.sql` (without `-I` the filtered indexes fail). Then, in the CMS folder on the host, set `$env:ASPNETCORE_ENVIRONMENT = "Staging"` (`web.config` does not reach a command line; without it the commands miss the settings file) and run the operator commands of §4 with `.\Orak.Web.Cms.exe` in place of `dotnet Orak.Web.Cms.dll`: `seed` every time, `create-superadmin` and `create-tenant` the first time.
+**Schema:** the workflow does not touch the database. Each run puts an idempotent script, `migrations.sql`, in the CMS folder on the host (also attached to the run as `migrations-sql`). After a deployment that has new migrations, back up the database and run the script with a login that may change the schema: in SSMS, or `sqlcmd -S <server> -d <database> -E -C -I -b -f 65001 -i migrations.sql` (without `-I` the filtered indexes fail; without `-C` sqlcmd does not trust the certificate of this SQL Server). Then, in the CMS folder on the host, set `$env:ASPNETCORE_ENVIRONMENT = "Staging"` (`web.config` does not reach a command line; without it the commands miss the settings file) and run the operator commands of §4 with `.\Orak.Web.Cms.exe` in place of `dotnet Orak.Web.Cms.dll`: `seed` every time, `create-superadmin` and `create-tenant` the first time.
 
 **Trying the sign-in of buyers without SMS:** the owner of the shop turns on "code on the page" in the shop settings; it needs no setting on the server and is there only on a test site ([SECURITY.md](../02-architecture/SECURITY.md) §2a).
 
@@ -229,7 +229,7 @@ Never set it for the path alone (`appcmd set config "<public site>/order" …`):
 
 **Trying SMS codes without Kavenegar:** set `Sms:FakeFile` (§3) in `appsettings.Staging.json` of the CMS and recycle its pool. The last line of the file ends with the code.
 
-**Check:** `/health/ready` of both sites.
+**Check:** `/health/ready` of both sites. Which build is on the host: the product version of `Orak.Web.Cms.dll` and `Orak.Web.Public.dll` ends with the commit it was made from, `(Get-Item .\Orak.Web.Cms.dll).VersionInfo.ProductVersion`. A migration name in `migrations.sql` does not prove it when a release has no new migration.
 
 ## 13. Production on the Windows host
 
