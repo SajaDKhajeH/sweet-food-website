@@ -19,6 +19,7 @@ public sealed class VerticalCatalogTests
     [InlineData(Vertical.FabricShop, VerticalModule.Shop, VerticalModule.Fabric)]
     [InlineData(Vertical.Studio, VerticalModule.Studio)]
     [InlineData(Vertical.GeneralShop, VerticalModule.Shop)]
+    [InlineData(Vertical.ClothingShop, VerticalModule.Shop, VerticalModule.Clothing)]
     public void Get_EveryVertical_HasCoreItsOwnModulesAndATheme(Vertical vertical, params VerticalModule[] own)
     {
         var definition = Catalog.Get(vertical);
@@ -34,8 +35,9 @@ public sealed class VerticalCatalogTests
     public void ListWith_Module_NamesEveryVerticalThatHasIt()
     {
         Catalog.ListWith(VerticalModule.Core).ShouldBe(Enum.GetValues<Vertical>(), ignoreOrder: true);
-        Catalog.ListWith(VerticalModule.Shop).ShouldBe([Vertical.FabricShop, Vertical.GeneralShop], ignoreOrder: true);
+        Catalog.ListWith(VerticalModule.Shop).ShouldBe([Vertical.FabricShop, Vertical.GeneralShop, Vertical.ClothingShop], ignoreOrder: true);
         Catalog.ListWith(VerticalModule.Fabric).ShouldBe([Vertical.FabricShop]);
+        Catalog.ListWith(VerticalModule.Clothing).ShouldBe([Vertical.ClothingShop]);
         Catalog.ListWith(VerticalModule.Studio).ShouldBe([Vertical.Studio]);
     }
 
@@ -54,6 +56,15 @@ public sealed class VerticalCatalogTests
         Catalog.Get(Vertical.FabricShop).AllowsCmsPath(path).ShouldBe(!path.StartsWith("/studio", StringComparison.Ordinal));
     }
 
+    [Fact]
+    [Trait("Feature", "F-PLT-17")]
+    public void AllowsCmsPath_SizeCharts_OnlyInAShopForClothes()
+    {
+        Enum.GetValues<Vertical>().Where(v => Catalog.Get(v).AllowsCmsPath("/shop/size-charts/new")).ShouldBe([Vertical.ClothingShop]);
+        Catalog.Get(Vertical.ClothingShop).AllowsCmsPath("/shop/length-guide").ShouldBeFalse();
+        Catalog.Get(Vertical.ClothingShop).AllowsCmsPath("/shop/products").ShouldBeTrue();
+    }
+
     [Theory]
     [Trait("Feature", "F-PLT-15")]
     [InlineData("/shop/p/bag")]
@@ -61,8 +72,9 @@ public sealed class VerticalCatalogTests
     [InlineData("/checkout/return")]
     [InlineData("/order/abc")]
     [InlineData("/account")]
-    public void AllowsPublicPath_BothShops_HaveTheSamePages(string path)
+    public void AllowsPublicPath_EveryShop_HasTheSamePages(string path)
     {
+        Catalog.Get(Vertical.ClothingShop).AllowsPublicPath(path).ShouldBeTrue();
         Catalog.Get(Vertical.GeneralShop).AllowsPublicPath(path).ShouldBeTrue();
         Catalog.Get(Vertical.FabricShop).AllowsPublicPath(path).ShouldBeTrue();
     }
@@ -143,5 +155,6 @@ public sealed class VerticalCatalogTests
         Catalog.Get(Vertical.FabricShop).ThemeIds.ShouldBe(["orak-base"]);
         Catalog.Get(Vertical.Studio).ThemeIds.ShouldBe(["orak-base"]);
         Catalog.Get(Vertical.GeneralShop).ThemeIds.ShouldBe(["orak-base"]);
+        Catalog.Get(Vertical.ClothingShop).ThemeIds.ShouldBe(["orak-base"]);
     }
 }

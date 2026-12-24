@@ -19,6 +19,6 @@ public sealed record BuyerOrderItem(
     DateTimeOffset PlacedAt,
     decimal TotalToman,
     string? TrackingCode,
-    IReadOnlyList<string> Products,
+    IReadOnlyList<GoodsName> Products,
     int MoreLines,
     IReadOnlyList<MediaImage> Images);

@@ -131,12 +131,14 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
 
     [Fact]
     [Trait("Feature", "F-PLT-15")]
+    [Trait("Feature", "F-PLT-17")]
     public async Task CreateTenant_ShopWithoutFabric_BeginsLikeAShopButNamesNoFabric()
     {
         await using var cms = await CmsApp.StartAsync(sql);
 
         (await Cli(cms, CreateTenant(vertical: "generalshop"))).Exit.ShouldBe(CliRunner.Succeeded);
         (await Cli(cms, CreateTenant("fabrics", "09121110032"))).Exit.ShouldBe(CliRunner.Succeeded);
+        (await Cli(cms, CreateTenant("clothes", "09121110033", "clothingshop"))).Exit.ShouldBe(CliRunner.Succeeded);
 
         await cms.InScope(async services =>
         {
@@ -144,6 +146,9 @@ public sealed partial class TenantCliTests(SqlServerFixture sql)
             var tenants = await db.Set<Tenant>().ToDictionaryAsync(t => t.Vertical, t => t.Id, Ct);
             (await Texts(Vertical.GeneralShop)).ShouldNotContain("پارچه");
             (await Texts(Vertical.FabricShop)).ShouldContain("پارچه بریده‌شده");
+            var clothes = await Texts(Vertical.ClothingShop);
+            clothes.ShouldNotContain("پارچه");
+            clothes.ShouldContain("سایز");
 
             async Task<string> Texts(Vertical vertical)
             {

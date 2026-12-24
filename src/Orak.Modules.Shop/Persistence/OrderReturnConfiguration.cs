@@ -12,7 +12,7 @@ internal sealed class OrderReturnConfiguration : IEntityTypeConfiguration<OrderR
     {
         builder.ToTable("OrderReturns", Schemas.Shop, table =>
         {
-            table.HasCheckConstraint("CK_OrderReturns_Reason", "[Reason] BETWEEN 1 AND 5");
+            table.HasCheckConstraint("CK_OrderReturns_Reason", "[Reason] BETWEEN 1 AND 6");
             table.HasCheckConstraint("CK_OrderReturns_AmountRial", "[AmountRial] >= 0");
         });
         builder.HasKey(r => r.Id);

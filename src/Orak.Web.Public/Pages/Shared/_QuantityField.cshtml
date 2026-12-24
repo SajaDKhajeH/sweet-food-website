@@ -1,8 +1,11 @@
 @model QuantityField
+@inject TenantModules Modules
 @{
   var problem = QuantityText.Problem(L, Model);
   string Number(decimal value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
   var isMeasured = Model.IsMeasured;
+  // One, two or three pieces of clothing need no explanation.
+  var isCounted = Modules.Has(VerticalModule.Clothing);
 }
 @* The script checks what is typed by the same rules and with the same texts; the server decides. The two buttons need it. *@
 <div class="field quantity @(isMeasured ? "metres" : null)" data-quantity data-unit="@SaleUnitNames.For(L, Model.Unit)" data-price="@Number(Model.Price.Toman)" data-min="@Number(Model.Min)" data-step="@Number(Model.Step)" data-available="@Number(Model.Available)" data-tiers="@Model.Tiers" data-list-price="@(Model.Price.IsOnSale || Model.Price.HasTiers ? Number(Model.Price.ListToman) : null)" data-can-be-zero="@(Model.CanBeZero ? "true" : "false")" data-unreadable="@QuantityText.Unreadable(L, Model)" data-not-enough="@QuantityText.NotEnough(L, Model)" data-off-step="@QuantityText.OffStep(L, Model.Unit, "{0}", "{1}")" data-either="@QuantityText.Either(L, "{0}", "{1}")" data-all="@QuantityText.All(L, Model)" data-hint="@(isMeasured ? L["Public.Metres.Hint"].Value : null)" data-both="@(isMeasured ? L["Public.Metres.Both", "{0}", "{1}"].Value : null)" data-centimetres="@(isMeasured ? L["Public.Product.Centimetres", "{0}"].Value : null)">
@@ -18,7 +21,7 @@
   }
   else
   {
-    <label for="@Model.Id">@L["Public.Cart.Quantity", SaleUnitNames.For(L, Model.Unit)]</label>
+    <label for="@Model.Id">@(isCounted ? L["Public.Cart.Count"] : L["Public.Cart.Quantity", SaleUnitNames.For(L, Model.Unit)])</label>
   }
   @* Less on the right and more on the left, which is how the tape measure grows. *@
   <div class="quantity__row">
@@ -51,5 +54,5 @@
       </div>
     }
   }
-  <p class="field__hint" id="@Model.Id-rule" role="status">@QuantityText.Rule(L, Model.Min, Model.Step, Model.Unit)</p>
+  <p class="field__hint" id="@Model.Id-rule" role="status">@(isCounted ? null : QuantityText.Rule(L, Model.Min, Model.Step, Model.Unit))</p>
 </div>

@@ -26,7 +26,7 @@ public sealed class CheckoutTests
             {
                 var parts = text.Split(':').Select(p => decimal.Parse(p, CultureInfo.InvariantCulture)).ToArray();
                 return OrderLine.Of(
-                    index + 1, Guid.Empty, Guid.Empty, "x", null, SaleUnit.Metre, parts[0] * 10, parts[1],
+                    index + 1, Guid.Empty, Guid.Empty, "x", null, null, SaleUnit.Metre, parts[0] * 10, parts[1],
                     SaleQuantity.TotalToman(parts[0], parts[1]) * 10);
             }),
             DateTimeOffset.UnixEpoch,

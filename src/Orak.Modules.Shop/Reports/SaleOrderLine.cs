@@ -16,6 +16,7 @@ internal sealed record SaleOrderLine(
     Guid VariantId,
     string ProductName,
     string? ColorName,
+    string? SizeName,
     SaleUnit SaleUnit,
     decimal Quantity,
     decimal NetRial);

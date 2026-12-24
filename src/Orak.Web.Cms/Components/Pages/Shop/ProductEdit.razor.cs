@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using Orak.Modules.Shop.Discounts;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Publishing;
@@ -17,6 +18,11 @@ public sealed partial class ProductEdit
     private const string VariantsPrefix = nameof(ShopProductInput.Variants) + "-";
 
     private IReadOnlyList<ShopCategoryItem> _categories = [];
+    private IReadOnlyList<SizeChartItem> _charts = [];
+    private IReadOnlyList<DiscountChoice> _matches = [];
+
+    // Null in a shop that sells no clothing.
+    private GarmentStock? _stock;
     private RichTextEditor? _description;
     private int? _dragged;
     private int? _over;
@@ -38,13 +44,19 @@ public sealed partial class ProductEdit
 
     private string Unit => SaleUnitNames.For(L, Input!.SaleUnit);
 
+    private SizeChartItem? Chart => _charts.FirstOrDefault(c => c.Id == Input!.SizeChartId);
+
+    private string ColorsTitle => _stock is null ? L["Cms.Product.Colors"] : L["Cms.Garment.ColorsAndSizes"];
+
     private IReadOnlyList<(string Id, string Text)> Sections =>
     [
         ("main", L["Cms.Product.Main"]),
         ("sale", L["Cms.Product.Sale"]),
-        ("colors", L["Cms.Product.Colors"]),
+        ("colors", ColorsTitle),
         ("images", L["Cms.Product.Images"]),
+        .. Existing.HasClothing ? [("garment", L["Cms.Garment.Title"])] : Array.Empty<(string, string)>(),
         ("details", L["Cms.Product.Details"]),
+        .. _matches.Count > 0 ? [("matches", L["Cms.Garment.Matches"])] : Array.Empty<(string, string)>(),
         ("seo", L["Cms.Catalog.Seo"]),
     ];
 
@@ -59,10 +71,26 @@ public sealed partial class ProductEdit
     {
         var categories = await CategoryService.ListAsync(CancellationToken.None);
         _categories = categories.IsSuccess ? categories.Value : [];
-        return categories;
+        if (!categories.IsSuccess || !Existing.HasClothing)
+        {
+            return categories;
+        }
+
+        var charts = await ChartService.ListAsync(CancellationToken.None);
+        _charts = charts.IsSuccess ? charts.Value : [];
+        if (!charts.IsSuccess)
+        {
+            return charts;
+        }
+
+        var matches = await ProductService.ListMatchChoicesAsync(Id, CancellationToken.None);
+        _matches = matches.IsSuccess ? matches.Value : [];
+        return matches;
     }
 
-    protected override async Task<Result<ShopProductInput>> StartAsync()
+    protected override async Task<Result<ShopProductInput>> StartAsync() => Laid(await NewAsync());
+
+    private async Task<Result<ShopProductInput>> NewAsync()
     {
         if (From is not { } from)
         {
@@ -84,12 +112,25 @@ public sealed partial class ProductEdit
         _visiblePath = product.IsSuccess && product.Value.Status == PublishStatus.Published && HasVisibleCategory(product.Value)
             ? PathOf(product.Value)
             : null;
+        return Laid(product);
+    }
+
+    // The colours and sizes of a garment are filled in as a table.
+    private Result<ShopProductInput> Laid(Result<ShopProductInput> product)
+    {
+        _stock = product.IsSuccess && Existing.HasClothing ? GarmentStock.From(product.Value) : null;
+        if (_stock is not null && product.Value.ModelSize is { } worn)
+        {
+            product.Value.ModelSize = GoodsNames.Size(L, worn);
+        }
+
         return product;
     }
 
     protected override async Task<Result> StoreAsync(ShopProductInput input)
     {
         input.DescriptionHtml = await _description!.ReadAsync();
+        _stock?.WriteTo(input);
         return await ProductService.SaveAsync(Id, input, CancellationToken.None);
     }
 
@@ -114,7 +155,10 @@ public sealed partial class ProductEdit
             or nameof(ShopProductInput.Status) => "main",
         nameof(ShopProductInput.SaleUnit) or nameof(ShopProductInput.PriceToman) or nameof(ShopProductInput.MinQuantity)
             or nameof(ShopProductInput.QuantityStep) or nameof(ShopProductInput.LowStockQuantity) => "sale",
-        nameof(ShopProductInput.Variants) => "colors",
+        nameof(ShopProductInput.Variants) or nameof(ShopProductInput.AskedMeasures) or nameof(ShopProductInput.PreparationDays) => "colors",
+        nameof(ShopProductInput.SizeChartId) or nameof(ShopProductInput.Fit) or nameof(ShopProductInput.Stretch)
+            or nameof(ShopProductInput.Sheerness) or nameof(ShopProductInput.ModelHeightCm) or nameof(ShopProductInput.ModelSize) => "garment",
+        nameof(ShopProductInput.MatchIds) => "matches",
         nameof(ShopProductInput.ImageIds) => "images",
         nameof(ShopProductInput.Slug) or nameof(ShopProductInput.SeoTitle) or nameof(ShopProductInput.SeoDescription) => "seo",
         not null when field.StartsWith(VariantsPrefix, StringComparison.Ordinal) => "colors",

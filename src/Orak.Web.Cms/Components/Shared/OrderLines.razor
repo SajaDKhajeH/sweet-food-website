@@ -5,7 +5,13 @@
     @foreach (var line in Order.Lines)
     {
       <tr>
-        <td>@FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName)</td>
+        <td>
+          @GoodsNames.Full(L, line.ProductName, line.ColorName, line.SizeName)
+          @if (GarmentNames.Of(L, line.Measures) is { } measures)
+          {
+            <br /><strong>@L["Public.Order.Measures", measures]</strong>
+          }
+        </td>
         <td>@PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)</td>
         @if (ShowPrices)
         {

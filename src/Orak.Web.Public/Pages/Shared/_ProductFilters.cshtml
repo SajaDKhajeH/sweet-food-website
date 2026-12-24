@@ -5,7 +5,7 @@
   FilterChoices Texts(string name, string title, string more, IReadOnlyList<string> all, IReadOnlyList<string> asked)
   {
     var chosen = asked.Select(SearchText.Fold).ToHashSet();
-    return new FilterChoices(name, title, more, [.. all.Select(text => new FilterChoice(text, text, null, chosen.Contains(SearchText.Fold(text))))]);
+    return new FilterChoices(name, title, more, [.. all.Select(text => new FilterChoice(text, FaDigits.ToPersian(text), null, chosen.Contains(SearchText.Fold(text))))]);
   }
   var usages = Texts(ProductListQuery.UsageName, L["Public.Filter.Usage"], L["Public.Filter.MoreUsages"], Model.Options.Usages, query.Usages);
   var materials = Texts(ProductListQuery.MaterialName, L["Public.Filter.Material"], L["Public.Filter.MoreMaterials"], Model.Options.Materials, query.Materials);
@@ -17,8 +17,13 @@
     [
       .. Model.Options.Colors.Select(color => color.Family is { } family
         ? new FilterChoice(ColorFamilyNames.Key(family), ColorFamilyNames.For(L, family), ColorFamilyNames.Hex(family), chosenColors.Contains(ColorFamilyNames.Key(family)))
-        : new FilterChoice(color.Name!, color.Name!, null, chosenColors.Contains(SearchText.Fold(color.Name)))),
+        : new FilterChoice(color.Name!, FaDigits.ToPersian(color.Name!), null, chosenColors.Contains(SearchText.Fold(color.Name)))),
     ]);
+  var sizes = new FilterChoices(
+    ProductListQuery.SizeName,
+    L["Public.Size.Title"],
+    L["Public.Filter.MoreSizes"],
+    [.. Model.Options.Sizes.Select(size => new FilterChoice(size, GoodsNames.Size(L, size), null, query.Sizes.Contains(size, StringComparer.OrdinalIgnoreCase)))]);
   var isUnreadable = ProductListQuery.IsUnreadable(query.MinPrice) || ProductListQuery.IsUnreadable(query.MaxPrice);
 }
 @* Open only when something in it has to be corrected: otherwise the products are what the visitor came for. *@
@@ -46,6 +51,7 @@
         </select>
       </div>
     }
+    <partial name="_FilterChoices" model="sizes" />
     <partial name="_FilterChoices" model="usages" />
     <partial name="_FilterChoices" model="colors" />
     <partial name="_FilterChoices" model="materials" />

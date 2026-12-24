@@ -12,4 +12,4 @@ namespace Orak.Modules.Shop.Reports;
 /// <param name="DaysLeft">For how many days it lasts if it goes on selling like that; null when nothing was sold.</param>
 /// <param name="ValueToman">Of the stock at the price of today; null for somebody who may not see money.</param>
 public sealed record StockTurnItem(
-    Guid ProductId, string ProductName, string? ColorName, SaleUnit Unit, decimal Stock, decimal Sold, int? DaysLeft, decimal? ValueToman);
+    Guid ProductId, string ProductName, string? ColorName, string? SizeName, SaleUnit Unit, decimal Stock, decimal Sold, int? DaysLeft, decimal? ValueToman);

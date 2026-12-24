@@ -1,5 +1,6 @@
 @page "/shop/reports"
 @attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inject CmsRoutes Existing
 @inject IStringLocalizer<SharedResource> L
 
 <PageHeader Title="@L["Cms.Reports.Title"]" Narrow="true" />
@@ -7,7 +8,7 @@
   <AuthorizeView Policy="@Permissions.PolicyFor(Permission.ViewSalesReports)">
     @Row("/shop/reports/sales", Icons.Material.Outlined.BarChart, L["Cms.Reports.Sales"], L["Cms.Reports.SalesHelp"])
     @Row("/shop/reports/payments", Icons.Material.Outlined.Payments, L["Cms.Reports.Payments"], L["Cms.Reports.PaymentsHelp"])
-    @Row("/shop/reports/products", Icons.Material.Outlined.EmojiEvents, L["Cms.Reports.BestSellers"], L["Cms.Reports.BestSellersHelp"])
+    @Row("/shop/reports/products", Icons.Material.Outlined.EmojiEvents, L["Cms.Reports.BestSellers"], Existing.HasClothing ? L["Cms.Reports.BestSellersHelp.Clothing"] : L["Cms.Reports.BestSellersHelp"])
     @Row("/shop/reports/buyers", Icons.Material.Outlined.Groups, L["Cms.Reports.Buyers"], L["Cms.Reports.BuyersHelp"])
     @Row("/shop/reports/places", Icons.Material.Outlined.Map, L["Cms.Reports.Places"], L["Cms.Reports.PlacesHelp"])
     @Row("/shop/reports/discounts", Icons.Material.Outlined.LocalOffer, L["Cms.Reports.Discounts"], L["Cms.Reports.DiscountsHelp"])

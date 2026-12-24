@@ -20,6 +20,6 @@
     <PublishStatusChip Status="category.Status" />
   </Row>
   <Empty>
-    <EmptyState Icon="@Icons.Material.Outlined.Category" Text="@(Existing.HasFabric ? L["Cms.Categories.Empty"] : L["Cms.Categories.Empty.General"])" />
+    <EmptyState Icon="@Icons.Material.Outlined.Category" Text="@(Existing.HasClothing ? L["Cms.Categories.Empty.Clothing"] : Existing.HasFabric ? L["Cms.Categories.Empty"] : L["Cms.Categories.Empty.General"])" />
   </Empty>
 </OrderedList>

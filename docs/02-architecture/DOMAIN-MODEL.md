@@ -14,7 +14,7 @@
 
 | Enum | Values |
 |---|---|
-| `Vertical` | `Bakery`, `CookingTeacher`, `FabricShop`, `GeneralShop`, `Studio` ([ADR-0024](adr/ADR-0024-shops-with-and-without-fabric.md)) |
+| `Vertical` | `Bakery`, `CookingTeacher`, `FabricShop`, `GeneralShop`, `Studio`, `ClothingShop` ([ADR-0024](adr/ADR-0024-shops-with-and-without-fabric.md), [ADR-0025](adr/ADR-0025-clothing-shop.md)) |
 | `TenantStatus` | `PendingSetup`, `Active`, `Suspended`, `Archived` |
 | `SubscriptionStatus` | `Trialing`, `Active`, `PastDue`, `Expired`, `Cancelled` |
 | `DomainKind` | `PlatformSubdomain`, `Custom` |
@@ -35,7 +35,12 @@
 | `OrderSource` | `Site`, `Phone`, `InStore` |
 | `ManualPaymentMethod` | `CardToCard`, `PosTerminal`, `Cash` |
 | `OrderCancelReason` | `OutOfStock`, `BuyerRequest`, `Payment`, `Other` |
-| `OrderReturnReason` | `TooShort`, `Defective`, `WrongItem`, `BuyerChangedMind`, `Other` |
+| `OrderReturnReason` | `TooShort`, `Defective`, `WrongItem`, `BuyerChangedMind`, `Other`, `WrongSize` |
+| `BodyMeasure` (flags) | `Height`, `Bust`, `Waist`, `Hip`, `Shoulder`, `Sleeve`, `Length`, `Inseam` |
+| `SizeChartKind` | `Body`, `Garment` |
+| `GarmentFit` | `Slim`, `Regular`, `Loose`, `Oversize` |
+| `GarmentStretch` | `None`, `Slight`, `High` |
+| `GarmentSheerness` | `Opaque`, `Slight`, `Sheer` |
 | `DiscountKind` | `ProductSale`, `Quantity`, `Cart`, `Code` |
 | `DiscountValueKind` | `Percent`, `Amount`, `FreeShipping` |
 | `DiscountScope` | `All`, `Categories`, `Products` |
@@ -134,19 +139,21 @@ Requests: `FormSubmission` of type `CakeRequest` (payload: occasion, desired dat
 **CurriculumSection [T]** — `CourseId`, `Title`, `SortOrder`. **CurriculumItem [T]** — `SectionId`, `Title`, `Description?`, `DurationText?`, `SortOrder`.
 Registrations: `FormSubmission` of type `CourseRegistration` (`RelatedEntityType=Course`, payload: preferred session note, experience level, how-heard). Details: [COOKING-TEACHER.md](../04-modules/COOKING-TEACHER.md).
 
-### 3.8 Shop module (tenant `Vertical = FabricShop` or `GeneralShop`, [ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0024](adr/ADR-0024-shops-with-and-without-fabric.md))
+### 3.8 Shop module (tenant `Vertical = FabricShop`, `GeneralShop` or `ClothingShop`, [ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md), [ADR-0024](adr/ADR-0024-shops-with-and-without-fabric.md))
 
-In a `GeneralShop` `SaleUnit` is always `Piece`, `WidthCm` is always empty, and there is no `LengthGuide`.
+In a `GeneralShop` and a `ClothingShop` `SaleUnit` is always `Piece`, `WidthCm` is always empty, and there is no `LengthGuide`. Only a `ClothingShop` has sizes, `SizeChart`, `ShopProductMatch` and the fields of a product that begin with `SizeChartId` below ([SHOP.md](../04-modules/SHOP.md) §12).
 
 **ShopSettings [T]** (1:1 per tenant) — `HeroTitle?`, `HeroText?`, `HeroMediaId?`, `IsOnlineOrderingEnabled` (default false), `ShowsLoginCode` (default false; counts only on a test site, [ADR-0019](adr/ADR-0019-buyer-sign-in.md)), `GatewayCredentialsProtected?` (encrypted, write-only), `ENamadId?`, `ENamadCode?` (both or neither), `LowStockQuantity?` (> 0; empty means no limit), `RowVersion`.
 **LengthGuide [T]** (at most 1 per tenant; none means the first numbers) — `IsShown`, `NumbersJson` (per `GarmentKind`: metres of a fabric of 110 and of 150 cm, shown or not; percent per size; percent for patterns), `RowVersion`. Changes are audited as `LengthGuide.Updated`. `GarmentKind`: `Blouse`, `ShortCoat`, `LongCoat`, `Dress`, `StraightSkirt`, `FlaredSkirt`, `Trousers`, `Jacket`, `MensShirt`.
 **ShopCategory [T]** — `Name`, `Slug` (unique per tenant), `DescriptionHtml?` (sanitized), `ImageMediaId?`, `SortOrder`, `Status` (`PublishStatus`), SEO fields.
-**ShopProduct [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription?`, `DescriptionHtml?` (sanitized), `SaleUnit`, `UnitPriceRial`, `MinQuantity`, `QuantityStep`, `WidthCm?`, `Composition?`, `UsageText?`, `CareText?`, `LowStockQuantity?` (empty: the limit of the shop; 0: never low), `IsFeatured`, `Status`, `SortOrder`, SEO fields, `RowVersion`.
-**ShopProductVariant [T]** — `ProductId`, `ColorName?`, `ColorHex?`, `ImageMediaId?`, `StockQuantity` (never negative; changed only by an UPDATE that adds to the stored value, so that an edit and a sale never overwrite each other), `IsActive`, `SortOrder`. Every product has at least one; with more than one, each has its own `ColorName`.
+**ShopProduct [T]** — `CategoryId`, `Name`, `Slug` (unique per tenant), `ShortDescription?`, `DescriptionHtml?` (sanitized), `SaleUnit`, `UnitPriceRial`, `MinQuantity`, `QuantityStep`, `WidthCm?`, `Composition?`, `UsageText?`, `CareText?`, `LowStockQuantity?` (empty: the limit of the shop; 0: never low), `IsFeatured`, `Status`, `SortOrder`, SEO fields, `RowVersion`; for clothing `SizeChartId?`, `Fit?` (`GarmentFit`), `Stretch?` (`GarmentStretch`), `Sheerness?` (`GarmentSheerness`), `ModelHeightCm?`, `ModelSize?`, `AskedMeasures` (`BodyMeasure`, for sewing to measure), `PreparationDays?` (1 to 90).
+**ShopProductMatch [T]** — `ProductId`, `MatchedProductId` (another product), `SortOrder`; at most 4 for a product, in one direction.
+**SizeChart [T]** — `Name` (unique per tenant), `Kind` (`SizeChartKind`), `Note?`, `RowsJson` (sizes with their measures in centimetres), `RowVersion`. Audited as `SizeChart.Saved` and `.Deleted`.
+**ShopProductVariant [T]** — `ProductId`, `SizeName?` (`*` is sewing to measure, whose stock is the number of orders still taken), `ColorName?`, `ColorHex?`, `ImageMediaId?`, `StockQuantity` (never negative; changed only by an UPDATE that adds to the stored value, so that an edit and a sale never overwrite each other), `IsActive`, `SortOrder`. Every product has at least one; with more than one, each has its own `ColorName`, or its own pair of `ColorName` and `SizeName`.
 **ShopProductImage [T]** — `ProductId`, `MediaAssetId`, `SortOrder`, `IsCover`.
 **ShippingMethod [T]** — `Name`, `Description?`, `PriceRial`, `IsPaidToCarrier` (price is then 0 and the buyer pays the carrier), `FreeFromRial?` (goods from this amount on are sent for free; never with `IsPaidToCarrier`), `IsActive`, `SortOrder`.
 **Order [T]** — `ReferenceCode` (unique per tenant, same generator as `FormSubmission`), `AccessToken` (random, at least 128 bits; the buyer's link), `CheckoutId` (of the form it came from, unique per tenant: a form sent twice makes one order), `Source` (`OrderSource`, never changes), `Status` (`OrderStatus`), `CancelReason?` (`OrderCancelReason`; empty for one cancelled before 2026-12-23), `FullName`, `Mobile`, `Province`, `City`, `Address`, `PostalCode`, `BuyerNote?`, `ShippingMethodName`, `ShippingPriceRial`, `IsShippingPaidToCarrier`, `ItemsTotalRial`, `DiscountRial` (off the goods of the whole order), `ShippingDiscountRial` (the shipping price is without it), `CodeDiscountId?`, `DiscountCode?`, `CartDiscountId?`, `CartDiscountName?`, `TotalRial` (goods − discount + shipping), `ReservedUntil`, `PaidAt?`, `TrackingCode?`, `BuyerId?` (who was signed in), `IpHash`, `RowVersion`.
-**OrderLine [T]** — `OrderId`, `ProductId`, `VariantId`, `LineNumber`, and the snapshot `ProductName`, `ColorName?`, `SaleUnit`, `ListPriceRial` (before a discount), `UnitPriceRial`, `DiscountId?`, `Quantity`, `LineTotalRial`, `OrderDiscountRial` (its share of the discount of the order). Immutable.
+**OrderLine [T]** — `OrderId`, `ProductId`, `VariantId`, `LineNumber`, and the snapshot `ProductName`, `ColorName?`, `SizeName?`, `Measures?` (of the buyer, for sewing to measure), `SaleUnit`, `ListPriceRial` (before a discount), `UnitPriceRial`, `DiscountId?`, `Quantity`, `LineTotalRial`, `OrderDiscountRial` (its share of the discount of the order). Immutable.
 **OrderPayment [T]** — `OrderId`, `Gateway`, `GatewayReference` (unique per tenant), `AmountRial`, `Status` (`OrderPaymentStatus`), `NextCheckAt?` (when the gateway is asked again; empty when that is over), `GivenUpAt?` (nobody knows whether it was paid), `ReviewedAt?` and `ReviewNote?` (what the staff found out about that), `VerifiedAt?`, `BankReference?`, `RequiresRefund`, `RefundAmountRial?` (empty: all of it), `RefundedAt?`, `RefundReference?`, `RefundNote?`. A payment by hand ([ADR-0020](adr/ADR-0020-orders-made-by-staff.md)) has a `ManualPaymentMethod` as its `Gateway`. At most one `Succeeded` without `RequiresRefund` per order.
 **OrderEvent [T]** — `OrderId`, `Kind` (`OrderEventKind`), `Note?`; when and by whom are the audit fields, and nobody means the buyer or the system. The history that the staff sees; never changed, never shown to the buyer.
 **OrderReturn [T]** — `OrderId`, `Reason` (`OrderReturnReason`), `Note?`, `AmountRial` (lines and other amounts, such as the shipping), `RefundedAt?`, `RefundReference?`. **OrderReturnLine [T]** — `OrderReturnId`, `OrderLineId`, `Quantity`, `AmountRial`, `IsRestocked`. All returns of an order together never exceed what was bought and paid.

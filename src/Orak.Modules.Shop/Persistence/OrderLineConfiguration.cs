@@ -23,6 +23,8 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
 
         builder.Property(l => l.ProductName).HasMaxLength(ShopProductInput.NameMaxLength).IsRequired();
         builder.Property(l => l.ColorName).HasMaxLength(ShopProductInput.NameMaxLength);
+        builder.Property(l => l.SizeName).HasMaxLength(SizeNames.MaxLength);
+        builder.Property(l => l.Measures).HasMaxLength(MeasureValues.MaxLength);
         builder.Property(l => l.ListPriceRial).HasPrecision(18, 0);
         builder.Property(l => l.UnitPriceRial).HasPrecision(18, 0);
         builder.Property(l => l.Quantity).HasPrecision(9, 2);
@@ -65,6 +67,7 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
                 l.VariantId,
                 l.ProductName,
                 l.ColorName,
+                l.SizeName,
                 l.SaleUnit,
                 l.Quantity,
                 l.LineTotalRial,

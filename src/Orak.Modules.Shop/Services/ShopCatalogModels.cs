@@ -19,6 +19,7 @@ public sealed record ShopCategoryLink(string Name, string Slug);
 /// <param name="Image">The cover.</param>
 /// <param name="ColorCount">How many colours it has; zero when it has no names for them.</param>
 /// <param name="ColorHexes">Of the first of those that say how they look, as "#rrggbb".</param>
+/// <param name="Sizes">Those that can be bought now, from the smallest; none for what has no sizes.</param>
 public sealed record ShopProductCard(
     string Name,
     string Slug,
@@ -27,20 +28,22 @@ public sealed record ShopProductCard(
     bool IsAvailable,
     MediaImage? Image,
     int ColorCount,
-    IReadOnlyList<string> ColorHexes);
+    IReadOnlyList<string> ColorHexes,
+    IReadOnlyList<string> Sizes);
 
 /// <summary>One page of products, with the number of products on all pages.</summary>
 public sealed record ShopProductCards(IReadOnlyList<ShopProductCard> Items, int TotalCount);
 
 /// <summary>What visitors can filter a list by, whatever is chosen already.</summary>
 /// <param name="Colors">Of the colours that can be chosen on a product page.</param>
-/// <param name="Materials">Read out of the compositions of what is sold by the metre.</param>
+/// <param name="Materials">Read out of the compositions of fabric and clothing.</param>
 /// <param name="Usages">Read out of the texts about the use.</param>
-/// <remarks>Each begins with what the most products have.</remarks>
+/// <param name="Sizes">From the smallest; only those that some product can still be bought in.</param>
+/// <remarks>All but the sizes begin with what the most products have.</remarks>
 public sealed record ShopCatalogOptions(
-    IReadOnlyList<ShopColorOption> Colors, IReadOnlyList<string> Materials, IReadOnlyList<string> Usages)
+    IReadOnlyList<ShopColorOption> Colors, IReadOnlyList<string> Materials, IReadOnlyList<string> Usages, IReadOnlyList<string> Sizes)
 {
-    public static readonly ShopCatalogOptions None = new([], [], []);
+    public static readonly ShopCatalogOptions None = new([], [], [], []);
 }
 
 /// <summary>All colours of a family, or one that nobody gave a colour code.</summary>
@@ -71,6 +74,7 @@ public sealed record ShopCategoryDetails(
 /// <param name="Images">The cover first.</param>
 /// <param name="Variants">Those a visitor may choose; may be empty.</param>
 /// <param name="Related">Other products of the category.</param>
+/// <param name="Garment">Null in a shop that sells no clothing.</param>
 public sealed record ShopProductDetails(
     string Name,
     string Slug,
@@ -90,14 +94,16 @@ public sealed record ShopProductDetails(
     string? SeoDescription,
     IReadOnlyList<MediaImage> Images,
     IReadOnlyList<ShopProductColor> Variants,
-    IReadOnlyList<ShopProductCard> Related);
+    IReadOnlyList<ShopProductCard> Related,
+    ShopGarmentDetails? Garment);
 
 /// <param name="Id">The variant.</param>
 /// <param name="Name">Null for the single variant of a product without colours.</param>
+/// <param name="SizeName">Null for what has no sizes; <see cref="SizeNames.MadeToMeasure"/> for sewing to measure.</param>
 /// <param name="Hex">As "#rrggbb".</param>
 /// <param name="Available">The largest quantity that can be bought now; zero when it is sold out.</param>
 /// <param name="Image">Of the product in this colour.</param>
-public sealed record ShopProductColor(Guid Id, string? Name, string? Hex, decimal Available, MediaImage? Image)
+public sealed record ShopProductColor(Guid Id, string? Name, string? SizeName, string? Hex, decimal Available, MediaImage? Image)
 {
     public bool IsAvailable => Available > 0;
 }
@@ -111,6 +117,7 @@ public sealed record ShopProductColor(Guid Id, string? Name, string? Hex, decima
 /// <param name="Featured">Chosen by the staff, newest first; none of <paramref name="OnSale"/>.</param>
 /// <param name="Newest">None of the two before.</param>
 /// <param name="Usages">What several of the products are for, the most frequent first.</param>
+/// <param name="Sizes">Those that something can be bought in now, from the smallest.</param>
 public sealed record ShopHome(
     string? HeroTitle,
     string? HeroText,
@@ -119,7 +126,8 @@ public sealed record ShopHome(
     IReadOnlyList<ShopProductCard> OnSale,
     IReadOnlyList<ShopProductCard> Featured,
     IReadOnlyList<ShopProductCard> Newest,
-    IReadOnlyList<string> Usages);
+    IReadOnlyList<string> Usages,
+    IReadOnlyList<string> Sizes);
 
 public enum ShopProductSort
 {

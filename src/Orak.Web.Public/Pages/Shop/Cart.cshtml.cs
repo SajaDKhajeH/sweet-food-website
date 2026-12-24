@@ -67,7 +67,7 @@ public sealed class CartModel(
         // The product page checks the quantity again and says what is wrong with it.
         if (!isNumber || wanted == 0 || line.Problem != SaleQuantityProblem.None)
         {
-            return Redirect(ShopAddress.Quantity(line.ProductSlug, variant, quantity));
+            return Redirect(ShopAddress.Quantity(line.ProductSlug, variant, line.SizeName is not null, quantity));
         }
 
         var cart = CartCookie.Read(Request);

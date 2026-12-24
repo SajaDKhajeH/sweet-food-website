@@ -64,6 +64,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, Discoun
                     v.Id,
                     v.ProductId,
                     v.ColorName,
+                    v.SizeName,
                     v.StockQuantity,
                     p.CategoryId,
                     p.Name,
@@ -72,6 +73,8 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, Discoun
                     p.UnitPriceRial,
                     p.MinQuantity,
                     p.QuantityStep,
+                    p.AskedMeasures,
+                    p.PreparationDays,
                     ImageId = v.ImageMediaId
                         ?? p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault(),
                 })
@@ -84,6 +87,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, Discoun
             .. from entry in cart.Entries
                let row = rows.GetValueOrDefault(entry.VariantId)
                where row is not null
+               let isMadeToMeasure = row.SizeName == SizeNames.MadeToMeasure
                select new ShopCartLine(
                    row.ProductId,
                    row.Id,
@@ -91,6 +95,7 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, Discoun
                    row.Name,
                    row.Slug,
                    row.ColorName,
+                   row.SizeName,
                    row.ImageId is { } image ? images.GetValueOrDefault(image) : null,
                    row.SaleUnit,
                    DiscountMath.PriceOf(
@@ -98,7 +103,9 @@ public sealed class ShopCartReader(OrakDbContext db, IMediaReader media, Discoun
                    row.MinQuantity,
                    row.QuantityStep,
                    SaleQuantity.Available(row.StockQuantity, row.MinQuantity, row.QuantityStep),
-                   entry.Quantity),
+                   entry.Quantity,
+                   isMadeToMeasure ? MeasureValues.In(row.AskedMeasures) : [],
+                   isMadeToMeasure ? row.PreparationDays : null),
         ];
     }
 }

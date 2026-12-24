@@ -21,6 +21,12 @@ internal sealed class OrderLine : Entity, ITenantOwned
 
     public string? ColorName { get; private set; }
 
+    /// <summary>As <see cref="ShopProductVariant.SizeName"/>.</summary>
+    public string? SizeName { get; private set; }
+
+    /// <summary>Of the buyer, for sewing to measure: a <see cref="Services.MeasureValues"/>. Personal data.</summary>
+    public string? Measures { get; private set; }
+
     public SaleUnit SaleUnit { get; private set; }
 
     /// <summary>What the product cost before a discount; the same as <see cref="UnitPriceRial"/> without one.</summary>
@@ -49,19 +55,23 @@ internal sealed class OrderLine : Entity, ITenantOwned
         Guid variantId,
         string productName,
         string? colorName,
+        string? sizeName,
         SaleUnit saleUnit,
         decimal unitPriceRial,
         decimal quantity,
         decimal lineTotalRial,
         decimal? listPriceRial = null,
         Guid? discountId = null,
-        decimal orderDiscountRial = 0) => new()
+        decimal orderDiscountRial = 0,
+        string? measures = null) => new()
         {
             LineNumber = number,
             ProductId = productId,
             VariantId = variantId,
             ProductName = productName,
             ColorName = colorName,
+            SizeName = sizeName,
+            Measures = measures,
             SaleUnit = saleUnit,
             UnitPriceRial = unitPriceRial,
             Quantity = quantity,

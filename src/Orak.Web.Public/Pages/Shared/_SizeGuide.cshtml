@@ -1,0 +1,79 @@
+@model SizeGuideModel
+@{
+  var chart = Model.Chart;
+  string Number(decimal value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+}
+@* js/sizes.js opens it as a dialog and finds the size. Without the script the link to it shows it, by :target. *@
+<dialog class="guide size-guide" id="@SizeGuideModel.Id" aria-labelledby="size-guide-title" data-size-guide
+        data-found="@L["Public.SizeGuide.Found", "{0}"]" data-none="@L["Public.SizeGuide.TooLarge"]" data-sewn="@L["Public.SizeGuide.Sewn"]" data-gone="@L["Public.SizeGuide.Gone", "{0}"]" data-not-here="@L["Public.SizeGuide.NotHere", "{0}"]" data-unreadable="@L["Public.SizeGuide.Unreadable"]" data-between="@L["Public.SizeGuide.Between"]" data-take="@L["Public.SizeGuide.Take", "{0}"]">
+  <div class="guide__head">
+    <h2 id="size-guide-title">@L["Public.Size.Guide"]</h2>
+    <a class="guide__close" href="#sizes" role="button" aria-label="@L["Public.Guide.Close"]" data-close>&times;</a>
+  </div>
+  <div class="guide__body">
+    @if (Model.Asked.Count > 0)
+    {
+      <section class="size-guide__ask" data-size-ask hidden>
+        <h3>@L["Public.SizeGuide.WhichSize"]</h3>
+        <p>@L["Public.SizeGuide.WhichSizeHelp"]</p>
+        <div class="guide__measures">
+          @foreach (var measure in Model.Asked)
+          {
+            <label class="guide__measure">
+              <span>@GarmentNames.For(L, measure)</span>
+              <span class="guide__input">
+                <input inputmode="decimal" autocomplete="off" maxlength="5" data-measure="@((int)measure)">
+                <span>@L["Public.Guide.Centimetres"]</span>
+              </span>
+            </label>
+          }
+        </div>
+        <div class="size-guide__answer" role="status">
+          <p data-size-answer hidden></p>
+          <button class="button button--main" type="button" data-size-take hidden></button>
+        </div>
+      </section>
+    }
+    <section>
+      <h3>@FaDigits.ToPersian(chart.Name)</h3>
+      <p>@(chart.Kind == SizeChartKind.Body ? L["Public.SizeGuide.OfBody"] : L["Public.SizeGuide.OfGarment"])</p>
+      <div class="size-table" tabindex="0" role="region" aria-label="@FaDigits.ToPersian(chart.Name)">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">@L["Public.Size.Title"]</th>
+              @foreach (var measure in chart.Measures)
+              {
+                <th scope="col">@GarmentNames.For(L, measure)</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var row in chart.Rows)
+            {
+              <tr data-row="@row.Size" data-name="@GoodsNames.Size(L, row.Size)">
+                <th scope="row">@GoodsNames.Size(L, row.Size)</th>
+                @foreach (var measure in chart.Measures)
+                {
+                  <td data-value="@(row.Measures[measure] is { } value ? $"{(int)measure}:{Number(value)}" : null)">@(row.Measures[measure] is { } shown ? PersianNumber.Format(shown) : "\u2014")</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (chart.Note is not null)
+      {
+        <p>@FaDigits.ToPersian(chart.Note)</p>
+      }
+    </section>
+    <section>
+      <h3>@L["Public.SizeGuide.HowTo"]</h3>
+      <partial name="_HowToMeasure" model="chart.Measures" />
+      @if (Model.CanAsk)
+      {
+        <p>@L["Public.SizeGuide.Unsure"] <a href="#ask" data-size-ask-shop>@L["Public.Guide.Ask"]</a></p>
+      }
+    </section>
+  </div>
+</dialog>

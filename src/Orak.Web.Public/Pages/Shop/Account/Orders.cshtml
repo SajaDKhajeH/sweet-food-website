@@ -68,7 +68,7 @@ else
           </div>
         }
         <p class="order-card__products">
-          @FaDigits.ToPersian(string.Join(L["Public.Account.Comma"], order.Products))
+          @string.Join(L["Public.Account.Comma"], order.Products.Select(p => GoodsNames.Full(L, p.Product, p.Color, p.Size)))
           @if (order.MoreLines > 0)
           {
             @L["Public.Account.MoreLines", FaDigits.ToPersian(order.MoreLines)]

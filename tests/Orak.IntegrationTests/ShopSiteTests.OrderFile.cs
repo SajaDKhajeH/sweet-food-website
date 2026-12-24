@@ -365,7 +365,7 @@ public sealed partial class ShopSiteTests
         where TService : notnull
     {
         await using var scope = site.App.Services.CreateAsyncScope();
-        using var _ = scope.ServiceProvider.GetRequiredService<ITenantContext>().BeginScope(_tenant);
+        using var _ = Enter(scope.ServiceProvider);
         return await action(scope.ServiceProvider.GetRequiredService<TService>());
     }
 }

@@ -16,7 +16,7 @@
 }
 @if (Model.Added is { } added)
 {
-  <p class="notice notice--good" role="status">@L["Public.Cart.Added", FaDigits.ToPersian($"{added.ProductName} {added.ColorName}".Trim())]</p>
+  <p class="notice notice--good" role="status">@L["Public.Cart.Added", GoodsNames.Full(L, added.ProductName, added.ColorName, added.SizeName)]</p>
 }
 @if (Model.Lines.Count == 0)
 {
@@ -40,7 +40,7 @@
     {
       var id = line.VariantId.ToString("N");
       var name = FaDigits.ToPersian(line.ProductName);
-      var color = FaDigits.ToPersian(line.ColorName);
+      var variant = GoodsNames.Variant(L, line.ColorName, line.SizeName);
       var isUnreadable = Model.Unreadable.TryGetValue(line.VariantId, out var typed);
       var isWrong = isUnreadable || line.Problem != SaleQuantityProblem.None;
       var field = new QuantityField($"q-{id}", $"quantities[{id}]", isUnreadable ? typed! : PersianNumber.Format(line.Quantity), line.SaleUnit, line.Price, line.MinQuantity, line.QuantityStep, line.Available)
@@ -59,9 +59,13 @@
         </div>
         <div class="cart__product">
           <a href="@ShopAddress.Color(line.ProductSlug, line.VariantId)">@name</a>
-          @if (line.ColorName is not null)
+          @if (variant.Length > 0)
           {
-            <span>@color</span>
+            <span>@variant</span>
+          }
+          @if (line.PreparationDays is { } days)
+          {
+            <span class="cart__hint">@L["Public.Cart.Sewn", FaDigits.ToPersian(days)]</span>
           }
           <span id="price-@id" data-fresh>
             <span class="cart__price price @(line.IsDiscounted ? "price--sale" : null)"><partial name="_Price" model="@(new PriceText(line.PriceToman, line.Price.ListToman, line.SaleUnit))" /></span>
@@ -74,7 +78,7 @@
         </div>
         <partial name="_QuantityField" model="field" />
         <p class="cart__total" data-total="@L["Shop.Price.Amount", "{0}"]" hidden="@isWrong"><strong>@L["Shop.Price.Amount", PersianNumber.Format(line.TotalToman)]</strong></p>
-        <button class="button button--plain" form="remove" name="variant" value="@id" aria-label="@L["Public.Cart.RemoveNamed", $"{name} {color}".Trim()]">@L["Public.Cart.Remove"]</button>
+        <button class="button button--plain" form="remove" name="variant" value="@id" aria-label="@L["Public.Cart.RemoveNamed", GoodsNames.Full(L, line.ProductName, line.ColorName, line.SizeName)]">@L["Public.Cart.Remove"]</button>
       </li>
     }
   </ul>

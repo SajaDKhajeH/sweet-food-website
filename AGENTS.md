@@ -24,7 +24,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
 | Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
 | Security holes that were found, fixed or accepted | [SECURITY-REVIEW.md](docs/02-architecture/SECURITY-REVIEW.md) |
-| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0024) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0025) |
 | Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
 | Choosing a length: tape measure and "how much do I need?" | [METRE-PICKER.md](docs/03-design/METRE-PICKER.md) |
 | Look of the discounts on the site and in the panel | [DISCOUNTS.md](docs/03-design/DISCOUNTS.md) |
@@ -59,7 +59,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 1. **Tenant isolation first.** Never accept `TenantId` from callers/UI/requests; never set it manually; never use `IgnoreQueryFilters()` outside the allow-list; a foreign resource is "not found". See MULTITENANCY.md and CODING-STANDARDS §3.
 2. **Use canonical names** from DOMAIN-MODEL.md exactly (`Vertical`, `TenantOwner`, `FormSubmission`, `PageVersion`, `SubmissionStatus`, …). Do not invent synonyms or alternative statuses.
 3. **Do not invent business requirements.** If information is missing, check the assumptions/open-questions register in PRODUCT.md. If a feature is blocked by a Q-xx, **stop and ask the product owner**; do not silently pick a default (documented defaults exist only where stated).
-4. **E-commerce exists only in the two shop verticals**, `FabricShop` and `GeneralShop` (ADR-0015, ADR-0024, [SHOP.md](docs/04-modules/SHOP.md)). What concerns fabric belongs to `VerticalModule.Fabric` and must not appear in a `GeneralShop`. In every other vertical requests (cake, order, course registration) are `FormSubmission`s with a status workflow, with no cart, checkout, payment, stock or price math, and prices are informational text (ADR-0008).
+4. **E-commerce exists only in the three shop verticals**, `FabricShop`, `GeneralShop` and `ClothingShop` (ADR-0015, ADR-0024, ADR-0025, [SHOP.md](docs/04-modules/SHOP.md)). What concerns fabric belongs to `VerticalModule.Fabric` and must not appear in the others; what concerns sizes belongs to `VerticalModule.Clothing`. In every other vertical requests (cake, order, course registration) are `FormSubmission`s with a status workflow, with no cart, checkout, payment, stock or price math, and prices are informational text (ADR-0008).
 5. **No foreign runtime dependencies** on public pages or CMS (fonts, CDNs, reCAPTCHA, Google anything). Self-host assets (SECURITY §7).
 6. **Persian/RTL first**: strings in `.resx`, logical CSS properties, Jalali dates, digit normalization (ADR-0007).
 7. **Keep it simple**: plain services + EF Core directly; no MediatR/AutoMapper/generic repositories/FluentValidation/Hangfire without a new ADR (ADR-0012). No speculative abstractions.
@@ -97,7 +97,7 @@ dotnet ef migrations add <Name> -p src/Orak.Persistence -s src/Orak.Web.Cms
 dotnet ef database update -p src/Orak.Persistence -s src/Orak.Web.Cms   # development only
 dotnet run --project src/Orak.Web.Cms -- seed                  # reference data; idempotent
 dotnet run --project src/Orak.Web.Cms -- create-superadmin --mobile <mobile> --name <name>   # password: prompt, or one line on stdin
-dotnet run --project src/Orak.Web.Cms -- create-tenant --name <name> --slug <slug> --vertical <Bakery|CookingTeacher|FabricShop|GeneralShop|Studio> --owner-name <name> --owner-mobile <mobile>   # prints a temporary password once
+dotnet run --project src/Orak.Web.Cms -- create-tenant --name <name> --slug <slug> --vertical <Bakery|CookingTeacher|FabricShop|GeneralShop|ClothingShop|Studio> --owner-name <name> --owner-mobile <mobile>   # prints a temporary password once
 ```
 
 Do not guess other commands; add verified ones here.

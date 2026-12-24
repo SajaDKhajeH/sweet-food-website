@@ -1,3 +1,5 @@
+using Orak.Modules.Shop.Domain;
+
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>The form of the checkout, as typed.</summary>
@@ -13,5 +15,13 @@ public sealed class CheckoutInput : RecipientInput
 
     public string? Note { get; set; }
 
+    /// <summary>In centimetres, for sewing to measure; by <see cref="MeasureKey"/>.</summary>
+    public Dictionary<string, string?> Measures { get; set; } = [];
+
     public bool AcceptsTerms { get; set; }
+
+    public static string MeasureKey(Guid variantId, BodyMeasure measure) => $"{variantId:N}-{(int)measure}";
+
+    /// <summary>The name of the field in the errors of a <see cref="CheckoutOutcome"/>.</summary>
+    public static string MeasureField(Guid variantId, BodyMeasure measure) => $"{nameof(Measures)}[{MeasureKey(variantId, measure)}]";
 }

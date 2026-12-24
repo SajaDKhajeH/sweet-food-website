@@ -24,13 +24,16 @@
         "phone-order",
         "buyer-says-paid",
         "cancel-and-refund",
-        "returned-goods"
+        "returned-goods",
+        "change-size"
       ]
     },
     {
       "title": "محصول و قیمت",
       "topics": [
         "new-product",
+        "size-chart",
+        "sewn-to-measure",
         "price-and-stock",
         "product-not-visible",
         "good-photo",
@@ -96,6 +99,7 @@
       "intro": "برای کالایی که خریدار پس آورده یا مشکلی داشته است.",
       "topics": [
         "returned-goods",
+        "change-size",
         "cancel-and-refund"
       ]
     },
@@ -108,7 +112,8 @@
         "phone-order",
         "buyer-says-paid",
         "cancel-and-refund",
-        "returned-goods"
+        "returned-goods",
+        "change-size"
       ]
     },
     {
@@ -162,10 +167,13 @@
       "intro": "مشخصات یک محصول. نام، دسته، قیمت و موجودی لازم است و بقیه را می‌توانید بعداً کامل کنید.",
       "topics": [
         "new-product",
+        "size-chart",
+        "sewn-to-measure",
         "good-photo",
         "product-not-visible",
         "hide-product"
-      ]
+      ],
+      "introForClothing": "مشخصات یک لباس. نام، دسته، قیمت و موجودی سایزها لازم است و بقیه را می‌توانید بعداً کامل کنید."
     },
     {
       "path": "/shop/products",
@@ -187,7 +195,8 @@
       "topics": [
         "new-product",
         "product-not-visible"
-      ]
+      ],
+      "introForClothing": "هر محصول داخل یک دسته می‌رود، مثل «مانتو». خریدار در سایت از روی دسته‌ها جستجو می‌کند."
     },
     {
       "path": "/shop/length-guide",
@@ -195,6 +204,16 @@
       "intro": "عددهایی که به خریدار می‌گوید برای هر لباس چند متر پارچه لازم دارد. اگر مطمئن نیستید، دست نزنید.",
       "topics": [
         "new-product"
+      ]
+    },
+    {
+      "path": "/shop/size-charts",
+      "name": "Cms.SizeCharts.Title",
+      "intro": "اندازه هر سایز، تا مشتری پیش از خرید بداند کدام سایز به او می‌خورد.",
+      "topics": [
+        "size-chart",
+        "sewn-to-measure",
+        "change-size"
       ]
     },
     {
@@ -361,6 +380,7 @@
         "new-order",
         "new-product",
         "price-and-stock",
+        "size-chart",
         "studio-new-request",
         "studio-private-link"
       ]

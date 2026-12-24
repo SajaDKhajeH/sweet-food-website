@@ -35,7 +35,7 @@ else
     <MudPaper Class="form-section" id="section-stock">
       <h2 class="section-title">@L["Cms.ShopSettings.Stock"]</h2>
       <FormText @bind-Value="_input.LowStockQuantity" Field="@nameof(_input.LowStockQuantity)" Label="@L["Cms.ShopSettings.LowStock"]"
-                Help="@(Existing.HasFabric ? L["Cms.ShopSettings.LowStockHelp"] : L["Cms.ShopSettings.LowStockHelp.General"])" InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
+                Help="@(Existing.HasClothing ? L["Cms.ShopSettings.LowStockHelp.Clothing"] : Existing.HasFabric ? L["Cms.ShopSettings.LowStockHelp"] : L["Cms.ShopSettings.LowStockHelp.General"])" InputMode="@(InputMode.@decimal)" MaxLength="ProductEdit.NumberMaxLength" />
     </MudPaper>
 
     @if (_input.CanShowLoginCode)

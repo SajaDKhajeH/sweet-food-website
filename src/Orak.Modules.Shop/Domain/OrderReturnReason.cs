@@ -10,4 +10,7 @@ public enum OrderReturnReason
     WrongItem = 3,
     BuyerChangedMind = 4,
     Other = 5,
+
+    /// <summary>Clothing that does not fit.</summary>
+    WrongSize = 6,
 }

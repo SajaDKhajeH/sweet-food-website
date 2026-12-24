@@ -206,6 +206,7 @@
   <data name="Shop.Product.ColorNameRepeated" xml:space="preserve"><value>این نام رنگ تکراری است.</value></data>
   <data name="Shop.Product.ColorInvalid" xml:space="preserve"><value>این رنگ معتبر نیست. آن را دوباره انتخاب کنید.</value></data>
   <data name="Shop.Product.StockInvalid" xml:space="preserve"><value>موجودی را با حداکثر دو رقم اعشار وارد کنید، مثلاً ۱۲٫۵ یا ۰.</value></data>
+  <data name="Shop.Product.PiecesInvalid" xml:space="preserve"><value>موجودی را با یک عدد کامل بنویسید، مثلاً ۳ یا ۰.</value></data>
   <data name="Shop.Product.StockTooLow" xml:space="preserve"><value>موجودی این رنگ در این فاصله تغییر کرده است. صفحه را دوباره بارگذاری کنید و موجودی را از نو وارد کنید.</value></data>
   <data name="Shop.Product.TooManyImages" xml:space="preserve"><value>هر محصول حداکثر ۱۲ عکس می‌پذیرد.</value></data>
   <data name="Shop.Unit.Metre" xml:space="preserve"><value>متر</value></data>
@@ -231,6 +232,53 @@
   <data name="Shop.Guide.PercentInvalid" xml:space="preserve"><value>درصد باید یک عدد صحیح بین ۰ و ۱۰۰ باشد.</value></data>
   <data name="Shop.Stock.Amount" xml:space="preserve"><value>موجودی: {0} {1}</value></data>
   <data name="Shop.Stock.SoldOut" xml:space="preserve"><value>ناموجود</value></data>
+  <data name="Shop.Size.Named" xml:space="preserve"><value>سایز {0}</value></data>
+  <data name="Shop.Size.WithColor" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="Shop.Size.MadeToMeasure" xml:space="preserve"><value>دوخت سفارشی</value></data>
+  <data name="Shop.Size.NameInvalid" xml:space="preserve"><value>نام سایز باید کوتاه باشد؛ حداکثر ۲۰ حرف، مثلاً ۳۸ یا L.</value></data>
+  <data name="Shop.Size.NameRepeated" xml:space="preserve"><value>این سایز تکراری است.</value></data>
+  <data name="Shop.Size.MeasureInvalid" xml:space="preserve"><value>اندازه را به سانت بنویسید، از ۱۰ تا ۲۵۰؛ مثلاً ۹۲ یا ۹۲٫۵.</value></data>
+  <data name="Shop.Measure.Height" xml:space="preserve"><value>قد</value></data>
+  <data name="Shop.Measure.Bust" xml:space="preserve"><value>دور سینه</value></data>
+  <data name="Shop.Measure.Waist" xml:space="preserve"><value>دور کمر</value></data>
+  <data name="Shop.Measure.Hip" xml:space="preserve"><value>دور باسن</value></data>
+  <data name="Shop.Measure.Shoulder" xml:space="preserve"><value>سرشانه</value></data>
+  <data name="Shop.Measure.Sleeve" xml:space="preserve"><value>قد آستین</value></data>
+  <data name="Shop.Measure.Length" xml:space="preserve"><value>قد لباس</value></data>
+  <data name="Shop.Measure.Inseam" xml:space="preserve"><value>فاق تا پایین پا</value></data>
+  <data name="Shop.Measure.HeightHow" xml:space="preserve"><value>بدون کفش، از بالای سر تا کف پا.</value></data>
+  <data name="Shop.Measure.BustHow" xml:space="preserve"><value>متر را از برجسته‌ترین جای سینه دور تا دور بدن بگیرید.</value></data>
+  <data name="Shop.Measure.WaistHow" xml:space="preserve"><value>دور باریک‌ترین جای کمر، بدون سفت کشیدن متر.</value></data>
+  <data name="Shop.Measure.HipHow" xml:space="preserve"><value>دور برجسته‌ترین جای باسن، پاها کنار هم.</value></data>
+  <data name="Shop.Measure.ShoulderHow" xml:space="preserve"><value>از پشت، از سر یک شانه تا سر شانه دیگر.</value></data>
+  <data name="Shop.Measure.SleeveHow" xml:space="preserve"><value>از سر شانه تا مچ دست، دست کمی خم باشد.</value></data>
+  <data name="Shop.Measure.LengthHow" xml:space="preserve"><value>از بالای شانه، کنار گردن، تا جایی که لباس باید تمام شود.</value></data>
+  <data name="Shop.Measure.InseamHow" xml:space="preserve"><value>از فاق تا پایین پا، از داخل پا.</value></data>
+  <data name="Shop.Measure.Value" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Shop.Fit.Title" xml:space="preserve"><value>فرم لباس</value></data>
+  <data name="Shop.Fit.Slim" xml:space="preserve"><value>جذب</value></data>
+  <data name="Shop.Fit.Regular" xml:space="preserve"><value>معمولی</value></data>
+  <data name="Shop.Fit.Loose" xml:space="preserve"><value>آزاد</value></data>
+  <data name="Shop.Fit.Oversize" xml:space="preserve"><value>اورسایز</value></data>
+  <data name="Shop.Stretch.Title" xml:space="preserve"><value>کشسانی پارچه</value></data>
+  <data name="Shop.Stretch.None" xml:space="preserve"><value>بدون کش</value></data>
+  <data name="Shop.Stretch.Slight" xml:space="preserve"><value>کمی کش می‌آید</value></data>
+  <data name="Shop.Stretch.High" xml:space="preserve"><value>خیلی کش می‌آید</value></data>
+  <data name="Shop.Sheerness.Title" xml:space="preserve"><value>بدن‌نمایی</value></data>
+  <data name="Shop.Sheerness.Opaque" xml:space="preserve"><value>بدن‌نما نیست</value></data>
+  <data name="Shop.Sheerness.Slight" xml:space="preserve"><value>کمی بدن‌نما</value></data>
+  <data name="Shop.Sheerness.Sheer" xml:space="preserve"><value>بدن‌نما</value></data>
+  <data name="Shop.Garment.AskedMeasuresRequired" xml:space="preserve"><value>برای دوخت با اندازه مشتری، دست‌کم یک اندازه را انتخاب کنید که از مشتری پرسیده شود.</value></data>
+  <data name="Shop.Garment.PreparationDaysInvalid" xml:space="preserve"><value>روزهای کاری دوخت باید عددی بین ۱ تا ۹۰ باشد.</value></data>
+  <data name="Shop.Garment.ModelHeightInvalid" xml:space="preserve"><value>قد مدل را به سانت بنویسید، مثلاً ۱۷۲.</value></data>
+  <data name="Shop.Garment.ChoiceInvalid" xml:space="preserve"><value>این گزینه معتبر نیست. دوباره انتخاب کنید.</value></data>
+  <data name="Shop.Garment.TooManySizes" xml:space="preserve"><value>هر محصول حداکثر ۲۰۰ خانه موجودی (رنگ و سایز) می‌پذیرد.</value></data>
+  <data name="Shop.Garment.TooManyMatches" xml:space="preserve"><value>حداکثر ۴ محصول برای ست کردن انتخاب کنید.</value></data>
+  <data name="Shop.SizeChart.NotFound" xml:space="preserve"><value>این جدول سایز پیدا نشد. شاید حذف شده باشد.</value></data>
+  <data name="Shop.SizeChart.NameTaken" xml:space="preserve"><value>جدول سایز دیگری همین نام را دارد. نام دیگری بنویسید.</value></data>
+  <data name="Shop.SizeChart.Used" xml:space="preserve"><value>این جدول سایز روی محصول گذاشته شده است و حذف نمی‌شود. اول آن را از روی محصول‌ها بردارید.</value></data>
+  <data name="Shop.SizeChart.Empty" xml:space="preserve"><value>دست‌کم یک سایز با یک اندازه بنویسید.</value></data>
+  <data name="Shop.SizeChart.KindRequired" xml:space="preserve"><value>مشخص کنید اندازه‌ها مال بدن است یا خود لباس.</value></data>
   <data name="Cms.LengthGuide.Title" xml:space="preserve"><value>راهنمای متراژ</value></data>
   <data name="Cms.LengthGuide.Intro" xml:space="preserve"><value>مشتری در صفحه محصول با «چقدر لازم دارم؟» می‌بیند برای کارش چند متر پارچه بخرد. جواب از عددهای این صفحه می‌آید.</value></data>
   <data name="Cms.LengthGuide.Unconfirmed" xml:space="preserve"><value>این عددها تخمین اولیه‌اند. پیش از فروش، از یک خیاط بخواهید آن‌ها را ببیند و هر کدام را که لازم است عوض کنید.</value></data>
@@ -248,6 +296,89 @@
   <data name="Cms.LengthGuide.Percent" xml:space="preserve"><value>درصد</value></data>
   <data name="Cms.LengthGuide.Reset" xml:space="preserve"><value>برگشت به عددهای اول</value></data>
   <data name="Cms.LengthGuide.ResetDone" xml:space="preserve"><value>عددهای اول برگشتند. برای ماندن، ذخیره کنید.</value></data>
+  <data name="Cms.SizeCharts.Title" xml:space="preserve"><value>جدول سایز</value></data>
+  <data name="Cms.SizeCharts.Add" xml:space="preserve"><value>جدول جدید</value></data>
+  <data name="Cms.SizeCharts.Empty" xml:space="preserve"><value>هنوز جدول سایزی نساخته‌اید. مشتری با آن سایز خودش را پیدا می‌کند و کمتر مرجوع می‌کند. با «جدول جدید» شروع کنید.</value></data>
+  <data name="Cms.SizeCharts.Help" xml:space="preserve"><value>هر جدول را می‌توانید روی چند محصول بگذارید. برای هر جور لباس یک جدول بسازید، مثلاً مانتو، شلوار، بچگانه.</value></data>
+  <data name="Cms.SizeCharts.Unused" xml:space="preserve"><value>روی هیچ محصولی نیست</value></data>
+  <data name="Cms.SizeCharts.Used" xml:space="preserve"><value>روی {0} محصول</value></data>
+  <data name="Cms.SizeChart.NewTitle" xml:space="preserve"><value>جدول سایز جدید</value></data>
+  <data name="Cms.SizeChart.Name" xml:space="preserve"><value>نام جدول</value></data>
+  <data name="Cms.SizeChart.NameHelp" xml:space="preserve"><value>مشتری آن را می‌بیند، مثلاً «مانتو و پیراهن زنانه».</value></data>
+  <data name="Cms.SizeChart.Kind" xml:space="preserve"><value>این عددها مال چیست؟</value></data>
+  <data name="Cms.SizeChart.Body" xml:space="preserve"><value>بدن مشتری</value></data>
+  <data name="Cms.SizeChart.Garment" xml:space="preserve"><value>خود لباس</value></data>
+  <data name="Cms.SizeChart.BodyHelp" xml:space="preserve"><value>سایت از روی اندازه‌های مشتری، سایز را هم پیشنهاد می‌دهد.</value></data>
+  <data name="Cms.SizeChart.GarmentHelp" xml:space="preserve"><value>مشتری عددها را با لباسی که اندازه‌اش است مقایسه می‌کند. سایت سایز پیشنهاد نمی‌دهد.</value></data>
+  <data name="Cms.SizeChart.Numbers" xml:space="preserve"><value>اندازه‌ها</value></data>
+  <data name="Cms.SizeChart.Measures" xml:space="preserve"><value>چه اندازه‌هایی در جدول باشد؟</value></data>
+  <data name="Cms.SizeChart.NumbersHelp" xml:space="preserve"><value>از سایز کوچک به بزرگ، به سانت. خانه خالی در سایت خط تیره می‌شود. برای جدول بدن، عددی را بنویسید که این سایز تا آن اندازه جا دارد.</value></data>
+  <data name="Cms.SizeChart.SizeOfRow" xml:space="preserve"><value>سایز ردیف {0}</value></data>
+  <data name="Cms.SizeChart.RemoveRow" xml:space="preserve"><value>حذف</value></data>
+  <data name="Cms.SizeChart.RemoveNamed" xml:space="preserve"><value>حذف {0}</value></data>
+  <data name="Cms.SizeChart.RowRemoved" xml:space="preserve"><value>«{0}» برداشته شد. تا ذخیره نکنید چیزی حذف نمی‌شود.</value></data>
+  <data name="Cms.SizeChart.AddRow" xml:space="preserve"><value>افزودن سایز</value></data>
+  <data name="Cms.SizeChart.Example" xml:space="preserve"><value>پر کردن با عددهای نمونه زنانه</value></data>
+  <data name="Cms.SizeChart.ExampleWarning" xml:space="preserve"><value>این عددها فقط برای شروع‌اند و مال لباس‌های شما نیستند. پیش از ذخیره، با لباس‌های خودتان مقایسه کنید.</value></data>
+  <data name="Cms.SizeChart.Note" xml:space="preserve"><value>توضیح زیر جدول</value></data>
+  <data name="Cms.SizeChart.NoteHelp" xml:space="preserve"><value>مثلاً «اگر لباس گشادتر دوست دارید، یک سایز بزرگ‌تر بردارید.»</value></data>
+  <data name="Cms.SizeChart.DeleteTitle" xml:space="preserve"><value>حذف جدول سایز</value></data>
+  <data name="Cms.SizeChart.DeleteQuestion" xml:space="preserve"><value>جدول «{0}» حذف شود؟ این کار برگشت ندارد.</value></data>
+  <data name="Cms.Garment.Title" xml:space="preserve"><value>سایز و فرم</value></data>
+  <data name="Cms.Garment.ColorsAndSizes" xml:space="preserve"><value>رنگ، سایز و موجودی</value></data>
+  <data name="Cms.Garment.ColorsHelp" xml:space="preserve"><value>اول رنگ‌ها را بنویسید، بعد سایزها را؛ جدول موجودی خودش ساخته می‌شود. اگر لباس رنگ‌بندی ندارد، نام رنگ را خالی بگذارید.</value></data>
+  <data name="Cms.Garment.PriceHelp" xml:space="preserve"><value>این قیمت برای همه رنگ‌ها و سایزها یکی است.</value></data>
+  <data name="Cms.Garment.Colors" xml:space="preserve"><value>رنگ‌ها</value></data>
+  <data name="Cms.Garment.ColorMore" xml:space="preserve"><value>نمونه رنگ و عکس</value></data>
+  <data name="Cms.Garment.Color" xml:space="preserve"><value>رنگ</value></data>
+  <data name="Cms.Garment.AnyColor" xml:space="preserve"><value>بدون رنگ‌بندی</value></data>
+  <data name="Cms.Garment.Sizes" xml:space="preserve"><value>سایزها</value></data>
+  <data name="Cms.Garment.SizesHelp" xml:space="preserve"><value>برای چیزی که سایز ندارد، مثل روسری، سایزی اضافه نکنید.</value></data>
+  <data name="Cms.Garment.NewSize" xml:space="preserve"><value>سایز تازه</value></data>
+  <data name="Cms.Garment.NewSizeHelp" xml:space="preserve"><value>چند تا را با هم بنویسید: ۳۸، ۴۰، ۴۲</value></data>
+  <data name="Cms.Garment.AddSize" xml:space="preserve"><value>افزودن</value></data>
+  <data name="Cms.Garment.RemoveSize" xml:space="preserve"><value>برداشتن سایز {0}</value></data>
+  <data name="Cms.Garment.SizeRemoved" xml:space="preserve"><value>سایز {0} برداشته شد. تا ذخیره نکنید چیزی حذف نمی‌شود.</value></data>
+  <data name="Cms.Garment.Series" xml:space="preserve"><value>سایزهای آماده</value></data>
+  <data name="Cms.Garment.FromTo" xml:space="preserve"><value>{0} تا {1}</value></data>
+  <data name="Cms.Garment.SizesOfChart" xml:space="preserve"><value>سایزهای جدول «{0}»</value></data>
+  <data name="Cms.Garment.NotInChart" xml:space="preserve"><value>سایز {0} در این جدول نیست و سایت آن را به مشتری پیشنهاد نمی‌کند. جدولی انتخاب کنید که نام سایزهایش همین باشد.</value></data>
+  <data name="Cms.Garment.OneSize" xml:space="preserve"><value>فری سایز</value></data>
+  <data name="Cms.Garment.Sewn" xml:space="preserve"><value>با اندازه خود مشتری هم می‌دوزیم</value></data>
+  <data name="Cms.Garment.SewnColumn" xml:space="preserve"><value>دوخت سفارشی</value></data>
+  <data name="Cms.Garment.AskedMeasures" xml:space="preserve"><value>چه اندازه‌هایی از مشتری پرسیده شود؟</value></data>
+  <data name="Cms.Garment.PreparationDays" xml:space="preserve"><value>زمان دوخت</value></data>
+  <data name="Cms.Garment.PreparationDaysHelp" xml:space="preserve"><value>مشتری آن را پیش از خرید می‌بیند.</value></data>
+  <data name="Cms.Garment.Stock" xml:space="preserve"><value>موجودی هر رنگ و سایز</value></data>
+  <data name="Cms.Garment.StockHelp" xml:space="preserve"><value>خانه خالی یعنی آن رنگ را در آن سایز ندارید و در سایت نمی‌آید. صفر یعنی تمام شده است.</value></data>
+  <data name="Cms.Garment.SewnStockHelp" xml:space="preserve"><value>در ستون دوخت سفارشی بنویسید چند سفارش دوخت دیگر قبول می‌کنید؛ با هر سفارش یکی کم می‌شود.</value></data>
+  <data name="Cms.Garment.Chart" xml:space="preserve"><value>جدول سایز</value></data>
+  <data name="Cms.Garment.ChartHelp" xml:space="preserve"><value>در صفحه محصول با «راهنمای سایز» باز می‌شود.</value></data>
+  <data name="Cms.Garment.ChartMissing" xml:space="preserve"><value>هنوز جدولی نساخته‌اید. از منو، «جدول سایز» را باز کنید.</value></data>
+  <data name="Cms.Garment.NoChart" xml:space="preserve"><value>بدون جدول سایز</value></data>
+  <data name="Cms.Garment.NotSaid" xml:space="preserve"><value>نمایش داده نشود</value></data>
+  <data name="Cms.Garment.ModelHeight" xml:space="preserve"><value>قد مدل</value></data>
+  <data name="Cms.Garment.ModelSize" xml:space="preserve"><value>سایزی که مدل پوشیده</value></data>
+  <data name="Cms.Garment.ModelHelp" xml:space="preserve"><value>اگر لباس را روی تن کسی عکس گرفته‌اید، این دو به مشتری کمک می‌کند قد لباس را حدس بزند.</value></data>
+  <data name="Cms.Garment.Matches" xml:space="preserve"><value>با این ست کنید</value></data>
+  <data name="Cms.Garment.MatchesHelp" xml:space="preserve"><value>تا ۴ محصول که با این لباس جور است. در صفحه این محصول دیده می‌شوند.</value></data>
+  <data name="Cms.Unit.WorkingDay" xml:space="preserve"><value>روز کاری</value></data>
+  <data name="Cms.ManualOrder.Measures" xml:space="preserve"><value>برای دوخت، اندازه‌های مشتری را بنویسید.</value></data>
+  <data name="Cms.ManualOrder.Search.Clothing" xml:space="preserve"><value>جستجوی محصول، رنگ یا سایز</value></data>
+  <data name="Cms.Export.Measures" xml:space="preserve"><value>اندازه‌های مشتری (سانت)</value></data>
+  <data name="Cms.BestSellers.ColorAndSize" xml:space="preserve"><value>رنگ و سایز</value></data>
+  <data name="Cms.BestSellers.NoSize" xml:space="preserve"><value>بدون سایز</value></data>
+  <data name="Cms.Return.Reason.WrongSize" xml:space="preserve"><value>سایز اندازه نبود</value></data>
+  <data name="Cms.Report.Product.Clothing" xml:space="preserve"><value>محصول، رنگ و سایز</value></data>
+  <data name="Cms.Report.StockRules.Clothing" xml:space="preserve"><value>فقط محصول‌های منتشرشده. مقداری که برای سفارش‌های در انتظار پرداخت نگه داشته شده، در این عدد نیست. ظرفیت دوخت سفارشی در تعداد و ارزش موجودی حساب نمی‌شود.</value></data>
+  <data name="Cms.Reports.BestSellersHelp.Clothing" xml:space="preserve"><value>کدام محصول، رنگ، سایز یا دسته بیشتر فروخته است</value></data>
+  <data name="Cms.StockTurn.Rules.Clothing" xml:space="preserve"><value>فقط رنگ و سایزهای محصول‌های منتشرشده که موجودی دارند. آنچه تازه اضافه شده، بی‌فروش حساب نمی‌شود. دوخت سفارشی در این گزارش نیست.</value></data>
+  <data name="Cms.ShopSettings.LowStockHelp.Clothing" xml:space="preserve"><value>وقتی از یک رنگ و سایز این تعداد یا کمتر بماند، صفحه اول پنل و گزارش موجودی نشان می‌دهند. برای همه لباس‌هاست. خالی یعنی بدون هشدار.</value></data>
+  <data name="Cms.Categories.Empty.Clothing" xml:space="preserve"><value>هنوز دسته‌ای نساخته‌اید. با «دسته جدید» شروع کنید، مثلاً مانتو یا شلوار.</value></data>
+  <data name="Cms.Setup.CategoryText.Clothing" xml:space="preserve"><value>مثلاً «مانتو» یا «شلوار». هر محصول داخل یک دسته می‌رود.</value></data>
+  <data name="Cms.Audit.SizeChart.Saved" xml:space="preserve"><value>ذخیره جدول سایز</value></data>
+  <data name="Cms.Audit.SizeChart.Deleted" xml:space="preserve"><value>حذف جدول سایز</value></data>
+  <data name="Cms.Vertical.ClothingShop" xml:space="preserve"><value>فروشگاه لباس</value></data>
   <data name="Cms.Nav.Products" xml:space="preserve"><value>محصولات</value></data>
   <data name="Cms.Images.Choose" xml:space="preserve"><value>بارگذاری عکس</value></data>
   <data name="Cms.Images.Cover" xml:space="preserve"><value>عکس اصلی</value></data>
@@ -371,6 +502,7 @@
   <data name="Public.Cart.Link" xml:space="preserve"><value>سبد خرید ({0})</value></data>
   <data name="Public.Cart.Add" xml:space="preserve"><value>افزودن به سبد خرید</value></data>
   <data name="Public.Cart.Quantity" xml:space="preserve"><value>مقدار ({0})</value></data>
+  <data name="Public.Cart.Count" xml:space="preserve"><value>تعداد</value></data>
   <data name="Public.Cart.Total" xml:space="preserve"><value>مبلغ:</value></data>
   <data name="Public.Cart.Unreadable" xml:space="preserve"><value>این مقدار درست نیست. یک عدد بنویسید، مثلاً {0}.</value></data>
   <data name="Public.Cart.OffStep" xml:space="preserve"><value>{0} {1} ممکن نیست. {2} {1} را انتخاب کنید.</value></data>
@@ -424,6 +556,41 @@
   <data name="Public.Guide.ShortOthers" xml:space="preserve"><value>این رنگ‌ها کافی‌اند:</value></data>
   <data name="Public.Guide.ShortAsk" xml:space="preserve"><value>برای تهیه بیشتر با فروشگاه تماس بگیرید.</value></data>
   <data name="Public.Guide.Ask" xml:space="preserve"><value>راه‌های تماس با فروشگاه</value></data>
+  <data name="Public.Size.Title" xml:space="preserve"><value>سایز</value></data>
+  <data name="Public.Size.Choose" xml:space="preserve"><value>اول سایز را انتخاب کنید.</value></data>
+  <data name="Public.Size.Guide" xml:space="preserve"><value>راهنمای سایز</value></data>
+  <data name="Public.Size.SoldOut" xml:space="preserve"><value>{0}، ناموجود</value></data>
+  <data name="Public.Size.Sewn" xml:space="preserve"><value>دوخت با اندازه خودتان</value></data>
+  <data name="Public.Size.SewnHelp" xml:space="preserve"><value>اندازه‌هایتان را هنگام ثبت سفارش می‌پرسیم. دوخت حدود {0} روز کاری طول می‌کشد.</value></data>
+  <data name="Public.Size.SewnHelpShort" xml:space="preserve"><value>اندازه‌هایتان را هنگام ثبت سفارش می‌پرسیم.</value></data>
+  <data name="Public.Size.SewnFull" xml:space="preserve"><value>فعلاً سفارش دوخت تازه نمی‌گیریم.</value></data>
+  <data name="Public.SizeGuide.WhichSize" xml:space="preserve"><value>چه سایزی به من می‌خورد؟</value></data>
+  <data name="Public.SizeGuide.WhichSizeHelp" xml:space="preserve"><value>اندازه‌های بدنتان را به سانت بنویسید؛ یکی هم کافی است.</value></data>
+  <data name="Public.SizeGuide.Found" xml:space="preserve"><value>سایز پیشنهادی شما {0} است.</value></data>
+  <data name="Public.SizeGuide.Between" xml:space="preserve"><value>اندازه‌های شما بین دو سایز است؛ سایز بزرگ‌تر را پیشنهاد کردیم.</value></data>
+  <data name="Public.SizeGuide.Gone" xml:space="preserve"><value>سایز {0} در این رنگ تمام شده است.</value></data>
+  <data name="Public.SizeGuide.NotHere" xml:space="preserve"><value>این محصول سایز {0} ندارد.</value></data>
+  <data name="Public.SizeGuide.TooLarge" xml:space="preserve"><value>اندازه شما از بزرگ‌ترین سایز این جدول بیشتر است.</value></data>
+  <data name="Public.SizeGuide.Sewn" xml:space="preserve"><value>می‌توانید «دوخت با اندازه خودتان» را انتخاب کنید.</value></data>
+  <data name="Public.SizeGuide.Unreadable" xml:space="preserve"><value>اندازه را به سانت بنویسید، مثلاً ۹۲.</value></data>
+  <data name="Public.SizeGuide.Take" xml:space="preserve"><value>انتخاب سایز {0}</value></data>
+  <data name="Public.SizeGuide.OfBody" xml:space="preserve"><value>این عددها اندازه بدن است، به سانت.</value></data>
+  <data name="Public.SizeGuide.OfGarment" xml:space="preserve"><value>این عددها اندازه خود لباس است، به سانت. آن را با لباسی که اندازه‌تان است مقایسه کنید.</value></data>
+  <data name="Public.SizeGuide.HowTo" xml:space="preserve"><value>چطور اندازه بگیرم؟</value></data>
+  <data name="Public.SizeGuide.Unsure" xml:space="preserve"><value>مطمئن نیستید؟ از خود فروشگاه بپرسید:</value></data>
+  <data name="Public.Filter.MoreSizes" xml:space="preserve"><value>سایزهای بیشتر</value></data>
+  <data name="Public.Home.Sizes" xml:space="preserve"><value>خرید بر اساس سایز</value></data>
+  <data name="Public.HowToBuy.Size" xml:space="preserve"><value>سایز را انتخاب کنید.</value></data>
+  <data name="Public.HowToBuy.SizeHelp" xml:space="preserve"><value>راهنمای سایز در صفحه محصول کمک می‌کند سایز درست را پیدا کنید.</value></data>
+  <data name="Public.Product.Model" xml:space="preserve"><value>قد مدل {0} سانت است و سایز {1} پوشیده است.</value></data>
+  <data name="Public.Product.ModelHeight" xml:space="preserve"><value>قد مدل {0} سانت است.</value></data>
+  <data name="Public.Product.ModelSize" xml:space="preserve"><value>مدل سایز {0} پوشیده است.</value></data>
+  <data name="Public.Product.Matches" xml:space="preserve"><value>با این ست کنید</value></data>
+  <data name="Public.Cart.Sewn" xml:space="preserve"><value>دوخته می‌شود؛ حدود {0} روز کاری</value></data>
+  <data name="Public.Checkout.Measures" xml:space="preserve"><value>اندازه‌های شما</value></data>
+  <data name="Public.Checkout.MeasuresHelp" xml:space="preserve"><value>این لباس را با همین اندازه‌ها می‌دوزیم. همه را به سانت بنویسید.</value></data>
+  <data name="Public.Checkout.MeasureLabel" xml:space="preserve"><value>{0} (سانت)</value></data>
+  <data name="Public.Order.Measures" xml:space="preserve"><value>اندازه‌ها به سانت: {0}</value></data>
   <data name="Public.Cart.Full" xml:space="preserve"><value>سبد خرید پر است و محصول تازه به آن اضافه نشد. بیشتر از {0} ردیف جا نمی‌گیرد.</value></data>
   <data name="Public.Cart.Added" xml:space="preserve"><value>«{0}» به سبد خرید اضافه شد.</value></data>
   <data name="Public.Cart.Lost" xml:space="preserve"><value>بعضی از محصولات سبد دیگر فروخته نمی‌شوند و از آن برداشته شدند.</value></data>
@@ -612,9 +779,11 @@
   <data name="Cms.TenantNew.IsShop" xml:space="preserve"><value>این سایت فروشگاهی است؟</value></data>
   <data name="Cms.TenantNew.IsShopYes" xml:space="preserve"><value>بله، در سایت خرید می‌کنند</value></data>
   <data name="Cms.TenantNew.IsShopNo" xml:space="preserve"><value>نه</value></data>
-  <data name="Cms.TenantNew.SellsFabric" xml:space="preserve"><value>پارچه می‌فروشد؟</value></data>
-  <data name="Cms.TenantNew.SellsFabricYes" xml:space="preserve"><value>بله، پارچه‌فروشی است</value></data>
-  <data name="Cms.TenantNew.SellsFabricNo" xml:space="preserve"><value>نه، چیز دیگری می‌فروشد</value></data>
+  <data name="Cms.TenantNew.Sells" xml:space="preserve"><value>چه می‌فروشد؟</value></data>
+  <data name="Cms.TenantNew.SellsClothing" xml:space="preserve"><value>لباس (مزون)</value></data>
+  <data name="Cms.TenantNew.SellsOther" xml:space="preserve"><value>چیز دیگر</value></data>
+  <data name="Cms.TenantNew.ClothingShopHelp" xml:space="preserve"><value>لباس با رنگ و سایز فروخته می‌شود. جدول سایز، پیشنهاد سایز به مشتری، دوخت با اندازه مشتری و ست کردن هم دارد.</value></data>
+  <data name="Cms.TenantNew.SellsFabric" xml:space="preserve"><value>پارچه</value></data>
   <data name="Cms.TenantNew.FabricShopHelp" xml:space="preserve"><value>فروش متری، عرض پارچه و راهنمای متراژ هم دارد.</value></data>
   <data name="Cms.TenantNew.GeneralShopHelp" xml:space="preserve"><value>کالاها دانه‌ای فروخته می‌شوند. هیچ چیز مربوط به پارچه در پنل و سایتش نیست.</value></data>
   <data name="Cms.TenantNew.OtherVertical" xml:space="preserve"><value>چه نوع سایتی است؟</value></data>
@@ -1176,6 +1345,7 @@
   <data name="Cms.ManualOrder.Search" xml:space="preserve"><value>جستجوی محصول یا رنگ</value></data>
   <data name="Cms.ManualOrder.Add" xml:space="preserve"><value>افزودن</value></data>
   <data name="Cms.ManualOrder.AddThis" xml:space="preserve"><value>افزودن {0}</value></data>
+  <data name="Cms.ManualOrder.More" xml:space="preserve"><value>موردهای بیشتری هم هست. برای پیدا کردنشان نام کامل‌تر یا رنگ را هم بنویسید.</value></data>
   <data name="Cms.ManualOrder.Remove" xml:space="preserve"><value>برداشتن {0}</value></data>
   <data name="Cms.ManualOrder.UnitPrice" xml:space="preserve"><value>قیمت هر واحد برای این سفارش</value></data>
   <data name="Cms.ManualOrder.PriceAndStock" xml:space="preserve"><value>{0} تومان / {1}، موجودی: {2}</value></data>

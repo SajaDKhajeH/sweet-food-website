@@ -611,6 +611,7 @@ public sealed class OrderService(
                     .Select(x => new OrderFileReturnLine(
                         x.line.ProductName,
                         x.line.ColorName,
+                        x.line.SizeName,
                         x.line.SaleUnit,
                         x.back.Quantity,
                         x.back.AmountRial / ShopProductValidator.RialPerToman,

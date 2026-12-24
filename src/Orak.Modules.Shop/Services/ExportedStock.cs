@@ -9,6 +9,7 @@ namespace Orak.Modules.Shop.Services;
 public sealed record ExportedStock(
     string ProductName,
     string? ColorName,
+    string? SizeName,
     string CategoryName,
     PublishStatus Status,
     bool IsActive,

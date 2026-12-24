@@ -12,6 +12,7 @@ internal static class VerticalNames
         Vertical.CookingTeacher => localizer["Cms.Vertical.CookingTeacher"],
         Vertical.FabricShop => localizer["Cms.Vertical.FabricShop"],
         Vertical.Studio => localizer["Cms.Vertical.Studio"],
+        Vertical.ClothingShop => localizer["Cms.Vertical.ClothingShop"],
         Vertical.GeneralShop => localizer["Cms.Vertical.GeneralShop"],
         _ => throw new ArgumentOutOfRangeException(nameof(vertical), vertical, "A vertical without a name."),
     };

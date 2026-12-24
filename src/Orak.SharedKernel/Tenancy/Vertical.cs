@@ -14,4 +14,7 @@ public enum Vertical : byte
 
     /// <summary>A shop that sells anything else, by the piece.</summary>
     GeneralShop = 5,
+
+    /// <summary>A shop that sells clothing, by colour and size (ADR-0025).</summary>
+    ClothingShop = 6,
 }

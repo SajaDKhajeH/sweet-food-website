@@ -2,7 +2,7 @@ using Orak.SharedKernel.Text;
 
 namespace Orak.Modules.Shop.Services;
 
-/// <summary>A colour in the product form.</summary>
+/// <summary>A colour in the product form, or one size of it.</summary>
 public sealed class ShopProductVariantInput
 {
     /// <summary>Null for a new variant.</summary>
@@ -10,6 +10,12 @@ public sealed class ShopProductVariantInput
 
     /// <summary>May stay empty only for the single variant of a product without colours.</summary>
     public string? ColorName { get; set; }
+
+    /// <summary>
+    /// Null for what has no sizes; <see cref="SizeNames.MadeToMeasure"/> for sewing to measure. Counts only in a shop for
+    /// clothing.
+    /// </summary>
+    public string? SizeName { get; set; }
 
     /// <summary>As "#rrggbb".</summary>
     public string? ColorHex { get; set; }

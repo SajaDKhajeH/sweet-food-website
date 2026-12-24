@@ -61,7 +61,7 @@ public sealed class ShopExportService(
                 o.TrackingCode,
                 o.Lines.OrderBy(l => l.LineNumber)
                     .Select(l => new OrderDetailsLine(
-                        l.VariantId, l.ProductName, l.ColorName, l.SaleUnit, l.ListPriceRial / rial, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial))
+                        l.VariantId, l.ProductName, l.ColorName, l.SizeName, l.SaleUnit, l.ListPriceRial / rial, l.UnitPriceRial / rial, l.Quantity, l.LineTotalRial / rial, l.Measures))
                     .ToList()))
             .ToListAsync(ct);
         return Result.Success<IReadOnlyList<ExportedOrder>>(found);
@@ -85,6 +85,7 @@ public sealed class ShopExportService(
             select new ExportedStock(
                 p.Name,
                 v.ColorName,
+                v.SizeName,
                 c.Name,
                 p.Status,
                 v.IsActive,

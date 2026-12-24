@@ -51,8 +51,9 @@ public sealed class HelpTests
 
     [Fact]
     public void Buttons_AreNamedByResourcesThatExist() =>
-        Topics.SelectMany(t => t.Steps.Select(s => s.Text).Concat(t.Notes.SelectMany(n => new[] { n.When, n.Text }))
-                .SelectMany(HelpText.KeysIn).Append(t.Page))
+        Topics.SelectMany(t => t.Steps.SelectMany(s => new[] { s.Text, s.WithoutFabric, s.ForClothing })
+                .Concat(t.Notes.SelectMany(n => new[] { n.When, n.Text, n.WithoutFabric, n.ForClothing }))
+                .OfType<string>().SelectMany(HelpText.KeysIn).Append(t.Page))
             .Concat(HelpCatalog.Pages.Select(p => p.Name))
             .Except(Defined)
             .ShouldBeEmpty();
@@ -81,14 +82,16 @@ public sealed class HelpTests
     public void Topics_AreShort()
     {
         Topics.Where(t => t.Steps.Count is 0 or > MaxSteps).Select(t => t.Slug).ShouldBeEmpty();
-        Topics.SelectMany(t => t.Steps).Select(s => s.Text).Where(text => text.Length > MaxStepLength).ShouldBeEmpty();
+        Topics.SelectMany(t => t.Steps).SelectMany(s => new[] { s.Text, s.WithoutFabric, s.ForClothing })
+            .Where(text => text?.Length > MaxStepLength).ShouldBeEmpty();
     }
 
     [Fact]
     public void Pictures_ExistAndAreAllUsed()
     {
         var used = Topics.SelectMany(t => t.Steps).Select(s => s.Image).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        used.UnionWith([.. used.Select(name => name + HelpLibrary.GeneralPicture).Where(HelpCatalog.Images.ContainsKey)]);
+        used.UnionWith([.. new[] { HelpLibrary.GeneralPicture, HelpLibrary.ClothingPicture }
+            .SelectMany(ending => used.Select(name => name + ending)).Where(HelpCatalog.Images.ContainsKey)]);
         var files = Directory.GetFiles(Path.Combine(Cms, "wwwroot", "help")).Select(f => Path.GetFileName(f));
 
         files.ShouldBe(used.Select(name => $"{name}.webp"), ignoreOrder: true);

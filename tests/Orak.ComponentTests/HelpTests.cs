@@ -24,6 +24,8 @@ public sealed partial class HelpTests : IAsyncDisposable
 {
     private readonly MediaTestContext _context = new();
 
+    private static readonly string[] OfClothes = ["change-size", "size-chart", "sewn-to-measure"];
+
     // As people type it on a phone.
     public static TheoryData<string, string[]> Questions => new()
     {
@@ -32,6 +34,9 @@ public sealed partial class HelpTests : IAsyncDisposable
         { "buyer-says-paid", ["پول از حساب مشتری کم شده", "پرداخت ناموفق", "مشتری میگه واریز کرده"] },
         { "cancel-and-refund", ["لغو سفارش", "پس دادن پول", "کنسل کردن"] },
         { "returned-goods", ["مرجوعی", "کالا رو پس آورده", "پارچه خراب بود"] },
+        { "change-size", ["سایز اشتباه", "لباس کوچیک بود", "تعویض"] },
+        { "size-chart", ["جدول سایز", "راهنمای سایز", "سایزبندی"] },
+        { "sewn-to-measure", ["دوخت سفارشی", "با اندازه مشتری بدوزم", "خیاطی"] },
         { "new-product", ["اضافه کردن محصول", "کالای جدید", "دسته‌بندی بسازم"] },
         { "price-and-stock", ["گرون کردن", "تغییر قیمت", "موجودی تموم شد"] },
         { "product-not-visible", ["محصول نشون نمیده", "پیش‌نویس", "محصولم توی سایت نیست"] },
@@ -66,7 +71,8 @@ public sealed partial class HelpTests : IAsyncDisposable
     [MemberData(nameof(Questions))]
     public void Search_EverydayWords_FindsTheTopicAmongTheFirstThree(string slug, string[] questions)
     {
-        Work(slug.StartsWith("studio-", StringComparison.Ordinal) ? Vertical.Studio : Vertical.FabricShop);
+        Work(slug.StartsWith("studio-", StringComparison.Ordinal) ? Vertical.Studio
+            : OfClothes.Contains(slug) ? Vertical.ClothingShop : Vertical.FabricShop);
         foreach (var question in questions)
         {
             Library().Search(question, Owner).Take(3).Select(t => t.Slug).ShouldContain(slug, question);
@@ -126,7 +132,7 @@ public sealed partial class HelpTests : IAsyncDisposable
     {
         // Everything exists while no site is known, in the words for fabric.
         var ofFabric = Library().GroupsFor(Owner).SelectMany(g => g.Topics)
-            .Where(t => !t.Slug.StartsWith("studio-", StringComparison.Ordinal)).ToDictionary(t => t.Slug);
+            .Where(t => !t.Slug.StartsWith("studio-", StringComparison.Ordinal) && !OfClothes.Contains(t.Slug)).ToDictionary(t => t.Slug);
         Work(Vertical.GeneralShop);
 
         var topics = Library().GroupsFor(Owner).SelectMany(g => g.Topics).ToList();
@@ -146,16 +152,37 @@ public sealed partial class HelpTests : IAsyncDisposable
     }
 
     [Fact]
+    [Trait("Feature", "F-SHP-51")]
+    public void ShopForClothes_IsToldAboutSizes_AndSeesClothes()
+    {
+        Work(Vertical.ClothingShop);
+
+        var topics = Library().GroupsFor(Owner).SelectMany(g => g.Topics).ToDictionary(t => t.Slug);
+
+        topics.Keys.ShouldContain("size-chart");
+        topics.Keys.ShouldNotContain(slug => slug.StartsWith("studio-", StringComparison.Ordinal));
+        topics["new-product"].Steps.ShouldContain(s => s.Text.Contains("{Cms.Garment.Stock}"));
+        topics["new-product"].Steps.Select(s => s.Image).ShouldContain("product-colors-clothing");
+        // One without a picture of its own shows that of every other shop, and a note without words of its own says the same.
+        topics["raise-all-prices"].Steps.ShouldBe(HelpCatalog.Topics["raise-all-prices"].Steps);
+        topics.Values.SelectMany(t => t.Steps.Select(s => s.Text).Concat(t.Notes.Select(n => n.Text)))
+            .Where(text => text.Contains("پارچه")).ShouldBeEmpty();
+        Library().IntroOf(HelpCatalog.PageAt("/shop/categories")!).ShouldContain("مانتو");
+    }
+
+    [Theory]
     [Trait("Feature", "F-PLT-15")]
-    public void TextsForAShopWithoutFabric_NameNone()
+    [InlineData(".General")]
+    [InlineData(".Clothing")]
+    public void TextsForAShopWithoutFabric_NameNone(string ending)
     {
         var localizer = _context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
 
-        var texts = localizer.GetAllStrings(includeParentCultures: true).Where(s => s.Name.EndsWith(".General", StringComparison.Ordinal)).ToList();
+        var texts = localizer.GetAllStrings(includeParentCultures: true).Where(s => s.Name.EndsWith(ending, StringComparison.Ordinal)).ToList();
 
         texts.ShouldNotBeEmpty();
         texts.Where(s => FabricWord().IsMatch(s.Value)).ShouldBeEmpty();
-        texts.Where(s => localizer[s.Name[..^".General".Length]].ResourceNotFound).ShouldBeEmpty();
+        texts.Where(s => localizer[s.Name[..^ending.Length]].ResourceNotFound).ShouldBeEmpty();
     }
 
     // The word for a metre is also the end of the one for "less".

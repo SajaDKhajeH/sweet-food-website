@@ -33,8 +33,10 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
                 Count = g.Count(),
                 SoldOut = g.Count(r => r.State == StockState.SoldOut),
                 Low = g.Count(r => r.State == StockState.Low),
-                Stock = g.Sum(r => r.Variant.StockQuantity),
-                ValueRial = g.Sum(r => r.Variant.StockQuantity * r.Product.UnitPriceRial),
+
+                // What can still be ordered to measure is not lying on a shelf.
+                Stock = g.Sum(r => r.Variant.SizeName == SizeNames.MadeToMeasure ? 0 : r.Variant.StockQuantity),
+                ValueRial = g.Sum(r => r.Variant.SizeName == SizeNames.MadeToMeasure ? 0 : r.Variant.StockQuantity * r.Product.UnitPriceRial),
             })
             .ToListAsync(ct);
 
@@ -49,11 +51,14 @@ public sealed class StockReportService(OrakDbContext db, IPermissionGuard guard)
                 r.Product.Id,
                 r.Product.Name,
                 r.Variant.ColorName,
+                r.Variant.SizeName,
                 r.CategoryName,
                 r.Product.SaleUnit,
                 r.Variant.StockQuantity,
                 r.State,
-                seesMoney ? r.Variant.StockQuantity * r.Product.UnitPriceRial / ShopProductValidator.RialPerToman : null))
+                seesMoney && r.Variant.SizeName != SizeNames.MadeToMeasure
+                    ? r.Variant.StockQuantity * r.Product.UnitPriceRial / ShopProductValidator.RialPerToman
+                    : null))
             .ToListAsync(ct);
         var (all, soldOut, low) = (totals.Sum(t => t.Count), totals.Sum(t => t.SoldOut), totals.Sum(t => t.Low));
         return Result.Success(new StockReport(

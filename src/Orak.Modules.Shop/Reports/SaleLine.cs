@@ -12,6 +12,7 @@ public sealed record SaleLine(
     bool IsReturn,
     string ProductName,
     string? ColorName,
+    string? SizeName,
     SaleUnit Unit,
     decimal Quantity,
     decimal AmountToman);

@@ -7,6 +7,7 @@ using Orak.Persistence;
 using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Text;
+using Orak.SharedKernel.Verticals;
 
 namespace Orak.Modules.Shop.Services;
 
@@ -14,7 +15,7 @@ namespace Orak.Modules.Shop.Services;
 /// What visitors see of the catalogue: published products in published categories (SHOP.md §3). Every method takes the
 /// same number of queries, however many products there are.
 /// </summary>
-public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, DiscountReader discounts, ITenantCache cache)
+public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, DiscountReader discounts, ITenantCache cache, TenantModules modules)
 {
     public const int PageSize = 24;
     private const int HomeCount = 8;
@@ -30,7 +31,10 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
 
     private readonly Dictionary<Guid, IReadOnlyList<TextRow>> _texts = [];
     private readonly Dictionary<Guid, IReadOnlyList<ColorRow>> _colors = [];
+    private readonly Dictionary<Guid, IReadOnlyList<string>> _sizes = [];
     private IReadOnlyList<CategoryRow>? _categories;
+
+    private bool HasSizes => modules.Has(VerticalModule.Clothing);
 
     private IQueryable<ShopCategory> Categories => PublishedCategories(db);
 
@@ -71,7 +75,8 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
             Cards(onSale, images, live),
             Cards(featured, images, live),
             Cards(newest, images, live),
-            Frequent(await cache.GetOrReadAsync("texts-available", token => TextsAsync(available, token), ct), r => FabricUsages.Of(r.UsageText), atLeast: 2).Take(HomeUsages).ToList());
+            Frequent(await cache.GetOrReadAsync("texts-available", token => TextsAsync(available, token), ct), r => FabricUsages.Of(r.UsageText), atLeast: 2).Take(HomeUsages).ToList(),
+            await SizesAsync(null, ct));
     }
 
     /// <returns>In the order of the staff.</returns>
@@ -102,8 +107,9 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
                     .OrderByDescending(g => g.Sum(c => c.Count)).ThenBy(g => g.Key.Family).ThenBy(g => g.Key.Name)
                     .Select(g => new ShopColorOption(g.Key.Family, g.Key.Family is null ? g.First().Name : null)),
             ],
-            [.. Frequent(texts.Where(r => r.SaleUnit == SaleUnit.Metre), r => FabricMaterials.Of(r.Composition))],
-            [.. Frequent(texts, r => FabricUsages.Of(r.UsageText))]);
+            [.. Frequent(texts.Where(r => r.SaleUnit == SaleUnit.Metre || HasSizes), r => FabricMaterials.Of(r.Composition))],
+            [.. Frequent(texts, r => FabricUsages.Of(r.UsageText))],
+            await SizesAsync(categoryId, ct));
     }
 
     /// <param name="filter">Which products.</param>
@@ -164,10 +170,11 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
             .Where(i => i.ProductId == product.Id).OrderBy(i => i.SortOrder).Select(i => i.MediaAssetId).ToListAsync(ct);
         var others = Products.Where(p => p.CategoryId == product.CategoryId && p.Id != product.Id);
         var related = await Rows(Sorted(others, ShopProductSort.Arranged).Take(RelatedCount)).ToListAsync(ct);
+        var matches = HasSizes ? await MatchRowsAsync(product.Id, ct) : [];
 
         var live = await discounts.ShownAsync(ct);
         var images = await FindImagesAsync(
-            [.. gallery, .. variants.Select(v => v.ImageMediaId), .. related.Select(r => r.ImageId)], ct);
+            [.. gallery, .. variants.Select(v => v.ImageMediaId), .. related.Concat(matches).Select(r => r.ImageId)], ct);
         return new ShopProductDetails(
             product.Name,
             product.Slug,
@@ -190,12 +197,37 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
                 .. variants.Select(v => new ShopProductColor(
                     v.Id,
                     v.ColorName,
+                    v.SizeName,
                     v.ColorHex,
                     SaleQuantity.Available(v.StockQuantity, product.MinQuantity, product.QuantityStep),
                     Image(images, v.ImageMediaId))),
             ],
-            Cards(related, images, live));
+            Cards(related, images, live),
+            HasSizes
+                ? new ShopGarmentDetails(
+                    await ChartAsync(product.SizeChartId, ct),
+                    product.Fit,
+                    product.Stretch,
+                    product.Sheerness,
+                    product.ModelHeightCm,
+                    product.ModelSize,
+                    MeasureValues.In(product.AskedMeasures),
+                    product.PreparationDays,
+                    Cards(matches, images, live))
+                : null);
     }
+
+    private async Task<List<ProductRow>> MatchRowsAsync(Guid productId, CancellationToken ct)
+    {
+        var ids = await db.Set<ShopProductMatch>().Where(m => m.ProductId == productId)
+            .OrderBy(m => m.SortOrder).Select(m => m.MatchedProductId).ToListAsync(ct);
+        return await RowsAsync(ids, ct);
+    }
+
+    private async Task<ShopSizeChart?> ChartAsync(Guid? id, CancellationToken ct) =>
+        id is not null && await db.Set<SizeChart>().AsNoTracking().SingleOrDefaultAsync(c => c.Id == id, ct) is { } chart
+            ? new ShopSizeChart(chart.Name, chart.Kind, chart.Note, SizeChartRow.ListFrom(chart.RowsJson))
+            : null;
 
     internal static IQueryable<ShopCategory> PublishedCategories(OrakDbContext db) =>
         db.Set<ShopCategory>().AsNoTracking().Where(c => c.Status == PublishStatus.Published);
@@ -239,12 +271,17 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
             products = products.Where(p => usages.Contains(p.UsageText));
         }
 
-        if (filter.Colors.Count > 0)
+        if (filter.Sizes.Count > 0 && HasSizes)
         {
-            var wanted = Folded(filter.Colors);
-            var colors = (await ColorsAsync(filter.CategoryId, ct))
-                .Where(c => wanted.Contains(SearchText.Fold(c.Name)) || (c.Family is { } family && wanted.Contains(SearchText.Fold($"{family}"))))
-                .Select(c => c.Name).ToList();
+            // The colour has to be there in that size, so both are asked at once.
+            var sizes = filter.Sizes.Select(SizeNames.Normalize).ToList();
+            var colors = filter.Colors.Count > 0 ? await ColorNamesAsync(filter, ct) : null;
+            products = products.Where(p => p.Variants.Any(v =>
+                v.IsActive && sizes.Contains(v.SizeName!) && v.StockQuantity >= p.MinQuantity && (colors == null || colors.Contains(v.ColorName!))));
+        }
+        else if (filter.Colors.Count > 0)
+        {
+            var colors = await ColorNamesAsync(filter, ct);
             products = products.Where(p => p.Variants.Any(v =>
                 v.IsActive && colors.Contains(v.ColorName!) && (!filter.OnlyAvailable || v.StockQuantity >= p.MinQuantity)));
         }
@@ -254,6 +291,15 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
         }
 
         return products;
+    }
+
+    /// <returns>As they are stored.</returns>
+    private async Task<List<string>> ColorNamesAsync(ShopCatalogFilter filter, CancellationToken ct)
+    {
+        var wanted = Folded(filter.Colors);
+        return [.. (await ColorsAsync(filter.CategoryId, ct))
+            .Where(c => wanted.Contains(SearchText.Fold(c.Name)) || (c.Family is { } family && wanted.Contains(SearchText.Fold($"{family}"))))
+            .Select(c => c.Name)];
     }
 
     private static IQueryable<ShopProduct> Available(IQueryable<ShopProduct> products) =>
@@ -365,6 +411,29 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
         return [.. rows.Select(r => new ColorRow(r.Name, ColorFamilies.Of(codes.GetValueOrDefault(SearchText.Fold(r.Name))), r.Count))];
     }
 
+    /// <returns>From the smallest; sewing to measure is no size to look for.</returns>
+    private async Task<IReadOnlyList<string>> SizesAsync(Guid? categoryId, CancellationToken ct)
+    {
+        if (!HasSizes)
+        {
+            return [];
+        }
+
+        if (!_sizes.TryGetValue(categoryId ?? Guid.Empty, out var sizes))
+        {
+            sizes = SizeNames.Sort(await cache.GetOrReadAsync(
+                $"sizes:{categoryId:N}",
+                token => InCategory(categoryId)
+                    .SelectMany(p => p.Variants.Where(v => v.IsActive && v.StockQuantity >= p.MinQuantity && v.SizeName != null).Select(v => v.SizeName!))
+                    .Where(name => name != SizeNames.MadeToMeasure)
+                    .Distinct().ToListAsync(token),
+                ct));
+            _sizes[categoryId ?? Guid.Empty] = sizes;
+        }
+
+        return sizes;
+    }
+
     private async Task<IReadOnlyList<TextRow>> TextsAsync(Guid? categoryId, CancellationToken ct)
     {
         if (!_texts.TryGetValue(categoryId ?? Guid.Empty, out var texts))
@@ -411,7 +480,8 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
             p.SaleUnit,
             p.Variants.Any(v => v.IsActive && v.StockQuantity >= p.MinQuantity),
             p.Images.Where(i => i.IsCover).Select(i => (Guid?)i.MediaAssetId).FirstOrDefault(),
-            p.Variants.Where(v => v.IsActive && v.ColorName != null).OrderBy(v => v.SortOrder).Select(v => v.ColorHex).ToList()));
+            p.Variants.Where(v => v.IsActive && (v.ColorName != null || v.SizeName != null)).OrderBy(v => v.SortOrder)
+                .Select(v => new VariantRow(v.ColorName, v.ColorHex, v.SizeName, v.StockQuantity >= p.MinQuantity)).ToList()));
 
     /// <summary>Read once: the menu and the page itself both need them.</summary>
     private async Task<IReadOnlyList<CategoryRow>> CategoryRowsAsync(CancellationToken ct) =>
@@ -433,16 +503,23 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
     private static List<ShopProductCard> Cards(
         List<ProductRow> rows, IReadOnlyDictionary<Guid, MediaImage> images, IReadOnlyList<DiscountRule> live) =>
     [
-        .. rows.Select(r => new ShopProductCard(
+        .. from r in rows
+           let colors = r.Variants.Where(v => v.ColorName != null).DistinctBy(v => v.ColorName, StringComparer.OrdinalIgnoreCase).ToList()
+           select new ShopProductCard(
             r.Name,
             r.Slug,
             PriceOf(r.UnitPriceRial, r.Id, r.CategoryId, r.SaleUnit, live),
             r.SaleUnit,
             r.IsAvailable,
             Image(images, r.ImageId),
-            r.Colors.Count,
-            [.. r.Colors.OfType<string>().Take(CardColors)])),
+            colors.Count,
+            [.. colors.Select(c => c.ColorHex).OfType<string>().Take(CardColors)],
+            SizesOf([.. r.Variants.Where(v => v.IsAvailable).Select(v => v.SizeName).OfType<string>().Distinct()])),
     ];
+
+    /// <summary>Sewing to measure is only told where there is nothing ready to wear.</summary>
+    private static IReadOnlyList<string> SizesOf(IReadOnlyList<string> offered) =>
+        offered is [SizeNames.MadeToMeasure] ? offered : SizeNames.Sort(offered.Where(name => name != SizeNames.MadeToMeasure));
 
     private sealed record ColorRow(string Name, ColorFamily? Family, int Count);
 
@@ -459,5 +536,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
         SaleUnit SaleUnit,
         bool IsAvailable,
         Guid? ImageId,
-        List<string?> Colors);
+        List<VariantRow> Variants);
+
+    private sealed record VariantRow(string? ColorName, string? ColorHex, string? SizeName, bool IsAvailable);
 }

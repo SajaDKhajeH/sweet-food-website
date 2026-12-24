@@ -44,6 +44,10 @@
       {
         <MudNavLink Href="/shop/length-guide" Icon="@Icons.Material.Filled.Straighten">@L["Cms.LengthGuide.Title"]</MudNavLink>
       }
+      @if (Existing.HasClothing)
+      {
+        <MudNavLink Href="/shop/size-charts" Icon="@Icons.Material.Filled.Straighten">@L["Cms.SizeCharts.Title"]</MudNavLink>
+      }
       <MudNavLink Href="/media" Icon="@Icons.Material.Filled.PhotoLibrary">@L["Cms.Nav.Media"]</MudNavLink>
       <h2 class="main-menu__group">@L["Cms.Nav.GroupSite"]</h2>
       <MudNavLink Href="/shop/pages" Icon="@Icons.Material.Filled.Article">@L["Cms.Nav.Pages"]</MudNavLink>

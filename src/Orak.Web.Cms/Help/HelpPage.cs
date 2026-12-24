@@ -6,4 +6,6 @@ namespace Orak.Web.Cms.Help;
 /// <param name="Intro">What the page is for.</param>
 /// <param name="Topics">The names of the topics, the most needed one first.</param>
 /// <param name="IntroWithoutFabric">Like that of a <see cref="HelpStep"/>.</param>
-public sealed record HelpPage(string Path, string Name, string Intro, IReadOnlyList<string> Topics, string? IntroWithoutFabric = null);
+/// <param name="IntroForClothing">Like that of a <see cref="HelpStep"/>.</param>
+public sealed record HelpPage(
+    string Path, string Name, string Intro, IReadOnlyList<string> Topics, string? IntroWithoutFabric = null, string? IntroForClothing = null);

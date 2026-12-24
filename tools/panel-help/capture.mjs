@@ -9,8 +9,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const cms = join(root, 'src/Orak.Web.Cms');
 const url = process.env.CMS_URL ?? 'http://cms.orak.localhost:5001';
 
-// Of a shop that sells no fabric: only the pictures that would show some, beside those with fabric.
-const ending = process.env.CMS_SHOP === 'general' ? '-general' : '';
+// Of a shop that sells no fabric: only the pictures that would show some, beside those with fabric. The same for clothes.
+const ending = { general: '-general', clothing: '-clothing' }[process.env.CMS_SHOP] ?? '';
+const isClothing = ending === '-clothing';
 
 // The words on the buttons come from the same file as in the panel.
 const resources = readFileSync(join(root, 'src/Common.Web/SharedResource.resx'), 'utf8');
@@ -52,6 +53,12 @@ const lists = [
     await button(page, 'Cms.Order.Deliver').waitFor();
     await shot(page, 'return-button', link(page, 'Cms.Return.Title'), { height: 200 });
     await link(page, 'Cms.Return.Title').click();
+    if (isClothing) {
+      await page.locator('.mud-input-control.mud-select').first().click();
+      await page.locator('.mud-popover-open .mud-list-item', { hasText: t('Cms.Return.Reason.WrongSize') }).click();
+      await page.locator('.mud-popover-open').waitFor({ state: 'detached' });
+      await shot(page, 'change-size-reason', page.locator('.mud-input-control.mud-select').first(), { height: 260, own: true });
+    }
     const quantity = page.getByLabel(t('Cms.Return.Quantity')).first();
     await quantity.fill('1');
     await quantity.blur();
@@ -76,7 +83,7 @@ const lists = [
     await shot(page, 'order-search', page.locator('.mud-input-control').first(), { height: 380 });
     await open(page, '/shop/orders/new');
     await shot(page, 'manual-kind', page.locator('.mud-radio-group'), { height: 220 });
-    await page.getByLabel(t('Cms.ManualOrder.Search')).fill(demo.productSearch);
+    await page.getByLabel(t(isClothing ? 'Cms.ManualOrder.Search.Clothing' : 'Cms.ManualOrder.Search')).fill(demo.productSearch);
     await page.locator('.item-list--choices').waitFor();
     await shot(page, 'manual-lines', page.locator('.item-list--choices .mud-button-root').first(), { height: 340 });
     await open(page, '/');
@@ -100,7 +107,7 @@ const lists = [
     await open(page, `/shop/products?q=${encodeURIComponent(demo.productSearch)}`);
     await page.locator('.item-list__name a').first().click();
     await page.locator('#section-images').waitFor();
-    await shot(page, 'photo-choose', button(page, 'Cms.Images.Choose'), { height: 300 });
+    await shot(page, 'photo-choose', page.locator('#section-images').getByRole('button', { name: t('Cms.Images.Choose'), exact: true }), { height: 300 });
     await shot(page, 'photo-cover', page.locator('.image-gallery__item .mud-button-root', { hasText: t('Cms.Images.MakeCover') }).first(), { height: 380 });
     await page.locator('.save-bar').getByLabel(t('Cms.Form.More')).click();
     await page.locator('.mud-popover-open .mud-menu-item').first().waitFor();
@@ -114,6 +121,10 @@ const lists = [
     const price = page.getByLabel(t('Cms.Product.Price'), { exact: false }).first();
     await price.fill(demo.product.price);
     await shot(page, 'product-price', page.locator('#section-sale .mud-input-control').filter({ has: price }), { height: 300 });
+    if (isClothing) {
+      await sizesOf(page);
+      return;
+    }
     const color = page.locator('#section-colors .mud-input-control');
     await color.nth(0).locator('input').fill(demo.product.color);
     await color.nth(1).locator('input').fill(demo.product.stock);
@@ -172,6 +183,17 @@ const lists = [
   },
 ];
 
+if (isClothing) {
+  lists.push(async page => {
+    await open(page, '/shop/size-charts');
+    await shot(page, 'size-chart-add', link(page, 'Cms.SizeCharts.Add'), { own: true });
+    await link(page, 'Cms.SizeCharts.Add').click();
+    await button(page, 'Cms.SizeChart.Example').click();
+    await page.locator('.grid-table tbody tr').nth(1).waitFor();
+    await shot(page, 'size-chart-rows', page.locator('.grid-frame'), { height: 560, own: true });
+  });
+}
+
 const failures = [];
 const wanted = lists.filter(list => only.length === 0 || only.some(name => list.toString().includes(`'${name}'`)));
 await Promise.all(wanted.map(async list => {
@@ -214,6 +236,28 @@ async function open(page, path) {
   await page.waitForLoadState('networkidle');
 }
 
+// The colours, the sizes and how many there are of each, in the form of a new product.
+async function sizesOf(page) {
+  await page.locator('#section-colors input').first().fill(demo.product.color);
+  await page.locator('#section-colors details').first().evaluate(e => e.open = false);
+  await page.locator('.size-adder input').fill(demo.product.sizes);
+  await button(page, 'Cms.Garment.AddSize').click();
+  const cells = page.locator('.grid-table input');
+  await cells.nth(2).waitFor();
+  for (const [index, stock] of demo.product.stocks.entries()) {
+    await cells.nth(index).fill(stock);
+  }
+  await shot(page, 'product-colors', page.locator('.grid-frame'), { height: 480, at: 0.7 });
+  await shot(page, 'size-chart-product', page.locator('#section-garment .mud-select').first(), { height: 260, own: true });
+  const sewing = page.locator('#section-colors .mud-switch');
+  await shot(page, 'sewn-switch', sewing, { height: 260, own: true });
+  await sewing.click();
+  await page.locator('.nested-fields').waitFor();
+  await page.locator('.grid-table tbody input').last().fill(demo.product.capacity);
+  await page.locator('.grid-frame').evaluate(e => e.scrollLeft = -e.scrollWidth);
+  await shot(page, 'sewn-stock', page.locator('.grid-table tbody input').last(), { height: 260, own: true });
+}
+
 async function openOrder(page, index) {
   await open(page, '/shop/orders?queue=0&status=2');
   await page.locator('.content a[href^="/shop/orders/"]:not([href$="new"]):not([href$="tracking"])').nth(index).click();
@@ -229,7 +273,7 @@ function link(page, key) {
 }
 
 // The part of the page around what has to be pressed, with a ring around that.
-async function shot(page, name, target, { height = 240, at = 0.5, bar = false } = {}) {
+async function shot(page, name, target, { height = 240, at = 0.5, bar = false, own = false } = {}) {
   await target.waitFor();
   if (only.length > 0 && !only.includes(name)) return;
   await page.addStyleTag({ content: style + (bar ? '' : '.mud-appbar { display: none !important; }') });
@@ -262,6 +306,8 @@ async function shot(page, name, target, { height = 240, at = 0.5, bar = false } 
     canvas.getContext('2d').drawImage(image, 0, 0);
     return canvas.toDataURL('image/webp', 0.8);
   }, `data:image/png;base64,${png.toString('base64')}`);
-  writeFileSync(join(cms, `wwwroot/help/${name}${ending}.webp`), Buffer.from(webp.split(',')[1], 'base64'));
-  sizes[name + ending] = { width, height };
+  // What only one kind of shop has needs no other version of its picture.
+  const file = own ? name : name + ending;
+  writeFileSync(join(cms, `wwwroot/help/${file}.webp`), Buffer.from(webp.split(',')[1], 'base64'));
+  sizes[file] = { width, height };
 }

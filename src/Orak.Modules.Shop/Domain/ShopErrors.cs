@@ -71,6 +71,9 @@ internal static class ShopErrors
 
     public static readonly Error StockInvalid = new Error("shop.product.stock_invalid", "Shop.Product.StockInvalid");
 
+    /// <summary>The same for what is sold by the piece.</summary>
+    public static readonly Error PiecesInvalid = new Error("shop.product.stock_invalid", "Shop.Product.PiecesInvalid");
+
     public static readonly Error PriceChangeInvalid =
         new Error("shop.price_change.value_invalid", "Shop.PriceChange.ValueInvalid");
 
@@ -121,6 +124,44 @@ internal static class ShopErrors
 
     public static readonly Error GuidePercentInvalid =
         new Error("shop.guide.percent_invalid", "Shop.Guide.PercentInvalid");
+
+    /// <summary>Also where the shop sells no clothing.</summary>
+    public static readonly Error SizeChartNotFound = new Error("shop.size_chart.not_found", "Shop.SizeChart.NotFound");
+
+    public static readonly Error SizeChartNameTaken =
+        new Error("shop.size_chart.name_taken", "Shop.SizeChart.NameTaken");
+
+    public static readonly Error SizeChartUsed = new Error("shop.size_chart.used", "Shop.SizeChart.Used");
+
+    public static readonly Error SizeChartEmpty = new Error("shop.size_chart.empty", "Shop.SizeChart.Empty");
+
+    public static readonly Error SizeChartKindRequired =
+        new Error("shop.size_chart.kind_required", "Shop.SizeChart.KindRequired");
+
+    public static readonly Error SizeNameInvalid = new Error("shop.size.name_invalid", "Shop.Size.NameInvalid");
+
+    public static readonly Error SizeNameRepeated = new Error("shop.size.name_repeated", "Shop.Size.NameRepeated");
+
+    /// <summary>In centimetres, of a person or a garment.</summary>
+    public static readonly Error MeasureInvalid = new Error("shop.size.measure_invalid", "Shop.Size.MeasureInvalid");
+
+    /// <summary>Sewing to measure without a measure to ask for.</summary>
+    public static readonly Error AskedMeasuresRequired =
+        new Error("shop.garment.asked_measures_required", "Shop.Garment.AskedMeasuresRequired");
+
+    public static readonly Error PreparationDaysInvalid =
+        new Error("shop.garment.preparation_days_invalid", "Shop.Garment.PreparationDaysInvalid");
+
+    public static readonly Error ModelHeightInvalid =
+        new Error("shop.garment.model_height_invalid", "Shop.Garment.ModelHeightInvalid");
+
+    public static readonly Error GarmentChoiceInvalid =
+        new Error("shop.garment.choice_invalid", "Shop.Garment.ChoiceInvalid");
+
+    public static readonly Error TooManySizes = new Error("shop.garment.too_many_sizes", "Shop.Garment.TooManySizes");
+
+    public static readonly Error TooManyMatches =
+        new Error("shop.garment.too_many_matches", "Shop.Garment.TooManyMatches");
 
     public static readonly Error MerchantCodeInvalid =
         new Error("shop.settings.merchant_code_invalid", "Shop.Settings.MerchantCodeInvalid");

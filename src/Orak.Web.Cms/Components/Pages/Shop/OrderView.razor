@@ -251,7 +251,7 @@ else
               @foreach (var line in back.Lines)
               {
                 <span>
-                  @FaDigits.ToPersian(line.ProductName) @FaDigits.ToPersian(line.ColorName), @PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)
+                  @GoodsNames.Full(L, line.ProductName, line.ColorName, line.SizeName), @PersianNumber.Format(line.Quantity) @SaleUnitNames.For(L, line.SaleUnit)
                   <span class="help">(@(line.IsRestocked ? L["Cms.Return.Restocked"] : L["Cms.Return.NotRestocked"]))</span>
                 </span>
               }

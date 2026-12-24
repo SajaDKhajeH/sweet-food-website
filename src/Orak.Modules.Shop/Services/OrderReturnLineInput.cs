@@ -11,6 +11,8 @@ public sealed class OrderReturnLineInput
 
     public string? ColorName { get; init; }
 
+    public string? SizeName { get; init; }
+
     public SaleUnit SaleUnit { get; init; }
 
     /// <summary>What the buyer paid for one unit, after every discount; not always whole.</summary>

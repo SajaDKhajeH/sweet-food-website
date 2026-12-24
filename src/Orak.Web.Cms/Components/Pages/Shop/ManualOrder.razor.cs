@@ -121,8 +121,7 @@ public sealed partial class ManualOrder : IDisposable
     private static decimal SitePrice(ManualOrderProduct product, ManualOrderLineInput line) =>
         product.Price.At(SaleQuantity.TryParse(line.Quantity, out var quantity) ? quantity : 0).Toman;
 
-    private static string NameOf(ManualOrderProduct product) =>
-        FaDigits.ToPersian($"{product.ProductName} {product.ColorName}".TrimEnd());
+    private string NameOf(ManualOrderProduct product) => GoodsNames.Full(L, product.ProductName, product.ColorName, product.SizeName);
 
     private string StockOf(ManualOrderProduct product)
     {

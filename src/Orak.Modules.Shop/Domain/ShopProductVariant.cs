@@ -3,7 +3,7 @@ using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Modules.Shop.Domain;
 
-/// <summary>A colour of a product, with its own stock.</summary>
+/// <summary>A colour of a product, or one size of it in a shop for clothing, with its own stock.</summary>
 internal sealed class ShopProductVariant : Entity, ITenantOwned
 {
     public Guid TenantId { get; private set; }
@@ -12,6 +12,12 @@ internal sealed class ShopProductVariant : Entity, ITenantOwned
 
     /// <summary>Null for the single variant of a product without colours.</summary>
     public string? ColorName { get; private set; }
+
+    /// <summary>
+    /// Null for everything that has no sizes; <see cref="Services.SizeNames.MadeToMeasure"/> for sewing to measure, whose
+    /// stock is how many the shop still takes on.
+    /// </summary>
+    public string? SizeName { get; private set; }
 
     public string? ColorHex { get; private set; }
 
@@ -28,10 +34,14 @@ internal sealed class ShopProductVariant : Entity, ITenantOwned
 
     public int SortOrder { get; private set; }
 
+    /// <summary>It has orders, so it stays, but nobody can choose it any more.</summary>
+    internal void Retire() => IsActive = false;
+
     /// <summary>Everything except the stock.</summary>
     internal void Apply(ShopProductVariantValues values, int sortOrder)
     {
         ColorName = values.ColorName;
+        SizeName = values.SizeName;
         ColorHex = values.ColorHex;
         ImageMediaId = values.ImageMediaId;
         IsActive = values.IsActive;

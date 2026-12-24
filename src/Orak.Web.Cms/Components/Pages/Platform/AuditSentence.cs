@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Localization;
 using Orak.Modules.Platform.Services;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Services;
 using Orak.Modules.Studio.Domain;
 using Orak.SharedKernel.Publishing;
 using Orak.SharedKernel.Security;
@@ -30,7 +31,7 @@ internal static class AuditSentence
         var sentence = AuditActionNames.For(localizer, entry.Action);
         if (details.GetValueOrDefault("name") is { } name)
         {
-            sentence = localizer["Cms.Audit.OfThing", sentence, FaDigits.ToPersian(name)];
+            sentence = localizer["Cms.Audit.OfThing", sentence, Name(localizer, entry.Action, name)];
         }
         else if (details.GetValueOrDefault("code") is { } code)
         {
@@ -103,6 +104,12 @@ internal static class AuditSentence
         _ when action == "ShopProductVariant.StockChanged" && PersianNumber.TryParse(value, out var number) => PersianNumber.Format(number),
         _ => value,
     };
+
+    // Goods are recorded with their colour and size, and one that is sewn to measure has a sign for a size.
+    private static string Name(IStringLocalizer<SharedResource> localizer, string action, string name) =>
+        action.StartsWith("ShopProductVariant.", StringComparison.Ordinal) && name.EndsWith($" {SizeNames.MadeToMeasure}", StringComparison.Ordinal)
+            ? $"{FaDigits.ToPersian(name[..^1])}{localizer["Shop.Size.MadeToMeasure"]}"
+            : FaDigits.ToPersian(name);
 
     private static string FileName(IStringLocalizer<SharedResource> localizer, string file) => file switch
     {

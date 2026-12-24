@@ -41,6 +41,27 @@ internal sealed class ShopProduct : Entity, ITenantOwned
 
     public string? CareText { get; private set; }
 
+    // The next eight are of a garment only (ADR-0025).
+    public Guid? SizeChartId { get; private set; }
+
+    public GarmentFit? Fit { get; private set; }
+
+    public GarmentStretch? Stretch { get; private set; }
+
+    public GarmentSheerness? Sheerness { get; private set; }
+
+    /// <summary>Of the person in the pictures.</summary>
+    public int? ModelHeightCm { get; private set; }
+
+    /// <summary>What that person wears.</summary>
+    public string? ModelSize { get; private set; }
+
+    /// <summary>What a buyer is asked for who wants it sewn to measure.</summary>
+    public BodyMeasure AskedMeasures { get; private set; }
+
+    /// <summary>Working days to sew it to measure.</summary>
+    public int? PreparationDays { get; private set; }
+
     public bool IsFeatured { get; private set; }
 
     public PublishStatus Status { get; private set; }
@@ -60,9 +81,12 @@ internal sealed class ShopProduct : Entity, ITenantOwned
 
     public ICollection<ShopProductImage> Images { get; } = [];
 
+    /// <summary>Of a garment: what to wear with it.</summary>
+    public ICollection<ShopProductMatch> Matches { get; } = [];
+
     internal void ChangePrice(decimal unitPriceRial) => UnitPriceRial = unitPriceRial;
 
-    /// <summary>Everything except the variants and images, which the service compares with the stored ones.</summary>
+    /// <summary>Everything except the variants, images and matches, which the service compares with the stored ones.</summary>
     internal void Apply(ShopProductValues values)
     {
         CategoryId = values.CategoryId;
@@ -79,6 +103,14 @@ internal sealed class ShopProduct : Entity, ITenantOwned
         Composition = values.Composition;
         UsageText = values.UsageText;
         CareText = values.CareText;
+        SizeChartId = values.Garment.SizeChartId;
+        Fit = values.Garment.Fit;
+        Stretch = values.Garment.Stretch;
+        Sheerness = values.Garment.Sheerness;
+        ModelHeightCm = values.Garment.ModelHeightCm;
+        ModelSize = values.Garment.ModelSize;
+        AskedMeasures = values.Garment.AskedMeasures;
+        PreparationDays = values.Garment.PreparationDays;
         IsFeatured = values.IsFeatured;
         Status = values.Status;
         SortOrder = values.SortOrder;

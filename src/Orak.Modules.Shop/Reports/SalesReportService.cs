@@ -48,7 +48,7 @@ public sealed class SalesReportService(OrakDbContext db, IPermissionGuard guard,
         [
             .. entries.OrderBy(e => e.At).ThenBy(e => e.Order.ReferenceCode).SelectMany(e => e.NetLines.Where(l => l.Quantity != 0)
                 .Select(l => new SaleLine(
-                    e.At, e.Order.ReferenceCode, e.Order.Source, e.IsReturn, l.ProductName, l.ColorName, l.Unit, l.Quantity, Toman(l.AmountRial)))),
+                    e.At, e.Order.ReferenceCode, e.Order.Source, e.IsReturn, l.ProductName, l.ColorName, l.SizeName, l.Unit, l.Quantity, Toman(l.AmountRial)))),
         ]);
     }
 

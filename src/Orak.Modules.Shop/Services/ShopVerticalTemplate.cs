@@ -23,7 +23,7 @@ internal sealed class ShopVerticalTemplate(OrakDbContext db) : IVerticalTemplate
         db.Add(method);
 
         var order = 0;
-        foreach (var starter in StorePageStarter.ReadAll(vertical.HasModule(VerticalModule.Fabric)))
+        foreach (var starter in StorePageStarter.ReadAll(vertical.HasModule(VerticalModule.Fabric), vertical.HasModule(VerticalModule.Clothing)))
         {
             var page = new StorePage();
             page.Apply(new StorePageValues(

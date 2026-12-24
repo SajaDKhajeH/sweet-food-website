@@ -32,8 +32,8 @@ public sealed class StockTurnReportService(OrakDbContext db, IPermissionGuard gu
         var stock = await (
             from v in db.Set<ShopProductVariant>().AsNoTracking()
             join p in db.Set<ShopProduct>() on v.ProductId equals p.Id
-            where v.IsActive && v.StockQuantity > 0 && p.Status == PublishStatus.Published
-            select new { v.Id, v.CreatedAt, ProductId = p.Id, p.Name, v.ColorName, p.SaleUnit, v.StockQuantity, p.UnitPriceRial })
+            where v.IsActive && v.StockQuantity > 0 && p.Status == PublishStatus.Published && v.SizeName != SizeNames.MadeToMeasure
+            select new { v.Id, v.CreatedAt, ProductId = p.Id, p.Name, v.ColorName, v.SizeName, p.SaleUnit, v.StockQuantity, p.UnitPriceRial })
             .ToListAsync(ct);
         // The end is not included, and the database keeps no parts of a millisecond.
         var sold = (await SaleEntryReader.ReadAsync(db, start, now.AddSeconds(1), ct))
@@ -54,6 +54,7 @@ public sealed class StockTurnReportService(OrakDbContext db, IPermissionGuard gu
                 colour.ProductId,
                 colour.Name,
                 colour.ColorName,
+                colour.SizeName,
                 colour.SaleUnit,
                 colour.StockQuantity,
                 quantity,

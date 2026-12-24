@@ -12,6 +12,7 @@ internal static partial class ShopProductValidator
     // Technical limits: a line total of the highest price and quantity still fits decimal(18,0).
     public const decimal MaxPriceToman = 1_000_000_000;
     private const int MaxWidthCm = 1000;
+    private const int MinModelHeightCm = 50;
     private const int MaxSortOrder = 1_000_000;
 
     /// <summary>The name of a field of a variant in the details of an error.</summary>
@@ -19,8 +20,9 @@ internal static partial class ShopProductValidator
 
     /// <param name="input">The form.</param>
     /// <param name="hasFabric">Whether the shop sells fabric; any other one sells by the piece and knows no width.</param>
+    /// <param name="hasSizes">Whether the shop sells clothing; any other one knows neither sizes nor what belongs to them.</param>
     /// <returns>The values to store, or the first problem with its <see cref="ShopErrors.Field"/>.</returns>
-    public static Result<ShopProductValues> Validate(ShopProductInput input, bool hasFabric = true)
+    public static Result<ShopProductValues> Validate(ShopProductInput input, bool hasFabric = true, bool hasSizes = false)
     {
         // In the order of the form, so that the first problem is the one highest on the page.
         var fields = new CatalogFields();
@@ -61,13 +63,14 @@ internal static partial class ShopProductValidator
             }
         }
 
-        var variants = Variants(fields, input);
+        var variants = Variants(fields, input, hasSizes);
 
         if (input.ImageIds.Distinct().Count() > ShopProductInput.MaxImages)
         {
             fields.Fail(ShopErrors.TooManyImages, nameof(input.ImageIds));
         }
 
+        var garment = hasSizes ? Garment() : GarmentValues.None;
         var width = Whole(hasFabric ? input.WidthCm : null, 1, MaxWidthCm, ShopErrors.WidthInvalid, nameof(input.WidthCm));
         var values = new ShopProductValues(
             input.CategoryId.GetValueOrDefault(),
@@ -90,7 +93,8 @@ internal static partial class ShopProductValidator
             fields.Text(input.SeoTitle, ShopProductInput.NameMaxLength, nameof(input.SeoTitle)),
             fields.Text(input.SeoDescription, ShopProductInput.TextMaxLength, nameof(input.SeoDescription)),
             variants,
-            [.. input.ImageIds.Distinct()]);
+            [.. input.ImageIds.Distinct()],
+            garment);
         return fields.Error is { } error ? Result.Failure<ShopProductValues>(error) : Result.Success(values);
 
         decimal Quantity(string? text, string field)
@@ -105,6 +109,52 @@ internal static partial class ShopProductValidator
             }
 
             return quantity;
+        }
+
+        GarmentValues Garment()
+        {
+            Known(input.Fit, nameof(input.Fit));
+            Known(input.Stretch, nameof(input.Stretch));
+            Known(input.Sheerness, nameof(input.Sheerness));
+
+            // They are kept while nothing is sewn to measure, but only what is offered has to be complete.
+            var isMadeToMeasure = variants.Exists(v => v.SizeName == SizeNames.MadeToMeasure);
+            var asked = input.AskedMeasures.Where(MeasureValues.Known.Contains).Aggregate(BodyMeasure.None, (all, m) => all | m);
+            if (isMadeToMeasure && asked == BodyMeasure.None)
+            {
+                fields.Fail(ShopErrors.AskedMeasuresRequired, nameof(input.AskedMeasures));
+            }
+
+            if (isMadeToMeasure && string.IsNullOrWhiteSpace(input.PreparationDays))
+            {
+                fields.Fail(ShopErrors.PreparationDaysInvalid, nameof(input.PreparationDays));
+            }
+
+            var matches = input.MatchIds.Distinct().ToList();
+            if (matches.Count > ShopProductInput.MaxMatches)
+            {
+                fields.Fail(ShopErrors.TooManyMatches, nameof(input.MatchIds));
+            }
+
+            return new GarmentValues(
+                input.SizeChartId,
+                input.Fit,
+                input.Stretch,
+                input.Sheerness,
+                Whole(input.ModelHeightCm, MinModelHeightCm, (int)MeasureValues.Max, ShopErrors.ModelHeightInvalid, nameof(input.ModelHeightCm)),
+                fields.Text(input.ModelSize, SizeNames.MaxLength, nameof(input.ModelSize)),
+                asked,
+                Whole(input.PreparationDays, 1, ShopProductInput.MaxPreparationDays, ShopErrors.PreparationDaysInvalid, nameof(input.PreparationDays)),
+                matches);
+        }
+
+        void Known<T>(T? choice, string field)
+            where T : struct, Enum
+        {
+            if (choice is { } value && !Enum.IsDefined(value))
+            {
+                fields.Fail(ShopErrors.GarmentChoiceInvalid, field);
+            }
         }
 
         int? Whole(string? text, int min, int max, Error problem, string field)
@@ -127,32 +177,64 @@ internal static partial class ShopProductValidator
         }
     }
 
-    private static List<ShopProductVariantValues> Variants(CatalogFields fields, ShopProductInput input)
+    private static List<ShopProductVariantValues> Variants(CatalogFields fields, ShopProductInput input, bool hasSizes)
     {
         var variants = new List<ShopProductVariantValues>();
         if (input.Variants.Count == 0)
         {
             fields.Fail(ShopErrors.VariantRequired, nameof(input.Variants));
         }
-        else if (input.Variants.Count > ShopProductInput.MaxVariants)
+        else if (input.Variants.Count > (hasSizes ? ShopProductInput.MaxGarmentVariants : ShopProductInput.MaxVariants))
         {
-            fields.Fail(ShopErrors.TooManyVariants, nameof(input.Variants));
+            fields.Fail(hasSizes ? ShopErrors.TooManySizes : ShopErrors.TooManyVariants, nameof(input.Variants));
             return variants;
         }
 
+        // One colour or several sizes need no name of a colour, one size or several colours no name of a size.
+        var needsSize = hasSizes && input.Variants.Exists(v => !string.IsNullOrWhiteSpace(v.SizeName));
+        var needsColor = needsSize ? input.Variants.Exists(v => !string.IsNullOrWhiteSpace(v.ColorName)) : input.Variants.Count > 1;
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // What is wrong with a colour is said once, and not for each of its sizes.
+        var told = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < input.Variants.Count; i++)
         {
             var variant = input.Variants[i];
             var colorField = VariantField(i, nameof(variant.ColorName));
             var color = fields.Text(variant.ColorName, ShopProductInput.NameMaxLength, colorField);
-            if (!CatalogFields.IsVisible(color) && (color is not null || input.Variants.Count > 1))
+            if (!CatalogFields.IsVisible(color) && (color is not null || needsColor))
             {
-                fields.Fail(ShopErrors.ColorNameRequired, colorField);
+                if (told.Add(string.Empty))
+                {
+                    fields.Fail(ShopErrors.ColorNameRequired, colorField);
+                }
             }
-            else if (color is not null && !names.Add(color))
+            else if (color is not null && !needsSize && !names.Add(color))
             {
                 fields.Fail(ShopErrors.ColorNameRepeated, colorField);
+            }
+
+            string? size = null;
+            if (needsSize)
+            {
+                var sizeField = VariantField(i, nameof(variant.SizeName));
+                size = SizeNames.Normalize(variant.SizeName);
+                if (size != SizeNames.MadeToMeasure && !SizeNames.IsValid(size))
+                {
+                    fields.Fail(ShopErrors.SizeNameInvalid, sizeField);
+                }
+                else if (!names.Add($"{color}\n{size}"))
+                {
+                    if (color is null)
+                    {
+                        fields.Fail(ShopErrors.SizeNameRepeated, sizeField);
+                    }
+                    else if (told.Add(color))
+                    {
+                        // In a table of colours and sizes that is a colour that stands there twice.
+                        fields.Fail(ShopErrors.ColorNameRepeated, colorField);
+                    }
+                }
             }
 
             var hex = string.IsNullOrWhiteSpace(variant.ColorHex) ? null : variant.ColorHex.Trim().ToLowerInvariant();
@@ -164,7 +246,7 @@ internal static partial class ShopProductValidator
             var stockField = VariantField(i, nameof(variant.Stock));
             if (!SaleQuantity.TryParse(variant.Stock, out var stock))
             {
-                fields.Fail(ShopErrors.StockInvalid, stockField);
+                fields.Fail(input.SaleUnit == SaleUnit.Piece ? ShopErrors.PiecesInvalid : ShopErrors.StockInvalid, stockField);
             }
             else if (!FitsUnit(stock, input.SaleUnit))
             {
@@ -174,6 +256,7 @@ internal static partial class ShopProductValidator
             variants.Add(new ShopProductVariantValues(
                 variant.Id,
                 color,
+                size,
                 hex,
                 variant.ImageMediaId,
                 variant.Id is null ? stock : stock - variant.StockSeen,

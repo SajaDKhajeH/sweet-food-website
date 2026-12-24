@@ -32,12 +32,13 @@ public sealed class ManualOrderService(
     /// <summary>Key in the details of a validation error: the property that caused it, or <see cref="LineField"/>.</summary>
     public const string ErrorField = ShopErrors.Field;
 
-    private const int ShownProducts = 20;
+    /// <summary>More than this nobody reads through. One more is found, to tell that there are others.</summary>
+    public const int ShownProducts = 20;
 
     /// <summary>How an error names a property of the line at an index of the form.</summary>
     public static string LineField(int index, string property) => $"{nameof(ManualOrderInput.Lines)}-{index}-{property}";
 
-    /// <param name="search">Part of the name of a product or a colour.</param>
+    /// <param name="search">Part of the name of a product, a colour or a size.</param>
     /// <param name="ct">Cancels the operation.</param>
     /// <returns>Colours with stock, also of products that are not on the site.</returns>
     public async Task<Result<IReadOnlyList<ManualOrderProduct>>> SearchAsync(string? search, CancellationToken ct)
@@ -51,23 +52,27 @@ public sealed class ManualOrderService(
         var found = Sellable().Where(x => x.Variant.StockQuantity > 0);
         foreach (var word in words)
         {
-            found = found.Where(x => x.Product.Name.Contains(word) || (x.Variant.ColorName != null && x.Variant.ColorName.Contains(word)));
+            found = found.Where(x => x.Product.Name.Contains(word)
+                || (x.Variant.ColorName != null && x.Variant.ColorName.Contains(word))
+                || x.Variant.SizeName == word);
         }
 
         var live = await LiveDiscountsAsync(ct);
         var rows = await found
             .OrderBy(x => x.Product.Name).ThenBy(x => x.Product.Id).ThenBy(x => x.Variant.SortOrder)
-            .Take(ShownProducts)
+            .Take(ShownProducts + 1)
             .Select(x => new
             {
                 x.Variant.Id,
                 x.Variant.ColorName,
+                x.Variant.SizeName,
                 x.Variant.StockQuantity,
                 x.Product.Name,
                 x.Product.SaleUnit,
                 x.Product.UnitPriceRial,
                 x.Product.CategoryId,
                 ProductId = x.Product.Id,
+                x.Product.AskedMeasures,
             })
             .ToListAsync(ct);
         return Result.Success<IReadOnlyList<ManualOrderProduct>>(
@@ -76,9 +81,11 @@ public sealed class ManualOrderService(
                 r.Id,
                 r.Name,
                 r.ColorName,
+                r.SizeName,
                 r.SaleUnit,
                 DiscountMath.PriceOf(r.UnitPriceRial / ShopProductValidator.RialPerToman, r.ProductId, r.CategoryId, r.SaleUnit, live),
-                r.StockQuantity)),
+                r.StockQuantity,
+                r.SizeName == SizeNames.MadeToMeasure ? MeasureValues.In(r.AskedMeasures) : [])),
         ]);
     }
 
@@ -234,12 +241,14 @@ public sealed class ManualOrderService(
                 l.VariantId,
                 l.ProductName,
                 l.ColorName,
+                l.SizeName,
                 l.SaleUnit,
                 l.PriceToman * ShopProductValidator.RialPerToman,
                 l.Quantity,
                 SaleQuantity.TotalToman(l.PriceToman, l.Quantity) * ShopProductValidator.RialPerToman,
                 l.ListPriceToman * ShopProductValidator.RialPerToman,
-                l.DiscountId)),
+                l.DiscountId,
+                measures: l.Measures)),
             isPaid ? now : now.AddDays(Math.Clamp(input.ReservedDays, 1, MaxReservedDays)),
             ipHash: null,
             buyerId: null,
@@ -305,12 +314,14 @@ public sealed class ManualOrderService(
             {
                 x.Variant.Id,
                 x.Variant.ColorName,
+                x.Variant.SizeName,
                 x.Variant.StockQuantity,
                 ProductId = x.Product.Id,
                 x.Product.CategoryId,
                 x.Product.Name,
                 x.Product.SaleUnit,
                 x.Product.UnitPriceRial,
+                x.Product.AskedMeasures,
             })
             .ToDictionaryAsync(v => v.Id, ct);
         var live = await LiveDiscountsAsync(ct);
@@ -354,6 +365,14 @@ public sealed class ManualOrderService(
                 errors[LineField(i, nameof(typed.PriceToman))] = ShopErrors.PriceInvalid;
             }
 
+            var place = i;
+            var measures = variant.SizeName == SizeNames.MadeToMeasure
+                ? MeasureValues.Read(
+                    MeasureValues.In(variant.AskedMeasures),
+                    measure => typed.Measures.GetValueOrDefault(measure),
+                    (measure, error) => errors[LineField(place, $"{nameof(typed.Measures)}-{measure}")] = error)
+                : null;
+
             // A price that was agreed on is no discount of the shop: there is nothing to cross out.
             var isOfSite = price == step.Toman;
             lines.Add(new Line(
@@ -361,11 +380,13 @@ public sealed class ManualOrderService(
                 variant.Id,
                 variant.Name,
                 variant.ColorName,
+                variant.SizeName,
                 variant.SaleUnit,
                 isOfSite ? ofSite.ListToman : price,
                 price,
                 quantity,
-                isOfSite ? step.DiscountId : null));
+                isOfSite ? step.DiscountId : null,
+                measures?.ToString()));
         }
 
         return lines;
@@ -406,11 +427,13 @@ public sealed class ManualOrderService(
         Guid VariantId,
         string ProductName,
         string? ColorName,
+        string? SizeName,
         SaleUnit SaleUnit,
         decimal ListPriceToman,
         decimal PriceToman,
         decimal Quantity,
-        Guid? DiscountId);
+        Guid? DiscountId,
+        string? Measures);
 
     private sealed class SellableVariant
     {

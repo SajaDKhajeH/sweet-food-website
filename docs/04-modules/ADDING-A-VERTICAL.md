@@ -34,5 +34,5 @@
 - No changes to the Platform, Content, Media or Forms modules should be needed beyond registering new enum values. If one is needed, it is a sign the core is missing an extension point: write an ADR first.
 - One vertical per tenant stays (A-03). Changing an existing tenant's vertical is not supported.
 - Do not copy Bakery code into a shared "generic catalog" abstraction until a third vertical proves the duplication (avoid premature abstraction, ADR-0012).
-- A variant of a vertical that exists (a shop without fabric) is a second enum value with the same module, and a small module for what only one of them has: [ADR-0024](../02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md). Ask for the module (`TenantModules`, `ITenantDirectory`), never for the vertical.
+- A variant of a vertical that exists (a shop without fabric) is a second enum value with the same module, and a small module for what only one of them has: [ADR-0024](../02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md), and once more for clothing: [ADR-0025](../02-architecture/adr/ADR-0025-clothing-shop.md). Ask for the module (`TenantModules`, `ITenantDirectory`), never for the vertical.
 - [STUDIO.md](STUDIO.md) is a complete example from 2026-12-24: module, catalogue entry, CMS pages, public pages, help topics and tests in one place.

@@ -11,4 +11,7 @@ public enum VerticalModule
     /// <summary>What only a shop for fabric needs: sale by the metre, the width of a fabric, the guide of lengths.</summary>
     Fabric,
     Studio,
+
+    /// <summary>What only a shop for clothing needs: sizes and their charts, the model, sewing to the measures of a buyer.</summary>
+    Clothing,
 }
