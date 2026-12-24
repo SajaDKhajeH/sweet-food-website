@@ -45,6 +45,7 @@ app.MapWebManifest();
 app.MapSearchEngineFiles();
 app.MapMedia("public");
 app.MapFilms();
+app.MapSewingPhotos();
 app.MapRazorPages();
 
 await app.RunAsync();

@@ -49,6 +49,8 @@ Start with [AGENTS.md](AGENTS.md) (rules and the owning-document map). In Persia
 | [0022](docs/02-architecture/adr/ADR-0022-kept-data-in-memory-or-redis.md) | Kept data in memory or Redis |
 | [0023](docs/02-architecture/adr/ADR-0023-studio-vertical-and-private-films.md) | Studio vertical and films by private link |
 | [0024](docs/02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md) | Shops with and without fabric |
+| [0025](docs/02-architecture/adr/ADR-0025-clothing-shop.md) | Shop for clothing |
+| [0027](docs/02-architecture/adr/ADR-0027-private-images.md) | Private images |
 
 ## Development
 

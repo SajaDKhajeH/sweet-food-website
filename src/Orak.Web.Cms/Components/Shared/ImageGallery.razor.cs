@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
+using Orak.SharedKernel.Results;
+using Orak.Web.Common;
 
 namespace Orak.Web.Cms.Components.Shared;
 
@@ -30,6 +32,17 @@ public sealed partial class ImageGallery : IDisposable
     /// <summary>What to say about the files that <see cref="MaxCount"/> leaves out.</summary>
     [Parameter, EditorRequired]
     public string TooManyText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// For images that do not belong into the library: what stores one instead. There is no choice from the library then, and
+    /// no cover.
+    /// </summary>
+    [Parameter]
+    public Func<string, Stream, CancellationToken, Task<Result<Guid>>>? Store { get; set; }
+
+    /// <summary>Where an image is, by its id and size.</summary>
+    [Parameter]
+    public Func<Guid, string, string> AddressOf { get; set; } = MediaEndpoint.AddressOf;
 
     /// <summary>True from the start of an upload to its end, for the form to wait with saving.</summary>
     [Parameter]
@@ -83,7 +96,7 @@ public sealed partial class ImageGallery : IDisposable
 
                 // The service enforces the size, whatever the browser claims.
                 await using var content = file.OpenReadStream(long.MaxValue, _closed.Token);
-                var result = await MediaService.UploadAsync(file.Name, content, _closed.Token);
+                var result = await (Store ?? MediaService.UploadAsync)(file.Name, content, _closed.Token);
                 if (result.IsSuccess)
                 {
                     Images.Add(result.Value);

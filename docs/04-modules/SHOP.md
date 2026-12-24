@@ -15,6 +15,7 @@
 | Shipping | `ShippingMethod` with a flat price, free from an amount if wanted, or "paid on delivery to the carrier" (Q-24) |
 | Order handling | CMS order list, statuses, tracking code, refund record, history, returns, orders made by the staff |
 | Clothing: sizes, size charts, sewing to measure, worn together | `SizeName` of a variant, `SizeChart`, `ShopProductMatch` (§12) |
+| Clothing: stages of the sewing, with private photos | `SewingStep`, `SewingPhoto` (§12.5) |
 | Reports | sales, payments, stock, discounts (§11) |
 | Text pages | `StorePage` (about, contact, terms, returns, privacy, buying guides) |
 
@@ -47,6 +48,7 @@ A new text or page of the shop that names fabric, metres or a width needs its co
 | `/checkout` | name, mobile, province, city, address, postal code, shipping method, note, acceptance of terms | `noindex` |
 | `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
 | `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment` | `noindex` |
+| `/order/{accessToken}/photo/{id}/{variant}` | a photo of a garment of this order while it is sewn (§12.5) | `noindex` |
 | `/account/login`, `/account/code` | mobile number, then the code | `noindex` |
 | `/account` | own orders, 10 per page, newest first; `?show=open`, `delivered` or `ended`; sign out | `noindex` |
 | `/account/addresses`, `/new`, `/{id}` | saved addresses, at most 10; which one the next purchase starts with | `noindex` |
@@ -280,7 +282,7 @@ More reports (F-SHP-30):
 | Discounts (F-SHP-49) | For each discount the paid orders of the period that had it, their goods after the discount, and what was given. An order with two of them stands in both rows and once in the total | owner |
 | Buyers | People who bought in the period: new, or with a purchase before it. Sales in the shop without a number are only counted | owner |
 
-## 12. Shop for clothing (F-PLT-17, F-SHP-50 to F-SHP-53)
+## 12. Shop for clothing (F-PLT-17, F-SHP-50 to F-SHP-53, F-SHP-60 to F-SHP-62)
 
 `Vertical.ClothingShop`, `VerticalModule.Clothing` ([ADR-0025](../02-architecture/adr/ADR-0025-clothing-shop.md)). What is here was found by looking at what shops for clothes do and why clothes come back, not asked for one by one by the product owner: the assumptions are A-26 and A-27 in [PRODUCT.md](../01-product/PRODUCT.md).
 
@@ -315,3 +317,15 @@ More reports (F-SHP-30):
 - "Wear it with": up to four products, chosen by the shop, below the product, as long as they are published.
 - The wrong size is a reason of its own for a return (`WrongSize`), in place of the cut that is too short. An exchange is a return without money and a new order of the staff; the help topic `change-size` explains it.
 - The report of the best sellers can be grouped by size.
+
+### 12.5 Following the sewing
+
+Design and the reasons behind it: [SEWING-PROGRESS-PLAN.md](../07-project-management/SEWING-PROGRESS-PLAN.md).
+
+- A garment that is sewn to measure goes through `SewingStage`: cutting, sewing, fitting, ready. Each stage that was reached is a `SewingStep` of its order line, with an optional note (500 characters) and up to 6 photos for the buyer. The stage of a garment is its highest step and is stored nowhere else.
+- **It moves forward only**; a stage may be left out. The latest step can be taken back, and with it its note and photos. Note and photos can be changed at any time, also after the delivery, because a buyer may ask for a photo to go.
+- **It never changes the status of the order**, except that the first step of a paid order begins its preparation. While the order is `Paid` or `Preparing` stages can be recorded and taken back. A garment that came back whole is out of it. Recording, shipping and cancelling take the same lock on the order; two people at once: the second is told that somebody was quicker.
+- **In the panel**: `/shop/sewing` ("sewing jobs", `HandleOrders`, only in a `ClothingShop`) lists the garments that are with the shop, the longest paid first, with a tab for each stage and one for those that wait. The page of the order has the same with all steps. Sending off an order whose garment has steps but is not ready gives a warning, not a refusal; a shop that does not record stages sees none.
+- **On the page of the order** the buyer sees the way of each garment that has a step, its dates, notes and photos, and the state sentence of the page says the same; so does "my orders". Before the first step nothing is shown: an empty table would say "they have not come to me". A stage that was left out is not shown.
+- **Photos are private** ([ADR-0027](../02-architecture/adr/ADR-0027-private-images.md)): not in the library, not under `/media`, opened only with the link of the order they belong to, and no cache of others keeps them. In the panel they need the sign-in and `HandleOrders`.
+- **No SMS is sent.** The page of the order offers a ready message to copy for the messenger the shop writes with. A promised date is not asked for; the shop can write one into the note.

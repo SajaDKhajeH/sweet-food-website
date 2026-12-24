@@ -15,6 +15,7 @@ internal static class OrderStateText
             localizer["Public.OrderState.PayUntil", dates.FormatDateTime(state.ReservedUntil)],
         { Status: OrderStatus.PendingPayment } => localizer["Public.OrderState.PaymentOver"],
         { Status: OrderStatus.Paid } => localizer["Public.OrderState.Paid"],
+        { Status: OrderStatus.Preparing, Sewing: { } sewing } => SewingTexts.Sentence(localizer, sewing.Stage),
         { Status: OrderStatus.Preparing } => localizer["Public.OrderState.Preparing"],
         { Status: OrderStatus.Shipped, Since: { } at } => localizer["Public.OrderState.ShippedAt", dates.FormatDate(at)],
         { Status: OrderStatus.Shipped } => localizer["Public.OrderState.Shipped"],

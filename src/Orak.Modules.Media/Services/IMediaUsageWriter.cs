@@ -11,6 +11,10 @@ public interface IMediaUsageWriter
     /// <param name="ownerId">The id of the entity.</param>
     /// <param name="assetIds">Every image it shows now; none when the owner is deleted.</param>
     /// <param name="ct">Cancels the operation.</param>
+    /// <param name="arePrivate">
+    /// Whether they are those of <see cref="IPrivateImages"/>. One of the other kind is not found, so that a photo of a
+    /// customer never ends up on the site.
+    /// </param>
     /// <returns>False, and nothing changed, when one of the images does not exist or was deleted.</returns>
-    Task<bool> SetAsync(string ownerType, Guid ownerId, IEnumerable<Guid> assetIds, CancellationToken ct);
+    Task<bool> SetAsync(string ownerType, Guid ownerId, IEnumerable<Guid> assetIds, CancellationToken ct, bool arePrivate = false);
 }

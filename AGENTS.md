@@ -24,7 +24,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Tenant isolation | [MULTITENANCY.md](docs/02-architecture/MULTITENANCY.md) |
 | Auth, authorization matrix, security controls | [SECURITY.md](docs/02-architecture/SECURITY.md) |
 | Security holes that were found, fixed or accepted | [SECURITY-REVIEW.md](docs/02-architecture/SECURITY-REVIEW.md) |
-| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0025) |
+| Architectural decisions (immutable once accepted) | [docs/02-architecture/adr/](docs/02-architecture/adr/) (ADR-0001…0027) |
 | Tokens, themes, a11y, RTL | [DESIGN-SYSTEM.md](docs/03-design/DESIGN-SYSTEM.md) |
 | Choosing a length: tape measure and "how much do I need?" | [METRE-PICKER.md](docs/03-design/METRE-PICKER.md) |
 | Look of the discounts on the site and in the panel | [DISCOUNTS.md](docs/03-design/DISCOUNTS.md) |
@@ -50,6 +50,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Kinds and rules of the discounts, and the choices behind them | [DISCOUNT-PRODUCT-PLAN.md](docs/07-project-management/DISCOUNT-PRODUCT-PLAN.md) |
 | Help inside the CMS: topics, how they are written, order of building | [PANEL-HELP-PLAN.md](docs/07-project-management/PANEL-HELP-PLAN.md) |
 | Problems of and features proposed for the buyer's account, their priority and state | [ACCOUNT-PRODUCT-REVIEW.md](docs/07-project-management/ACCOUNT-PRODUCT-REVIEW.md) |
+| Following the sewing of a garment: design for buyer and staff, choices | [SEWING-PROGRESS-PLAN.md](docs/07-project-management/SEWING-PROGRESS-PLAN.md) |
 | Design of those changes to the buyer's account | [ACCOUNT-UX-PLAN.md](docs/07-project-management/ACCOUNT-UX-PLAN.md) |
 
 (There is intentionally no `docs/05-*` folder.)

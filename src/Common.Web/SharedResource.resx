@@ -279,6 +279,16 @@
   <data name="Shop.SizeChart.Used" xml:space="preserve"><value>این جدول سایز روی محصول گذاشته شده است و حذف نمی‌شود. اول آن را از روی محصول‌ها بردارید.</value></data>
   <data name="Shop.SizeChart.Empty" xml:space="preserve"><value>دست‌کم یک سایز با یک اندازه بنویسید.</value></data>
   <data name="Shop.SizeChart.KindRequired" xml:space="preserve"><value>مشخص کنید اندازه‌ها مال بدن است یا خود لباس.</value></data>
+  <data name="Shop.Sewing.Cutting" xml:space="preserve"><value>برش</value></data>
+  <data name="Shop.Sewing.Sewing" xml:space="preserve"><value>دوخت</value></data>
+  <data name="Shop.Sewing.Fitting" xml:space="preserve"><value>پرو</value></data>
+  <data name="Shop.Sewing.Ready" xml:space="preserve"><value>آماده تحویل</value></data>
+  <data name="Shop.Sewing.NotFound" xml:space="preserve"><value>این لباس پیدا نشد.</value></data>
+  <data name="Shop.Sewing.Closed" xml:space="preserve"><value>مرحله دوخت فقط تا پیش از ارسال ثبت می‌شود. این سفارش فرستاده، لغو یا مرجوع شده است.</value></data>
+  <data name="Shop.Sewing.Conflict" xml:space="preserve"><value>مرحله این لباس همین الان عوض شده است. پنجره را ببندید و دوباره نگاه کنید.</value></data>
+  <data name="Shop.Sewing.StageRequired" xml:space="preserve"><value>مرحله را انتخاب کنید.</value></data>
+  <data name="Shop.Sewing.PhotoGone" xml:space="preserve"><value>یکی از عکس‌ها دیگر در دسترس نیست. آن را بردارید و دوباره بارگذاری کنید.</value></data>
+  <data name="Shop.Sewing.TooManyPhotos" xml:space="preserve"><value>برای هر مرحله حداکثر ۶ عکس می‌شود گذاشت.</value></data>
   <data name="Cms.LengthGuide.Title" xml:space="preserve"><value>راهنمای متراژ</value></data>
   <data name="Cms.LengthGuide.Intro" xml:space="preserve"><value>مشتری در صفحه محصول با «چقدر لازم دارم؟» می‌بیند برای کارش چند متر پارچه بخرد. جواب از عددهای این صفحه می‌آید.</value></data>
   <data name="Cms.LengthGuide.Unconfirmed" xml:space="preserve"><value>این عددها تخمین اولیه‌اند. پیش از فروش، از یک خیاط بخواهید آن‌ها را ببیند و هر کدام را که لازم است عوض کنید.</value></data>
@@ -324,6 +334,32 @@
   <data name="Cms.SizeChart.NoteHelp" xml:space="preserve"><value>مثلاً «اگر لباس گشادتر دوست دارید، یک سایز بزرگ‌تر بردارید.»</value></data>
   <data name="Cms.SizeChart.DeleteTitle" xml:space="preserve"><value>حذف جدول سایز</value></data>
   <data name="Cms.SizeChart.DeleteQuestion" xml:space="preserve"><value>جدول «{0}» حذف شود؟ این کار برگشت ندارد.</value></data>
+  <data name="Cms.Sewing.Title" xml:space="preserve"><value>کارهای دوخت</value></data>
+  <data name="Cms.Sewing.Stages" xml:space="preserve"><value>مرحله‌های دوخت</value></data>
+  <data name="Cms.Sewing.Waiting" xml:space="preserve"><value>در نوبت</value></data>
+  <data name="Cms.Sewing.Empty" xml:space="preserve"><value>لباسی برای دوختن نیست. سفارش‌های «دوخت سفارشی» بعد از پرداخت، تا وقتی فرستاده شوند، اینجا می‌آیند.</value></data>
+  <data name="Cms.Sewing.NoneHere" xml:space="preserve"><value>هیچ لباسی در این مرحله نیست.</value></data>
+  <data name="Cms.Sewing.Record" xml:space="preserve"><value>ثبت مرحله بعد</value></data>
+  <data name="Cms.Sewing.Save" xml:space="preserve"><value>ثبت مرحله</value></data>
+  <data name="Cms.Sewing.Recorded" xml:space="preserve"><value>ثبت شد. مشتری آن را در صفحه سفارش می‌بیند.</value></data>
+  <data name="Cms.Sewing.OpenOrder" xml:space="preserve"><value>باز کردن سفارش</value></data>
+  <data name="Cms.Sewing.GarmentFor" xml:space="preserve"><value>{0}، برای {1}</value></data>
+  <data name="Cms.Sewing.Stage" xml:space="preserve"><value>مرحله</value></data>
+  <data name="Cms.Sewing.StageHelp" xml:space="preserve"><value>اگر پرو ندارید، از دوخت مستقیم «آماده تحویل» را انتخاب کنید.</value></data>
+  <data name="Cms.Sewing.Photos" xml:space="preserve"><value>عکس‌ها (اختیاری)</value></data>
+  <data name="Cms.Sewing.PhotosHelp" xml:space="preserve"><value>تا ۶ عکس. فقط همین مشتری آن‌ها را می‌بیند؛ در کتابخانه و سایت نمی‌آیند.</value></data>
+  <data name="Cms.Sewing.Note" xml:space="preserve"><value>یادداشت برای مشتری (اختیاری)</value></data>
+  <data name="Cms.Sewing.NoteHelp" xml:space="preserve"><value>مثلاً «آستین‌ها را طبق خواسته شما ۲ سانت بلندتر گرفتیم.»</value></data>
+  <data name="Cms.Sewing.BuyerSees" xml:space="preserve"><value>مشتری مرحله، عکس‌ها و یادداشت را در صفحه سفارش می‌بیند. پیامک نمی‌رود.</value></data>
+  <data name="Cms.Sewing.OfOrder" xml:space="preserve"><value>مراحل دوخت</value></data>
+  <data name="Cms.Sewing.NothingYet" xml:space="preserve"><value>هنوز مرحله‌ای ثبت نشده است و مشتری چیزی از دوخت نمی‌بیند.</value></data>
+  <data name="Cms.Sewing.Edit" xml:space="preserve"><value>ویرایش عکس و یادداشت</value></data>
+  <data name="Cms.Sewing.EditOf" xml:space="preserve"><value>ویرایش مرحله {0}</value></data>
+  <data name="Cms.Sewing.Undo" xml:space="preserve"><value>برگرداندن این مرحله</value></data>
+  <data name="Cms.Sewing.UndoQuestion" xml:space="preserve"><value>مرحله «{0}» با عکس‌ها و یادداشتش حذف می‌شود و مشتری دیگر آن را نمی‌بیند.</value></data>
+  <data name="Cms.Sewing.CopyMessage" xml:space="preserve"><value>کپی پیام برای مشتری</value></data>
+  <data name="Cms.Sewing.Message" xml:space="preserve"><value>سلام. درباره {0}: {1} جزئیات را در صفحه سفارش ببینید: {2}</value></data>
+  <data name="Cms.Sewing.ShipUnfinished" xml:space="preserve"><value>این‌ها هنوز «آماده تحویل» ثبت نشده‌اند: {0}. اگر سفارش را ارسال کنید، دیگر مرحله‌ای برایشان ثبت نمی‌شود.</value></data>
   <data name="Cms.Garment.Title" xml:space="preserve"><value>سایز و فرم</value></data>
   <data name="Cms.Garment.ColorsAndSizes" xml:space="preserve"><value>رنگ، سایز و موجودی</value></data>
   <data name="Cms.Garment.ColorsHelp" xml:space="preserve"><value>اول رنگ‌ها را بنویسید، بعد سایزها را؛ جدول موجودی خودش ساخته می‌شود. اگر لباس رنگ‌بندی ندارد، نام رنگ را خالی بگذارید.</value></data>
@@ -378,6 +414,9 @@
   <data name="Cms.Setup.CategoryText.Clothing" xml:space="preserve"><value>مثلاً «مانتو» یا «شلوار». هر محصول داخل یک دسته می‌رود.</value></data>
   <data name="Cms.Audit.SizeChart.Saved" xml:space="preserve"><value>ذخیره جدول سایز</value></data>
   <data name="Cms.Audit.SizeChart.Deleted" xml:space="preserve"><value>حذف جدول سایز</value></data>
+  <data name="Cms.Audit.SewingStep.Recorded" xml:space="preserve"><value>ثبت مرحله دوخت</value></data>
+  <data name="Cms.Audit.SewingStep.Changed" xml:space="preserve"><value>ویرایش مرحله دوخت</value></data>
+  <data name="Cms.Audit.SewingStep.Undone" xml:space="preserve"><value>برگرداندن مرحله دوخت</value></data>
   <data name="Cms.Vertical.ClothingShop" xml:space="preserve"><value>فروشگاه لباس</value></data>
   <data name="Cms.Nav.Products" xml:space="preserve"><value>محصولات</value></data>
   <data name="Cms.Images.Choose" xml:space="preserve"><value>بارگذاری عکس</value></data>
@@ -1681,6 +1720,19 @@
   <data name="Public.OrderState.PaymentOver" xml:space="preserve"><value>مهلت پرداخت تمام شده است. اگر پرداخت کرده‌اید، دوباره پرداخت نکنید؛ نتیجه آن همین‌جا نشان داده می‌شود. اگر پرداخت نکرده‌اید، دوباره سفارش دهید.</value></data>
   <data name="Public.OrderState.Paid" xml:space="preserve"><value>سفارش به فروشگاه رسیده و در نوبت آماده‌سازی است.</value></data>
   <data name="Public.OrderState.Preparing" xml:space="preserve"><value>فروشگاه سفارش را برای ارسال آماده می‌کند.</value></data>
+  <data name="Public.OrderState.Cutting" xml:space="preserve"><value>پارچه لباس شما در مرحله برش است.</value></data>
+  <data name="Public.OrderState.Sewing" xml:space="preserve"><value>لباس شما در حال دوخت است.</value></data>
+  <data name="Public.OrderState.Fitting" xml:space="preserve"><value>لباس شما به مرحله پرو رسیده است. اگر هنوز وقت پرو ندارید، با فروشگاه هماهنگ کنید.</value></data>
+  <data name="Public.OrderState.SewingReady" xml:space="preserve"><value>دوخت لباس شما تمام شده و آماده تحویل است.</value></data>
+  <data name="Public.OrderState.SewingAll" xml:space="preserve"><value>لباس‌های شما در حال آماده شدن هستند.</value></data>
+  <data name="Public.Sewing.Title" xml:space="preserve"><value>مراحل دوخت</value></data>
+  <data name="Public.Sewing.Photo" xml:space="preserve"><value>عکس {0} از مرحله {1}</value></data>
+  <data name="Public.Sewing.Photos" xml:space="preserve"><value>عکس‌های مرحله {0}</value></data>
+  <data name="Public.Sewing.PhotosHelp" xml:space="preserve"><value>عکس‌ها را فقط کسی می‌بیند که لینک این سفارش را دارد.</value></data>
+  <data name="Public.Sewing.Contact" xml:space="preserve"><value>هماهنگی وقت پرو</value></data>
+  <data name="Public.Sewing.Done" xml:space="preserve"><value>انجام شد</value></data>
+  <data name="Public.Sewing.Now" xml:space="preserve"><value>مرحله فعلی</value></data>
+  <data name="Public.Sewing.Later" xml:space="preserve"><value>هنوز نرسیده</value></data>
   <data name="Public.OrderState.Shipped" xml:space="preserve"><value>سفارش فرستاده شده است.</value></data>
   <data name="Public.OrderState.ShippedAt" xml:space="preserve"><value>{0} فرستاده شد.</value></data>
   <data name="Public.OrderState.Delivered" xml:space="preserve"><value>سفارش تحویل شده است.</value></data>

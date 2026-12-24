@@ -1,0 +1,25 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* Where a garment is that is sewn to measure. *@
+@if (Stage is { } stage)
+{
+  <StatusChip Text="@SewingTexts.For(L, stage)" Tone="@(stage == SewingStage.Ready ? StatusTone.Done : StatusTone.Moving)" Icon="@IconOf(stage)" />
+}
+else
+{
+  <StatusChip Text="@L["Cms.Sewing.Waiting"]" Tone="StatusTone.Action" />
+}
+
+@code {
+  /// <summary>Null while nothing was recorded.</summary>
+  [Parameter, EditorRequired]
+  public SewingStage? Stage { get; set; }
+
+  private static string IconOf(SewingStage stage) => stage switch
+  {
+    SewingStage.Cutting => Icons.Material.Filled.ContentCut,
+    SewingStage.Sewing => Icons.Material.Filled.Gesture,
+    SewingStage.Fitting => Icons.Material.Filled.Accessibility,
+    _ => Icons.Material.Filled.CheckCircle,
+  };
+}

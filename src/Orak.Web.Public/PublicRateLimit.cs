@@ -58,7 +58,8 @@ internal static class PublicRateLimit
     {
         var path = context.Request.Path;
         return path.StartsWithSegments(Health) ? RateLimitPartition.GetNoLimiter(Health)
-            : path.StartsWithSegments(Media) || FilmEndpoints.IsFilm(path) ? RateLimitExtensions.PerMinute(context, Media, limits => limits.MediaPerMinutePerIp)
+            : path.StartsWithSegments(Media) || FilmEndpoints.IsFilm(path) || SewingPhotoEndpoint.IsPhoto(path)
+                ? RateLimitExtensions.PerMinute(context, Media, limits => limits.MediaPerMinutePerIp)
             : RateLimitExtensions.PerMinute(context, "/", limits => limits.DefaultPerMinutePerIp);
     }
 }

@@ -13,4 +13,8 @@ public sealed record BuyerOrder(
     BuyerOrderState State,
     bool IsOfSignedInBuyer,
     IReadOnlyDictionary<OrderStatus, DateTimeOffset> Times,
-    IReadOnlyDictionary<Guid, BoughtProduct> Products);
+    IReadOnlyDictionary<Guid, BoughtProduct> Products)
+{
+    /// <summary>The garments that are sewn for the buyer, as far as the shop told something about them.</summary>
+    public IReadOnlyList<BuyerSewing> Sewing { get; init; } = [];
+}

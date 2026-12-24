@@ -33,9 +33,14 @@ public sealed class AuditSentenceTests : IAsyncDisposable
     }
 
     [Fact]
-    public void Rest_HasALabelForWhatTheSentenceLeavesOut() =>
+    public void Rest_HasALabelForWhatTheSentenceLeavesOut()
+    {
         AuditSentence.Rest(Localizer, Entry("Order.Cancelled", ("code", "SH-1"), ("wasPaid", "True")))
             .ShouldBe([("پرداخت شده بود", "بله")]);
+
+        For("SewingStep.Recorded", ("code", "SH-1"), ("stage", "Fitting")).ShouldBe("ثبت مرحله دوخت: SH-1");
+        AuditSentence.Rest(Localizer, Entry("SewingStep.Recorded", ("code", "SH-1"), ("stage", "Fitting"))).ShouldBe([("مرحله", "پرو")]);
+    }
 
     private IStringLocalizer<SharedResource> Localizer => _context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
 

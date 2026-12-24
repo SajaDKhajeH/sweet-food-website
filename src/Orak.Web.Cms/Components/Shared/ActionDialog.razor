@@ -18,7 +18,7 @@
     </DialogContent>
     <DialogActions>
       <MudButton Variant="Variant.Text" Disabled="_isSaving" OnClick="Dialog.Cancel">@L["Cms.Form.Cancel"]</MudButton>
-      <ActionButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="@(IsDangerous ? Color.Error : Color.Primary)" IsBusy="_isSaving">@ConfirmText</ActionButton>
+      <ActionButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="@(IsDangerous ? Color.Error : Color.Primary)" Disabled="Disabled" IsBusy="_isSaving">@ConfirmText</ActionButton>
     </DialogActions>
   </MudDialog>
 </EditForm>
@@ -40,6 +40,10 @@
   [Parameter]
   public bool IsDangerous { get; set; }
 
+  /// <summary>Something else has to finish first, such as an upload.</summary>
+  [Parameter]
+  public bool Disabled { get; set; }
+
   /// <summary>Does it; the dialog closes when that succeeded.</summary>
   [Parameter, EditorRequired]
   public Func<Task<Result>> Save { get; set; } = null!;
@@ -55,7 +59,7 @@
 
   private async Task SaveAsync()
   {
-    if (_isSaving)
+    if (_isSaving || Disabled)
     {
       return;
     }

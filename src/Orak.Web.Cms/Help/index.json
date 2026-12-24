@@ -25,7 +25,8 @@
         "buyer-says-paid",
         "cancel-and-refund",
         "returned-goods",
-        "change-size"
+        "change-size",
+        "sewing-stages"
       ]
     },
     {
@@ -113,7 +114,8 @@
         "buyer-says-paid",
         "cancel-and-refund",
         "returned-goods",
-        "change-size"
+        "change-size",
+        "sewing-stages"
       ]
     },
     {
@@ -204,6 +206,15 @@
       "intro": "عددهایی که به خریدار می‌گوید برای هر لباس چند متر پارچه لازم دارد. اگر مطمئن نیستید، دست نزنید.",
       "topics": [
         "new-product"
+      ]
+    },
+    {
+      "path": "/shop/sewing",
+      "name": "Cms.Sewing.Title",
+      "intro": "لباس‌هایی که با اندازه مشتری می‌دوزید، از قدیمی‌ترین سفارش. هر مرحله‌ای که ثبت کنید، مشتری در صفحه سفارش می‌بیند.",
+      "topics": [
+        "sewing-stages",
+        "sewn-to-measure"
       ]
     },
     {

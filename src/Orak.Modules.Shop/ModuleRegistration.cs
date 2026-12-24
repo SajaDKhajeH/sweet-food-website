@@ -73,6 +73,8 @@ public static class ShopModuleRegistration
         services.AddScoped<LengthGuideReader>();
         services.AddScoped<LengthGuideService>();
         services.AddScoped<SizeChartService>();
+        services.AddScoped<SewingService>();
+        services.AddScoped<SewingReader>();
         services.AddScoped<ShopSetupReader>();
         services.AddScoped<ShopHealthService>();
         services.AddScoped<StorePageService>();

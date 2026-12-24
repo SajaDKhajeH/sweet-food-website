@@ -36,6 +36,7 @@ public sealed partial class OrderView
         if (result.IsSuccess)
         {
             _file = result.Value;
+            await LoadSewingAsync();
         }
         else
         {
@@ -49,7 +50,7 @@ public sealed partial class OrderView
         {
             case OrderStatus.Shipped:
                 return await ShowAsync<ShipDialog>(
-                    L["Cms.Order.ShipTitle", _file!.Details.ReferenceCode], new() { { d => d.Id, Id } }, L["Cms.Order.Changed"]);
+                    L["Cms.Order.ShipTitle", _file!.Details.ReferenceCode], new() { { d => d.Id, Id }, { d => d.Unfinished, Unfinished } }, L["Cms.Order.Changed"]);
             case OrderStatus.Delivered when !await ConfirmDialog.AskAsync(
                 Dialogs, L["Cms.Order.Deliver"], L["Cms.Order.DeliverQuestion", _file!.Details.FullName], L["Cms.Order.Deliver"]):
                 return false;

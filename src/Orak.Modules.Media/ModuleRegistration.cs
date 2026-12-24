@@ -16,7 +16,9 @@ public static class MediaModuleRegistration
         services.AddScoped<IFileStorage, LocalDiskFileStorage>();
         services.AddSingleton<ImageProcessor>();
         services.AddSingleton<UploadRateLimit>();
-        services.AddScoped<IMediaService, MediaService>();
+        services.AddScoped<MediaService>();
+        services.AddScoped<IMediaService>(services => services.GetRequiredService<MediaService>());
+        services.AddScoped<IPrivateImages, PrivateImages>();
         services.AddScoped<IMediaReader, MediaReader>();
         services.AddScoped<IMediaLibrary, MediaLibrary>();
         services.AddScoped<IAppIconPainter, AppIconPainter>();

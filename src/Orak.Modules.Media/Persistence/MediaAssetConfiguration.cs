@@ -22,7 +22,7 @@ internal sealed class MediaAssetConfiguration : IEntityTypeConfiguration<MediaAs
         builder.Property(a => a.StoragePath).HasMaxLength(MediaVariant.StoragePathMaxLength).IsRequired();
 
         builder.HasIndex(a => new { a.TenantId, a.IsDeleted, a.CreatedAt }).IsDescending(false, false, true)
-            .IncludeProperties(a => new { a.Status, a.SizeBytes });
+            .IncludeProperties(a => new { a.Status, a.SizeBytes, a.IsPrivate });
         builder.HasIndex(a => new { a.TenantId, a.Sha256 });
     }
 }

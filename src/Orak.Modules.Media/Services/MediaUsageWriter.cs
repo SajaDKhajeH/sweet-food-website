@@ -6,7 +6,8 @@ namespace Orak.Modules.Media.Services;
 
 internal sealed class MediaUsageWriter(OrakDbContext db) : IMediaUsageWriter
 {
-    public async Task<bool> SetAsync(string ownerType, Guid ownerId, IEnumerable<Guid> assetIds, CancellationToken ct)
+    public async Task<bool> SetAsync(
+        string ownerType, Guid ownerId, IEnumerable<Guid> assetIds, CancellationToken ct, bool arePrivate = false)
     {
         if (db.Database.CurrentTransaction is null)
         {
@@ -25,7 +26,7 @@ internal sealed class MediaUsageWriter(OrakDbContext db) : IMediaUsageWriter
             // Changes nothing, but locks the image until the commit: a deletion waits, and then finds the usage. One by
             // one in the sequence of their ids, so that two saves cannot block each other.
             var locked = await db.Set<MediaAsset>()
-                .Where(a => a.Id == id && a.Status == MediaStatus.Ready && !a.IsDeleted)
+                .Where(a => a.Id == id && a.Status == MediaStatus.Ready && !a.IsDeleted && a.IsPrivate == arePrivate)
                 .ExecuteUpdateAsync(s => s.SetProperty(a => a.IsDeleted, a => a.IsDeleted), ct);
             if (locked == 0)
             {

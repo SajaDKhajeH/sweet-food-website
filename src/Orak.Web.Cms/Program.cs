@@ -109,6 +109,7 @@ app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 app.MapExport();
 app.MapFilms();
 app.MapMedia("private").RequireAuthorization(Policies.RequireTenantStaff);
+app.MapSewingPhotos();
 
 // POST only, and the token is checked here: an endpoint without form parameters gets no automatic check.
 app.MapPost("/account/logout", async (HttpContext context, IAntiforgery antiforgery) =>

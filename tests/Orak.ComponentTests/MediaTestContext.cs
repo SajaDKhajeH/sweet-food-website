@@ -74,8 +74,8 @@ internal sealed class MediaTestContext : BunitContext
     {
         public VerticalDefinition Get(Vertical vertical) => vertical switch
         {
-            Vertical.FabricShop => new(vertical, [VerticalModule.Core, VerticalModule.Shop, VerticalModule.Fabric], ["theme"], [], ["studio", "shop/size-charts"]),
-            Vertical.GeneralShop => new(vertical, [VerticalModule.Core, VerticalModule.Shop], ["theme"], [], ["studio", "shop/length-guide", "shop/size-charts"]),
+            Vertical.FabricShop => new(vertical, [VerticalModule.Core, VerticalModule.Shop, VerticalModule.Fabric], ["theme"], [], ["studio", "shop/size-charts", "shop/sewing"]),
+            Vertical.GeneralShop => new(vertical, [VerticalModule.Core, VerticalModule.Shop], ["theme"], [], ["studio", "shop/length-guide", "shop/size-charts", "shop/sewing"]),
             Vertical.ClothingShop => new(vertical, [VerticalModule.Core, VerticalModule.Shop, VerticalModule.Clothing], ["theme"], [], ["studio", "shop/length-guide"]),
             Vertical.Studio => new(vertical, [VerticalModule.Core, VerticalModule.Studio], ["theme"], [], ["shop"]),
             _ => new(vertical, [VerticalModule.Core], ["theme"], [], ["shop", "studio"]),

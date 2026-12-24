@@ -1,0 +1,160 @@
+@page "/shop/sewing"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits ListPage
+@inject SewingService Garments
+@inject OrderService OrderService
+@inject OpenWork Work
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<PageHeader Title="@L["Cms.Sewing.Title"]" />
+
+@if (LoadError is not null || _page is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else if (CountOf(SewingQueue.All) == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.ContentCut" Text="@L["Cms.Sewing.Empty"]" />
+}
+else
+{
+  <nav class="tabs" aria-label="@L["Cms.Sewing.Stages"]">
+    @foreach (var queue in Enum.GetValues<SewingQueue>().OrderBy(PlaceOf))
+    {
+      <a href="@AddressOf(queue)" aria-current="@(Chosen == queue ? "page" : null)">
+        @NameOf(queue) <span class="tabs__count">@FaDigits.ToPersian(CountOf(queue))</span>
+      </a>
+    }
+  </nav>
+  @if (_page.Jobs.Count == 0)
+  {
+    <EmptyState Icon="@Icons.Material.Outlined.TaskAlt" Text="@L["Cms.Sewing.NoneHere"]" ActionHref="@AddressOf(SewingQueue.All)" ActionText="@L["Cms.Orders.ShowAll"]" />
+  }
+  else
+  {
+    <ul class="item-list">
+      @foreach (var job in _page.Jobs)
+      {
+        <li @key="job.LineId" class="item-list__item sewing-job">
+          <div class="item-list__name">
+            <span>
+              <a href="/shop/orders/@job.OrderId#sewing">@OrderTexts.Buyer(L, job.BuyerName)</a>
+              <bdi dir="ltr" class="help">@job.ReferenceCode</bdi>
+            </span>
+            <span>@GarmentOf(job)@(job.Quantity > 1 ? $" × {PersianNumber.Format(job.Quantity)}" : null)</span>
+            @if (GarmentNames.Of(L, job.Measures) is { } measures)
+            {
+              <strong>@L["Public.Order.Measures", measures]</strong>
+            }
+          </div>
+          <div class="sewing-job__state">
+            <SewingStageChip Stage="job.Stage" />
+            <span class="help"><TimeText Value="job.Since" /></span>
+          </div>
+          <div class="item-list__tools sewing-job__tools">
+            @if (job.Stage == SewingStage.Ready)
+            {
+              <MudButton Href="@($"/shop/orders/{job.OrderId}")" Variant="Variant.Outlined">@L["Cms.Sewing.OpenOrder"]</MudButton>
+            }
+            else
+            {
+              <ActionButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="_isOpen" OnClick="@(() => RecordAsync(job))">@L["Cms.Sewing.Record"]</ActionButton>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    <Pager Page="PageNumber" TotalCount="@CountOf(Chosen)" PageSize="SewingService.PageSize"
+           PageChanged="@(page => Show(new Dictionary<string, object?> { ["page"] = page }))" />
+  }
+}
+
+@code {
+  private SewingPage? _page;
+  private bool _isOpen;
+
+  [SupplyParameterFromQuery(Name = "queue")]
+  public int? Queue { get; set; }
+
+  [SupplyParameterFromQuery(Name = "page")]
+  public int? PageNumber { get; set; }
+
+  protected override string Path => "/shop/sewing";
+
+  private SewingQueue Chosen => Queue is { } queue && Enum.IsDefined((SewingQueue)queue) ? (SewingQueue)queue : SewingQueue.All;
+
+  protected override async Task<Result> LoadAsync()
+  {
+    var result = await Garments.ListAsync(Chosen, PageNumber ?? 1, CancellationToken.None);
+    if (result.IsSuccess)
+    {
+      _page = result.Value;
+    }
+
+    return result;
+  }
+
+  private async Task RecordAsync(SewingJob job)
+  {
+    if (_isOpen)
+    {
+      return;
+    }
+
+    _isOpen = true;
+    try
+    {
+      await TryUseDatabaseAsync(async () =>
+      {
+        var dialog = await Dialogs.ShowAsync<SewingStepDialog>(
+          L["Cms.Sewing.Save"],
+          new DialogParameters<SewingStepDialog>
+          {
+            { d => d.LineId, job.LineId },
+            { d => d.Garment, L["Cms.Sewing.GarmentFor", GarmentOf(job), OrderTexts.Buyer(L, job.BuyerName)].Value },
+            { d => d.Reached, job.Stage },
+          },
+          ActionDialog.Options);
+        if (await dialog.Result is { Canceled: false })
+        {
+          Snackbar.Add(L["Cms.Sewing.Recorded"], Severity.Success);
+
+          // The first stage also begins the preparation of an order that waited for it.
+          if (await OrderService.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } open)
+          {
+            Work.Report(open.Value);
+          }
+        }
+      });
+
+      // Also after "cancel": it may be the answer to a message that somebody else was quicker.
+      await ReloadAsync();
+    }
+    finally
+    {
+      _isOpen = false;
+    }
+  }
+
+  private int CountOf(SewingQueue queue) => _page!.Counts.GetValueOrDefault(queue);
+
+  private string NameOf(SewingQueue queue) => queue switch
+  {
+    SewingQueue.All => L["Cms.List.All"],
+    SewingQueue.Waiting => L["Cms.Sewing.Waiting"],
+    _ => SewingTexts.For(L, (SewingStage)queue),
+  };
+
+  // As the work goes: what waits comes before the first stage.
+  private static int PlaceOf(SewingQueue queue) => queue switch
+  {
+    SewingQueue.All => -1,
+    SewingQueue.Waiting => 0,
+    _ => (int)queue,
+  };
+
+  private static string AddressOf(SewingQueue queue) => queue == SewingQueue.All ? "/shop/sewing" : $"/shop/sewing?queue={(int)queue}";
+
+  private string GarmentOf(SewingJob job) => GoodsNames.Full(L, job.ProductName, job.ColorName, null);
+}

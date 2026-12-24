@@ -1,0 +1,93 @@
+@inject IStringLocalizer<SharedResource> L
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+
+@* The garments of an order that are sewn to measure, with everything their buyer was told. *@
+<MudPaper Class="form-section" id="sewing">
+  <h2 class="section-title">@L["Cms.Sewing.OfOrder"]</h2>
+  @foreach (var garment in Garments)
+  {
+    <article @key="garment.LineId" class="sewing">
+      <div class="sewing__head">
+        <h3>@GoodsNames.Full(L, garment.ProductName, garment.ColorName, null)</h3>
+        <SewingStageChip Stage="garment.Stage" />
+      </div>
+      <div class="copyable">
+        @if (garment.IsOpen && garment.Stage != SewingStage.Ready)
+        {
+          <ActionButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="Disabled" StartIcon="@Icons.Material.Filled.Add"
+                        OnClick="@(() => OnRecord.InvokeAsync(garment))">@L["Cms.Sewing.Record"]</ActionButton>
+        }
+        @if (garment.IsOpen && garment.Stage is { } stage && MessageOf(garment, stage) is { } message)
+        {
+          <CopyButton Text="@message" ButtonText="@L["Cms.Sewing.CopyMessage"]" />
+        }
+      </div>
+      @if (garment.Steps.Count == 0)
+      {
+        <p class="help">@L["Cms.Sewing.NothingYet"]</p>
+      }
+      <ol class="sewing__steps">
+        @foreach (var step in garment.Steps)
+        {
+          <li @key="step.Id">
+            <strong>@SewingTexts.For(L, step.Stage)</strong>
+            <span class="help">@Dates.FormatDateTime(step.At)@(step.By is null ? null : $" · {FaDigits.ToPersian(step.By)}")</span>
+            @if (step.Note is not null)
+            {
+              <p class="order-history__note">@FaDigits.ToPersian(step.Note)</p>
+            }
+            @if (step.Photos.Count > 0)
+            {
+              <ul class="sewing__photos">
+                @foreach (var (i, photo) in step.Photos.Index())
+                {
+                  <li @key="photo">
+                    <a href="@SewingPhotoEndpoint.AddressOf(photo, "lg")" target="_blank" rel="noopener">
+                      <img src="@SewingPhotoEndpoint.AddressOf(photo, "thumb")" loading="lazy" width="88" height="88"
+                           alt="@L["Public.Sewing.Photo", FaDigits.ToPersian(i + 1), SewingTexts.For(L, step.Stage)]" />
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+            <div class="copyable">
+              <ActionButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Disabled="Disabled" StartIcon="@Icons.Material.Filled.Edit"
+                            OnClick="@(() => OnEdit.InvokeAsync((garment, step)))">@L["Cms.Sewing.Edit"]</ActionButton>
+              @if (garment.IsOpen && step.Stage == garment.Stage)
+              {
+                <ActionButton Variant="Variant.Text" Size="Size.Small" Disabled="Disabled" StartIcon="@Icons.Material.Filled.Undo"
+                              OnClick="@(() => OnUndo.InvokeAsync(step))">@L["Cms.Sewing.Undo"]</ActionButton>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    </article>
+  }
+</MudPaper>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<SewingGarment> Garments { get; set; } = [];
+
+  /// <summary>Of the order on the site, for the message to the buyer; null while the site has no address.</summary>
+  [Parameter]
+  public string? BuyerLink { get; set; }
+
+  [Parameter]
+  public bool Disabled { get; set; }
+
+  [Parameter]
+  public EventCallback<SewingGarment> OnRecord { get; set; }
+
+  [Parameter]
+  public EventCallback<(SewingGarment Garment, SewingGarmentStep Step)> OnEdit { get; set; }
+
+  [Parameter]
+  public EventCallback<SewingGarmentStep> OnUndo { get; set; }
+
+  // For the messenger the shop writes with: no SMS tells the buyer about a stage.
+  private string? MessageOf(SewingGarment garment, SewingStage stage) => BuyerLink is null
+    ? null
+    : L["Cms.Sewing.Message", GoodsNames.Full(L, garment.ProductName, garment.ColorName, null), SewingTexts.Sentence(L, stage), BuyerLink].Value;
+}

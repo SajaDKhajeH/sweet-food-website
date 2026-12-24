@@ -142,6 +142,11 @@ else
     }
   </MudPaper>
 
+  @if (_garments.Count > 0)
+  {
+    <SewingSection Garments="_garments" BuyerLink="@Site.Of($"/order/{_file.AccessToken}")" Disabled="_busy" OnRecord="RecordStageAsync"
+                   OnEdit="@(chosen => EditStageAsync(chosen.Garment, chosen.Step))" OnUndo="UndoStageAsync" />
+  }
   <div class="order-columns">
     <MudPaper Class="form-section">
       <h2 class="section-title">@L["Cms.Order.Lines"]</h2>

@@ -10,11 +10,18 @@ using Orak.SharedKernel.Verticals;
 namespace Orak.Modules.Media.Services;
 
 /// <summary>
-/// Removes for good what left the library 30 days ago, and what an interrupted upload left behind as long ago.
+/// Removes for good what left the library 30 days ago, what an interrupted upload left behind as long ago, and private
+/// images that nothing shows any more.
 /// </summary>
 public sealed class MediaCleanup(IServiceScopeFactory scopes, TimeProvider clock, ILogger<MediaCleanup> logger)
 {
     public static readonly TimeSpan KeepFor = TimeSpan.FromDays(30);
+
+    /// <summary>
+    /// Counted from the upload: long enough to finish the form it was made in. There is no library to bring a private
+    /// image back from, and whoever takes one away wants it gone.
+    /// </summary>
+    public static readonly TimeSpan KeepUnusedPrivateFor = TimeSpan.FromDays(1);
 
     public async Task RunAsync(CancellationToken ct)
     {
@@ -47,9 +54,11 @@ public sealed class MediaCleanup(IServiceScopeFactory scopes, TimeProvider clock
 
         // Nothing changes an asset after its deletion, so the last change is the deletion.
         var limit = clock.GetUtcNow() - KeepFor;
+        var privateLimit = clock.GetUtcNow() - KeepUnusedPrivateFor;
         var due = await db.Set<MediaAsset>().AsNoTracking()
             .Where(a => (a.IsDeleted && a.UpdatedAt <= limit)
-                || (a.Status == MediaStatus.Processing && a.CreatedAt <= limit))
+                || (a.Status == MediaStatus.Processing && a.CreatedAt <= limit)
+                || (a.IsPrivate && a.CreatedAt <= privateLimit))
             .Where(a => !db.Set<MediaUsage>().Any(u => u.MediaAssetId == a.Id))
             .OrderBy(a => a.Id)
             .Select(a => new { a.Id, a.StoragePath })

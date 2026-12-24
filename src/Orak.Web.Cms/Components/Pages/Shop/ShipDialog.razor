@@ -4,6 +4,10 @@
 
 @* An order leaves the shop. Not every delivery has a tracking code, and then nothing is made up. *@
 <ActionDialog ConfirmText="@L["Cms.Order.Ship"]" Save="SaveAsync">
+  @if (Unfinished is not null)
+  {
+    <MudAlert Severity="Severity.Warning">@L["Cms.Sewing.ShipUnfinished", Unfinished]</MudAlert>
+  }
   @if (!_hasNoCode)
   {
     <FormText @bind-Value="_code" Field="@nameof(OrderDetails.TrackingCode)" Label="@L["Cms.Order.TrackingCode"]" Direction="ltr"
@@ -19,6 +23,10 @@
 
   [Parameter, EditorRequired]
   public Guid Id { get; set; }
+
+  /// <summary>The garments that are still being sewn, as far as somebody recorded it.</summary>
+  [Parameter]
+  public string? Unfinished { get; set; }
 
   // Finished even if the page is closed meanwhile: the user has pressed the button.
   private Task<Result> SaveAsync() =>

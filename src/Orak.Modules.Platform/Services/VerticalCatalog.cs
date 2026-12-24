@@ -16,7 +16,7 @@ internal sealed class VerticalCatalog : IVerticalCatalog
         new(VerticalModule.CookingTeacher, ["instructor", "courses", "course-registration"], ["cooking"]),
         new(VerticalModule.Shop, ["shop", "p", "cart", "checkout", "order", "account"], ["shop"]),
         new(VerticalModule.Fabric, [], ["shop/length-guide"]),
-        new(VerticalModule.Clothing, [], ["shop/size-charts"]),
+        new(VerticalModule.Clothing, [], ["shop/size-charts", "shop/sewing"]),
         new(VerticalModule.Studio, ["services", "portfolio", "request", "v", "film"], ["studio"]),
     ];
 

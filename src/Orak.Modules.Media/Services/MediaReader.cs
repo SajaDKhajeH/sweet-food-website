@@ -11,7 +11,7 @@ internal sealed class MediaReader(
     OrakDbContext db, IFileStorage storage, ITenantCache cache, ILogger<MediaReader> logger) : IMediaReader
 {
     private IQueryable<MediaAsset> Shown =>
-        db.Set<MediaAsset>().AsNoTracking().Where(a => a.Status == MediaStatus.Ready && !a.IsDeleted);
+        db.Set<MediaAsset>().AsNoTracking().Where(a => a.Status == MediaStatus.Ready && !a.IsDeleted && !a.IsPrivate);
 
     public async Task<IReadOnlyDictionary<Guid, MediaImage>> FindAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct)
     {
@@ -35,13 +35,11 @@ internal sealed class MediaReader(
                 .Where(a => a.Id == id)
                 .SelectMany(a => a.Variants)
                 .Where(v => v.Name == variant)
-                .Select(v => new FileRow(v.Id, v.Format, v.StoragePath))
+                .Select(v => new StoredFile(v.Id, v.Format, v.StoragePath))
                 .ToListAsync(token) is { Count: > 0 } found ? found : null,
             ct);
 
-        // The other format comes second either way: a WebP upload has no other.
-        var file = files?.OrderByDescending(f => f.Format == MediaFormat.Webp == acceptsWebp).FirstOrDefault();
-        if (file is null)
+        if (StoredFile.Choose(files ?? [], acceptsWebp) is not { } file)
         {
             return null;
         }
@@ -54,6 +52,4 @@ internal sealed class MediaReader(
 
         return new MediaFile(file.Id, file.Format.ContentType(), content);
     }
-
-    private sealed record FileRow(Guid Id, MediaFormat Format, string StoragePath);
 }

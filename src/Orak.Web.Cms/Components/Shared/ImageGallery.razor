@@ -15,8 +15,12 @@
             class="@($"image-gallery__item {(_over == index && _dragged != index ? "image-gallery__item--target" : null)}")"
             @ondragstart="@(() => _dragged = index)" @ondragenter="@(() => _over = index)" @ondragover:preventDefault="true"
             @ondrop="@(() => Drop(index))" @ondrop:preventDefault="true" @ondragend="@(() => _dragged = _over = null)">
-          <img src="@MediaEndpoint.AddressOf(image, "thumb")" alt="@name" draggable="false" />
-          @if (index == 0)
+          <img src="@AddressOf(image, "thumb")" alt="@name" draggable="false" />
+          @if (Store is not null)
+          {
+            @* None of them stands for the others. *@
+          }
+          else if (index == 0)
           {
             <StatusChip Text="@L["Cms.Images.Cover"]" Tone="StatusTone.Done" Icon="@Icons.Material.Filled.Star" />
           }
@@ -50,7 +54,10 @@
       @* The list shows what was chosen; the component would add the file names as chips. *@
       <SelectedTemplate Context="chosen"></SelectedTemplate>
     </MudFileUpload>
-    <MudButton Variant="Variant.Text" Disabled="@(IsBusy || IsFull)" OnClick="PickAsync">@L["Cms.Image.Library"]</MudButton>
+    @if (Store is null)
+    {
+      <MudButton Variant="Variant.Text" Disabled="@(IsBusy || IsFull)" OnClick="PickAsync">@L["Cms.Image.Library"]</MudButton>
+    }
   </div>
   <p class="help">@Help</p>
   @foreach (var error in Errors?.Of(Field) is { } complaint ? [complaint, .. _uploadErrors] : _uploadErrors)

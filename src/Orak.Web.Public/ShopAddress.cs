@@ -45,6 +45,9 @@ internal static class ShopAddress
 
     public static string Pay(string accessToken) => $"/order/{accessToken}?handler=Pay";
 
+    /// <summary>A photo of a garment that is sewn for this order.</summary>
+    public static string OrderPhoto(string accessToken, Guid photo, string variant) => $"/order/{accessToken}/photo/{photo:N}/{variant}";
+
     public static string Category(string slug) => $"{ShopPath.Category}{Uri.EscapeDataString(slug)}";
 
     public static string Product(string slug) => $"{ShopPath.Product}{Uri.EscapeDataString(slug)}";

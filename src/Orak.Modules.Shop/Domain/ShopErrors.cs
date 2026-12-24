@@ -126,6 +126,23 @@ internal static class ShopErrors
         new Error("shop.guide.percent_invalid", "Shop.Guide.PercentInvalid");
 
     /// <summary>Also where the shop sells no clothing.</summary>
+    public static readonly Error SewingNotFound = new Error("shop.sewing.not_found", "Shop.Sewing.NotFound");
+
+    /// <summary>The order was shipped or cancelled, or the garment was given back.</summary>
+    public static readonly Error SewingClosed = new Error("shop.sewing.closed", "Shop.Sewing.Closed");
+
+    /// <summary>Somebody else recorded, changed or took back a stage meanwhile.</summary>
+    public static readonly Error SewingConflict = new Error("shop.sewing.conflict", "Shop.Sewing.Conflict");
+
+    public static readonly Error SewingStageRequired =
+        new Error("shop.sewing.stage_required", "Shop.Sewing.StageRequired");
+
+    public static readonly Error SewingPhotoGone = new Error("shop.sewing.photo_gone", "Shop.Sewing.PhotoGone");
+
+    public static readonly Error TooManySewingPhotos =
+        new Error("shop.sewing.too_many_photos", "Shop.Sewing.TooManyPhotos");
+
+    /// <summary>Also where the shop sells no clothing.</summary>
     public static readonly Error SizeChartNotFound = new Error("shop.size_chart.not_found", "Shop.SizeChart.NotFound");
 
     public static readonly Error SizeChartNameTaken =

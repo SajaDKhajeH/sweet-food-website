@@ -52,7 +52,7 @@ Legend: **UQ** unique, **IX** index. All IX/UQ on tenant-owned tables are prefix
 ### media
 | Table | Key columns / constraints |
 |---|---|
-| `MediaAssets` | covering IX `(T, IsDeleted, CreatedAt DESC)`, also for the used storage; IX `(T, Sha256)` (duplicate detection hint, not unique) |
+| `MediaAssets` | covering IX `(T, IsDeleted, CreatedAt DESC)`, with `IsPrivate`, also for the used storage; IX `(T, Sha256)` (duplicate detection hint, not unique) |
 | `MediaVariants` | UQ `(T, MediaAssetId, Name, Format)` |
 | `MediaUsages` | UQ `(T, MediaAssetId, OwnerType, OwnerId)`; IX `(T, OwnerType, OwnerId)` |
 
@@ -99,6 +99,8 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 | `ShippingMethods` | IX `(T, IsActive, SortOrder)`; CHECK `PriceRial >= 0`; CHECK `FreeFromRial` is NULL, or > 0 and not `IsPaidToCarrier` |
 | `Orders` | UQ `(T, ReferenceCode)`; UQ `(T, AccessToken)`; UQ `(T, CheckoutId)`; IX `(T, Status, CreatedAt DESC)`; IX `(T, CreatedAt DESC)` for the list; covering IX `(T, Mobile)`; IX `(T, BuyerId)`; filtered covering IX `(T, PaidAt) WHERE PaidAt IS NOT NULL` for the reports; composite FK `(T, BuyerId)` `NO ACTION`; composite FKs `(T, CodeDiscountId)` and `(T, CartDiscountId)` `NO ACTION`, each with a filtered covering IX; CHECK `DiscountRial` between 0 and `ItemsTotalRial`; CHECK `TotalRial = ItemsTotalRial - DiscountRial + ShippingPriceRial` |
 | `OrderLines` | covering IX `(T, OrderId, LineNumber)`; composite FK `(T, OrderId)`; composite FKs to product, variant and discount `NO ACTION`; filtered covering IX `(T, DiscountId)`; CHECK `Quantity > 0`, `ListPriceRial >= UnitPriceRial`, `OrderDiscountRial` between 0 and `LineTotalRial` |
+| `SewingSteps` | UQ `(T, OrderLineId, Stage)`; composite FK `(T, OrderLineId)` `CASCADE`; CHECK `Stage` 1 to 4 |
+| `SewingPhotos` | IX `(T, SewingStepId, SortOrder)`; UQ `(T, MediaAssetId)`; composite FK `(T, SewingStepId)` `CASCADE`; `MediaAssetId` plain Guid |
 | `OrderPayments` | UQ `(T, GatewayReference)`; filtered UQ `(T, OrderId) WHERE Status = Succeeded AND RequiresRefund = 0`; filtered IX `(T, NextCheckAt) WHERE NextCheckAt IS NOT NULL` for the worker, which goes through each shop by itself; filtered covering IX `(T, RefundedAt, OrderId) WHERE RequiresRefund = 1` and `(T, OrderId) WHERE GivenUpAt IS NOT NULL` for the orders that need action; filtered covering IX `(T, VerifiedAt)` for the report of payments; composite FK `(T, OrderId)` `NO ACTION` |
 | `OrderEvents` | IX `(T, OrderId)`; IX `(T, Kind, CreatedAt)`; composite FK `(T, OrderId)` |
 | `OrderReturns` | IX `(T, OrderId)`; IX `(T, CreatedAt)`; covering IX `(T, RefundedAt, OrderId)`; composite FK `(T, OrderId)`; CHECK `AmountRial >= 0` |

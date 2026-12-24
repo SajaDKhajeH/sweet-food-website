@@ -30,6 +30,10 @@
           <span class="main-menu__count" title="@L["Cms.Nav.OrdersWaiting", FaDigits.ToPersian(Work.Count)]">@FaDigits.ToPersian(Work.Count)</span>
         }
       </MudNavLink>
+      @if (Existing.HasClothing)
+      {
+        <MudNavLink Href="/shop/sewing" Icon="@Icons.Material.Filled.ContentCut">@L["Cms.Sewing.Title"]</MudNavLink>
+      }
       <AuthorizeView Policy="@Permissions.PolicyFor(Permission.ViewBuyers)" Context="owner">
         <MudNavLink Href="/shop/buyers" Icon="@Icons.Material.Filled.Groups">@L["Cms.Buyers.Title"]</MudNavLink>
       </AuthorizeView>

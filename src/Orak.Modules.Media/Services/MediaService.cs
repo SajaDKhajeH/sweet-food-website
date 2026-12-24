@@ -21,7 +21,10 @@ internal sealed class MediaService(
     IOptions<MediaOptions> options,
     TimeProvider clock) : IMediaService
 {
-    public async Task<Result<Guid>> UploadAsync(string fileName, Stream content, CancellationToken ct)
+    public Task<Result<Guid>> UploadAsync(string fileName, Stream content, CancellationToken ct) =>
+        UploadAsync(fileName, content, isPrivate: false, ct);
+
+    internal async Task<Result<Guid>> UploadAsync(string fileName, Stream content, bool isPrivate, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(fileName);
         ArgumentNullException.ThrowIfNull(content);
@@ -42,7 +45,7 @@ internal sealed class MediaService(
 
         var processed = await processor.ProcessAsync(upload, ct);
         return processed.IsSuccess
-            ? Result.Success(await StoreAsync(fileName, upload, processed.Value, ct))
+            ? Result.Success(await StoreAsync(fileName, upload, processed.Value, isPrivate, ct))
             : Result.Failure<Guid>(processed.Error!);
     }
 
@@ -65,7 +68,8 @@ internal sealed class MediaService(
         return buffer.ToArray();
     }
 
-    private async Task<Guid> StoreAsync(string fileName, byte[] upload, ProcessedImage image, CancellationToken ct)
+    private async Task<Guid> StoreAsync(
+        string fileName, byte[] upload, ProcessedImage image, bool isPrivate, CancellationToken ct)
     {
         var id = Guid.CreateVersion7();
         var now = clock.GetUtcNow();
@@ -78,7 +82,8 @@ internal sealed class MediaService(
             image.Width,
             image.Height,
             Convert.ToHexStringLower(SHA256.HashData(upload)),
-            PathOf(MediaVariantName.Original, image.Format));
+            PathOf(MediaVariantName.Original, image.Format),
+            isPrivate);
         db.ChangeTracker.Clear();
         db.Add(asset);
         await db.SaveChangesAsync(ct);

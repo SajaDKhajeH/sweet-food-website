@@ -24,7 +24,7 @@ public sealed partial class HelpTests : IAsyncDisposable
 {
     private readonly MediaTestContext _context = new();
 
-    private static readonly string[] OfClothes = ["change-size", "size-chart", "sewn-to-measure"];
+    private static readonly string[] OfClothes = ["change-size", "size-chart", "sewn-to-measure", "sewing-stages"];
 
     // As people type it on a phone.
     public static TheoryData<string, string[]> Questions => new()
@@ -37,6 +37,7 @@ public sealed partial class HelpTests : IAsyncDisposable
         { "change-size", ["سایز اشتباه", "لباس کوچیک بود", "تعویض"] },
         { "size-chart", ["جدول سایز", "راهنمای سایز", "سایزبندی"] },
         { "sewn-to-measure", ["دوخت سفارشی", "با اندازه مشتری بدوزم", "خیاطی"] },
+        { "sewing-stages", ["لباسم چی شد", "مرحله دوخت", "عکس پرو بذارم"] },
         { "new-product", ["اضافه کردن محصول", "کالای جدید", "دسته‌بندی بسازم"] },
         { "price-and-stock", ["گرون کردن", "تغییر قیمت", "موجودی تموم شد"] },
         { "product-not-visible", ["محصول نشون نمیده", "پیش‌نویس", "محصولم توی سایت نیست"] },

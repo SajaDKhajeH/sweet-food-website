@@ -1,0 +1,70 @@
+@inject SewingService Sewing
+@inject IStringLocalizer<SharedResource> L
+
+@* A garment reached a stage, or the shop tells something else about one it reached before. *@
+<ActionDialog ConfirmText="@(StepId is null ? L["Cms.Sewing.Save"] : L["Cms.Form.Save"])" Save="SaveAsync" Disabled="_isUploading">
+  <p class="dialog-text">@Garment</p>
+  @if (StepId is null)
+  {
+    <div data-field="@nameof(SewingStepInput.Stage)">
+      <p class="field-title" id="sewing-stage">@L["Cms.Sewing.Stage"]</p>
+      <MudRadioGroup T="SewingStage?" @bind-Value="Input.Stage" aria-labelledby="sewing-stage">
+        @foreach (var stage in Enum.GetValues<SewingStage>())
+        {
+          <MudRadio T="SewingStage?" Value="stage" Color="Color.Primary" Disabled="@(stage <= Reached)">@SewingTexts.For(L, stage)</MudRadio>
+        }
+      </MudRadioGroup>
+      <p class="help">@L["Cms.Sewing.StageHelp"]</p>
+    </div>
+  }
+  <div>
+    <p class="field-title">@L["Cms.Sewing.Photos"]</p>
+    <ImageGallery Images="_photos" MaxCount="SewingStepInput.MaxPhotos" TooManyText="@L["Shop.Sewing.TooManyPhotos"]" Help="@L["Cms.Sewing.PhotosHelp"]"
+                  Field="@nameof(SewingStepInput.Photos)" Label="@L["Cms.Sewing.Photos"]" UploadingChanged="@(uploading => _isUploading = uploading)"
+                  Store="Sewing.UploadPhotoAsync" AddressOf="SewingPhotoEndpoint.AddressOf" />
+  </div>
+  <FormText @bind-Value="Input.Note" Field="@nameof(SewingStepInput.Note)" Label="@L["Cms.Sewing.Note"]" Help="@L["Cms.Sewing.NoteHelp"]" Lines="3"
+            MaxLength="SewingStepInput.NoteMaxLength" />
+  <p class="help">@L["Cms.Sewing.BuyerSees"]</p>
+</ActionDialog>
+
+@code {
+  private List<Guid> _photos = [];
+  private bool _isUploading;
+
+  /// <summary>Whose stage it is; for a new one.</summary>
+  [Parameter]
+  public Guid LineId { get; set; }
+
+  /// <summary>What is changed; null for a new stage.</summary>
+  [Parameter]
+  public Guid? StepId { get; set; }
+
+  /// <summary>What the garment is called, and for whom it is.</summary>
+  [Parameter, EditorRequired]
+  public string Garment { get; set; } = string.Empty;
+
+  /// <summary>Where the garment is; null while it waits.</summary>
+  [Parameter]
+  public SewingStage? Reached { get; set; }
+
+  [Parameter]
+  public SewingStepInput Input { get; set; } = new();
+
+  protected override void OnInitialized()
+  {
+    _photos = [.. Input.Photos];
+
+    // The next one, so that moving on takes two taps.
+    Input.Stage ??= Reached is { } reached ? reached + 1 : SewingStage.Cutting;
+  }
+
+  // Finished even if the page is closed meanwhile: the user has pressed the button.
+  private Task<Result> SaveAsync()
+  {
+    Input.Photos = _photos;
+    return StepId is { } step
+      ? Sewing.UpdateAsync(step, Input, CancellationToken.None)
+      : Sewing.RecordAsync(LineId, Input, CancellationToken.None);
+  }
+}

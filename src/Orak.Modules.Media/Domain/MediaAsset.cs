@@ -42,11 +42,17 @@ internal sealed class MediaAsset : Entity, ITenantOwned
 
     public bool IsDeleted { get; private set; }
 
+    /// <summary>
+    /// Of one customer, such as a photo of a garment that is being sewn: not in the library, not at the address of the
+    /// images, and gone soon after nothing shows it any more (ADR-0027).
+    /// </summary>
+    public bool IsPrivate { get; private set; }
+
     public ICollection<MediaVariant> Variants { get; } = [];
 
     /// <summary>Recorded before the first file is written, so that no file exists without a row to find it by.</summary>
     internal static MediaAsset Start(
-        Guid id, string fileName, MediaFormat format, int width, int height, string sha256, string storagePath) => new()
+        Guid id, string fileName, MediaFormat format, int width, int height, string sha256, string storagePath, bool isPrivate = false) => new()
         {
             Id = id,
             OriginalFileName = CleanFileName(fileName),
@@ -56,6 +62,7 @@ internal sealed class MediaAsset : Entity, ITenantOwned
             Sha256 = sha256,
             StoragePath = storagePath,
             Status = MediaStatus.Processing,
+            IsPrivate = isPrivate,
         };
 
     internal void Complete(long sizeBytes)

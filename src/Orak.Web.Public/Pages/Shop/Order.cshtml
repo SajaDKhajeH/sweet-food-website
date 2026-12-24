@@ -14,6 +14,7 @@
   DateTimeOffset? TimeOf(int i) => i == 0 ? order.PlacedAt : i <= step && times.TryGetValue(steps[i], out var at) ? at : null;
 
   var contact = ContactWays.Of(await Sites.GetAsync(HttpContext.RequestAborted));
+  var isFitting = order.Status == OrderStatus.Preparing && Model.Order.Sewing.Any(g => g.Steps[0].Stage == SewingStage.Fitting);
   var help = order.Status switch
   {
     OrderStatus.PendingPayment or OrderStatus.Paid or OrderStatus.Preparing => L["Public.Order.HelpBeforeShipping"],
@@ -60,7 +61,13 @@
   @* Nobody should pay twice while the first payment is not clear. *@
   @if (Model.Notice != PaymentNotice.Waiting)
   {
-    <p>@OrderStateText.For(L, Dates, state)</p>
+    <p>
+      @OrderStateText.For(L, Dates, state)
+      @if (isFitting && contact.Any)
+      {
+        <a href="#help">@L["Public.Sewing.Contact"]</a>
+      }
+    </p>
   }
   @if (order.CanBePaid && Model.Notice != PaymentNotice.Waiting)
   {
@@ -99,6 +106,10 @@
       </li>
     }
   </ol>
+}
+@if (Model.Order.Sewing.Count > 0)
+{
+  <partial name="_Sewing" model="@(new SewingModel(Model.Order.Sewing, Model.AccessToken, order.Status == OrderStatus.Preparing))" />
 }
 @if (!Model.Order.IsOfSignedInBuyer)
 {
@@ -184,7 +195,7 @@
   }
   @if (contact.Any || Model.Returns is not null)
   {
-    <section>
+    <section id="help">
       <h2>@L["Public.Order.Help"]</h2>
       @if (contact.Any)
       {

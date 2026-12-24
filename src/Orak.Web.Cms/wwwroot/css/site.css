@@ -3123,3 +3123,79 @@ body:has(.waiting--starting) .content button.mud-button-root {
   margin-block-start: 0.5rem;
   list-style: none;
 }
+
+/* Garments that are sewn to measure: the list of the work, and the part of an order. */
+.sewing-job {
+  flex-wrap: wrap;
+  padding-block: 0.5rem;
+}
+
+.sewing-job > .item-list__name {
+  flex: 1 1 16rem;
+}
+
+.sewing-job__state {
+  display: grid;
+  flex: 0 0 9rem;
+  justify-items: start;
+}
+
+.sewing-job__tools {
+  flex: 0 0 auto;
+}
+
+.sewing + .sewing {
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--mud-palette-lines-default);
+}
+
+.sewing__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-block-end: 0.75rem;
+}
+
+.sewing__head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sewing__steps,
+.sewing__photos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sewing__steps > li {
+  padding-block: 0.75rem;
+}
+
+.sewing__steps > li + li {
+  border-block-start: 1px solid var(--mud-palette-lines-default);
+}
+
+.sewing__steps p {
+  margin-block: 0.25rem;
+}
+
+.sewing__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+.sewing__photos a {
+  display: block;
+}
+
+.sewing__photos img {
+  display: block;
+  object-fit: cover;
+  border-radius: var(--mud-default-borderradius);
+}

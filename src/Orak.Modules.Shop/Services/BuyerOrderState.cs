@@ -17,4 +17,8 @@ public sealed record BuyerOrderState(
     bool CanBePaid,
     decimal RefundDueToman,
     decimal RefundedToman,
-    bool IsSent);
+    bool IsSent)
+{
+    /// <summary>Null while nothing is sewn, or the shop has not told anything about it.</summary>
+    public BuyerSewingState? Sewing { get; init; }
+}

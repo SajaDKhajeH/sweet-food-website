@@ -1,0 +1,59 @@
+@model SewingModel
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+<section class="sewing" aria-labelledby="sewing">
+  <h2 id="sewing">@L["Public.Sewing.Title"]</h2>
+  @foreach (var garment in Model.Garments)
+  {
+    <article class="sewing__garment">
+      <h3>@GoodsNames.Full(L, garment.ProductName, garment.ColorName, null)</h3>
+      @if (Model.IsUnderWay)
+      {
+        <ol class="sewing__way">
+          @foreach (var (stage, step) in SewingModel.WayOf(garment))
+          {
+            var isNow = stage == garment.Steps[0].Stage;
+            <li class="@(step is null ? null : "sewing__reached")" aria-current="@(isNow ? "step" : null)">
+              <span class="visually-hidden">@(isNow ? L["Public.Sewing.Now"] : step is null ? L["Public.Sewing.Later"] : L["Public.Sewing.Done"]):</span>
+              @SewingTexts.For(L, stage)
+            </li>
+          }
+        </ol>
+      }
+      <ol class="sewing__log">
+        @foreach (var step in garment.Steps)
+        {
+          var stage = SewingTexts.For(L, step.Stage);
+          <li>
+            <p class="sewing__head"><strong>@stage</strong> <span class="steps__time">@Dates.FormatDate(step.At)</span></p>
+            @if (step.Note is not null)
+            {
+              <p class="sewing__note">@FaDigits.ToPersian(step.Note)</p>
+            }
+            @if (step.Photos.Count > 0)
+            {
+              @* Without the script a photo opens by itself. *@
+              <div data-gallery data-close="@L["Public.Gallery.Close"]" data-title="@L["Public.Sewing.Photos", stage]">
+                <ul class="sewing__photos" data-pictures>
+                  @foreach (var (i, photo) in step.Photos.Index())
+                  {
+                    <li>
+                      <a href="@ShopAddress.OrderPhoto(Model.AccessToken, photo, "lg")" data-zoom>
+                        <img src="@ShopAddress.OrderPhoto(Model.AccessToken, photo, "thumb")" width="96" height="96" loading="lazy"
+                             alt="@L["Public.Sewing.Photo", FaDigits.ToPersian(i + 1), stage]">
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </li>
+        }
+      </ol>
+    </article>
+  }
+  @if (Model.Garments.Any(g => g.Steps.Any(s => s.Photos.Count > 0)))
+  {
+    <p class="sewing__help">@L["Public.Sewing.PhotosHelp"]</p>
+    <script src="~/js/gallery.js" asp-append-version="true" defer></script>
+  }
+</section>

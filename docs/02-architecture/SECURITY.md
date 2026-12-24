@@ -112,7 +112,7 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Shop: settings, gateway credentials, online ordering, shipping methods | `EditShopSettings` | – | ✔ | – |
 | Shop: discounts and codes, create, change, end | `EditDiscounts` | – | ✔ | – |
 | Studio: home page, texts, booking address, private links, automation key | `EditStudioSettings` | – | ✔ | – |
-| Shop orders: view, change status | `HandleOrders` | – | ✔ | ✔ |
+| Shop orders: view, change status; stages and photos of the sewing | `HandleOrders` | – | ✔ | ✔ |
 | Shop orders: cancel, record a refund | `CancelOrders` | – | ✔ | – |
 | Shop reports with money: sales, payments, best sellers, places, unfinished orders, buyers, the value of the stock | `ViewSalesReports` | – | ✔ | – |
 | Shop buyers: list and purchases of one buyer | `ViewBuyers` | – | ✔ | – |
@@ -168,6 +168,7 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 | `/request` (POST, Studio) | 5/min per IP; 100/hour per tenant; 3 a day per mobile and 20 a day per IP, counted in the database |
 | Code of a private link (Studio) | the numbers of `/account/*`, counted apart |
 | `/film/*`, `/v/…/film/*` (Studio) | the budget of `/media/*` |
+| `/order/…/photo/*` (Shop) | the budget of `/media/*` |
 | `/media/*` | generous (CDN-like), per-IP 600/min |
 | Upload (CMS) | 30/min per user; counted in the media service, because an upload arrives through the circuit |
 | Everything else public | 300/min per IP |
@@ -191,7 +192,7 @@ Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09,
 
 ## 9. Privacy and PII
 
-PII held: tenant users (mobile, name), visitor submissions (name, mobile, optional email, message), orders and buyers of shops (name, mobile, postal address), hashed IPs. Collected only for service delivery. Mobile numbers masked in logs (`0912***4567`). Retention/deletion: Q-15, Q-19. Privacy policy/terms: Q-08. Tenants are the "owners" of their visitors' data; the platform is the processor — wording is a legal task.
+PII held: tenant users (mobile, name), visitor submissions (name, mobile, optional email, message), orders and buyers of shops (name, mobile, postal address, measures of the body, photos of a fitting: private images, [ADR-0027](adr/ADR-0027-private-images.md)), hashed IPs. Collected only for service delivery. Mobile numbers masked in logs (`0912***4567`). Retention/deletion: Q-15, Q-19. Privacy policy/terms: Q-08. Tenants are the "owners" of their visitors' data; the platform is the processor — wording is a legal task.
 
 ## 10. Audit and monitoring
 

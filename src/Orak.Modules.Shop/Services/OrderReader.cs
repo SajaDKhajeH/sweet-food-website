@@ -7,7 +7,7 @@ using Orak.SharedKernel.Text;
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>Finds an order by the secret in the buyer's link, and the orders of a buyer who is signed in.</summary>
-public sealed class OrderReader(OrakDbContext db, IMediaReader media, TimeProvider clock)
+public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingReader sewing, TimeProvider clock)
 {
     public const int PageSize = 10;
 
@@ -48,6 +48,7 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, TimeProvid
         var ids = found.Select(o => o.Id).ToList();
         var times = await TimesAsync(ids, ct);
         var refunds = await RefundsAsync(ids, ct);
+        var sewn = await sewing.StatesAsync(found, ct);
         var products = await ProductsAsync(found.SelectMany(o => o.Lines), ct);
         return new BuyerOrderPage([.. found.Select(ToItem)], filter, page, pageCount, totalCount);
 
@@ -57,7 +58,7 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, TimeProvid
             return new BuyerOrderItem(
                 order.AccessToken,
                 order.ReferenceCode,
-                StateOf(order, times[order.Id], refunds[order.Id]),
+                StateOf(order, times[order.Id], refunds[order.Id]) with { Sewing = sewn.GetValueOrDefault(order.Id) },
                 order.CreatedAt,
                 order.TotalRial / ShopProductValidator.RialPerToman,
                 order.TrackingCode,
@@ -86,10 +87,13 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, TimeProvid
         var refunds = (await RefundsAsync([order.Id], ct))[order.Id];
         return new BuyerOrder(
             Describe(order),
-            StateOf(order, times, refunds),
+            StateOf(order, times, refunds) with { Sewing = (await sewing.StatesAsync([order], ct)).GetValueOrDefault(order.Id) },
             buyer is not null && (order.BuyerId == buyer.Id || order.Mobile == buyer.Mobile),
             times.ToDictionary(t => t.Status, t => t.At),
-            await ProductsAsync(order.Lines, ct));
+            await ProductsAsync(order.Lines, ct))
+        {
+            Sewing = await sewing.ListAsync(order, ct),
+        };
     }
 
     /// <param name="order">With its lines.</param>

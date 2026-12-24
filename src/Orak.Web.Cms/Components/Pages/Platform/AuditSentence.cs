@@ -75,6 +75,7 @@ internal static class AuditSentence
         "link" => localizer["Cms.Audit.Link"],
         "hostname" => localizer["Cms.Audit.Hostname"],
         "notified" => localizer["Cms.Audit.Notified"],
+        "stage" => localizer["Cms.Sewing.Stage"],
         "onlineOrdering" => localizer["Cms.ShopSettings.Ordering"],
         _ => key,
     };
@@ -92,6 +93,8 @@ internal static class AuditSentence
             OrderTexts.For(localizer, method),
         _ when action.StartsWith("Order.", StringComparison.Ordinal) && Enum.TryParse<OrderStatus>(value, out var order) && Enum.IsDefined(order) =>
             OrderStatusNames.For(localizer, order),
+        _ when action.StartsWith("SewingStep.", StringComparison.Ordinal) && Enum.TryParse<SewingStage>(value, out var stage) && Enum.IsDefined(stage) =>
+            SewingTexts.For(localizer, stage),
         _ when action == "StudioRequest.StatusChanged" && Enum.TryParse<StudioRequestStatus>(value, out var request) && Enum.IsDefined(request) =>
             StudioTexts.For(localizer, request),
         _ when action.EndsWith(".StatusChanged", StringComparison.Ordinal) && Enum.TryParse<PublishStatus>(value, out var publish)

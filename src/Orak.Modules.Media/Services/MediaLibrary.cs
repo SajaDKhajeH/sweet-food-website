@@ -20,7 +20,7 @@ internal sealed class MediaLibrary(
     TimeProvider clock) : IMediaLibrary
 {
     private IQueryable<MediaAsset> Shown =>
-        db.Set<MediaAsset>().Where(a => a.Status == MediaStatus.Ready && !a.IsDeleted);
+        db.Set<MediaAsset>().Where(a => a.Status == MediaStatus.Ready && !a.IsDeleted && !a.IsPrivate);
 
     public async Task<Result<MediaPage>> ListAsync(
         string? search, int page, CancellationToken ct, bool onlyUndescribed = false)

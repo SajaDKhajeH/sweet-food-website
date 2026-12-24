@@ -53,6 +53,7 @@ internal sealed class TenancyHost : IAsyncDisposable, IDisposable
         services.AddFormsModule();
         services.AddShopModule();
         services.AddScoped<IPermissionGuard, PermissionGuard>();
+        services.AddSingleton<IStaffNames, NoStaffNames>();
         _services = services.BuildServiceProvider(validateScopes: true);
     }
 
@@ -119,4 +120,11 @@ internal sealed class TestUser : ICurrentUser
     public string? Role { get; set; }
 
     public bool IsInRole(string role) => Role == role;
+}
+
+/// <summary>The accounts are those of the identity module, which this host does without.</summary>
+internal sealed class NoStaffNames : IStaffNames
+{
+    public Task<IReadOnlyDictionary<Guid, string>> FindAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
 }
