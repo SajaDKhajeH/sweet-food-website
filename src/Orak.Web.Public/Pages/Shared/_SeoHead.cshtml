@@ -2,6 +2,8 @@
 @using Orak.SharedKernel.Tenancy
 @inject CurrentSite Sites
 @inject ITenantContext TenantContext
+@inject TenantModules Modules
+@inject DomainProofReader Proofs
 @{
   var site = await Sites.GetAsync(Context.RequestAborted);
   var request = Context.Request;
@@ -11,11 +13,16 @@
   var address = origin + (Model.Path ?? request.Path.ToUriComponent());
   var description = Model.DescriptionFor(site);
   var image = Model.Image ?? site.Logo;
+  var proof = request.Path == "/" && Modules.Has(VerticalModule.Shop) ? await Proofs.FindAsync(Context.RequestAborted) : null;
 }
 <title>@Model.FullTitle(site)</title>
 @if (description is not null)
 {
   <meta name="description" content="@description">
+}
+@if (proof is not null)
+{
+  <meta name="@DomainProof.MetaName" content="@proof">
 }
 @if (Model.NoIndex)
 {

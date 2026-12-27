@@ -44,6 +44,7 @@ app.MapVariantLink();
 AppIcon.MapAll(app);
 app.MapWebManifest();
 app.MapSearchEngineFiles();
+app.MapDomainProof();
 app.MapMedia("public");
 app.MapFilms();
 app.MapSewingPhotos();

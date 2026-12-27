@@ -26,6 +26,9 @@ public sealed class ShopSettingsInput
 
     public string? ENamadCode { get; set; }
 
+    /// <summary>The code, or the whole meta tag or file name it came in.</summary>
+    public string? ENamadProof { get; set; }
+
     public bool IsOnlineOrderingEnabled { get; set; }
 
     public bool ShowsLoginCode { get; set; }

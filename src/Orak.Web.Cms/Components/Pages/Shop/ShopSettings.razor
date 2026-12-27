@@ -84,6 +84,9 @@ else
 
     <MudPaper Class="form-section">
       <h2 class="section-title">@L["Cms.ShopSettings.TrustBadge"]</h2>
+      <p class="help">@L["Cms.ShopSettings.DomainProofHelp"]</p>
+      <FormText @bind-Value="_input.ENamadProof" Field="@nameof(_input.ENamadProof)" Label="@L["Cms.ShopSettings.DomainProof"]" Direction="ltr"
+                MaxLength="ShopSettingsInput.TextMaxLength" />
       <p class="help">@L["Cms.ShopSettings.TrustBadgeHelp"]</p>
       <FormText @bind-Value="_input.ENamadId" Field="@nameof(_input.ENamadId)" Label="@L["Cms.ShopSettings.ENamadId"]" Direction="ltr"
                 MaxLength="ShopSettingsInput.CodeMaxLength" />

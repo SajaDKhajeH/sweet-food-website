@@ -6,6 +6,7 @@ namespace Orak.Modules.Shop.Domain;
 /// <param name="HeroMediaId">On the home page.</param>
 /// <param name="ENamadId">Digits.</param>
 /// <param name="ENamadCode">Latin letters and digits; given exactly when the id is.</param>
+/// <param name="ENamadProof">Latin letters, digits and hyphens.</param>
 /// <param name="IsOnlineOrderingEnabled">What the owner wants; the service checks whether it is possible.</param>
 /// <param name="ShowsLoginCode">What the owner wants; the service checks whether this server allows it.</param>
 /// <param name="LowStockQuantity">Null for no warning.</param>
@@ -18,6 +19,7 @@ internal sealed record ShopSettingsValues(
     Guid? HeroMediaId,
     string? ENamadId,
     string? ENamadCode,
+    string? ENamadProof,
     bool IsOnlineOrderingEnabled,
     bool ShowsLoginCode,
     decimal? LowStockQuantity,

@@ -23,6 +23,7 @@ internal sealed class ShopSettingsConfiguration : IEntityTypeConfiguration<ShopS
         builder.Property(s => s.GatewayCredentialsProtected).HasMaxLength(1000);
         builder.Property(s => s.ENamadId).HasMaxLength(ShopSettingsInput.CodeMaxLength);
         builder.Property(s => s.ENamadCode).HasMaxLength(ShopSettingsInput.CodeMaxLength);
+        builder.Property(s => s.ENamadProof).HasMaxLength(ShopSettingsInput.CodeMaxLength);
         builder.Property(s => s.LowStockQuantity).HasPrecision(9, 2);
         builder.Property(s => s.RowVersion).IsRowVersion();
 

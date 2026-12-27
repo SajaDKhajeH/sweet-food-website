@@ -150,6 +150,7 @@ public sealed class ShopSettingsService(
         HasMerchantCode = settings?.GatewayCredentialsProtected is not null,
         ENamadId = settings?.ENamadId,
         ENamadCode = settings?.ENamadCode,
+        ENamadProof = settings?.ENamadProof,
         IsOnlineOrderingEnabled = settings?.IsOnlineOrderingEnabled ?? false,
         ShowsLoginCode = loginCodes.CanBeShown && settings?.ShowsLoginCode == true,
         CanShowLoginCode = loginCodes.CanBeShown,

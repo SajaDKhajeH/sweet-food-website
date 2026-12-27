@@ -183,6 +183,25 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
         (error.Code, error.Details.ShouldNotBeNull()[ShopSettingsService.ErrorField]).ShouldBe((code, field));
     }
 
+    [Theory]
+    [Trait("Feature", "F-SHP-63")]
+    [InlineData(" 6852314 ", "6852314")]
+    [InlineData("<meta name=\"enamad\" content=\"6852314\" />", "6852314")]
+    [InlineData("<META content='ab-12' name='enamad'>", "ab-12")]
+    [InlineData("6852314.txt", "6852314")]
+    [InlineData("", null)]
+    public async Task DomainProof_IsTakenOutOfWhatENamadShows(string typed, string? code) =>
+        (await Save(s => s.ENamadProof = typed)).Value.ENamadProof.ShouldBe(code);
+
+    [Theory]
+    [Trait("Feature", "F-SHP-63")]
+    [InlineData("a b")]
+    [InlineData("\"><script>")]
+    [InlineData("<meta name=\"enamad\" content=\"a&quot;b\">")]
+    [InlineData("../robots.txt")]
+    public async Task DomainProof_ThatIsNoCode_IsRefused(string typed) =>
+        (await Save(s => s.ENamadProof = typed)).Error!.Code.ShouldBe("shop.settings.domain_proof_invalid");
+
     [Fact]
     public async Task Save_OverAChangeOfSomebodyElse_IsRefused()
     {

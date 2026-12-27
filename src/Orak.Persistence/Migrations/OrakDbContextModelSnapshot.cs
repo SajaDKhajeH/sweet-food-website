@@ -2608,6 +2608,10 @@ namespace Orak.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("ENamadProof")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("GatewayCredentialsProtected")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");

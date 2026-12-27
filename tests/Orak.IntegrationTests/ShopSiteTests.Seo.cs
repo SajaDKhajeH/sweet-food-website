@@ -228,6 +228,35 @@ public sealed partial class ShopSiteTests
         Policy(await _client.GetAsync(other + "/shop", Ct)).ShouldNotContain(Host);
     }
 
+    [Fact]
+    [Trait("Feature", "F-SHP-63")]
+    public async Task DomainProof_StandsOnTheHomePageAndAtItsAddressOfThatShopOnly()
+    {
+        const string Tag = "<meta name=\"enamad\" content=\"6852314\">";
+        (await _client.GetStringAsync(_address + "/", Ct)).ShouldNotContain("name=\"enamad\"");
+        (await Status("/6852314.txt")).ShouldBe(HttpStatusCode.NotFound);
+
+        await InTenant(s => s.GetRequiredService<ShopSettingsService>()
+            .SaveAsync(new ShopSettingsInput { ENamadProof = "6852314" }, Ct));
+
+        (await _client.GetStringAsync(_address + "/", Ct)).ShouldContain(Tag);
+        (await _client.GetStringAsync(_address + "/shop", Ct)).ShouldNotContain(Tag);
+        (await _client.GetStringAsync(_address + "/6852314.txt", Ct)).ShouldBe("6852314");
+        (await Status("/6852315.txt")).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetStringAsync(_address + "/robots.txt", Ct)).ShouldStartWith("User-agent");
+
+        var (other, _) = await AddTenant(Vertical.FabricShop);
+        (await _client.GetStringAsync(other + "/", Ct)).ShouldNotContain(Tag);
+        (await _client.GetAsync(other + "/6852314.txt", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        // Also before the site is opened.
+        (_address, _tenant) = await AddTenant(Vertical.FabricShop, TenantStatus.PendingSetup);
+        await InTenant(s => s.GetRequiredService<ShopSettingsService>()
+            .SaveAsync(new ShopSettingsInput { ENamadProof = "6852314" }, Ct));
+        (await _client.GetStringAsync(_address + "/", Ct)).ShouldContain(Tag);
+        (await Status("/6852314.txt")).ShouldBe(HttpStatusCode.OK);
+    }
+
     private Task<Guid> Rename(Guid product, string slug, PublishStatus? status = null) => InTenant(async s =>
     {
         var products = s.GetRequiredService<ShopProductService>();

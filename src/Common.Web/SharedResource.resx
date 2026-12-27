@@ -676,6 +676,7 @@
   <data name="Shop.Settings.Conflict" xml:space="preserve"><value>این تنظیمات در جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید و تغییرات خود را از نو وارد کنید.</value></data>
   <data name="Shop.Settings.MerchantCodeInvalid" xml:space="preserve"><value>کد پذیرنده فقط حرف انگلیسی، عدد و خط تیره دارد.</value></data>
   <data name="Shop.Settings.TrustBadgeInvalid" xml:space="preserve"><value>شناسه و کد نماد را هر دو و درست وارد کنید، یا هر دو را خالی بگذارید.</value></data>
+  <data name="Shop.Settings.DomainProofInvalid" xml:space="preserve"><value>کد، متاتگ یا نام فایلی را که اینماد داده است، کامل و بدون تغییر وارد کنید.</value></data>
   <data name="Shop.Settings.OrderingNeedsGateway" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول کد پذیرنده درگاه پرداخت را وارد کنید.</value></data>
   <data name="Shop.Settings.OrderingNeedsShipping" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول دست‌کم یک روش ارسال را فعال کنید.</value></data>
   <data name="Shop.Settings.OrderingNeedsPages" xml:space="preserve"><value>برای روشن کردن سفارش آنلاین، اول صفحه قوانین و صفحه شرایط بازگشت را از بخش «صفحه‌ها» منتشر کنید.</value></data>
@@ -714,7 +715,9 @@
   <data name="Cms.ShopSettings.MerchantCodeHelp" xml:space="preserve"><value>کدی که شرکت درگاه پرداخت به شما داده است. اگر خالی بماند، کد قبلی حفظ می‌شود.</value></data>
   <data name="Cms.ShopSettings.RemoveMerchantCode" xml:space="preserve"><value>کد ذخیره‌شده پاک شود</value></data>
   <data name="Cms.ShopSettings.TrustBadge" xml:space="preserve"><value>نماد اعتماد الکترونیکی</value></data>
-  <data name="Cms.ShopSettings.TrustBadgeHelp" xml:space="preserve"><value>این دو مقدار در پیوندی هست که اینماد به شما می‌دهد: id و Code.</value></data>
+  <data name="Cms.ShopSettings.TrustBadgeHelp" xml:space="preserve"><value>بعد از گرفتن نماد، این دو مقدار را وارد کنید تا نماد پایین سایت دیده شود. هر دو در پیوندی هست که اینماد به شما می‌دهد: id و Code.</value></data>
+  <data name="Cms.ShopSettings.DomainProof" xml:space="preserve"><value>کد تأیید مالکیت دامنه</value></data>
+  <data name="Cms.ShopSettings.DomainProofHelp" xml:space="preserve"><value>اینماد موقع ثبت درخواست، یک متاتگ یا نام یک فایل متنی به شما می‌دهد تا مطمئن شود دامنه مال شماست. همان را اینجا بگذارید و ذخیره کنید، بعد در سایت اینماد دکمه بررسی را بزنید.</value></data>
   <data name="Cms.ShopSettings.ENamadId" xml:space="preserve"><value>شناسه (id)</value></data>
   <data name="Cms.ShopSettings.ENamadCode" xml:space="preserve"><value>کد (Code)</value></data>
   <data name="Shop.Product.Ordered" xml:space="preserve"><value>این محصول سفارش داده شده است و حذف نمی‌شود. وضعیت آن را به بایگانی تغییر دهید.</value></data>

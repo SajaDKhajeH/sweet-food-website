@@ -206,6 +206,9 @@ internal static class ShopErrors
     public static readonly Error TrustBadgeInvalid =
         new Error("shop.settings.trust_badge_invalid", "Shop.Settings.TrustBadgeInvalid");
 
+    public static readonly Error DomainProofInvalid =
+        new Error("shop.settings.domain_proof_invalid", "Shop.Settings.DomainProofInvalid");
+
     /// <summary>The server has no gateway (<c>Payments:Provider</c>).</summary>
     public static readonly Error OrderingUnavailable =
         new Error("shop.settings.ordering_unavailable", "Shop.Settings.OrderingUnavailable");

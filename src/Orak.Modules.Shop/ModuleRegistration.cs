@@ -83,6 +83,7 @@ public static class ShopModuleRegistration
         services.AddScoped<ShopSitemapReader>();
         services.AddScoped<StorePageReader>();
         services.AddScoped<TrustBadgeReader>();
+        services.AddScoped<DomainProofReader>();
         return services;
     }
 }

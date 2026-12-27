@@ -222,6 +222,7 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 | F-SHP-60 | Stages of the sewing in the panel | PILOT | 52, 09 | [SHOP §12.7](../04-modules/SHOP.md). The jobs with a tab for each stage (test); a stage is recorded in two taps, may leave one out and never goes back except by taking back the last (test); the first one begins the preparation (test); two people at once do not overwrite each other (test); per tenant and for the staff only (test). A warning before sending off what is not ready. Help topic (test). |
 | F-SHP-61 | Private photos of a stage | PILOT | 60, F-MED-02 | SHOP §12.7, [ADR-0027](../02-architecture/adr/ADR-0027-private-images.md). Not in the library and not under `/media` (test); opened only with the link of its own order (test) or by the staff; gone when it is taken away (test); an upload that nobody used is deleted after a day (test). |
 | F-SHP-62 | The buyer follows the sewing | PILOT | 60, 61 | SHOP §12.7. Way, dates, notes and photos on the page of the order, the stage in "my orders" (test); nothing before the first stage and nothing in other shops (test); complete without JavaScript. |
+| F-SHP-63 | Proof of the domain for e-Namad | PILOT | 14 | [SHOP §7](../04-modules/SHOP.md). The owner pastes the code, the meta tag or the file name (test), anything else is refused (test); the home page has the tag and `/{code}.txt` answers, for that shop only (test). |
 
 ## F-STU — Studio Module
 

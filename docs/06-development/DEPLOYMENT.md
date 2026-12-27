@@ -234,7 +234,7 @@ Never set it for the path alone (`appcmd set config "<public site>/order" …`):
 
 ## 13. Production on the Windows host
 
-Not installed yet. Everything but IIS itself was rehearsed on 2026-12-24 with SQL Server 2022 and `Production` packages: an empty database, all migrations twice, the restricted login, a first shop, a backup and a restore.
+Not installed yet; the first installation is for the fabric shop, `parchenajafi.ir`, with the panel at `panel.orak-system.ir` (product owner, 2026-12-27). Everything but IIS itself was rehearsed on 2026-12-24 with SQL Server 2022 and `Production` packages: an empty database, all migrations twice, the restricted login, a first shop, a backup and a restore; and again on 2026-12-27 with these addresses: settings, first data, both domains, "coming soon", the change to HTTPS, and a catalogue without orders.
 
 Production shares the server with the test site and with sites of others, and nothing else: its own two IIS sites and pools, database, login, media folder, settings files, `IpHashSalt` and FTP account. Never run `iisreset`, and ask before a restart of the server.
 
@@ -270,10 +270,10 @@ dotnet ef migrations script --idempotent -p src/Orak.Persistence -s src/Orak.Web
    DENY UPDATE, DELETE ON platform.AuditLogs TO orak_prod;
    DENY INSERT, UPDATE, DELETE ON dbo.__EFMigrationsHistory TO orak_prod;
    ```
-4. **Folders, sites and pools** as in §12, "Once on the host", steps 1 to 3 and 6, and its request log rule. The media folder is a new one.
-5. **Settings:** `appsettings.Production.json` in both app folders, from `deploy/iis/appsettings.example.json`: `Payments:Provider` `Zarinpal`, `Sms:Provider` `Kavenegar` with its key, a new `Security:IpHashSalt`, `Security:SuperAdminAddresses`, and `Security:RequireHttps` once HTTPS works.
+4. **Folders, sites and pools** as in §12, "Once on the host", steps 1 to 3 and 6, and its request log rule. The media folder is a new one. Only the pools of these two sites, SYSTEM and the administrators may open the folders; IUSR needs to read the subfolder `iis` of both, or IIS shows a bare line instead of the error page.
+5. **Settings:** `appsettings.Production.json` in both app folders, from `deploy/iis/appsettings.example.json`: `Payments:Provider` `Zarinpal` (it does nothing until the owner stores a merchant code and switches ordering on, so the site can stand as a catalogue before the contract), `Sms:Provider` `Kavenegar` with its key (`Fake` until there is one: a catalogue sends nothing, but nobody can reset a password by SMS), a new `Security:IpHashSalt`, `Security:SuperAdminAddresses`, and `Security:RequireHttps` once HTTPS works.
 6. **Apps:** the two packages.
-7. **First data**, in the CMS folder with `$env:ASPNETCORE_ENVIRONMENT = "Production"`: `seed`, `create-superadmin`, `create-tenant`, `set-domain`, and at the end `activate-tenant` (§4). Nothing moves over from the test site: products, texts and settings are entered here.
+7. **First data**, in the CMS folder with `$env:ASPNETCORE_ENVIRONMENT = "Production"`: `seed`, `create-superadmin`, `create-tenant`, `set-domain` for `www` and then for the bare domain (the last one is the primary), and at the end `activate-tenant` (§4). Nothing moves over from the test site: products, texts and settings are entered here.
 8. **Backup and watch tasks** (§6, §7), one restore, then the list of §11.
 
 ### 13.3 Every update

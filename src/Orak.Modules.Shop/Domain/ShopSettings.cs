@@ -26,6 +26,9 @@ internal sealed class ShopSettings : Entity, ITenantOwned
 
     public string? ENamadCode { get; private set; }
 
+    /// <summary>What e-Namad gives before the badge, to see that the domain belongs to whoever asks for it.</summary>
+    public string? ENamadProof { get; private set; }
+
     /// <summary>
     /// The code of a sign-in stands on the page instead of being sent. Counts only where
     /// <see cref="Services.LoginCodeDelivery.CanBeShown"/> says so.
@@ -54,6 +57,7 @@ internal sealed class ShopSettings : Entity, ITenantOwned
         HeroMediaId = values.HeroMediaId;
         ENamadId = values.ENamadId;
         ENamadCode = values.ENamadCode;
+        ENamadProof = values.ENamadProof;
         IsOnlineOrderingEnabled = values.IsOnlineOrderingEnabled;
         ShowsLoginCode = values.ShowsLoginCode;
         LowStockQuantity = values.LowStockQuantity;

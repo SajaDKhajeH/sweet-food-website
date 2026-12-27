@@ -34,6 +34,16 @@ internal static partial class ShopSettingsValidator
             fields.Fail(ShopErrors.TrustBadgeInvalid, nameof(input.ENamadCode));
         }
 
+        var proof = fields.Text(input.ENamadProof, ShopSettingsInput.TextMaxLength, nameof(input.ENamadProof));
+        if (proof is not null)
+        {
+            proof = ProofIn().Match(proof) is { Success: true } match ? match.Groups["code"].Value : proof;
+            if (proof.Length > ShopSettingsInput.CodeMaxLength || !Code().IsMatch(proof))
+            {
+                fields.Fail(ShopErrors.DomainProofInvalid, nameof(input.ENamadProof));
+            }
+        }
+
         decimal? lowStock = null;
         if (!string.IsNullOrWhiteSpace(input.LowStockQuantity))
         {
@@ -69,6 +79,7 @@ internal static partial class ShopSettingsValidator
             input.HeroMediaId,
             badgeId,
             badgeCode,
+            proof,
             input.IsOnlineOrderingEnabled,
             input.ShowsLoginCode,
             lowStock,
@@ -80,6 +91,10 @@ internal static partial class ShopSettingsValidator
 
     [GeneratedRegex(@"\A[A-Za-z0-9-]+\z", RegexOptions.CultureInvariant)]
     private static partial Regex Code();
+
+    // What e-Namad shows is copied whole: the meta tag, or the name of the file.
+    [GeneratedRegex("""\A(<meta\b[^>]*\bcontent\s*=\s*["'](?<code>[A-Za-z0-9-]+)["'][^>]*>|(?<code>[A-Za-z0-9-]+)\.txt)\z""", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex ProofIn();
 
     [GeneratedRegex(@"\A[0-9]+\z", RegexOptions.CultureInvariant)]
     private static partial Regex Digits();
