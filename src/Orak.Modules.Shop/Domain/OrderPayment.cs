@@ -16,11 +16,12 @@ internal sealed class OrderPayment : Entity, ITenantOwned
     {
     }
 
-    public OrderPayment(Guid orderId, string gateway, string gatewayReference, decimal amountRial, DateTimeOffset nextCheckAt, bool isRest = false)
+    public OrderPayment(Guid orderId, string gateway, string gatewayReference, decimal amountRial, DateTimeOffset nextCheckAt, bool isRest = false, string? gatewayToken = null)
     {
         OrderId = orderId;
         Gateway = gateway;
         GatewayReference = gatewayReference;
+        GatewayToken = gatewayToken;
         AmountRial = amountRial;
         Status = OrderPaymentStatus.Pending;
         NextCheckAt = nextCheckAt;
@@ -53,6 +54,12 @@ internal sealed class OrderPayment : Entity, ITenantOwned
     /// <summary>Unique within the tenant.</summary>
     public string GatewayReference { get; private set; } = string.Empty;
 
+    /// <summary>What else the gateway gave us at the start and wants back with each question; only of some.</summary>
+    public string? GatewayToken { get; private set; }
+
+    /// <summary>What the buyer brought back from the gateway and it wants to hear; only of some, and never a proof.</summary>
+    public string? GatewayReturn { get; private set; }
+
     /// <summary>What the gateway was asked for and is verified with.</summary>
     public decimal AmountRial { get; private set; }
 
@@ -76,6 +83,12 @@ internal sealed class OrderPayment : Entity, ITenantOwned
 
     public string? BankReference { get; private set; }
 
+    /// <summary>When the gateway is told (again) that the goods arrived; null while there is nothing to tell (ADR-0028).</summary>
+    public DateTimeOffset? DeliveryReportAt { get; private set; }
+
+    /// <summary>When it accepted that.</summary>
+    public DateTimeOffset? DeliveryReportedAt { get; private set; }
+
     /// <summary>The money arrived, but the order was already paid, could not be kept or was cancelled.</summary>
     public bool RequiresRefund { get; private set; }
 
@@ -88,4 +101,9 @@ internal sealed class OrderPayment : Entity, ITenantOwned
     public string? RefundReference { get; private set; }
 
     public string? RefundNote { get; private set; }
+
+    /// <summary>For the question that follows at once; storing it is up to the caller.</summary>
+    internal void Return(string data) => GatewayReturn = data;
+
+    internal void ReportDelivery(DateTimeOffset at) => DeliveryReportAt = at;
 }

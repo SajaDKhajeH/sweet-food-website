@@ -1828,6 +1828,12 @@ namespace Orak.Persistence.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("DeliveryReportAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateTime?>("DeliveryReportedAt")
+                        .HasColumnType("datetime2(3)");
+
                     b.Property<string>("Gateway")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1837,6 +1843,14 @@ namespace Orak.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("GatewayReturn")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("GatewayToken")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime?>("GivenUpAt")
                         .HasColumnType("datetime2(3)");
@@ -1892,6 +1906,9 @@ namespace Orak.Persistence.Migrations
                         .HasColumnType("datetime2(3)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "DeliveryReportAt")
+                        .HasFilter("[DeliveryReportAt] IS NOT NULL");
 
                     b.HasIndex("TenantId", "GatewayReference")
                         .IsUnique();
@@ -2600,6 +2617,10 @@ namespace Orak.Persistence.Migrations
                     b.Property<int?>("DepositPercent")
                         .HasColumnType("int");
 
+                    b.Property<string>("DigipayCredentialsProtected")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
                     b.Property<string>("ENamadCode")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -2634,6 +2655,12 @@ namespace Orak.Persistence.Migrations
                         .HasPrecision(9, 2)
                         .HasColumnType("decimal(9,2)");
 
+                    b.Property<bool>("OffersDigipay")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("OffersSnappPay")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("OffersStockAlerts")
                         .HasColumnType("bit");
 
@@ -2645,6 +2672,10 @@ namespace Orak.Persistence.Migrations
 
                     b.Property<bool>("ShowsLoginCode")
                         .HasColumnType("bit");
+
+                    b.Property<string>("SnappPayCredentialsProtected")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<Guid>("TenantId")
                         .IsConcurrencyToken()

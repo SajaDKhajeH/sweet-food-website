@@ -23,7 +23,7 @@ public sealed class ShopSettingsService(
     IMediaReader media,
     IMediaUsageWriter mediaUsage,
     IDataProtectionProvider protection,
-    IPaymentGateway gateway,
+    PaymentGateways gateways,
     LoginCodeDelivery loginCodes,
     TenantModules modules,
     ICacheInvalidationPublisher cache)
@@ -90,7 +90,35 @@ public sealed class ShopSettingsService(
             settings.SetGatewayCredentials(null);
         }
 
-        if (settings.IsOnlineOrderingEnabled && !gateway.IsEnabled)
+        Error? problem = null;
+        foreach (var (method, wanted, typed, name) in new[]
+        {
+            (OnlinePaymentMethod.SnappPay, values.SnappPay, input.SnappPay, nameof(input.SnappPay)),
+            (OnlinePaymentMethod.Digipay, values.Digipay, input.Digipay, nameof(input.Digipay)),
+        })
+        {
+            if (wanted.Credentials is { } credentials)
+            {
+                settings.SetGatewayCredentials(
+                    GatewayCredentials.For(protection, tenantContext.TenantId!.Value, method).Protect(credentials.Write()), method);
+            }
+            else if (typed.RemoveCredentials)
+            {
+                settings.SetGatewayCredentials(null, method);
+            }
+
+            if (wanted.IsOffered && (settings.CredentialsOf(method) is null || gateways.For(method) is null))
+            {
+                problem ??= ShopErrors.InstallmentNeedsCodes.For($"{name}.{nameof(InstallmentInput.IsOffered)}");
+            }
+        }
+
+        if (problem is not null)
+        {
+            return Result.Failure<ShopSettingsInput>(problem);
+        }
+
+        if (settings.IsOnlineOrderingEnabled && !gateways.IsEnabled)
         {
             return Result.Failure<ShopSettingsInput>(ShopErrors.OrderingUnavailable.For(nameof(input.IsOnlineOrderingEnabled)));
         }
@@ -142,12 +170,21 @@ public sealed class ShopSettingsService(
         return Result.Success(ToInput(settings));
     }
 
+    private InstallmentInput ToInput(ShopSettings? settings, OnlinePaymentMethod method, bool? isOffered) => new()
+    {
+        IsOffered = isOffered ?? false,
+        HasCredentials = settings?.CredentialsOf(method) is not null,
+        IsAvailable = gateways.For(method) is not null,
+    };
+
     private ShopSettingsInput ToInput(ShopSettings? settings) => new()
     {
         HeroTitle = settings?.HeroTitle,
         HeroText = settings?.HeroText,
         HeroMediaId = settings?.HeroMediaId,
         HasMerchantCode = settings?.GatewayCredentialsProtected is not null,
+        SnappPay = ToInput(settings, OnlinePaymentMethod.SnappPay, settings?.OffersSnappPay),
+        Digipay = ToInput(settings, OnlinePaymentMethod.Digipay, settings?.OffersDigipay),
         ENamadId = settings?.ENamadId,
         ENamadCode = settings?.ENamadCode,
         ENamadProof = settings?.ENamadProof,

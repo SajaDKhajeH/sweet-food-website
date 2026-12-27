@@ -778,7 +778,7 @@
   <data name="Public.Order.Back" xml:space="preserve"><value>برگشت به سفارش</value></data>
   <data name="Public.Order.NotPaid" xml:space="preserve"><value>پرداخت انجام نشد. تا پایان مهلت پرداخت می‌توانید دوباره تلاش کنید.</value></data>
   <data name="Public.Order.Waiting" xml:space="preserve"><value>هنوز نتیجه پرداخت را از درگاه نگرفته‌ایم. لطفاً دوباره پرداخت نکنید و چند دقیقه دیگر این صفحه را باز کنید.</value></data>
-  <data name="Public.Order.Unavailable" xml:space="preserve"><value>درگاه پرداخت الان جواب نمی‌دهد. سفارش شما ثبت شده است. چند دقیقه دیگر دوباره پرداخت را بزنید.</value></data>
+  <data name="Public.Order.Unavailable" xml:space="preserve"><value>پرداخت شروع نشد: این روش پرداخت الان جواب نمی‌دهد یا برای این خرید باز نیست. سفارش شما ثبت شده است؛ دوباره پرداخت را بزنید.</value></data>
   <data name="Public.Order.RefundDue" xml:space="preserve"><value>مبلغ {0} تومان از این سفارش باید به شما برگردد. فروشگاه برای برگشت آن اقدام می‌کند.</value></data>
   <data name="Public.FakeGateway.Title" xml:space="preserve"><value>درگاه پرداخت آزمایشی</value></data>
   <data name="Public.FakeGateway.Explanation" xml:space="preserve"><value>این صفحه فقط برای آزمایش است و پولی جابه‌جا نمی‌شود.</value></data>
@@ -2492,4 +2492,31 @@
   <data name="Public.Player.Place" xml:space="preserve"><value>جای پخش</value></data>
   <data name="Public.Player.Stopped" xml:space="preserve"><value>پخش متوقف شد. شاید مهلت لینک تمام شده یا اینترنت قطع است. صفحه را دوباره باز کنید.</value></data>
   <data name="Public.Player.NeedsScript" xml:space="preserve"><value>برای دیدن فیلم، جاوااسکریپت مرورگر باید روشن باشد.</value></data>
+  <data name="Cms.ShopSettings.SnappPay" xml:space="preserve"><value>خرید قسطی با اسنپ‌پی</value></data>
+  <data name="Cms.ShopSettings.SnappPayHelp" xml:space="preserve"><value>خریدار قسطی می‌پردازد و اسنپ‌پی مبلغ سفارش را به فروشگاه می‌دهد. اول باید با اسنپ‌پی قرارداد پذیرندگی ببندید؛ چهار کد زیر را اسنپ‌پی می‌دهد. نام کالاها و شماره موبایل خریدار برای اسنپ‌پی فرستاده می‌شود.</value></data>
+  <data name="Cms.ShopSettings.Digipay" xml:space="preserve"><value>خرید اقساطی با دیجی‌پی</value></data>
+  <data name="Cms.ShopSettings.DigipayHelp" xml:space="preserve"><value>خریدار در صفحه دیجی‌پی اقساطی، اعتباری یا با کیف پول می‌پردازد. اول باید با دیجی‌پی قرارداد پذیرندگی ببندید؛ چهار کد زیر را دیجی‌پی می‌دهد. پول خرید اقساطی بعد از «تحویل شد» کردن سفارش تسویه می‌شود. کالاها و شماره موبایل خریدار برای دیجی‌پی فرستاده می‌شود.</value></data>
+  <data name="Cms.ShopSettings.InstallmentSwitch" xml:space="preserve"><value>خریدار بتواند این روش را انتخاب کند</value></data>
+  <data name="Cms.ShopSettings.InstallmentStored" xml:space="preserve"><value>کدها ذخیره شده‌اند و برای امنیت نشان داده نمی‌شوند. برای عوض کردن، هر چهار کد را دوباره بنویسید.</value></data>
+  <data name="Cms.ShopSettings.InstallmentMissing" xml:space="preserve"><value>هنوز کدی وارد نشده است.</value></data>
+  <data name="Cms.ShopSettings.ClientId" xml:space="preserve"><value>شناسه کلاینت (Client ID)</value></data>
+  <data name="Cms.ShopSettings.ClientSecret" xml:space="preserve"><value>رمز کلاینت (Client Secret)</value></data>
+  <data name="Cms.ShopSettings.UserName" xml:space="preserve"><value>نام کاربری (Username)</value></data>
+  <data name="Cms.ShopSettings.Password" xml:space="preserve"><value>رمز عبور (Password)</value></data>
+  <data name="Cms.ShopSettings.RemoveInstallment" xml:space="preserve"><value>کدهای ذخیره‌شده پاک شود</value></data>
+  <data name="Shop.Settings.InstallmentCodeInvalid" xml:space="preserve"><value>هر چهار کد را همان‌طور که گرفته‌اید وارد کنید؛ فقط حروف انگلیسی، عدد و نشانه، بدون فاصله و حداکثر ۱۰۰ حرف.</value></data>
+  <data name="Shop.Settings.InstallmentNeedsCodes" xml:space="preserve"><value>برای روشن کردن این روش، اول هر چهار کد آن را وارد کنید.</value></data>
+  <data name="Cms.Order.PaidBy.SnappPay" xml:space="preserve"><value>اسنپ‌پی</value></data>
+  <data name="Cms.Order.PaidBy.Digipay" xml:space="preserve"><value>دیجی‌پی</value></data>
+  <data name="Cms.Order.RefundByLender" xml:space="preserve"><value>این سفارش با {0} پرداخت شده است. پول را از پنل {0} برگردانید، نه کارت به کارت؛ وگرنه خریدار باید همچنان قسط بدهد.</value></data>
+  <data name="Cms.Order.DeliveryReported" xml:space="preserve"><value>تحویل کالا در {1} به {0} اعلام شد.</value></data>
+  <data name="Cms.Order.DeliveryAwaited" xml:space="preserve"><value>{0} پول این خرید را بعد از تحویل تسویه می‌کند. وقتی کالا به دست خریدار رسید، سفارش را «تحویل شد» کنید تا خودکار اعلام شود.</value></data>
+  <data name="Cms.Order.DeliveryNotReported" xml:space="preserve"><value>تحویل کالا هنوز به {0} اعلام نشده است. سیستم خودکار دوباره تلاش می‌کند؛ اگر تا فردا اعلام نشد، در پنل {0} ثبتش کنید.</value></data>
+  <data name="Public.PayWith.Title" xml:space="preserve"><value>روش پرداخت</value></data>
+  <data name="Public.PayWith.Card" xml:space="preserve"><value>پرداخت کامل با کارت بانکی</value></data>
+  <data name="Public.PayWith.CardHelp" xml:space="preserve"><value>همه کارت‌های عضو شتاب</value></data>
+  <data name="Public.PayWith.SnappPay" xml:space="preserve"><value>خرید قسطی با اسنپ‌پی</value></data>
+  <data name="Public.PayWith.SnappPayHelp" xml:space="preserve"><value>اعتبار و مبلغ هر قسط را در صفحه اسنپ‌پی می‌بینید. کالاهای سفارش و شماره موبایل شما برای اسنپ‌پی فرستاده می‌شود.</value></data>
+  <data name="Public.PayWith.Digipay" xml:space="preserve"><value>خرید اقساطی یا اعتباری با دیجی‌پی</value></data>
+  <data name="Public.PayWith.DigipayHelp" xml:space="preserve"><value>اعتبار و شرایط پرداخت را در صفحه دیجی‌پی می‌بینید. کالاهای سفارش و شماره موبایل شما برای دیجی‌پی فرستاده می‌شود.</value></data>
 </root>

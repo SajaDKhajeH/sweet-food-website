@@ -72,6 +72,7 @@
   @if (order.CanBePaid && Model.Notice != PaymentNotice.Waiting)
   {
     <form method="post" action="@ShopAddress.Pay(Model.AccessToken)" asp-antiforgery="false" data-wait="@L["Public.Wait.Pay"]">
+      <partial name="_PaymentMethods" model="@(new PaymentMethodChoice(Model.PaymentMethods))" />
       <button class="button button--main">@L["Public.Order.PayAmount", PersianNumber.Format(order.FirstPaymentToman)]</button>
     </form>
     if (order.RestToman > 0)
@@ -96,6 +97,7 @@
     {
       <p>@(order.Status is OrderStatus.Paid or OrderStatus.Preparing ? L["Public.Deposit.DueHelp"] : L["Public.Deposit.DueSent"])</p>
       <form method="post" action="@ShopAddress.Pay(Model.AccessToken)" asp-antiforgery="false" data-wait="@L["Public.Wait.Pay"]">
+        <partial name="_PaymentMethods" model="@(new PaymentMethodChoice(Model.PaymentMethods))" />
         <button class="button button--main">@L["Public.Order.PayAmount", PersianNumber.Format(state.RestDueToman)]</button>
       </form>
     }

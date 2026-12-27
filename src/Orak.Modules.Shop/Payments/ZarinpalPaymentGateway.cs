@@ -23,9 +23,9 @@ internal sealed class ZarinpalPaymentGateway(HttpClient http, bool isSandbox, IL
     /// <summary>Of its own for the test gateway, so that its payments are never asked about at the real one.</summary>
     public string Name => isSandbox ? "ZarinpalSandbox" : "Zarinpal";
 
-    public bool IsEnabled => true;
+    public OnlinePaymentMethod Method => OnlinePaymentMethod.Card;
 
-    public string ReferenceParameter => "Authority";
+    public string? ReferenceParameter => "Authority";
 
     public static HttpClient CreateClient(HttpMessageHandler handler) => new(handler) { Timeout = TimeSpan.FromSeconds(10) };
 
@@ -63,10 +63,13 @@ internal sealed class ZarinpalPaymentGateway(HttpClient http, bool isSandbox, IL
     /// Their manual asks only after a return with <c>Status=OK</c>. We ask always: anybody can write that address, and a
     /// buyer who paid may never come back. For a payment that was not made the answer is <see cref="NotPaid"/>.
     /// </remarks>
-    public async Task<PaymentVerification> VerifyAsync(string credentials, string reference, decimal amountRial, CancellationToken ct)
+    public async Task<PaymentVerification> VerifyAsync(PaymentQuestion question, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(question);
         var answer = await PostAsync(
-            "verify", new { merchant_id = credentials, amount = WholeRial(amountRial), authority = reference }, ct);
+            "verify",
+            new { merchant_id = question.Credentials, amount = WholeRial(question.AmountRial), authority = question.Reference },
+            ct);
         switch (answer?.Code)
         {
             case Accepted or VerifiedBefore:

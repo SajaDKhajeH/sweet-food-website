@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Localization;
 using Orak.Modules.Forms.Domain;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Text;
 using Orak.Web.Common;
@@ -51,7 +52,25 @@ internal static class OrderTexts
     public static string PaidBy(IStringLocalizer<SharedResource> localizer, string gateway) =>
         Enum.TryParse<ManualPaymentMethod>(gateway, out var method) && Enum.IsDefined(method)
             ? For(localizer, method)
-            : localizer["Cms.Order.PaidBy.Gateway"];
+            : For(localizer, PaymentGateways.MethodOf(gateway));
+
+    public static string For(IStringLocalizer<SharedResource> localizer, OnlinePaymentMethod method) => method switch
+    {
+        OnlinePaymentMethod.Card => localizer["Cms.Order.PaidBy.Gateway"],
+        OnlinePaymentMethod.SnappPay => localizer["Cms.Order.PaidBy.SnappPay"],
+        OnlinePaymentMethod.Digipay => localizer["Cms.Order.PaidBy.Digipay"],
+        _ => throw Unnamed(method),
+    };
+
+    /// <summary>
+    /// How the money of a payment goes back when it was lent to the buyer: only through the company that lent it, or the
+    /// buyer goes on paying instalments.
+    /// </summary>
+    /// <returns>Null for every other payment.</returns>
+    public static string? RefundWay(IStringLocalizer<SharedResource> localizer, string gateway) =>
+        PaymentGateways.MethodOf(gateway) is var method and not OnlinePaymentMethod.Card
+            ? localizer["Cms.Order.RefundByLender", For(localizer, method)].Value
+            : null;
 
     public static string For(IStringLocalizer<SharedResource> localizer, OrderMessageKind kind) => kind switch
     {

@@ -203,6 +203,13 @@ internal static class ShopErrors
     public static readonly Error MerchantCodeInvalid =
         new Error("shop.settings.merchant_code_invalid", "Shop.Settings.MerchantCodeInvalid");
 
+    public static readonly Error InstallmentCodeInvalid =
+        new Error("shop.settings.installment_code_invalid", "Shop.Settings.InstallmentCodeInvalid");
+
+    /// <summary>Offering it needs the codes, and a server that has its gateway.</summary>
+    public static readonly Error InstallmentNeedsCodes =
+        new Error("shop.settings.installment_needs_codes", "Shop.Settings.InstallmentNeedsCodes");
+
     public static readonly Error TrustBadgeInvalid =
         new Error("shop.settings.trust_badge_invalid", "Shop.Settings.TrustBadgeInvalid");
 

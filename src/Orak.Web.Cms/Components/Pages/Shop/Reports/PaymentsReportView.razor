@@ -92,7 +92,7 @@ else
       <ReportFigure Main="true" Label="@L["Cms.Report.Received"]" Value="@ReportTexts.Money(L, _report.ReceivedToman)" />
       @foreach (var method in _report.Methods)
       {
-        <ReportFigure Label="@(method.Method is { } manual ? OrderTexts.For(L, manual) : L["Cms.Order.PaidBy.Gateway"].Value)" Value="@ReportTexts.Money(L, method.ReceivedToman)"
+        <ReportFigure Label="@(method.Method is { } manual ? OrderTexts.For(L, manual) : OrderTexts.For(L, method.Online!.Value))" Value="@ReportTexts.Money(L, method.ReceivedToman)"
                       Help="@L["Cms.Report.PaymentCount", FaDigits.ToPersian(method.Payments)]" />
       }
       <ReportFigure Label="@L["Cms.Report.Refunded"]" Value="@ReportTexts.Money(L, _report.RefundedToman)" />

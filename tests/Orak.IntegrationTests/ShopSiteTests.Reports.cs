@@ -1,4 +1,5 @@
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Reports;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Results;
@@ -79,7 +80,7 @@ public sealed partial class ShopSiteTests
 
         var before = (await Payments(range)).Value;
         (before.ReceivedToman, before.RefundedToman, before.DueToman).ShouldBe((230_000 + 185_000, 0, 230_000));
-        before.Methods.ShouldBe([new(null, 1, 230_000), new(ManualPaymentMethod.Cash, 1, 185_000)]);
+        before.Methods.ShouldBe([new(null, OnlinePaymentMethod.Card, 1, 230_000), new(ManualPaymentMethod.Cash, null, 1, 185_000)]);
         before.Due.ShouldHaveSingleItem().ReferenceCode.ShouldBe(order.ReferenceCode);
 
         var payment = (await Handle(s => s.GetAsync(order.Id, Ct))).Value.Payments.Single();

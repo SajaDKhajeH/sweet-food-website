@@ -1,0 +1,40 @@
+@inject IStringLocalizer<SharedResource> L
+@* One way to pay in instalments, in the shop settings. *@
+<MudPaper Class="form-section" id="@Id">
+  <h2 class="section-title">@Title</h2>
+  <p class="help">@Help</p>
+  <FormSwitch @bind-Value="Input.IsOffered" Field="@FieldOf(nameof(Input.IsOffered))" Label="@L["Cms.ShopSettings.InstallmentSwitch"]" />
+  <p class="help">@(Input.HasCredentials ? L["Cms.ShopSettings.InstallmentStored"] : L["Cms.ShopSettings.InstallmentMissing"])</p>
+  <FormText @bind-Value="Input.ClientId" Field="@FieldOf(nameof(Input.ClientId))" Label="@L["Cms.ShopSettings.ClientId"]"
+            Autocomplete="off" Direction="ltr" MaxLength="ShopSettingsInput.CodeMaxLength" />
+  <FormText @bind-Value="Input.ClientSecret" Field="@FieldOf(nameof(Input.ClientSecret))" Label="@L["Cms.ShopSettings.ClientSecret"]"
+            InputType="InputType.Password" Autocomplete="off" Direction="ltr" MaxLength="ShopSettingsInput.CodeMaxLength" />
+  <FormText @bind-Value="Input.UserName" Field="@FieldOf(nameof(Input.UserName))" Label="@L["Cms.ShopSettings.UserName"]"
+            Autocomplete="off" Direction="ltr" MaxLength="ShopSettingsInput.CodeMaxLength" />
+  <FormText @bind-Value="Input.Password" Field="@FieldOf(nameof(Input.Password))" Label="@L["Cms.ShopSettings.Password"]"
+            InputType="InputType.Password" Autocomplete="new-password" Direction="ltr" MaxLength="ShopSettingsInput.CodeMaxLength" />
+  @if (Input.HasCredentials)
+  {
+    <MudCheckBox @bind-Value="Input.RemoveCredentials" Label="@L["Cms.ShopSettings.RemoveInstallment"]" Color="Color.Primary" />
+  }
+</MudPaper>
+
+@code {
+  [Parameter, EditorRequired]
+  public InstallmentInput Input { get; set; } = null!;
+
+  /// <summary>The property of the shop settings that <see cref="Input"/> is.</summary>
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Id { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Help { get; set; } = string.Empty;
+
+  private string FieldOf(string property) => $"{Name}.{property}";
+}

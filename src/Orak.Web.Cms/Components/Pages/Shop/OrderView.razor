@@ -117,6 +117,10 @@ else
     {
       <MudAlert @key="payment.Id" Severity="Severity.Error" Class="order-refund">
         <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(payment.RefundToman)]</p>
+        @if (OrderTexts.RefundWay(L, payment.Gateway) is { } way)
+        {
+          <p>@way</p>
+        }
         <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
           <Authorized>
             <ActionButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundAsync(payment))">@L["Cms.Order.RefundSave"]</ActionButton>
@@ -131,6 +135,10 @@ else
     {
       <MudAlert @key="back.Id" Severity="Severity.Error" Class="order-refund">
         <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(back.RefundToman)]</p>
+        @foreach (var way in _file.Payments.Select(p => OrderTexts.RefundWay(L, p.Gateway)).OfType<string>().Distinct())
+        {
+          <p>@way</p>
+        }
         <AuthorizeView Policy="@Permissions.PolicyFor(Permission.CancelOrders)">
           <Authorized>
             <ActionButton Variant="Variant.Filled" Color="Color.Error" Disabled="_busy" OnClick="@(() => RefundReturnAsync(back))">@L["Cms.Order.RefundSave"]</ActionButton>
@@ -235,6 +243,14 @@ else
               @if (payment.BankReference is not null)
               {
                 <span class="help">@L["Cms.Order.BankReference", payment.BankReference]</span>
+              }
+              @if (payment.DeliveryReportedAt is { } reportedAt)
+              {
+                <span class="help">@L["Cms.Order.DeliveryReported", OrderTexts.PaidBy(L, payment.Gateway), Dates.FormatDateTime(reportedAt)]</span>
+              }
+              else if (payment.AwaitsDelivery)
+              {
+                <span class="help">@(order.Status == OrderStatus.Delivered ? L["Cms.Order.DeliveryNotReported", OrderTexts.PaidBy(L, payment.Gateway)] : L["Cms.Order.DeliveryAwaited", OrderTexts.PaidBy(L, payment.Gateway)])</span>
               }
               @if (payment.RefundedAt is { } refundedAt)
               {

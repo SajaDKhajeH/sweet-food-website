@@ -60,6 +60,7 @@
         "shipping-price",
         "terms-and-returns",
         "payment-gateway",
+        "instalments",
         "sewing-deposit",
         "staff-account",
         "studio-staff-account",
@@ -256,6 +257,7 @@
       "intro": "روشن و خاموش کردن فروش آنلاین، کد درگاه پرداخت و عکس بالای صفحه اول.",
       "topics": [
         "payment-gateway",
+        "instalments",
         "shipping-price",
         "sewing-deposit"
       ]

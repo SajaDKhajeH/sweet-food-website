@@ -161,7 +161,7 @@ As built by F-PUB-01: the public headers are set on every response, error pages 
 | `/account/login` | 10/min per IP (CMS) |
 | `/account/forgot-password` | 10/min per IP (its own budget, with the setting of the login page); sending a code: 3 per mobile per 15 min and 10 per day, 10/hour per IP |
 | `/checkout` (POST, Shop) and payment retry | 20/min per IP (many buyers share one at their carrier) |
-| `/checkout/return` (GET, Shop) | the same number, counted apart, because each request may ask the gateway |
+| `/checkout/return` (GET and POST, Shop) | the same number, counted apart, because each request may ask the gateway |
 | Unpaid orders that hold stock (Shop) | 3 per mobile and 10 per IP at a time (`RateLimits:UnpaidOrdersPerMobile`, `UnpaidOrdersPerIp`), counted in the database |
 | Discount code of a cart (Shop) | 20 tries/min per IP (`RateLimits:CodePerMinutePerIp`); counted where the code is looked up. The code that a cart has is in a signed cookie and is not counted again |
 | `/account/*` (POST, Shop, public host) | 20/min per IP; sending a code: 3 per mobile per 15 min and 10 per day, 60/hour per IP (many buyers share one at their carrier), 300/hour per tenant |
@@ -180,13 +180,15 @@ Built so far: `/account/login` (F-IDN-03), `/account/forgot-password` (F-IDN-09,
 - Public pages and CMS load **no** resources from foreign hosts: fonts (Vazirmatn), icons (self-hosted SVG sprite), JS, CSS are served from the app origin. CSP enforces this.
 - No Google Analytics/Tag Manager/reCAPTCHA/Maps/Fonts. Analytics are post-MVP (candidate: self-hosted Matomo/Umami).
 - Outbound services (SMTP, SMS, later payment) are server-side only, configured per environment, behind interfaces (`IEmailSender`, `ISmsSender`, `IPaymentGateway`).
+- **SnappPay and Digipay** ([ADR-0028](adr/ADR-0028-instalment-gateways.md)) get the mobile number of the buyer, the names, categories and prices of the goods and our reference of the payment, only when the buyer chose one of them; the page says so beside the choice. Name and address are not sent. The card gateway gets none of it.
+- **`POST /checkout/return/{reference}`** is the only form of another site that is accepted, because their pages send the buyer back with one. It has no session and changes nothing but the stored return of an unpaid payment; whether money moved is asked from server to server.
 - One exception for Studio tenants: the player of a video service in a frame (§2b, `Studio:EmbedHosts`).
 - One exception for Shop tenants with an e-Namad id: the badge image host is added to `img-src` ([SHOP.md](../04-modules/SHOP.md) §7). Payment pages are reached by redirect, never embedded.
 
 ## 8. Secrets and configuration
 
 - No secrets in the repository. Dev: .NET user-secrets. Staging/Prod: environment variables or a file-based secret store readable only by the service account.
-- Secrets: DB connection string, SMTP credentials, IP-hash salt, SMS provider API key, the connection string of Redis when it has a password. Gateway credentials of Shop tenants are not configuration: they are stored per tenant in the database, encrypted with Data Protection ([ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md)); if the key ring is lost, owners enter them again. Rotation procedure documented in DEPLOYMENT.md.
+- Secrets: DB connection string, SMTP credentials, IP-hash salt, SMS provider API key, the connection string of Redis when it has a password. Gateway credentials of Shop tenants (the merchant code, and four codes each for SnappPay and Digipay, every one with a key of its own) are not configuration: they are stored per tenant in the database, encrypted with Data Protection ([ADR-0015](adr/ADR-0015-shop-vertical-and-online-payment.md)); if the key ring is lost, owners enter them again. Rotation procedure documented in DEPLOYMENT.md.
 - Data Protection keys are in the database. On Windows they are encrypted with DPAPI for the machine, so a copy of the database alone does not open the merchant codes. Keys that were made before this change stay as they were until they are replaced (90 days), and old backups keep them. On another server the keys cannot be read: everybody signs in again and each owner enters the merchant code again.
 - `IP hash` = `HMACSHA256(salt, ip)` as hex, truncated to 32 characters (IPv4-mapped IPv6 addresses are hashed as IPv4, other IPv6 addresses as their /64 network); salt rotated yearly (rate limiting uses raw IP in memory only). The salt (`Security:IpHashSalt`, at least 16 characters) is required: outside Development the apps do not start without it. In Development each process generates its own when none is set, so hashes differ between runs and between the two apps.
 

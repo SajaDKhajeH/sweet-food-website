@@ -1,0 +1,19 @@
+@model PaymentMethodChoice
+@* A single way to pay is no choice, and the server knows it. *@
+@if (Model.Methods.Count > 1)
+{
+  var chosen = Model.Methods.Contains(Model.Chosen) ? Model.Chosen : Model.Methods[0];
+  <fieldset class="checkout__payment">
+    <legend>@L["Public.PayWith.Title"]</legend>
+    @foreach (var method in Model.Methods)
+    {
+      <label class="option">
+        <input type="radio" name="@PaymentMethodChoice.FieldName" value="@method" checked="@(method == chosen)">
+        <span>
+          <strong>@PaymentMethodNames.For(L, method)</strong>
+          <span class="option__help">@PaymentMethodNames.HelpFor(L, method)</span>
+        </span>
+      </label>
+    }
+  </fieldset>
+}

@@ -32,6 +32,17 @@ else
       }
     </MudPaper>
 
+    @if (_input.SnappPay.IsAvailable)
+    {
+      <InstallmentFields Input="_input.SnappPay" Name="@nameof(_input.SnappPay)" Id="section-snapppay"
+                         Title="@L["Cms.ShopSettings.SnappPay"]" Help="@L["Cms.ShopSettings.SnappPayHelp"]" />
+    }
+    @if (_input.Digipay.IsAvailable)
+    {
+      <InstallmentFields Input="_input.Digipay" Name="@nameof(_input.Digipay)" Id="section-digipay"
+                         Title="@L["Cms.ShopSettings.Digipay"]" Help="@L["Cms.ShopSettings.DigipayHelp"]" />
+    }
+
     <MudPaper Class="form-section" id="section-stock">
       <h2 class="section-title">@L["Cms.ShopSettings.Stock"]</h2>
       <FormText @bind-Value="_input.LowStockQuantity" Field="@nameof(_input.LowStockQuantity)" Label="@L["Cms.ShopSettings.LowStock"]"

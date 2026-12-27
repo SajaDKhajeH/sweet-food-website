@@ -47,7 +47,7 @@ A new text or page of the shop that names fabric, metres or a width needs its co
 | `/p/{slug}` | `StorePage` | yes |
 | `/cart` | lines, quantities, discount code, discounts, subtotal; always with the price and stock of now | `noindex` |
 | `/checkout` | name, mobile, province, city, address, postal code, shipping method, note, acceptance of terms | `noindex` |
-| `/checkout/return` | gateway return; verifies, then redirects to the order page | `noindex` |
+| `/checkout/return`, `/checkout/return/{reference}` | gateway return (GET or POST); verifies, then redirects to the order page | `noindex` |
 | `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment`, the rest after a deposit (§12.5) | `noindex` |
 | `/order/{accessToken}/photo/{id}/{variant}` | a photo of a garment of this order while it is sewn (§12.7) | `noindex` |
 | `/account/login`, `/account/code` | mobile number, then the code | `noindex` |
@@ -160,7 +160,7 @@ stateDiagram-v2
 
 1. `POST /checkout`: Origin check, signed form token, rate limit, validation. A mobile number can have 3 unpaid orders that hold stock, an address 10; the next one is refused until one of them is paid or has ended ([SECURITY.md](../02-architecture/SECURITY.md) §6). Orders of the staff do not count. One transaction creates the `Order` and its lines and reserves stock.
 2. After the commit, `StartAsync` asks the gateway for a payment, once and without a retry; its reference is stored on an `OrderPayment`, then the buyer is redirected. If the gateway does not answer, the order stays and the order page offers "retry".
-3. `GET /checkout/return`: finds the `OrderPayment` by gateway reference **within the resolved tenant**, calls `VerifyAsync` with the stored amount, and in one transaction sets the payment `Succeeded` and the order `Paid`, and queues the SMS messages (F-SHP-10). "Not paid" leaves the payment `Pending`, because the buyer can go back to the page of the gateway and still pay. A unique index on `(TenantId, GatewayReference)` and a conditional status update make repeats harmless.
+3. `/checkout/return`: finds the `OrderPayment` by gateway reference **within the resolved tenant**, calls `VerifyAsync` with the stored amount, and in one transaction sets the payment `Succeeded` and the order `Paid`, and queues the SMS messages (F-SHP-10). "Not paid" leaves the payment `Pending`, because the buyer can go back to the page of the gateway and still pay. A unique index on `(TenantId, GatewayReference)` and a conditional status update make repeats harmless.
 4. `PaymentReconciliationWorker` (CMS app, every minute) asks about the payments that are due (`OrderPayment.NextCheckAt`), then expires orders past `ReservedUntil` and returns their stock. An order with a `Pending` payment does not expire, so a second try shortly before the end keeps the stock a little longer.
    - The first question comes 2 minutes after the start, then less and less often: after a fifth of the age of the payment, at least 1 minute and at most 1 hour, and in any case at 30 minutes.
    - Not paid after 30 minutes is `Failed`. It is asked about about six times more, at 1, 2, 4, 8, 16 and 32 hours, because a buyer can pay late and never come back. A `Failed` payment that turns out to be paid is accepted: the order is paid when its stock is still there, else the money is marked `RequiresRefund`.
@@ -183,7 +183,29 @@ What their rules mean for a shop: the domain of the shop must be the one registe
 | -14, -18 | Register the domain of the shop at Zarinpal |
 | -12 | Too many tries in a short time; it passes, else call Zarinpal |
 
-An adapter implements `IPaymentGateway`: amounts are in Rial, no answer is `null` or `Unknown` and never an exception, `ReferenceParameter` names the query value of the return address, and a gateway that returns with a POST needs a handler in `PaymentReturn`.
+### 4.1 SnappPay and Digipay (F-SHP-64 to F-SHP-66)
+
+Decisions: [ADR-0028](../02-architecture/adr/ADR-0028-instalment-gateways.md). A buyer can choose them beside the card at the checkout and on the page of the order, for the whole order, a deposit or the rest. The owner needs a contract with each company and stores its four codes (client id, client secret, user name, password) in the shop settings; a switch offers the method. Codes and switch are separate: a payment that began before the switch was turned off is still finished. `Payments:Provider = Zarinpal` brings both; `Payments:Sandbox = true` asks their test sides, whose payments are stored as `SnappPaySandbox` and `DigipaySandbox`.
+
+| | SnappPay | Digipay |
+|---|---|---|
+| Address | `api.snapppay.ir`; the test side only with `Payments:SnappPaySandboxHost`, which SnappPay gives out | `api.mydigipay.com`, test `uat.mydigipay.info` |
+| Start | `payment/v1/token` with the cart, the discount and the shipping | `tickets/business?type=11`: the buyer chooses instalments, credit, wallet or card there |
+| Return | `state`; kept unless it says no | `result`, `type` and `trackingCode`; kept only when they can be asked about |
+| Paid when | status, then `verify`, then `settle`, each only if it is still missing | `purchases/verify` answers 0 with our reference and our amount |
+| Not paid | no return, or the status says reverted or cancelled | no return, or 9000, 9003, 9007 |
+| Everything else | `Unknown`, asked again by the worker | the same |
+| Not confirmed in time | goes back to the buyer after 30 minutes | goes back to the buyer |
+| The shop gets its money | 1 to 2 days later, less their fee | after the delivery: for instalments and credit the worker sends `purchases/deliver` once the order is `Delivered`, every hour until it is accepted |
+
+- A length of fabric is sent as one piece with the price of all of it, because their counts are whole numbers. Goods, less the discount, plus the shipping always make the total of the order; with a deposit SnappPay also hears what is paid elsewhere.
+- **Money back:** in the panel of SnappPay or Digipay, never by a transfer to the buyer, who would go on paying instalments. Order and return say so; the owner then notes it as before.
+- Their own limits for an amount are not known to us. A start they refuse leaves the order, whose page offers another way to pay; the log has their code.
+- **Not tried yet.** Both adapters follow published clients of other people (read on 2026-12-27), not the manuals of the companies, which could not be opened. Before the first real buyer, with an account of the shop: paid, cancelled and left alone; the connection cut before the return; an order in instalments that becomes `Delivered`. To check above all: whether SnappPay registers the address of the server, its `commissionType` (we send 100), and what Digipay answers when a payment is verified a second time.
+
+### 4.2 Another gateway
+
+An adapter implements `IPaymentGateway` and is listed in `ModuleRegistration`: amounts are in Rial, no answer is `null` or `Unknown` and never an exception. `ReferenceParameter` names the query value of the return address, or is null when the reference is the last part of its path. `ReadReturn` picks what the question needs out of the query or the form.
 
 `OrderPayment.Status`: `Pending → Succeeded | Failed`. `RequiresRefund` is a flag with `RefundedAt`, `RefundReference` and `RefundNote`, filled in by the owner.
 
@@ -222,7 +244,7 @@ Orders (F-SHP-09): the list opens with what waits for the shop: paid orders and 
 
 The stock field of a colour stores the difference to the amount the user saw, so a sale made while the form is open is kept; if more is taken away than is left, saving is refused. Numbers may be typed with Persian digits, `٫` and `٬`. Two people cannot save over each other (`RowVersion`). Technical limits: 50 colours and 12 images per product, a price up to 1,000,000,000 Toman, quantities with two decimals.
 
-Shop settings (`/shop/settings`) store one merchant code for the gateway, encrypted with a key that depends on the tenant; the page only says whether one is stored. The price of a shipping method is for the whole order, and 0 means free. Orders keep the name and price of the method, so a method can be deleted.
+Shop settings (`/shop/settings`) store one merchant code for the card gateway and four codes each for SnappPay and Digipay (§4.1), encrypted with a key that depends on the tenant; the page only says whether they are stored. The price of a shipping method is for the whole order, and 0 means free. Orders keep the name and price of the method, so a method can be deleted.
 
 Permissions, to be added to the matrix in [SECURITY.md](../02-architecture/SECURITY.md) §3 with the feature that uses them: catalogue, pages and order status — owner and editor (delete: owner); shipping, shop settings, gateway credentials, cancel and refund record — owner.
 

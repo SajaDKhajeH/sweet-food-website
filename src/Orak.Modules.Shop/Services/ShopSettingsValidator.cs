@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
 using Orak.SharedKernel.Results;
 using Orak.SharedKernel.Text;
 
@@ -21,6 +22,9 @@ internal static partial class ShopSettingsValidator
         {
             fields.Fail(ShopErrors.MerchantCodeInvalid, nameof(input.MerchantCode));
         }
+
+        var snappPay = Installment(input.SnappPay, nameof(input.SnappPay), fields);
+        var digipay = Installment(input.Digipay, nameof(input.Digipay), fields);
 
         var badgeId = fields.Text(input.ENamadId, ShopSettingsInput.CodeMaxLength, nameof(input.ENamadId));
         var badgeCode = fields.Text(input.ENamadCode, ShopSettingsInput.CodeMaxLength, nameof(input.ENamadCode));
@@ -85,8 +89,40 @@ internal static partial class ShopSettingsValidator
             lowStock,
             deposit,
             !hasSizes || input.OffersStockAlerts,
-            merchantCode);
+            merchantCode,
+            snappPay,
+            digipay);
         return fields.Error is { } error ? Result.Failure<ShopSettingsValues>(error) : Result.Success(values);
+    }
+
+    /// <summary>The codes are taken as they are, apart from spaces around them: a password is no text to normalize.</summary>
+    private static InstallmentValues Installment(InstallmentInput input, string name, CatalogFields fields)
+    {
+        (string Field, string Value)[] codes =
+        [
+            (nameof(input.ClientId), input.ClientId?.Trim() ?? string.Empty),
+            (nameof(input.ClientSecret), input.ClientSecret?.Trim() ?? string.Empty),
+            (nameof(input.UserName), input.UserName?.Trim() ?? string.Empty),
+            (nameof(input.Password), input.Password?.Trim() ?? string.Empty),
+        ];
+        if (Array.TrueForAll(codes, c => c.Value.Length == 0))
+        {
+            return new InstallmentValues(input.IsOffered, null);
+        }
+
+        foreach (var (field, value) in codes)
+        {
+            // A colon ends the id where the two are sent together.
+            if (value.Length is 0 or > ShopSettingsInput.CodeMaxLength
+                || !value.All(c => c is > ' ' and <= '~')
+                || (field == nameof(input.ClientId) && value.Contains(':', StringComparison.Ordinal)))
+            {
+                fields.Fail(ShopErrors.InstallmentCodeInvalid, $"{name}.{field}");
+            }
+        }
+
+        return new InstallmentValues(
+            input.IsOffered, new InstallmentCredentials(codes[0].Value, codes[1].Value, codes[2].Value, codes[3].Value));
     }
 
     [GeneratedRegex(@"\A[A-Za-z0-9-]+\z", RegexOptions.CultureInvariant)]

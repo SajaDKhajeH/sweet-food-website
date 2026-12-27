@@ -8,9 +8,11 @@ namespace Orak.Web.Public.Pages.Shop;
 [IgnoreAntiforgeryToken]
 [SameOrigin]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class FakeGatewayModel(IPaymentGateway gateway) : PageModel
+public sealed class FakeGatewayModel(PaymentGateways gateways) : PageModel
 {
     public FakePaymentGateway.Payment Payment { get; private set; } = null!;
+
+    public OnlinePaymentMethod Method { get; private set; }
 
     [BindProperty(SupportsGet = true)]
     public string Reference { get; set; } = string.Empty;
@@ -30,12 +32,15 @@ public sealed class FakeGatewayModel(IPaymentGateway gateway) : PageModel
 
     private FakePaymentGateway? Find()
     {
-        if (gateway is not FakePaymentGateway fake || fake.Find(Reference ?? string.Empty) is not { } payment)
+        foreach (var fake in gateways.All.OfType<FakePaymentGateway>())
         {
-            return null;
+            if (fake.Find(Reference ?? string.Empty) is { } payment)
+            {
+                (Payment, Method) = (payment, fake.Method);
+                return fake;
+            }
         }
 
-        Payment = payment;
-        return fake;
+        return null;
     }
 }

@@ -13,6 +13,8 @@ namespace Orak.Modules.Shop.Domain;
 /// <param name="DepositPercent">Null while everything is paid at once.</param>
 /// <param name="OffersStockAlerts">Whether visitors can leave their number for a size that is sold out.</param>
 /// <param name="MerchantCode">A new one, not encrypted; null keeps the stored one.</param>
+/// <param name="SnappPay">Pay in instalments.</param>
+/// <param name="Digipay">Pay in instalments.</param>
 internal sealed record ShopSettingsValues(
     string? HeroTitle,
     string? HeroText,
@@ -25,7 +27,9 @@ internal sealed record ShopSettingsValues(
     decimal? LowStockQuantity,
     int? DepositPercent,
     bool OffersStockAlerts,
-    string? MerchantCode)
+    string? MerchantCode,
+    InstallmentValues SnappPay,
+    InstallmentValues Digipay)
 {
     /// <summary>The secret stays out of logs.</summary>
     public override string ToString() => nameof(ShopSettingsValues);

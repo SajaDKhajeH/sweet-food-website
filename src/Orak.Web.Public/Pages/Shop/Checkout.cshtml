@@ -179,6 +179,7 @@
     <div aria-live="polite">
       <partial name="_CheckoutTotal" model="total" />
     </div>
+    <partial name="_PaymentMethods" model="@(new PaymentMethodChoice(Model.PaymentMethods, Model.PaymentMethod))" />
     <label class="option">
       <input type="checkbox" name="Input.AcceptsTerms" value="true" checked="@input.AcceptsTerms" autofocus="@isTermsFirst" aria-describedby="@(termsProblem is null ? null : "terms-error")">
       <span>@L["Public.Checkout.AcceptTerms"]</span>

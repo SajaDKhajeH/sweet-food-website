@@ -17,6 +17,8 @@ internal sealed class OrderPaymentConfiguration : IEntityTypeConfiguration<Order
 
         builder.Property(p => p.Gateway).HasMaxLength(20).IsRequired();
         builder.Property(p => p.GatewayReference).HasMaxLength(PaymentStart.MaxReferenceLength).IsRequired();
+        builder.Property(p => p.GatewayToken).HasMaxLength(PaymentStart.MaxTokenLength);
+        builder.Property(p => p.GatewayReturn).HasMaxLength(IPaymentGateway.MaxReturnDataLength);
         builder.Property(p => p.AmountRial).HasPrecision(18, 0);
         builder.Property(p => p.BankReference).HasMaxLength(PaymentVerification.MaxBankReferenceLength);
 
@@ -44,6 +46,7 @@ internal sealed class OrderPaymentConfiguration : IEntityTypeConfiguration<Order
         builder.HasIndex(p => new { p.TenantId, p.VerifiedAt }).HasFilter("[VerifiedAt] IS NOT NULL")
             .IncludeProperties(p => new { p.OrderId, p.Status, p.Gateway, p.BankReference, p.AmountRial });
         builder.HasIndex(p => new { p.TenantId, p.NextCheckAt }).HasFilter("[NextCheckAt] IS NOT NULL");
+        builder.HasIndex(p => new { p.TenantId, p.DeliveryReportAt }).HasFilter("[DeliveryReportAt] IS NOT NULL");
 
         // The database, too, lets one payment only pay an order, and one the rest of it.
         builder.HasIndex(p => new { p.TenantId, p.OrderId, p.IsRest }, "UX_OrderPayments_Paid")

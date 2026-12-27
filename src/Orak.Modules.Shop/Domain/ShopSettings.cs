@@ -1,3 +1,4 @@
+using Orak.Modules.Shop.Payments;
 using Orak.SharedKernel.Entities;
 using Orak.SharedKernel.Tenancy;
 
@@ -20,6 +21,18 @@ internal sealed class ShopSettings : Entity, ITenantOwned
 
     /// <summary>What the payment gateway knows the shop by, encrypted; never shown again after it was entered.</summary>
     public string? GatewayCredentialsProtected { get; private set; }
+
+    /// <summary>An <see cref="Payments.InstallmentCredentials"/> for SnappPay, encrypted; never shown again.</summary>
+    public string? SnappPayCredentialsProtected { get; private set; }
+
+    /// <summary>Whether buyers can choose SnappPay. A payment that began before is finished either way.</summary>
+    public bool OffersSnappPay { get; private set; }
+
+    /// <summary>An <see cref="Payments.InstallmentCredentials"/> for Digipay, encrypted; never shown again.</summary>
+    public string? DigipayCredentialsProtected { get; private set; }
+
+    /// <summary>Whether buyers can choose Digipay. A payment that began before is finished either way.</summary>
+    public bool OffersDigipay { get; private set; }
 
     /// <summary>The number of the trust badge; together with <see cref="ENamadCode"/> or not at all.</summary>
     public string? ENamadId { get; private set; }
@@ -63,7 +76,38 @@ internal sealed class ShopSettings : Entity, ITenantOwned
         LowStockQuantity = values.LowStockQuantity;
         DepositPercent = values.DepositPercent;
         OffersStockAlerts = values.OffersStockAlerts;
+        OffersSnappPay = values.SnappPay.IsOffered;
+        OffersDigipay = values.Digipay.IsOffered;
     }
 
-    internal void SetGatewayCredentials(string? encrypted) => GatewayCredentialsProtected = encrypted;
+    internal void SetGatewayCredentials(string? encrypted, OnlinePaymentMethod method = OnlinePaymentMethod.Card)
+    {
+        switch (method)
+        {
+            case OnlinePaymentMethod.SnappPay:
+                SnappPayCredentialsProtected = encrypted;
+                break;
+            case OnlinePaymentMethod.Digipay:
+                DigipayCredentialsProtected = encrypted;
+                break;
+            default:
+                GatewayCredentialsProtected = encrypted;
+                break;
+        }
+    }
+
+    internal string? CredentialsOf(OnlinePaymentMethod method) => method switch
+    {
+        OnlinePaymentMethod.SnappPay => SnappPayCredentialsProtected,
+        OnlinePaymentMethod.Digipay => DigipayCredentialsProtected,
+        _ => GatewayCredentialsProtected,
+    };
+
+    /// <summary>What the owner wants and has the codes for; the server needs the gateway, too.</summary>
+    internal bool Offers(OnlinePaymentMethod method) => CredentialsOf(method) is not null && method switch
+    {
+        OnlinePaymentMethod.SnappPay => OffersSnappPay,
+        OnlinePaymentMethod.Digipay => OffersDigipay,
+        _ => true,
+    };
 }

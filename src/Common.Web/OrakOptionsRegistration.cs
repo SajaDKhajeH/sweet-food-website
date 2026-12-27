@@ -78,6 +78,10 @@ internal static class OrakOptionsRegistration
             .Validate(
                 o => !o.Sandbox || !builder.Environment.IsProduction(),
                 "Payments:Sandbox cannot be true in Production: every order would be paid for nothing.")
+            .Validate(
+                o => o.SnappPaySandboxHost is not { } host
+                    || (host.IsAbsoluteUri && host.Scheme == Uri.UriSchemeHttps && host.AbsoluteUri.EndsWith('/')),
+                "Payments:SnappPaySandboxHost must be an https address that ends with a slash.")
             .ValidateOnStart();
 
         services.AddOptions<RateLimitOptions>().BindConfiguration(RateLimitOptions.Section)

@@ -22,6 +22,10 @@ public sealed class ShopSettingsInput
     /// <summary>Forgets the stored one.</summary>
     public bool RemoveMerchantCode { get; set; }
 
+    public InstallmentInput SnappPay { get; set; } = new();
+
+    public InstallmentInput Digipay { get; set; } = new();
+
     public string? ENamadId { get; set; }
 
     public string? ENamadCode { get; set; }

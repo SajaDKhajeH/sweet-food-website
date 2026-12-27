@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
 using Orak.Persistence;
 using Orak.SharedKernel.Authorization;
@@ -78,8 +79,9 @@ public sealed class PaymentsReportService(OrakDbContext db, IPermissionGuard gua
                     g.Where(i => i.IsRefund).Sum(i => i.AmountToman))),
             ],
             [
-                .. items.Where(i => !i.IsRefund).GroupBy(i => MethodOf(i.Gateway)).OrderBy(g => g.Key ?? 0)
-                    .Select(g => new PaymentsReportMethod(g.Key, g.Count(), g.Sum(i => i.AmountToman))),
+                .. items.Where(i => !i.IsRefund).GroupBy(i => MethodOf(i.Gateway))
+                    .OrderBy(g => g.Key.Manual ?? 0).ThenBy(g => g.Key.Online)
+                    .Select(g => new PaymentsReportMethod(g.Key.Manual, g.Key.Online, g.Count(), g.Sum(i => i.AmountToman))),
             ],
             [.. due.OrderBy(d => d.Since).ThenBy(d => d.OrderId)],
             await orders.Where(Order.IsRestDue).OrderBy(o => o.PaidAt).ThenBy(o => o.Id)
@@ -87,6 +89,8 @@ public sealed class PaymentsReportService(OrakDbContext db, IPermissionGuard gua
                 .ToListAsync(ct)));
     }
 
-    private static ManualPaymentMethod? MethodOf(string gateway) =>
-        Enum.TryParse<ManualPaymentMethod>(gateway, out var method) && Enum.IsDefined(method) ? method : null;
+    private static (ManualPaymentMethod? Manual, OnlinePaymentMethod? Online) MethodOf(string gateway) =>
+        Enum.TryParse<ManualPaymentMethod>(gateway, out var method) && Enum.IsDefined(method)
+            ? (method, null)
+            : (null, PaymentGateways.MethodOf(gateway));
 }

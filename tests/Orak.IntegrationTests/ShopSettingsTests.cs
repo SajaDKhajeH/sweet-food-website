@@ -6,6 +6,7 @@ using Orak.IntegrationTests.Infrastructure;
 using Orak.Modules.Content.Services;
 using Orak.Modules.Platform.Domain;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
 using Orak.Persistence;
 using Orak.SharedKernel.Configuration;
@@ -71,6 +72,73 @@ public sealed class ShopSettingsTests(PlatformEntitiesTests.Database database, S
         }
 
         (await Save(s => s.RemoveMerchantCode = true)).Value.HasMerchantCode.ShouldBeFalse();
+    }
+
+    [Theory]
+    [Trait("Feature", "F-SHP-64")]
+    [InlineData(OnlinePaymentMethod.SnappPay)]
+    [InlineData(OnlinePaymentMethod.Digipay)]
+    public async Task Instalments_NeedAllCodes_WhichStayEncrypted(OnlinePaymentMethod method)
+    {
+        InstallmentInput Of(ShopSettingsInput input) => method == OnlinePaymentMethod.SnappPay ? input.SnappPay : input.Digipay;
+        void Type(ShopSettingsInput input) =>
+            (Of(input).ClientId, Of(input).ClientSecret, Of(input).UserName, Of(input).Password) = (" shop ", Secret, "user", "p:a+s/s");
+        async Task<string> Refused(Action<ShopSettingsInput> change)
+        {
+            var error = (await Save(change)).Error.ShouldNotBeNull();
+            return $"{error.Code} {error.Details![ShopSettingsService.ErrorField]}";
+        }
+
+        Of((await Settings())).IsAvailable.ShouldBeTrue();
+        (await Refused(s => Of(s).IsOffered = true)).ShouldBe($"shop.settings.installment_needs_codes {method}.IsOffered");
+        (await Refused(s => Of(s).ClientId = "shop")).ShouldBe($"shop.settings.installment_code_invalid {method}.ClientSecret");
+        (await Refused(s =>
+        {
+            Type(s);
+            Of(s).ClientId = "a:b";
+        })).ShouldBe($"shop.settings.installment_code_invalid {method}.ClientId");
+
+        var saved = Of((await Save(s =>
+        {
+            Type(s);
+            Of(s).IsOffered = true;
+        })).Value);
+        (saved.IsOffered, saved.HasCredentials, saved.ClientId, saved.ClientSecret, saved.UserName, saved.Password)
+            .ShouldBe((true, true, null, null, null, null));
+
+        // They stay without typing them again, and the other method has none.
+        var later = (await Save(s => s.HeroTitle = "x")).Value;
+        Of(later).HasCredentials.ShouldBeTrue();
+        (later.SnappPay.HasCredentials && later.Digipay.HasCredentials).ShouldBeFalse();
+
+        await using (var session = database.Host.Open(_tenant))
+        {
+            var stored = (await session.Db.Set<ShopSettings>().SingleAsync(Ct)).CredentialsOf(method).ShouldNotBeNull();
+            stored.ShouldNotContain(Secret);
+            var provider = session.Services.GetRequiredService<IDataProtectionProvider>();
+            InstallmentCredentials.Read(GatewayCredentials.For(provider, _tenant, method).Unprotect(stored))
+                .ShouldBe(new InstallmentCredentials("shop", Secret, "user", "p:a+s/s"));
+            Should.Throw<System.Security.Cryptography.CryptographicException>(
+                () => GatewayCredentials.For(provider, Guid.CreateVersion7(), method).Unprotect(stored));
+            Should.Throw<System.Security.Cryptography.CryptographicException>(
+                () => GatewayCredentials.For(provider, _tenant).Unprotect(stored));
+            (await session.Db.Set<AuditLog>().Where(l => l.TenantId == _tenant).Select(l => l.DetailsJson).ToListAsync(Ct))
+                .ShouldAllBe(d => d == null || !d.Contains(Secret, StringComparison.Ordinal));
+        }
+
+        (await Refused(s => Of(s).RemoveCredentials = true)).ShouldBe($"shop.settings.installment_needs_codes {method}.IsOffered");
+        Of((await Save(s => (Of(s).RemoveCredentials, Of(s).IsOffered) = (true, false))).Value).HasCredentials.ShouldBeFalse();
+    }
+
+    [Fact]
+    [Trait("Feature", "F-SHP-64")]
+    public async Task LongestCodes_FitEncrypted()
+    {
+        var longest = new string('+', ShopSettingsInput.CodeMaxLength);
+        (await Save(s =>
+        {
+            s.Digipay = new InstallmentInput { ClientId = longest, ClientSecret = longest, UserName = longest, Password = longest };
+        })).Value.Digipay.HasCredentials.ShouldBeTrue();
     }
 
     [Fact]

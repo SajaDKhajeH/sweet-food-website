@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.RateLimiting;
 using Orak.Modules.Shop.Discounts;
+using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Results;
 
@@ -29,6 +30,13 @@ public sealed class CheckoutModel(
 
     [BindProperty]
     public CheckoutInput Input { get; set; } = new();
+
+    /// <summary>Not a part of the order: the next try may be another one.</summary>
+    [BindProperty]
+    public OnlinePaymentMethod PaymentMethod { get; set; } = OnlinePaymentMethod.Card;
+
+    /// <summary>What the buyer can pay with.</summary>
+    public IReadOnlyList<OnlinePaymentMethod> PaymentMethods { get; private set; } = [];
 
     public CheckoutQuote Quote { get; private set; } = null!;
 
@@ -108,7 +116,7 @@ public sealed class CheckoutModel(
             await pageCache.ForgetCurrentAsync(HttpContext);
 
             // The order stays when the gateway does not answer; its page offers to pay again.
-            return Redirect(await payments.StartAsync(accessToken, Request.PaymentReturn(), ct) is { } paymentPage
+            return Redirect(await payments.StartAsync(accessToken, PaymentMethod, Request.PaymentReturn(), ct) is { } paymentPage
                 ? paymentPage.AbsoluteUri
                 : ShopAddress.Order(accessToken, PaymentNotice.Unavailable));
         }
@@ -151,6 +159,7 @@ public sealed class CheckoutModel(
         }
 
         Quote = quote;
+        PaymentMethods = await payments.ListMethodsAsync(ct);
         if (quote.Price.Code is null && kept is not null && !isTooOften)
         {
             _codes.Write(Response, null);

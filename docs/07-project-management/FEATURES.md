@@ -223,6 +223,9 @@ Rules: [SHOP.md](../04-modules/SHOP.md), [ADR-0015](../02-architecture/adr/ADR-0
 | F-SHP-61 | Private photos of a stage | PILOT | 60, F-MED-02 | SHOP §12.7, [ADR-0027](../02-architecture/adr/ADR-0027-private-images.md). Not in the library and not under `/media` (test); opened only with the link of its own order (test) or by the staff; gone when it is taken away (test); an upload that nobody used is deleted after a day (test). |
 | F-SHP-62 | The buyer follows the sewing | PILOT | 60, 61 | SHOP §12.7. Way, dates, notes and photos on the page of the order, the stage in "my orders" (test); nothing before the first stage and nothing in other shops (test); complete without JavaScript. |
 | F-SHP-63 | Proof of the domain for e-Namad | PILOT | 14 | [SHOP §7](../04-modules/SHOP.md). The owner pastes the code, the meta tag or the file name (test), anything else is refused (test); the home page has the tag and `/{code}.txt` answers, for that shop only (test). |
+| F-SHP-64 | The buyer chooses how to pay | PILOT | 07, 08 | Asked for by the product owner on 2026-12-27. [SHOP §4.1](../04-modules/SHOP.md), [ADR-0028](../02-architecture/adr/ADR-0028-instalment-gateways.md). Asked only when there is a choice, at the checkout and on the page of the order (test); a method that is not offered starts nothing and the order stays (test); the codes are encrypted, never shown again, and each switch needs them (test); a return proves nothing (test). |
+| F-SHP-65 | Instalments with SnappPay | PILOT | 64 | SHOP §4.1. Paid only when settled, no step twice after a lost answer, a refusal is never "not paid" (test); no secret and no mobile number in the log (test). Tried against made-up answers only. |
+| F-SHP-66 | Instalments and credit with Digipay | PILOT | 64 | SHOP §4.1. Paid only with our reference and our amount (test); the delivery is reported until it is accepted (test). Tried against made-up answers only. |
 
 ## F-STU — Studio Module
 

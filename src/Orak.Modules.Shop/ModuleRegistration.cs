@@ -55,19 +55,7 @@ public static class ShopModuleRegistration
         services.AddScoped<PriceChangeService>();
         services.AddScoped<PaymentService>();
         services.AddSingleton<PaymentReconciliation>();
-        services.AddSingleton<IPaymentGateway>(sp =>
-        {
-            var options = sp.GetRequiredService<IOptions<PaymentOptions>>().Value;
-            return options.Provider switch
-            {
-                PaymentOptions.FakeProvider => new FakePaymentGateway(),
-                PaymentOptions.ZarinpalProvider => new ZarinpalPaymentGateway(
-                    ZarinpalPaymentGateway.CreateClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }),
-                    options.Sandbox,
-                    sp.GetRequiredService<ILogger<ZarinpalPaymentGateway>>()),
-                _ => new NoPaymentGateway(),
-            };
-        });
+        services.AddSingleton(sp => new PaymentGateways(ListGateways(sp, sp.GetRequiredService<IOptions<PaymentOptions>>().Value)));
         services.AddScoped<ShippingMethodService>();
         services.AddScoped<ShopSettingsService>();
         services.AddScoped<LengthGuideReader>();
@@ -85,5 +73,37 @@ public static class ShopModuleRegistration
         services.AddScoped<TrustBadgeReader>();
         services.AddScoped<DomainProofReader>();
         return services;
+    }
+
+    /// <summary>All of them real, all on the test side of their company, or all fake: never a mixture.</summary>
+    private static IReadOnlyList<IPaymentGateway> ListGateways(IServiceProvider services, PaymentOptions options)
+    {
+        switch (options.Provider)
+        {
+            case PaymentOptions.FakeProvider:
+                return [.. Enum.GetValues<OnlinePaymentMethod>().Select(method => new FakePaymentGateway(method))];
+            case PaymentOptions.ZarinpalProvider:
+                List<IPaymentGateway> gateways =
+                [
+                    new ZarinpalPaymentGateway(
+                        ZarinpalPaymentGateway.CreateClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }),
+                        options.Sandbox,
+                        services.GetRequiredService<ILogger<ZarinpalPaymentGateway>>()),
+                    new DigipayGateway(CreateClient(), options.Sandbox, services.GetRequiredService<ILogger<DigipayGateway>>()),
+                ];
+                if ((options.Sandbox ? options.SnappPaySandboxHost : SnappPayGateway.RealHost) is { } host)
+                {
+                    gateways.Add(new SnappPayGateway(
+                        CreateClient(), host, options.Sandbox, services.GetRequiredService<ILogger<SnappPayGateway>>()));
+                }
+
+                return gateways;
+            default:
+                return [];
+        }
+
+        // Passwords are sent, so nobody leads them somewhere else.
+        static HttpClient CreateClient() => InstallmentHttp.CreateClient(
+            new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5), AllowAutoRedirect = false });
     }
 }

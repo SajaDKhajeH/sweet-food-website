@@ -51,6 +51,7 @@ Start with [AGENTS.md](AGENTS.md) (rules and the owning-document map). In Persia
 | [0024](docs/02-architecture/adr/ADR-0024-shops-with-and-without-fabric.md) | Shops with and without fabric |
 | [0025](docs/02-architecture/adr/ADR-0025-clothing-shop.md) | Shop for clothing |
 | [0027](docs/02-architecture/adr/ADR-0027-private-images.md) | Private images |
+| [0028](docs/02-architecture/adr/ADR-0028-instalment-gateways.md) | Paying in instalments beside the card |
 
 ## Development
 

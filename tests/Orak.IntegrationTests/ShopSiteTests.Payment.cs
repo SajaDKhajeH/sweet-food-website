@@ -16,7 +16,10 @@ namespace Orak.IntegrationTests;
 /// <summary>From the gateway back to the order, and what happens when the buyer does not come back.</summary>
 public sealed partial class ShopSiteTests
 {
-    private FakePaymentGateway Gateway => (FakePaymentGateway)site.App.Services.GetRequiredService<IPaymentGateway>();
+    private FakePaymentGateway Gateway => GatewayOf(OnlinePaymentMethod.Card);
+
+    private FakePaymentGateway GatewayOf(OnlinePaymentMethod method) =>
+        (FakePaymentGateway)site.App.Services.GetRequiredService<PaymentGateways>().For(method)!;
 
     [Fact]
     [Trait("Feature", "F-SHP-07")]

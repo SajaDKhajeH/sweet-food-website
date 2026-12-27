@@ -6,14 +6,35 @@ using Orak.Modules.Shop.Services;
 
 namespace Orak.Web.Public.Pages.Shop;
 
-/// <summary>Where the gateway sends the buyer. Nothing in the address counts, except which payment it is about.</summary>
+/// <summary>
+/// Where the gateway sends the buyer, some of them with a form. Nothing of it is believed; it says which payment it is about
+/// and what the gateway has to be asked with. So the form of another site is welcome here, and only here.
+/// </summary>
+[IgnoreAntiforgeryToken]
 [EnableRateLimiting(PublicRateLimit.PaymentReturn)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class PaymentReturnModel(PaymentService payments, IPaymentGateway gateway, PageCache pageCache) : PageModel
+public sealed class PaymentReturnModel(PaymentService payments, PaymentGateways gateways, PageCache pageCache) : PageModel
 {
-    public async Task<IActionResult> OnGetAsync(CancellationToken ct)
+    public Task<IActionResult> OnGetAsync(string? reference, CancellationToken ct) => CompleteAsync(reference, null, ct);
+
+    public async Task<IActionResult> OnPostAsync(string? reference, CancellationToken ct)
     {
-        switch (await payments.CompleteAsync(Request.Query[gateway.ReferenceParameter], ct))
+        try
+        {
+            return await CompleteAsync(reference, Request.HasFormContentType ? await Request.ReadFormAsync(ct) : null, ct);
+        }
+        catch (InvalidDataException)
+        {
+            return BadRequest();
+        }
+    }
+
+    private async Task<IActionResult> CompleteAsync(string? path, IFormCollection? form, CancellationToken ct)
+    {
+        string? Query(string name) => Request.Query[name].FirstOrDefault();
+        string? Field(string name) => form?[name].FirstOrDefault() ?? Query(name);
+
+        switch (await payments.CompleteAsync(path ?? gateways.ReadReference(Query), Field, ct))
         {
             case null:
                 return NotFound();

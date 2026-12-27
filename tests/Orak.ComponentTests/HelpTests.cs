@@ -54,6 +54,7 @@ public sealed partial class HelpTests : IAsyncDisposable
         { "shipping-price", ["هزینه پست", "ارسال رایگان", "پیک"] },
         { "terms-and-returns", ["قوانین", "شرایط بازگشت", "درباره ما"] },
         { "payment-gateway", ["درگاه زرین پال", "اینماد", "کد پذیرنده"] },
+        { "instalments", ["اسنپ پی", "دیجی‌پی", "خرید قسطی"] },
         { "staff-account", ["کارمند", "شاگرد", "دسترسی به فروشنده بدم"] },
         { "change-password", ["رمز", "پسورد عوض کنم", "فراموشی رمز"] },
         { "studio-new-request", ["درخواست جدید اومده", "پیگیری مشتری", "قرارداد بستیم"] },

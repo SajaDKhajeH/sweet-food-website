@@ -7,6 +7,7 @@
 
 <h1>@L["Public.FakeGateway.Title"]</h1>
 <p class="notice">@L["Public.FakeGateway.Explanation"]</p>
+<p><strong>@PaymentMethodNames.For(L, Model.Method)</strong></p>
 <p>@L["Public.Order.Heading"] <bdi dir="ltr">@Model.Payment.OrderCode</bdi></p>
 <p>@L["Shop.Price.Amount", PersianNumber.Format(Model.Payment.AmountRial / 10)]</p>
 <form class="checkout" method="post" action="@FakePaymentGateway.Path" asp-antiforgery="false" data-wait="@L["Public.Wait.Gateway"]">

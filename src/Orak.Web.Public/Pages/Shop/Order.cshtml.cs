@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.RateLimiting;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Services;
 
 namespace Orak.Web.Public.Pages.Shop;
@@ -26,6 +27,9 @@ public sealed class OrderModel(
     /// <summary>From the address, so it is shown only while it can be true.</summary>
     public PaymentNotice Notice { get; private set; }
 
+    /// <summary>What the buyer can pay with, while there is something to pay.</summary>
+    public IReadOnlyList<OnlinePaymentMethod> PaymentMethods { get; private set; } = [];
+
     /// <summary>The address of this page comes by SMS as well.</summary>
     public bool HasMessage => messages.ReachesBuyer;
 
@@ -37,8 +41,9 @@ public sealed class OrderModel(
     /// <summary>The page about giving goods back, as soon as the buyer has them.</summary>
     public StorePageLink? Returns { get; private set; }
 
-    public async Task<IActionResult> OnPostPayAsync(string accessToken, CancellationToken ct) =>
-        Redirect(await payments.StartAsync(accessToken, Request.PaymentReturn(), ct) is { } paymentPage
+    public async Task<IActionResult> OnPostPayAsync(
+        string accessToken, CancellationToken ct, OnlinePaymentMethod paymentMethod = OnlinePaymentMethod.Card) =>
+        Redirect(await payments.StartAsync(accessToken, paymentMethod, Request.PaymentReturn(), ct) is { } paymentPage
             ? paymentPage.AbsoluteUri
             : ShopAddress.Order(accessToken, PaymentNotice.Unavailable));
 
@@ -58,6 +63,7 @@ public sealed class OrderModel(
         IsSignedIn = buyer is not null;
         AccessToken = accessToken;
         Returns = order.State.Status == OrderStatus.Delivered ? await pages.FindReturnsAsync(ct) : null;
+        PaymentMethods = order.Details.CanBePaid || order.State.RestDueToman > 0 ? await payments.ListMethodsAsync(ct) : [];
         Notice = order.State is { Status: OrderStatus.PendingPayment } or { RestDueToman: > 0 } ? payment : PaymentNotice.None;
         return Page();
     }

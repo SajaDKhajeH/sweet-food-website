@@ -9,6 +9,7 @@ using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
 using Orak.SharedKernel.Caching;
 using Orak.SharedKernel.Tenancy;
+using Orak.SharedKernel.Text;
 
 namespace Orak.Modules.Shop.Services;
 
@@ -18,7 +19,7 @@ namespace Orak.Modules.Shop.Services;
 /// </summary>
 public sealed class PaymentService(
     OrakDbContext db,
-    IPaymentGateway gateway,
+    PaymentGateways gateways,
     IDataProtectionProvider protection,
     ITenantContext tenantContext,
     IAuditService audit,
@@ -27,23 +28,40 @@ public sealed class PaymentService(
     TimeProvider clock,
     ILogger<PaymentService> logger)
 {
+    /// <summary>What a buyer can choose from now, the card first.</summary>
+    public async Task<IReadOnlyList<OnlinePaymentMethod>> ListMethodsAsync(CancellationToken ct)
+    {
+        var settings = await db.Set<ShopSettings>().AsNoTracking().SingleOrDefaultAsync(ct);
+        return settings is null ? [] : [.. gateways.All.Select(g => g.Method).Where(settings.Offers).Order()];
+    }
+
     /// <param name="accessToken">Of the order.</param>
+    /// <param name="method">What the buyer chose; one the shop does not offer starts nothing.</param>
     /// <param name="returnUrl">Where the gateway sends the buyer afterwards.</param>
     /// <param name="ct">Cancels the operation.</param>
     /// <returns>Where to pay; null when the order cannot be paid (any more) or the gateway does not answer.</returns>
-    public async Task<Uri?> StartAsync(string accessToken, Uri returnUrl, CancellationToken ct)
+    public async Task<Uri?> StartAsync(string accessToken, OnlinePaymentMethod method, Uri returnUrl, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         var found = await db.Set<Order>().AsNoTracking().SingleOrDefaultAsync(o => o.AccessToken == accessToken, ct);
         var isRest = found is { OwesRest: true };
         var order = isRest || (found is { Status: OrderStatus.PendingPayment } && found.ReservedUntil > now) ? found : null;
-        if (order is null || await ReadCredentialsAsync(ct) is not { } credentials)
+        if (order is null
+            || gateways.For(method) is not { } gateway
+            || !(await ListMethodsAsync(ct)).Contains(method)
+            || await ReadCredentialsAsync(method, ct) is not { } credentials)
         {
             return null;
         }
 
         var amount = isRest ? order.RestRial : order.FirstPaymentRial;
-        var start = await gateway.StartAsync(new PaymentRequest(credentials, amount, order.ReferenceCode, returnUrl), ct);
+        var purchase = gateway.NeedsPurchase ? await DescribeAsync(order, ct) : null;
+        if (gateway.NeedsPurchase && purchase is null)
+        {
+            return null;
+        }
+
+        var start = await gateway.StartAsync(new PaymentRequest(credentials, amount, order.ReferenceCode, returnUrl, purchase), ct);
         if (start is null)
         {
             logger.LogWarning("Gateway {Gateway} did not start a payment for order {OrderId}", gateway.Name, order.Id);
@@ -51,15 +69,16 @@ public sealed class PaymentService(
         }
 
         // Before the buyer goes there: a payment that is not stored could not be found again.
-        db.Add(new OrderPayment(order.Id, gateway.Name, start.Reference, amount, PaymentSchedule.First(now), isRest));
+        db.Add(new OrderPayment(order.Id, gateway.Name, start.Reference, amount, PaymentSchedule.First(now), isRest, start.Token));
         await db.SaveChangesAsync(ct);
         return start.PaymentPage;
     }
 
     /// <param name="reference">From the return address, which anybody can write.</param>
+    /// <param name="field">Any other value of the return, which anybody can write too.</param>
     /// <param name="ct">Cancels the operation.</param>
     /// <returns>Null when this shop has no such payment.</returns>
-    public async Task<PaymentReturn?> CompleteAsync(string? reference, CancellationToken ct)
+    public async Task<PaymentReturn?> CompleteAsync(string? reference, Func<string, string?> field, CancellationToken ct)
     {
         var found = await db.Set<OrderPayment>().AsNoTracking()
             .Where(p => p.GatewayReference == reference)
@@ -82,6 +101,18 @@ public sealed class PaymentService(
 
         try
         {
+            // Kept before the question as well: without it the reconciliation could not ask again. A later one counts, for a
+            // buyer who failed at first; one that is made up only spoils the payment of whoever writes it.
+            if (payment.Status != OrderPaymentStatus.Succeeded
+                && gateways.Named(payment.Gateway)?.ReadReturn(payment.GatewayReference, field) is { Length: <= IPaymentGateway.MaxReturnDataLength } data
+                && data != payment.GatewayReturn)
+            {
+                await db.Set<OrderPayment>()
+                    .Where(p => p.Id == payment.Id && p.Status != OrderPaymentStatus.Succeeded)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.GatewayReturn, data), ct);
+                payment.Return(data);
+            }
+
             return new PaymentReturn(found.AccessToken, await SettleAsync(payment, ct));
         }
         catch (Exception e) when (e is DbException or DbUpdateException)
@@ -101,14 +132,15 @@ public sealed class PaymentService(
             return PaymentOutcome.Succeeded;
         }
 
-        if (payment.Gateway != gateway.Name || await ReadCredentialsAsync(ct) is not { } credentials)
+        if (gateways.Named(payment.Gateway) is not { } gateway || await ReadCredentialsAsync(gateway.Method, ct) is not { } credentials)
         {
             // Nobody can be asked about it now.
             logger.LogError("Payment {PaymentId} of gateway {Gateway} cannot be verified", payment.Id, payment.Gateway);
             return PaymentOutcome.Unknown;
         }
 
-        var verification = await gateway.VerifyAsync(credentials, payment.GatewayReference, payment.AmountRial, ct);
+        var verification = await gateway.VerifyAsync(
+            new PaymentQuestion(credentials, payment.GatewayReference, payment.AmountRial, payment.GatewayToken, payment.GatewayReturn), ct);
         if (verification.Outcome == PaymentOutcome.Succeeded)
         {
             await AcceptAsync(payment, verification.BankReference, ct);
@@ -146,6 +178,12 @@ public sealed class PaymentService(
             db.Add(new OrderEvent(payment.OrderId, OrderEventKind.RestPaid));
             audit.Record(new AuditEntry("Order.RestPaid", nameof(Order), payment.OrderId, code));
             await messages.AddRestPaidAsync(payment.OrderId, payment.AmountRial, ct);
+            if (gateways.Named(payment.Gateway)?.WantsDeliveryReport(payment.GatewayReturn) == true)
+            {
+                // The goods may have arrived before their rest was paid.
+                await payments.Where(p => db.Set<Order>().Any(o => o.Id == p.OrderId && o.Status == OrderStatus.Delivered))
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.DeliveryReportAt, now), ct);
+            }
         }
         else if (!payment.IsRest && await PayAsync(payment.OrderId, now, ct))
         {
@@ -262,17 +300,72 @@ public sealed class PaymentService(
         return false;
     }
 
-    private async Task<string?> ReadCredentialsAsync(CancellationToken ct)
+    /// <summary>Tells the gateway that the goods arrived, for one that pays the shop only then.</summary>
+    /// <returns>False when it has to be told again.</returns>
+    internal async Task<bool> ReportDeliveryAsync(OrderPayment payment, CancellationToken ct)
     {
-        var stored = await db.Set<ShopSettings>().Select(s => s.GatewayCredentialsProtected).SingleOrDefaultAsync(ct);
-        if (stored is null)
+        if (gateways.Named(payment.Gateway) is not { } gateway
+            || payment.GatewayReturn is not { } returned
+            || await ReadCredentialsAsync(gateway.Method, ct) is not { } credentials)
+        {
+            logger.LogError("Nobody can be told that the goods of payment {PaymentId} arrived", payment.Id);
+            return false;
+        }
+
+        var code = await db.Set<Order>().Where(o => o.Id == payment.OrderId).Select(o => o.ReferenceCode).SingleAsync(ct);
+        var products = await db.Set<OrderLine>().Where(l => l.OrderId == payment.OrderId).Select(l => l.ProductId).Distinct().ToListAsync(ct);
+        var arrived = await db.Set<OrderEvent>()
+            .Where(e => e.OrderId == payment.OrderId && e.Kind == OrderEventKind.Delivered)
+            .MaxAsync(e => (DateTimeOffset?)e.CreatedAt, ct);
+        return await gateway.ReportDeliveryAsync(
+            new DeliveryReport(credentials, returned, code, arrived ?? clock.GetUtcNow(), [.. products.Select(ProductId)]), ct);
+    }
+
+    private static string ProductId(Guid id) => id.ToString("N");
+
+    /// <summary>For a gateway that lends to the buyer: who buys what. The whole order, also when a part is paid now.</summary>
+    /// <returns>Null without a mobile number, as an order of the staff may be.</returns>
+    private async Task<PaymentPurchase?> DescribeAsync(Order order, CancellationToken ct)
+    {
+        if (!MobileNumber.TryNormalize(order.Mobile, out var mobile))
+        {
+            return null;
+        }
+
+        var lines = await (
+            from line in db.Set<OrderLine>().AsNoTracking()
+            where line.OrderId == order.Id
+            join product in db.Set<ShopProduct>() on line.ProductId equals product.Id
+            join category in db.Set<ShopCategory>() on product.CategoryId equals category.Id
+            orderby line.LineNumber
+            select new { Line = line, Category = category.Name }).ToListAsync(ct);
+        var items = lines.Select(l =>
+        {
+            var isCounted = l.Line.SaleUnit == SaleUnit.Piece && l.Line.UnitPriceRial * l.Line.Quantity == l.Line.LineTotalRial;
+            return new PaymentItem(
+                ProductId(l.Line.ProductId),
+                string.Join(" - ", new[] { l.Line.ProductName, l.Line.ColorName }.Where(part => !string.IsNullOrEmpty(part))),
+                l.Category,
+                isCounted ? decimal.ToInt32(l.Line.Quantity) : 1,
+                isCounted ? l.Line.UnitPriceRial : l.Line.LineTotalRial);
+        });
+
+        // Not a secret: only the answer of the gateway pays. It says which order it is, for whoever reads its panel.
+        var attempt = $"{order.ReferenceCode.Replace("-", string.Empty, StringComparison.Ordinal)}{RandomNumberGenerator.GetHexString(12)}";
+        return new PaymentPurchase(attempt.ToLowerInvariant(), mobile, [.. items], order.DiscountRial, order.ShippingPriceRial);
+    }
+
+    private async Task<string?> ReadCredentialsAsync(OnlinePaymentMethod method, CancellationToken ct)
+    {
+        var settings = await db.Set<ShopSettings>().AsNoTracking().SingleOrDefaultAsync(ct);
+        if (settings?.CredentialsOf(method) is not { } stored)
         {
             return null;
         }
 
         try
         {
-            return GatewayCredentials.For(protection, tenantContext.TenantId!.Value).Unprotect(stored);
+            return GatewayCredentials.For(protection, tenantContext.TenantId!.Value, method).Unprotect(stored);
         }
         catch (CryptographicException e)
         {

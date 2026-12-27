@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Shop.Domain;
+using Orak.Modules.Shop.Payments;
 using Orak.Modules.Shop.Persistence;
 using Orak.Persistence;
 using Orak.SharedKernel.Auditing;
@@ -22,6 +23,7 @@ public sealed class OrderService(
     IPermissionGuard guard,
     IAuditService audit,
     ICacheInvalidationPublisher cache,
+    PaymentGateways gateways,
     TimeProvider clock)
 {
     public const int PageSize = 25;
@@ -223,6 +225,9 @@ public sealed class OrderService(
             ? Result.Failure<int>(denied.Error!)
             : Result.Success(await CountNeedingActionAsync(ct));
 
+    private bool WantsDeliveryReport(OrderPayment payment) =>
+        gateways.Named(payment.Gateway)?.WantsDeliveryReport(payment.GatewayReturn) == true;
+
     private Task<int> CountNeedingActionAsync(CancellationToken ct) => NeedingAction.Distinct().CountAsync(ct);
 
     /// <summary>Whether a visitor can order on the site now.</summary>
@@ -240,10 +245,11 @@ public sealed class OrderService(
             return Result.Failure<OrderFile>(ShopErrors.OrderNotFound);
         }
 
-        var payments = await db.Set<OrderPayment>().AsNoTracking()
+        var arrived = await db.Set<OrderPayment>().AsNoTracking()
             .Where(p => p.OrderId == id && p.Status == OrderPaymentStatus.Succeeded)
             .OrderBy(p => p.VerifiedAt).ThenBy(p => p.Id)
-            .Select(p => new OrderFilePayment(
+            .ToListAsync(ct);
+        var payments = arrived.ConvertAll(p => new OrderFilePayment(
                 p.Id,
                 p.Gateway,
                 p.BankReference,
@@ -253,8 +259,9 @@ public sealed class OrderService(
                 p.RefundedAt,
                 p.RefundReference,
                 p.RefundNote,
-                (p.RefundAmountRial ?? p.AmountRial) / ShopProductValidator.RialPerToman))
-            .ToListAsync(ct);
+                (p.RefundAmountRial ?? p.AmountRial) / ShopProductValidator.RialPerToman,
+                p.DeliveryReportedAt,
+                p.DeliveryReportedAt is null && !p.RequiresRefund && WantsDeliveryReport(p)));
         var attempts = await db.Set<OrderPayment>().AsNoTracking()
             .Where(p => p.OrderId == id && p.Status != OrderPaymentStatus.Succeeded)
             .OrderBy(p => p.CreatedAt).ThenBy(p => p.Id)
@@ -741,6 +748,14 @@ public sealed class OrderService(
 
         audit.Record(describe(order));
         db.Add(history);
+        if (history.Kind == OrderEventKind.Delivered)
+        {
+            // The worker tells it, and again until it is accepted.
+            var paid = await db.Set<OrderPayment>()
+                .Where(p => p.OrderId == id && p.Status == OrderPaymentStatus.Succeeded && !p.RequiresRefund).ToListAsync(ct);
+            paid.FindAll(WantsDeliveryReport).ForEach(p => p.ReportDelivery(clock.GetUtcNow()));
+        }
+
         if (sendsTrackingCode)
         {
             await messages.AddShippedAsync(order, ct);

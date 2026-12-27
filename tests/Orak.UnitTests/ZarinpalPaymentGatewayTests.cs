@@ -111,7 +111,7 @@ public sealed class ZarinpalPaymentGatewayTests
         Gateway(new Handler(() => Json("")), isSandbox: true).Name.ShouldNotBe(Gateway(new Handler(() => Json(""))).Name);
 
     private static Task<PaymentVerification> Verify(Handler handler) =>
-        Gateway(handler).VerifyAsync(Merchant, Authority, 1_250_000m, TestContext.Current.CancellationToken);
+        Gateway(handler).VerifyAsync(new PaymentQuestion(Merchant, Authority, 1_250_000m), TestContext.Current.CancellationToken);
 
     private static ZarinpalPaymentGateway Gateway(Handler handler, RecordingLogger? logger = null, bool isSandbox = false) =>
         new(ZarinpalPaymentGateway.CreateClient(handler), isSandbox, logger ?? new RecordingLogger());
