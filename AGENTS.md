@@ -4,7 +4,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 
 ## Current status
 
-**Implementation started 2026-12-12** (product owner asked to begin). The Shop and Studio verticals, the CMS and the platform panel are built and run on a test host; production is not installed yet. See [ROADMAP, Progress](docs/07-project-management/ROADMAP.md#progress). Continue **one feature id at a time** ([FEATURES.md](docs/07-project-management/FEATURES.md)).
+**Implementation started 2026-12-12** (product owner asked to begin). The Shop and Studio verticals, the CMS and the platform panel are built and run on a test host; production is installed for the fabric shop since 2026-12-27, not open for sales yet ([DEPLOYMENT §13](docs/06-development/DEPLOYMENT.md#13-production-on-the-windows-host)). See [ROADMAP, Progress](docs/07-project-management/ROADMAP.md#progress). Continue **one feature id at a time** ([FEATURES.md](docs/07-project-management/FEATURES.md)).
 
 ## Read order for a new session
 

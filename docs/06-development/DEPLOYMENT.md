@@ -213,7 +213,7 @@ On the server itself IIS shows its detailed page instead (`DetailedLocalOnly`); 
    Set-ItemProperty "IIS:\Sites\<site>" -Name applicationDefaults.preloadEnabled -Value $true
    ```
 
-   Other live sites share this server, and installing `Web-AppInit` can restart IIS for all of them. It is not installed yet (2026-12-22): install it in a quiet hour, before production. Until then preload does nothing, so open the CMS once after every deployment, recycle or restart; its background work (payments, SMS) does not run before that.
+   Other live sites share this server, and installing `Web-AppInit` can restart IIS for all of them. It is not installed yet (2026-12-27): install it in a quiet hour, before the production shop sells. Until then preload does nothing, so open the CMS once after every deployment, recycle or restart; its background work (payments, SMS) does not run before that.
 
 **Schema:** the workflow does not touch the database. Each run puts an idempotent script, `migrations.sql`, in the CMS folder on the host (also attached to the run as `migrations-sql`). After a deployment that has new migrations, back up the database and run the script with a login that may change the schema: in SSMS, or `sqlcmd -S <server> -d <database> -E -C -I -b -f 65001 -i migrations.sql` (without `-I` the filtered indexes fail; without `-C` sqlcmd does not trust the certificate of this SQL Server). Then, in the CMS folder on the host, set `$env:ASPNETCORE_ENVIRONMENT = "Staging"` (`web.config` does not reach a command line; without it the commands miss the settings file) and run the operator commands of §4 with `.\Orak.Web.Cms.exe` in place of `dotnet Orak.Web.Cms.dll`: `seed` every time, `create-superadmin` and `create-tenant` the first time.
 
@@ -234,7 +234,15 @@ Never set it for the path alone (`appcmd set config "<public site>/order" …`):
 
 ## 13. Production on the Windows host
 
-Not installed yet; the first installation is for the fabric shop, `parchenajafi.ir`, with the panel at `panel.orak-system.ir` (product owner, 2026-12-27). Everything but IIS itself was rehearsed on 2026-12-24 with SQL Server 2022 and `Production` packages: an empty database, all migrations twice, the restricted login, a first shop, a backup and a restore; and again on 2026-12-27 with these addresses: settings, first data, both domains, "coming soon", the change to HTTPS, and a catalogue without orders.
+Installed on 2026-12-27 for the fabric shop: commit `28ef085` with 36 migrations, the shop at `parchenajafi.ir` (with `www`), the panel at `panel.orak-system.ir`, everything under `C:\orak-prod`, database `OrakProd`. It says "coming soon" until the shop is activated in the panel, and has neither SMS nor online payment.
+
+Open before it sells:
+- recovery model `FULL` with log backups (it is `SIMPLE` now), the key of Kavenegar, the merchant code;
+- a copy of the backups away from the server (they are only on its disk C), and one restore;
+- `Web-AppInit` (§12): until then the panel has to be opened once after every recycle or restart;
+- the updates of SQL Server (2019, none installed yet) and its licence (Enterprise edition);
+- the renewal of the two certificates, valid until 2027-03-27: seen to work once, or at least in the list of wacs;
+- memory: with every site of the server awake about 2 GB of commit are left.
 
 Production shares the server with the test site and with sites of others, and nothing else: its own two IIS sites and pools, database, login, media folder, settings files, `IpHashSalt` and FTP account. Never run `iisreset`, and ask before a restart of the server.
 

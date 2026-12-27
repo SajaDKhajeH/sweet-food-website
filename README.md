@@ -2,7 +2,7 @@
 
 A multi-tenant SaaS platform for creating and managing professional, SEO-friendly, installable (PWA) websites through a central CMS. Target market: **Iran** (Persian, RTL, Jalali). The first vertical that is built is the **Shop** (with online payment, for fabric or for other goods); **Bakery** and **Cooking Teacher** follow.
 
-> **Status:** the Shop vertical, the CMS and the platform panel work on a test host; production is not installed yet. See [Roadmap progress](docs/07-project-management/ROADMAP.md#progress).
+> **Status:** the Shop vertical, the CMS and the platform panel work on a test host; production is installed for the first shop since 2026-12-27, not open for sales yet. See [Roadmap progress](docs/07-project-management/ROADMAP.md#progress).
 
 ## Stack
 
