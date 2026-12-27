@@ -72,6 +72,13 @@ internal static class OrderTexts
             ? localizer["Cms.Order.RefundByLender", For(localizer, method)].Value
             : null;
 
+    /// <summary>The same for money that several payments brought: a deposit and its rest may have come in different ways.</summary>
+    public static string? RefundWay(IStringLocalizer<SharedResource> localizer, IEnumerable<string> gateways)
+    {
+        var ways = gateways.Select(gateway => RefundWay(localizer, gateway)).OfType<string>().Distinct().ToList();
+        return ways.Count > 0 ? string.Join(' ', ways) : null;
+    }
+
     public static string For(IStringLocalizer<SharedResource> localizer, OrderMessageKind kind) => kind switch
     {
         OrderMessageKind.NewToOwner => localizer["Cms.Order.Message.New"],

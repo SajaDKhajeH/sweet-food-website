@@ -59,7 +59,8 @@ public sealed class OrderReturnService(
                 ],
             },
             left.AmountRial / rial,
-            left.RestRial / rial));
+            left.RestRial / rial,
+            left.Gateways));
     }
 
     /// <returns>Every problem of the form, each with its <see cref="ErrorField"/>.</returns>
@@ -262,19 +263,21 @@ public sealed class OrderReturnService(
 
         var paid = await db.Set<OrderPayment>()
             .Where(p => p.OrderId == orderId && p.Status == OrderPaymentStatus.Succeeded && !p.RequiresRefund)
-            .SumAsync(p => p.AmountRial, ct);
+            .Select(p => new { p.AmountRial, p.Gateway })
+            .ToListAsync(ct);
         var returns = await db.Set<OrderReturn>().AsNoTracking().Include(r => r.Lines).Where(r => r.OrderId == orderId).ToListAsync(ct);
         var back = returns.SelectMany(r => r.Lines).ToLookup(l => l.OrderLineId);
         return new Left(
-            paid - returns.Sum(r => r.RefundRial) + order.RestRial,
+            paid.Sum(p => p.AmountRial) - returns.Sum(r => r.RefundRial) + order.RestRial,
             order.RestRial,
             [
                 .. order.Lines.OrderBy(l => l.LineNumber).Select(l => new LineLeft(
                     l, l.Quantity - back[l.Id].Sum(b => b.Quantity), l.NetRial - back[l.Id].Sum(b => b.AmountRial))),
-            ]);
+            ],
+            [.. paid.Select(p => p.Gateway).Distinct()]);
     }
 
-    private sealed record Left(decimal AmountRial, decimal RestRial, IReadOnlyList<LineLeft> Lines);
+    private sealed record Left(decimal AmountRial, decimal RestRial, IReadOnlyList<LineLeft> Lines, IReadOnlyList<string> Gateways);
 
     private sealed record LineLeft(OrderLine Line, decimal Quantity, decimal AmountRial);
 }

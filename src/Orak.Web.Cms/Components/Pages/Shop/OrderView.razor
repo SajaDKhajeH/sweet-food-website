@@ -104,6 +104,10 @@ else
     }
     @if (_file.NextStatus is { } next)
     {
+      @if (_file.Payments.FirstOrDefault(p => p.AwaitsDelivery) is { } waiting)
+      {
+        <p class="help">@L["Cms.Order.DeliveryAwaited", OrderTexts.PaidBy(L, waiting.Gateway)]</p>
+      }
       <ActionButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="_busy" OnClick="@(() => AdvanceAsync(next))" data-next="@next">
         @(next switch
         {
@@ -135,7 +139,7 @@ else
     {
       <MudAlert @key="back.Id" Severity="Severity.Error" Class="order-refund">
         <p>@L["Cms.Order.RefundHelp", PersianNumber.Format(back.RefundToman)]</p>
-        @foreach (var way in _file.Payments.Select(p => OrderTexts.RefundWay(L, p.Gateway)).OfType<string>().Distinct())
+        @if (WayBack is { } way)
         {
           <p>@way</p>
         }
@@ -248,9 +252,9 @@ else
               {
                 <span class="help">@L["Cms.Order.DeliveryReported", OrderTexts.PaidBy(L, payment.Gateway), Dates.FormatDateTime(reportedAt)]</span>
               }
-              else if (payment.AwaitsDelivery)
+              else if (payment.AwaitsDelivery && order.Status == OrderStatus.Delivered)
               {
-                <span class="help">@(order.Status == OrderStatus.Delivered ? L["Cms.Order.DeliveryNotReported", OrderTexts.PaidBy(L, payment.Gateway)] : L["Cms.Order.DeliveryAwaited", OrderTexts.PaidBy(L, payment.Gateway)])</span>
+                <span class="help">@L["Cms.Order.DeliveryNotReported", OrderTexts.PaidBy(L, payment.Gateway)]</span>
               }
               @if (payment.RefundedAt is { } refundedAt)
               {

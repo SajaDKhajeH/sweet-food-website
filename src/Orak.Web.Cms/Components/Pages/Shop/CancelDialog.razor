@@ -4,6 +4,10 @@
 
 <ActionDialog ConfirmText="@L["Cms.Order.Cancel"]" IsDangerous="true" Save="SaveAsync">
   <p class="dialog-text">@Question</p>
+  @if (Way is not null)
+  {
+    <MudAlert Severity="Severity.Warning" Class="order-refund">@Way</MudAlert>
+  }
   <FormSelect T="OrderCancelReason?" @bind-Value="_reason" Field="@nameof(OrderFile.CancelReason)" Label="@L["Cms.Order.CancelReasonLabel"]" Required="true"
               Options="@(Enum.GetValues<OrderCancelReason>().Cast<OrderCancelReason?>())"
               NameOf="@(reason => reason is { } value ? OrderTexts.For(L, value) : null)" />
@@ -28,6 +32,10 @@
   /// <summary>The money of the buyer, if the shop may keep a part of it; null when all of it goes back.</summary>
   [Parameter]
   public decimal? RefundableToman { get; set; }
+
+  /// <summary>How the money has to go back, if not in the usual way.</summary>
+  [Parameter]
+  public string? Way { get; set; }
 
   protected override void OnInitialized() => _refund = RefundableToman is { } all ? PersianNumber.Format(all) : null;
 

@@ -73,12 +73,16 @@ public sealed partial class OrderView
 
     private Task RefundAsync(OrderFilePayment payment) => RunAsync(() => ShowAsync<RefundDialog>(
         L["Cms.Order.RefundSave"],
-        new() { { d => d.Id, payment.Id }, { d => d.AmountToman, payment.RefundToman } },
+        new() { { d => d.Id, payment.Id }, { d => d.AmountToman, payment.RefundToman }, { d => d.Way, OrderTexts.RefundWay(L, payment.Gateway) } },
         L["Cms.Order.RefundSaved"]));
+
+    /// <summary>For the money that is with the shop: neither a cancellation nor a return says which payment it came from.</summary>
+    private string? WayBack => OrderTexts.RefundWay(
+        L, _file!.Payments.Where(p => !p.IsRefundDue && p.RefundedAt is null).Select(p => p.Gateway));
 
     private Task RefundReturnAsync(OrderFileReturn back) => RunAsync(() => ShowAsync<ReturnRefundDialog>(
         L["Cms.Order.RefundSave"],
-        new() { { d => d.Id, back.Id }, { d => d.AmountToman, back.RefundToman } },
+        new() { { d => d.Id, back.Id }, { d => d.AmountToman, back.RefundToman }, { d => d.Way, WayBack } },
         L["Cms.Order.RefundSaved"]));
 
     private Task RecordPaymentAsync() => RunAsync(() => ShowAsync<RecordPaymentDialog>(
@@ -175,6 +179,7 @@ public sealed partial class OrderView
                 { d => d.Id, Id },
                 { d => d.Question, question },
                 { d => d.RefundableToman, canKeep ? refundable : null },
+                { d => d.Way, WayBack },
             },
             L["Cms.Order.Changed"]);
     });

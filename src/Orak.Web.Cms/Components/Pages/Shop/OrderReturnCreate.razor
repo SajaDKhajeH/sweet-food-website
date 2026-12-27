@@ -59,6 +59,10 @@ else
       {
         <p>@L["Cms.Return.RestHelp", PersianNumber.Format(_form.RestToman)] <strong>@L["Cms.Return.MoneyBack", PersianNumber.Format(Math.Max(0, Total - _form.RestToman))]</strong></p>
       }
+      @if (OrderTexts.RefundWay(L, _form.Gateways) is { } way)
+      {
+        <MudAlert Severity="Severity.Warning" Class="order-refund">@way</MudAlert>
+      }
       <FormText @bind-Value="input.RefundReference" Field="@nameof(input.RefundReference)" Label="@L["Cms.Order.RefundReference"]" Direction="ltr"
                 Help="@L["Cms.Return.ReferenceHelp"]" MaxLength="OrderService.TrackingCodeMaxLength" />
     </MudPaper>

@@ -4,6 +4,10 @@
 
 <ActionDialog ConfirmText="@L["Cms.Order.RefundSave"]" Save="SaveAsync">
   <p class="dialog-text">@L["Cms.Order.RefundQuestion", PersianNumber.Format(AmountToman)]</p>
+  @if (Way is not null)
+  {
+    <MudAlert Severity="Severity.Warning" Class="order-refund">@Way</MudAlert>
+  }
   <FormText @bind-Value="_reference" Field="@nameof(OrderFilePayment.RefundReference)" Label="@L["Cms.Order.RefundReference"]" Required="true"
             Direction="ltr" MaxLength="OrderService.TrackingCodeMaxLength" />
   <FormText @bind-Value="_note" Field="@nameof(OrderFilePayment.RefundNote)" Label="@L["Cms.Order.RefundNote"]" Lines="2"
@@ -20,6 +24,10 @@
 
   [Parameter, EditorRequired]
   public decimal AmountToman { get; set; }
+
+  /// <summary>How the money has to go back, if not in the usual way.</summary>
+  [Parameter]
+  public string? Way { get; set; }
 
   private Task<Result> SaveAsync() => OrderService.RecordRefundAsync(Id, _reference, _note, CancellationToken.None);
 }

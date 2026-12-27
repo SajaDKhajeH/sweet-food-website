@@ -159,6 +159,9 @@ public sealed partial class ShopSiteTests
 
         (await Payments()).Single().DeliveryReportAt.ShouldBeNull();
         (await PaymentOf(order)).AwaitsDelivery.ShouldBeFalse();
+
+        // The form of a return has to say that the money goes back through them.
+        (await Returns(s => s.StartAsync(order.Id, Ct))).Value.Gateways.ShouldBe([(await PaymentOf(order)).Gateway]);
     }
 
     [Fact]
