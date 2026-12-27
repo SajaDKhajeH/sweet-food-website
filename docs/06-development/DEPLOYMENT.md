@@ -241,7 +241,7 @@ Open before it sells:
 - a copy of the backups away from the server (they are only on its disk C), and one restore;
 - `Web-AppInit` (§12): until then the panel has to be opened once after every recycle or restart;
 - the updates of SQL Server (2019, none installed yet) and its licence (Enterprise edition);
-- the renewal of the two certificates, valid until 2027-03-27: seen to work once, or at least in the list of wacs;
+- the first renewal of the two certificates by wacs, due about 2027-02-20 (valid until 2027-03-27): look afterwards that it worked;
 - memory: with every site of the server awake about 2 GB of commit are left.
 
 Production shares the server with the test site and with sites of others, and nothing else: its own two IIS sites and pools, database, login, media folder, settings files, `IpHashSalt` and FTP account. Never run `iisreset`, and ask before a restart of the server.
