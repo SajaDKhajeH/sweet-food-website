@@ -13,6 +13,11 @@ jobs:
     runs-on: ubuntu-latest # Docker is available for Testcontainers
     steps:
       - uses: actions/checkout@v4
+      # The integration tests make more than 300 databases of 16 MB and filled the disk (2026-12-27).
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache/CodeQL /opt/ghc /usr/local/.ghcup
+          df -h /
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json

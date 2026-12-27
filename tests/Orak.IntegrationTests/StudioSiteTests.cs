@@ -312,14 +312,11 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
         var film = await AddFilm("Wedding");
         await Upload();
         Files().Length.ShouldBe(2);
+        WrittenBefore(TimeSpan.Zero);
         await site.App.Services.GetRequiredService<FilmCleanup>().RunAsync(Ct);
         Files().Length.ShouldBe(2);
 
-        foreach (var file in Files())
-        {
-            System.IO.File.SetLastWriteTimeUtc(file, site.Clock.GetUtcNow().UtcDateTime.AddDays(-2));
-        }
-
+        WrittenBefore(TimeSpan.FromDays(2));
         await site.App.Services.GetRequiredService<FilmCleanup>().RunAsync(Ct);
         Files().ShouldHaveSingleItem();
         await Change(async db => Path.GetFileNameWithoutExtension(Files().Single())
@@ -329,6 +326,15 @@ public sealed partial class StudioSiteTests(StudioSiteTests.Site site) : IClassF
             (await InScope(async s => (Result)await s.GetRequiredService<FilmService>().UploadAsync(new MemoryStream(file), Ct))).Error!.Code.ShouldBe(code);
 
         string[] Files() => Directory.GetFiles(FilmFolder);
+
+        // The disk has the real time; the clock of the app is ahead of it when a test that moved it ran before.
+        void WrittenBefore(TimeSpan age)
+        {
+            foreach (var file in Files())
+            {
+                System.IO.File.SetLastWriteTimeUtc(file, site.Clock.GetUtcNow().UtcDateTime - age);
+            }
+        }
     }
 
     // Each saw the space that was left before the other had filled it.
