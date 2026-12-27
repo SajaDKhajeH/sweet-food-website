@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-ixz81t]
 
 permissions:
   contents: read
