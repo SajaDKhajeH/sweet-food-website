@@ -16,6 +16,7 @@
 | Order handling | CMS order list, statuses, tracking code, refund record, history, returns, orders made by the staff |
 | Clothing: sizes, size charts, sewing to measure, worn together | `SizeName` of a variant, `SizeChart`, `ShopProductMatch` (§12) |
 | Clothing: stages of the sewing, with private photos | `SewingStep`, `SewingPhoto` (§12.7) |
+| Reviews of buyers | `ProductReview` (§13) |
 | Reports | sales, payments, stock, discounts (§11) |
 | Text pages | `StorePage` (about, contact, terms, returns, privacy, buying guides) |
 
@@ -44,12 +45,15 @@ A new text or page of the shop that names fabric, metres or a width needs its co
 | `/shop/c/{slug}` | category text, products, paging, filters | yes, without a filter |
 | `/shop/p/{slug}` | gallery, colour choice, price per metre, quantity with step, live total, availability, fabric attributes, related products | yes |
 | `/shop/p/{slug}/alert`, `/shop/v/{variant id}` | clothing only: leave a number for a sold-out size, and the short address of the message (§12.6) | no |
+| `/shop/p/{slug}/reviews` | all published reviews of the product, 10 per page; `?stars=1` to `5`, `?page=n` (§13) | no |
+| `/shop/p/{slug}/review` | leads a signed-in buyer to the form of an order of theirs; others sign in first (§13) | `noindex` |
 | `/p/{slug}` | `StorePage` | yes |
 | `/cart` | lines, quantities, discount code, discounts, subtotal; always with the price and stock of now | `noindex` |
 | `/checkout` | name, mobile, province, city, address, postal code, shipping method, note, acceptance of terms | `noindex` |
 | `/checkout/return`, `/checkout/return/{reference}` | gateway return (GET or POST); verifies, then redirects to the order page | `noindex` |
 | `/order/{accessToken}` | order status, lines, tracking code; retry payment while `PendingPayment`, the rest after a deposit (§12.5) | `noindex` |
 | `/order/{accessToken}/photo/{id}/{variant}` | a photo of a garment of this order while it is sewn (§12.7) | `noindex` |
+| `/order/{accessToken}/review/{line}` | review what arrived with this order, change it, delete it (§13) | `noindex` |
 | `/account/login`, `/account/code` | mobile number, then the code | `noindex` |
 | `/account` | own orders, 10 per page, newest first; `?show=open`, `delivered` or `ended`; sign out | `noindex` |
 | `/account/addresses`, `/new`, `/{id}` | saved addresses, at most 10; which one the next purchase starts with | `noindex` |
@@ -250,7 +254,7 @@ Permissions, to be added to the matrix in [SECURITY.md](../02-architecture/SECUR
 
 ## 6. SEO
 
-Product pages emit `Product` with an `Offer` (`price`, `priceCurrency: IRR`, `availability`, `itemCondition`) and, for `Metre`, a `UnitPriceSpecification`; `BreadcrumbList` on category and product pages; `Store` on the home page. Category pages carry their own text, and buying guides are `StorePage`s, because general words such as "خرید پارچه" are contested and specific ones (fabric type, use, city) are the realistic target. **A Google position cannot be promised**; the platform delivers what is technical (speed, markup, sitemap, clean URLs), and ranking also depends on content, links and time.
+Product pages emit `Product` with an `Offer` (`price`, `priceCurrency: IRR`, `availability`, `itemCondition`) and, for `Metre`, a `UnitPriceSpecification`; with published reviews also an `AggregateRating` and the reviews that stand on the page and have a name; `BreadcrumbList` on category and product pages; `Store` on the home page. Category pages carry their own text, and buying guides are `StorePage`s, because general words such as "خرید پارچه" are contested and specific ones (fabric type, use, city) are the realistic target. **A Google position cannot be promised**; the platform delivers what is technical (speed, markup, sitemap, clean URLs), and ranking also depends on content, links and time.
 
 ## 7. Trust badge (e-Namad)
 
@@ -264,7 +268,7 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 
 ## 9. Out of scope in this release
 
-Ordering the same again from an old order (F-SHP-21), discounts for one colour, many single-use codes at once, links that apply a code, reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour or size, collections, a deposit for anything but sewing to measure, a reminder of the rest that goes by itself, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
+Ordering the same again from an old order (F-SHP-21), discounts for one colour, many single-use codes at once, links that apply a code, pictures and questions of buyers in the reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour or size, collections, a deposit for anything but sewing to measure, a reminder of the rest that goes by itself, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
 
 ## 10. SMS texts (F-SHP-10, F-SHP-19)
 
@@ -380,3 +384,21 @@ Design and the reasons behind it: [SEWING-PROGRESS-PLAN.md](../07-project-manage
 - **On the page of the order** the buyer sees the way of each garment that has a step, its dates, notes and photos, and the state sentence of the page says the same; so does "my orders". Before the first step nothing is shown: an empty table would say "they have not come to me". A stage that was left out is not shown.
 - **Photos are private** ([ADR-0027](../02-architecture/adr/ADR-0027-private-images.md)): not in the library, not under `/media`, opened only with the link of the order they belong to, and no cache of others keeps them. In the panel they need the sign-in and `HandleOrders`.
 - **No SMS is sent for a stage.** When a garment becomes ready and something is still owed after a deposit (§12.5), the staff can tick that the buyer gets the SMS with the link to pay the rest; it is not ticked by itself, because other garments of the order may not be ready. The page of the order offers a ready message to copy for the messenger the shop writes with. A promised date is not asked for; the shop can write one into the note.
+
+## 13. Reviews of buyers (F-SHP-67 to F-SHP-69)
+
+[ADR-0029](../02-architecture/adr/ADR-0029-reviews-only-from-buyers.md). Why it is so, and what was left out: [PRODUCT-REVIEWS-PLAN.md](../07-project-management/PRODUCT-REVIEWS-PLAN.md). Look and texts: [REVIEWS.md](../03-design/REVIEWS.md). In all three kinds of shop; one switch in the shop settings (`OffersReviews`, on by default) takes everything off the site without deleting anything.
+
+**Who writes** (`ReviewRules.Arrived`): whoever holds the link of an order that is `Delivered`, or that was shipped 7 days ago, because not every shop notes a delivery. An order without a mobile number (over the counter) has no review.
+
+- One `ProductReview` for a product and a mobile number, also when two forms arrive at once (unique index). It belongs to the line of the order it was written with. **Only the link of that very order shows, changes or deletes it**: the number of an order is not verified, so anybody can order for the number of somebody else.
+- Stars are required; the text (1000 characters) and the name that is shown (40, the first name of the recipient is filled in) are not. The number, the address and the full name of the order are never shown.
+- "How did the size fit?" is asked for clothes with a size, not for what is sewn to measure: that says nothing to others.
+- `/shop/p/{slug}/review` finds the order of a buyer who is signed in, by the account or by the number; the link stands on the product only where buyers can sign in. The page of an order and "my orders" ask for a review of what arrived.
+- Characters that turn the text around them are taken out, and more than one empty line in a row.
+
+**Who decides**: the staff (`ModerateReviews`, owner and editor), on `/shop/reviews`. A new review waits, and so does one that its buyer changed; one that was sent unchanged stays as it is. A decision names the version that was read (`RowVersion`): a text that changed meanwhile is not published. Refusing needs one of four reasons (`ReviewRejectReason`), which the buyer reads; that a review is negative is none of them. The answer of the shop stands below the review and publishes nothing by itself. The text of a buyer cannot be edited. Decisions are audited without the text.
+
+**What visitors see**: only `Approved` ones. The average is counted from them and stored nowhere. The product shows it below its name, the four newest reviews, and from 6 reviews on how the stars are spread, from 3 answers on how the size fits. A card has the average with its count. Without a review there is no empty star, only a quiet line. The cards need one query for the whole shop, whose answer is kept with the other data of the catalogue (F-PUB-07); a decision, a change or a deletion empties it and the page cache like any change of the catalogue.
+
+Everything works without JavaScript.

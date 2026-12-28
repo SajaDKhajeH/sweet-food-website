@@ -11,13 +11,13 @@
     <bdi>@ReviewTexts.Name(L, Review.Name)</bdi>
     @if (GoodsNames.Variant(L, Review.ColorName, Review.SizeName) is { Length: > 0 } goods)
     {
-      <span>· @goods</span>
+      <text>&#32;· @goods</text>
     }
     @if (Review.Fit is { } fit)
     {
-      <span>· @ReviewTexts.Sentence(L, fit)</span>
+      <text>&#32;· @ReviewTexts.Sentence(L, fit)</text>
     }
-    · <a class="text-link" href="/shop/orders/@Review.OrderId">@L["Public.Order.Heading"] <bdi dir="ltr">@Review.OrderCode</bdi></a>
+    &#32;· <a class="text-link" href="/shop/orders/@Review.OrderId">@L["Public.Order.Heading"] <bdi dir="ltr">@Review.OrderCode</bdi></a>
   </p>
   @if (Review.Text is null)
   {
@@ -45,8 +45,8 @@
     }
     @if (Review.Status != ReviewStatus.Rejected)
     {
-      <ActionButton Variant="Variant.Outlined" Disabled="IsBusy" OnClick="@(() => OnReject.InvokeAsync(Review))">@L["Cms.Reviews.Reject"]</ActionButton>
-      <ActionButton Variant="Variant.Outlined" Disabled="IsBusy" OnClick="@(() => OnReply.InvokeAsync(Review))">@(Review.Reply is null ? L["Cms.Reviews.Reply"] : L["Cms.Reviews.EditReply"])</ActionButton>
+      <MudButton Variant="Variant.Outlined" Disabled="IsBusy" OnClick="@(() => OnReject.InvokeAsync(Review))">@L["Cms.Reviews.Reject"]</MudButton>
+      <MudButton Variant="Variant.Outlined" Disabled="IsBusy" OnClick="@(() => OnReply.InvokeAsync(Review))">@(Review.Reply is null ? L["Cms.Reviews.Reply"] : L["Cms.Reviews.EditReply"])</MudButton>
     }
   </div>
 </article>

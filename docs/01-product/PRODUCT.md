@@ -81,6 +81,7 @@ Full feature list with IDs and acceptance criteria: [FEATURES.md](../07-project-
 | A-27 | Clothing shop: the measures for sewing are asked at the checkout. A surcharge and a deposit exist since F-SHP-54, asked for by the product owner on 2026-12-24, with the percentage set by each shop; that the deposit covers **only the sewn lines**, that the shop may **keep a part** when such an order is cancelled, and that the rest may be paid at any time are ours, not confirmed. | Price rules of the checkout, refunds |
 | A-28 | Clothing shop: whoever leaves a number for a sold-out size gets **one** SMS, everybody at once, and is forgotten after 90 days at the latest. The shop pays for the SMS; on by default. Not confirmed. | Cost of SMS, personal data |
 | A-29 | Instalments: the card gateway stays required and is the first choice; the buyer pays no extra price for instalments; the money of a cancelled or returned order goes back in the panel of SnappPay or Digipay and not by us (ADR-0028). Not confirmed. | Checkout, refunds |
+| A-30 | Reviews: only of buyers of the very product, all read by the staff before they are published, from delivery or 7 days after sending on, on by default. Choices PR-01 to PR-06 of [PRODUCT-REVIEWS-PLAN.md](../07-project-management/PRODUCT-REVIEWS-PLAN.md) §7. Not confirmed. | Trust in the shop, work of the staff |
 
 ### Open questions (Q-xx)
 

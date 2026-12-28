@@ -73,13 +73,17 @@ else
 
   private Task ApproveAsync(ReviewItem review) => DecideAsync(async () =>
   {
-    var result = await Service.ApproveAsync(review.Id, review.Version, CancellationToken.None);
-    if (!result.IsSuccess)
+    var isDone = false;
+    await TryUseDatabaseAsync(async () =>
     {
-      Snackbar.Add(L[result.Error!.MessageKey], Severity.Warning);
-    }
-
-    return result.IsSuccess;
+      var result = await Service.ApproveAsync(review.Id, review.Version, CancellationToken.None);
+      isDone = result.IsSuccess;
+      if (!isDone)
+      {
+        Snackbar.Add(L[result.Error!.MessageKey], Severity.Warning);
+      }
+    });
+    return isDone;
   }, L["Cms.Reviews.Published"]);
 
   private Task RejectAsync(ReviewItem review) => DecideAsync(() => AskAsync<ReviewRejectDialog>(
@@ -109,13 +113,10 @@ else
     _isOpen = true;
     try
     {
-      await TryUseDatabaseAsync(async () =>
+      if (await decide())
       {
-        if (await decide())
-        {
-          Snackbar.Add(done, Severity.Success);
-        }
-      });
+        Snackbar.Add(done, Severity.Success);
+      }
 
       // Also when nothing was changed: the buyer or a colleague may have been quicker.
       await ReloadAsync();

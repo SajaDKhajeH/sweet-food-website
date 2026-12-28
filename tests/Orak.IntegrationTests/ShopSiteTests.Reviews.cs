@@ -447,7 +447,12 @@ public sealed partial class ShopSiteTests
             new Dictionary<ReviewStatus, int> { [ReviewStatus.Pending] = ReviewService.PageSize + 1, [ReviewStatus.Approved] = 2 }, ignoreOrder: true);
         first.Reviews.Count.ShouldBe(ReviewService.PageSize);
         first.Reviews[0].Name.ShouldBe("Buyer 1", "the oldest waits for the longest");
-        (await Moderate(s => s.ListAsync(ReviewStatus.Pending, 2, Ct))).Value.Reviews.ShouldHaveSingleItem().Name.ShouldBe($"Buyer {ReviewService.PageSize + 1}");
+        foreach (var last in new[] { 2, 3, int.MaxValue })
+        {
+            (await Moderate(s => s.ListAsync(ReviewStatus.Pending, last, Ct))).Value.Reviews
+                .ShouldHaveSingleItem().Name.ShouldBe($"Buyer {ReviewService.PageSize + 1}");
+        }
+
         (await ReviewsWith(ReviewStatus.Approved)).Select(r => r.Rating).ShouldBe([3, 4]);
     }
 

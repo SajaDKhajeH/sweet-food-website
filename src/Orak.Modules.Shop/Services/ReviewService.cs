@@ -18,7 +18,7 @@ public sealed class ReviewService(OrakDbContext db, IPermissionGuard guard, IAud
     public const string ErrorField = ShopErrors.Field;
 
     /// <param name="status">Which ones.</param>
-    /// <param name="page">Counted from 1.</param>
+    /// <param name="page">Counted from 1. After the last one comes the last one: decisions make the list shorter.</param>
     /// <param name="ct">Cancels the operation.</param>
     /// <returns>Of those that wait the oldest first, of the others the newest.</returns>
     public async Task<Result<ReviewPage>> ListAsync(ReviewStatus status, int page, CancellationToken ct)
@@ -34,7 +34,8 @@ public sealed class ReviewService(OrakDbContext db, IPermissionGuard guard, IAud
         var sorted = status == ReviewStatus.Pending
             ? wanted.OrderBy(r => r.WrittenAt).ThenBy(r => r.Id)
             : wanted.OrderByDescending(r => r.WrittenAt).ThenByDescending(r => r.Id);
-        var ids = await sorted.Skip((Math.Max(page, 1) - 1) * PageSize).Take(PageSize).Select(r => r.Id).ToListAsync(ct);
+        var pageCount = Math.Max(1, (counts.GetValueOrDefault(status) + PageSize - 1) / PageSize);
+        var ids = await sorted.Skip((Math.Clamp(page, 1, pageCount) - 1) * PageSize).Take(PageSize).Select(r => r.Id).ToListAsync(ct);
         var found = await all.Where(r => ids.Contains(r.Id))
             .Join(db.Set<OrderLine>(), r => r.OrderLineId, l => l.Id, (r, l) => new { Review = r, Line = l })
             .Join(

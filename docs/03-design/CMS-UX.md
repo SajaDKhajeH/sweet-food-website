@@ -21,6 +21,7 @@ Persian-first, mobile-usable (≥ 360 px), few clicks to publish, no jargon (say
 | Reports | `/shop/reports`, `/shop/reports/stock`, `/turn`, `/speed` (staff); `/sales`, `/payments`, `/products`, `/unfinished`, `/places`, `/buyers`, `/discounts` (owner) | staff / owner | Shop |
 | Buyers | `/shop/buyers`, `/shop/buyers/{orderId}` | owner | Shop |
 | Discounts ([DISCOUNTS.md](DISCOUNTS.md)) | `/shop/discounts`, `/shop/discounts/new`, `/shop/discounts/new/{kind}`, `/shop/discounts/{id}` | owner | Shop |
+| Reviews ([REVIEWS.md](REVIEWS.md)) | `/shop/reviews` | staff | Shop |
 | Changing many prices | `/shop/products/prices` | owner | Shop |
 | Announcement | `/announcement` | staff | all |
 | Shop products & categories | `/shop/products`, `/shop/categories` | staff | Shop |
