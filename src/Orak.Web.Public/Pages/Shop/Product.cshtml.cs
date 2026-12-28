@@ -113,7 +113,7 @@ public sealed class ProductModel(
         Shipping = await carts.ListShippingNamesAsync(ct);
         Returns = IsOrderingEnabled ? await pages.FindReturnsAsync(ct) : null;
 
-        Reviews = await reviews.SummarizeAsync(product.Slug, ct);
+        Reviews = product.Rating is null ? ReviewSummary.None : await reviews.SummarizeAsync(product.Slug, ct);
         LatestReviews = Reviews.Count > 0 ? await reviews.ListAsync(product.Slug, null, 1, ReviewReader.LatestCount, ct) : [];
         CanReview = await logins.WorksAsync(ct) && (Reviews.Count > 0 || await reviews.AreOfferedAsync(ct));
         return Page();

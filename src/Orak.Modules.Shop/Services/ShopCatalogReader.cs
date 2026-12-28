@@ -219,6 +219,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
                     Image(images, v.ImageMediaId))),
             ],
             Cards(related, images, live, ratings),
+            ratings.TryGetValue(product.Id, out var rating) ? rating : null,
             HasSizes
                 ? new ShopGarmentDetails(
                     await ChartAsync(product.SizeChartId, ct),

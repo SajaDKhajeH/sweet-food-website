@@ -78,6 +78,7 @@ public sealed record ShopCategoryDetails(
 /// <param name="Images">The cover first.</param>
 /// <param name="Variants">Those a visitor may choose; may be empty.</param>
 /// <param name="Related">Other products of the category.</param>
+/// <param name="Rating">Null without a published review.</param>
 /// <param name="Garment">Null in a shop that sells no clothing.</param>
 public sealed record ShopProductDetails(
     Guid Id,
@@ -100,6 +101,7 @@ public sealed record ShopProductDetails(
     IReadOnlyList<MediaImage> Images,
     IReadOnlyList<ShopProductColor> Variants,
     IReadOnlyList<ShopProductCard> Related,
+    ProductRating? Rating,
     ShopGarmentDetails? Garment)
 {
     /// <summary>What a visitor can wait for; not sewing to measure, which is no size of its own.</summary>

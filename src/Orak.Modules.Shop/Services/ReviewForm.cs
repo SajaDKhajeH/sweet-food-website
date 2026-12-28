@@ -18,8 +18,8 @@ public sealed class ReviewForm(
     /// <summary>Key in the details of a validation error: the property that caused it.</summary>
     public const string ErrorField = ShopErrors.Field;
 
-    // The buyer in another window, or the staff, can be quicker; not again and again.
-    private const int MaxAttempts = 3;
+    // Whoever loses lost to somebody who got through, and an address sends five forms a minute (RateLimits:FormsPerMinutePerIp).
+    private const int MaxAttempts = 6;
 
     /// <summary>What a page says about a form that was open for too long.</summary>
     public static Error Expired => ShopErrors.ReviewFormExpired;

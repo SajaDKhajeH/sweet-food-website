@@ -171,7 +171,7 @@ public sealed partial class ShopSiteTests
         var order = await DeliverOrder();
         var form = $"/order/{order.AccessToken}/review/1";
         var token = await ReviewToken(form);
-        var answers = await Task.WhenAll(Enumerable.Range(1, 4).Select(i => PostReview(form, token, ("Input.Rating", $"{i}"))));
+        var answers = await Task.WhenAll(Enumerable.Range(1, 5).Select(i => PostReview(form, token, ("Input.Rating", $"{i}"))));
         answers.ShouldAllBe(a => a.StatusCode == HttpStatusCode.Redirect);
         var review = (await ReviewsWith(ReviewStatus.Pending)).ShouldHaveSingleItem();
 
