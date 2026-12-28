@@ -71,9 +71,15 @@ public sealed class ReviewReader(OrakDbContext db, ITenantCache cache)
     internal async Task<IReadOnlyDictionary<Guid, ProductRating>> RatingsAsync(CancellationToken ct) =>
         await cache.GetOrReadAsync(
             "ratings",
-            async token => !await AreOfferedAsync(token) ? [] : await Approved.GroupBy(r => r.ProductId)
-                .Select(g => new { g.Key, Count = g.Count(), Sum = g.Sum(r => r.Rating) })
-                .ToDictionaryAsync(g => g.Key, g => new ProductRating(g.Count, g.Sum), token),
+            async token =>
+            {
+                var ratings = await Approved.GroupBy(r => r.ProductId)
+                    .Select(g => new { g.Key, Count = g.Count(), Sum = g.Sum(r => r.Rating) })
+                    .ToDictionaryAsync(g => g.Key, g => new ProductRating(g.Count, g.Sum), token);
+
+                // Last, so that a shop without reviews is not asked.
+                return ratings.Count == 0 || await AreOfferedAsync(token) ? ratings : [];
+            },
             ct);
 
     private IQueryable<ProductReview> Of(string slug) =>

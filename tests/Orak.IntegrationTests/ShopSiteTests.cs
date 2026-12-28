@@ -238,7 +238,7 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         for (var i = 0; i < paths.Length; i++)
         {
             (await Queries(paths[i])).ShouldBe(few[i], paths[i]);
-            few[i].ShouldBeLessThanOrEqualTo(13, paths[i]);
+            few[i].ShouldBeLessThanOrEqualTo(14, paths[i]);
         }
     }
 

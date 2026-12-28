@@ -333,7 +333,7 @@ public sealed partial class ShopSiteTests
         }
 
         (await Queries(Path)).ShouldBe(few);
-        few.ShouldBeLessThanOrEqualTo(14);
+        few.ShouldBeLessThanOrEqualTo(15);
         Found(await Html(Path)).Count.ShouldBe(11);
     }
 

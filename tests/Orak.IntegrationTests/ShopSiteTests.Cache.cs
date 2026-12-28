@@ -199,7 +199,7 @@ public sealed partial class ShopSiteTests
             .ShouldBe(
                 [
                     "/", "/Index", "/sitemap.xml", "/manifest.webmanifest", "/app-icon/{name}",
-                    "/shop", "/shop/c/{slug}", "/shop/p/{slug}", "/p/{slug}",
+                    "/shop", "/shop/c/{slug}", "/shop/p/{slug}", "/shop/p/{slug}/reviews", "/p/{slug}",
                     "/services", "/services/{slug}", "/portfolio", "/portfolio/{slug}", "/about", "/contact",
                 ],
                 ignoreOrder: true);
