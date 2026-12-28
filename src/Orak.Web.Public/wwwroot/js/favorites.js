@@ -74,7 +74,12 @@
   const ask = async () => {
     const count = kept();
     showCount(Number(count));
-    if (count === undefined || (count !== "new" && hearts().length === 0)) {
+    if (count === undefined) {
+      hearts().forEach((heart) => paint(heart, false)); // The page as it was, after somebody has signed out.
+      return;
+    }
+
+    if (count !== "new" && hearts().length === 0) {
       return;
     }
 

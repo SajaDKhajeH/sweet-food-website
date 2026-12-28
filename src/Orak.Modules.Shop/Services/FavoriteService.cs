@@ -130,6 +130,7 @@ public sealed class FavoriteService(OrakDbContext db, TimeProvider clock)
 
     private IQueryable<BuyerFavorite> Of(SignedInBuyer buyer) => db.Set<BuyerFavorite>().Where(f => f.BuyerId == buyer.Id);
 
+    /// <remarks>Many requests at once can pass the limit; nobody can make a page of thousands of products with them.</remarks>
     private static IQueryable<Guid> InOrder(IQueryable<BuyerFavorite> favorites) =>
-        favorites.OrderByDescending(f => f.AddedAt).ThenBy(f => f.ProductId).Select(f => f.ProductId);
+        favorites.OrderByDescending(f => f.AddedAt).ThenBy(f => f.ProductId).Select(f => f.ProductId).Take(FavoriteList.MaxCount);
 }

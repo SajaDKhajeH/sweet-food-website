@@ -155,6 +155,16 @@ public sealed partial class ShopSiteTests
         buyer.Cookies[FavoritesCookie] = Coded(linen);
         (await Kept(buyer)).Count.ShouldBe(FavoriteList.MaxCount);
         buyer.Cookies.ShouldNotContainKey(FavoritesCookie);
+
+        // More than allowed, as many requests at once can make it.
+        await Change(async db =>
+        {
+            var id = await db.Set<Buyer>().Select(b => b.Id).SingleAsync(Ct);
+            db.Add(new BuyerFavorite(id, linen, site.Clock.GetUtcNow().AddMinutes(1)));
+            await db.SaveChangesAsync(Ct);
+        });
+        Hearts(await buyer.Html("/favorites")).Count.ShouldBe(FavoriteList.MaxCount);
+        (await Kept(buyer))[0].ShouldBe(linen);
     }
 
     [Fact]
