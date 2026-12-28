@@ -29,6 +29,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Choosing a length: tape measure and "how much do I need?" | [METRE-PICKER.md](docs/03-design/METRE-PICKER.md) |
 | Look of the discounts on the site and in the panel | [DISCOUNTS.md](docs/03-design/DISCOUNTS.md) |
 | Favourites: heart, page, messages | [FAVORITES.md](docs/03-design/FAVORITES.md) |
+| Look of the reviews on the site and in the panel | [REVIEWS.md](docs/03-design/REVIEWS.md) |
 | CMS screens & flows | [CMS-UX.md](docs/03-design/CMS-UX.md) |
 | Blocks, publishing, preview | [BLOCK-SYSTEM.md](docs/03-design/BLOCK-SYSTEM.md) |
 | Bakery module | [BAKERY.md](docs/04-modules/BAKERY.md) |
@@ -49,6 +50,7 @@ This repository builds **ORAK Web Platform**: a multi-tenant SaaS for profession
 | Design problems of the CMS and the state of their fixes | [CMS-UX-REVIEW.md](docs/07-project-management/CMS-UX-REVIEW.md) |
 | Features and reports proposed for the CMS, their priority and state | [CMS-PRODUCT-REVIEW.md](docs/07-project-management/CMS-PRODUCT-REVIEW.md) |
 | Kinds and rules of the discounts, and the choices behind them | [DISCOUNT-PRODUCT-PLAN.md](docs/07-project-management/DISCOUNT-PRODUCT-PLAN.md) |
+| Who may review a product, rules and the choices behind them | [PRODUCT-REVIEWS-PLAN.md](docs/07-project-management/PRODUCT-REVIEWS-PLAN.md) |
 | Help inside the CMS: topics, how they are written, order of building | [PANEL-HELP-PLAN.md](docs/07-project-management/PANEL-HELP-PLAN.md) |
 | Problems of and features proposed for the buyer's account, their priority and state | [ACCOUNT-PRODUCT-REVIEW.md](docs/07-project-management/ACCOUNT-PRODUCT-REVIEW.md) |
 | Favourites of the visitors of a shop: rules, choices, what may come later | [FAVORITES-PRODUCT-PLAN.md](docs/07-project-management/FAVORITES-PRODUCT-PLAN.md) |
