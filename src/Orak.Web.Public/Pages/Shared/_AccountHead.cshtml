@@ -8,7 +8,8 @@
 </div>
 <nav class="account-nav" aria-label="@L["Public.Account.Title"]">
   <ul class="choices">
-    <li><a href="@AccountAddress.Orders" aria-current="@(Model.IsOrders ? "page" : null)">@L["Public.Account.Orders"]</a></li>
-    <li><a href="@AccountAddress.Addresses" aria-current="@(Model.IsOrders ? null : "page")">@L["Public.Account.Addresses"]</a></li>
+    <li><a href="@AccountAddress.Orders" aria-current="@(Model.Part == AccountPart.Orders ? "page" : null)">@L["Public.Account.Orders"]</a></li>
+    <li><a href="@AccountAddress.Addresses" aria-current="@(Model.Part == AccountPart.Addresses ? "page" : null)">@L["Public.Account.Addresses"]</a></li>
+    <li><a href="@FavoriteAddress.List" aria-current="@(Model.Part == AccountPart.Favorites ? "page" : null)">@L["Public.Favorites.Title"]</a></li>
   </ul>
 </nav>

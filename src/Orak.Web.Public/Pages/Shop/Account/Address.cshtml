@@ -7,7 +7,7 @@
   var firstWrong = fields.FirstOrDefault(f => f.Error is not null);
 }
 
-<partial name="_AccountHead" model="new AccountHead(title, Model.Buyer.Mobile, IsOrders: false)" />
+<partial name="_AccountHead" model="new AccountHead(title, Model.Buyer.Mobile, AccountPart.Addresses)" />
 @if (Model.Refusal is not null)
 {
   <p class="notice" role="alert">@L[Model.Refusal.MessageKey]</p>

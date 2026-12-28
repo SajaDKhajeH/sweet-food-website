@@ -79,13 +79,13 @@ public sealed partial class ShopSiteTests(ShopSiteTests.Site site) : IClassFixtu
         html.ShouldContain($"/media/{cover:N}/md");
         html.ShouldNotContain("Inactive");
         html.ShouldNotContain(" style=");
-        Regex.Matches(html, "<script src=\"/js/([a-z]+)").Select(m => m.Groups[1].Value).ShouldBe(["theme", "gallery", "contact", "install", "waiting"]);
+        Regex.Matches(html, "<script src=\"/js/([a-z]+)").Select(m => m.Groups[1].Value).ShouldBe(["theme", "gallery", "contact", "favorites", "install", "waiting"]);
         Regex.Count(html, "<h1").ShouldBe(1);
 
         // Without a gateway the shop is a catalogue.
         html.ShouldContain("href=\"tel:09121234567\"");
         html.ShouldContain("href=\"https://wa.me/989121234567\"");
-        html.ShouldNotContain("method=\"post\"");
+        html.ShouldNotContain("action=\"/cart");
 
         // Less than the smallest quantity is left of the first colour, so the second is chosen.
         Chosen(html).ShouldBe("Blue");

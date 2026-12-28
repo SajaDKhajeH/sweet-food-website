@@ -35,6 +35,7 @@ public static class ShopModuleRegistration
         services.AddScoped<BuyerLoginService>();
         services.AddScoped<BuyerSessions>();
         services.AddScoped<BuyerAddressService>();
+        services.AddScoped<FavoriteService>();
         services.AddScoped<OrderService>();
         services.AddScoped<OrderMessages>();
         services.AddScoped<OrderReturnService>();

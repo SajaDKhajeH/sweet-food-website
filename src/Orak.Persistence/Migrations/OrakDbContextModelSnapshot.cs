@@ -1152,6 +1152,49 @@ namespace Orak.Persistence.Migrations
                     b.ToTable("BuyerAddresses", "shop");
                 });
 
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.BuyerFavorite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("BuyerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "ProductId");
+
+                    b.HasIndex("TenantId", "BuyerId", "ProductId")
+                        .IsUnique();
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "BuyerId", "ProductId"), new[] { "AddedAt" });
+
+                    b.ToTable("BuyerFavorites", "shop");
+                });
+
             modelBuilder.Entity("Orak.Modules.Shop.Domain.BuyerSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3794,6 +3837,23 @@ namespace Orak.Persistence.Migrations
                     b.HasOne("Orak.Modules.Shop.Domain.Buyer", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "BuyerId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.BuyerFavorite", b =>
+                {
+                    b.HasOne("Orak.Modules.Shop.Domain.Buyer", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BuyerId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Orak.Modules.Shop.Domain.ShopProduct", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProductId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

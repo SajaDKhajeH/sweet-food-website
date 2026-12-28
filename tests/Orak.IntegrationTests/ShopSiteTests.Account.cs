@@ -66,14 +66,14 @@ public sealed partial class ShopSiteTests
         var asked = await buyer.Post("/account/login", ("Mobile", Mobile));
         var entered = await buyer.Post("/account/code", ("code", ShownCode(await buyer.Html("/account/code"))));
 
-        foreach (var cookie in asked.Headers.GetValues("Set-Cookie").Concat(entered.Headers.GetValues("Set-Cookie")))
+        foreach (var cookie in asked.Headers.GetValues("Set-Cookie").Concat(entered.Headers.GetValues("Set-Cookie").Where(c => !c.StartsWith("orak.favorites-count=", StringComparison.Ordinal))))
         {
             cookie.ShouldContain("httponly", Case.Insensitive);
             cookie.ShouldContain("samesite=lax", Case.Insensitive);
             cookie.ShouldContain("path=/", Case.Insensitive);
         }
 
-        entered.Headers.GetValues("Set-Cookie").ShouldHaveSingleItem().ShouldContain("max-age=7776000");
+        entered.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("orak.buyer=", StringComparison.Ordinal)).ShouldContain("max-age=7776000");
 
         // Over HTTPS nobody but this host can write them.
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{_address.Replace("http:", "https:", StringComparison.Ordinal)}/account/login")
@@ -561,6 +561,9 @@ public sealed partial class ShopSiteTests
 
         public Task<HttpResponseMessage> Post(string path, string origin) => Send(HttpMethod.Post, path, [], null, origin);
 
+        public Task<HttpResponseMessage> PostForJson(string path, params (string Name, string Value)[] fields) =>
+            Send(HttpMethod.Post, path, fields, null, tests._address, "application/json");
+
         public async Task<string> Html(string path)
         {
             var response = await Get(path);
@@ -571,9 +574,14 @@ public sealed partial class ShopSiteTests
         public async Task<string> Location(string path) => (await Get(path)).Headers.Location.ShouldNotBeNull(path).OriginalString;
 
         private async Task<HttpResponseMessage> Send(
-            HttpMethod method, string path, (string Name, string Value)[]? fields, string? cart, string? origin)
+            HttpMethod method, string path, (string Name, string Value)[]? fields, string? cart, string? origin, string? accept = null)
         {
             using var request = new HttpRequestMessage(method, tests._address + path);
+            if (accept is not null)
+            {
+                request.Headers.Add("Accept", accept);
+            }
+
             if (fields is not null)
             {
                 request.Content = new FormUrlEncodedContent(fields.Select(f => KeyValuePair.Create(f.Name, f.Value)));

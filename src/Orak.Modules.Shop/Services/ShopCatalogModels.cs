@@ -11,6 +11,7 @@ public sealed record ShopCategoryCard(string Name, string Slug, MediaImage? Imag
 public sealed record ShopCategoryLink(string Name, string Slug);
 
 /// <summary>A product as a link of the site.</summary>
+/// <param name="Id">For the favourites.</param>
 /// <param name="Name">Its name.</param>
 /// <param name="Slug">Its address.</param>
 /// <param name="Price">For one unit, by quantity.</param>
@@ -21,6 +22,7 @@ public sealed record ShopCategoryLink(string Name, string Slug);
 /// <param name="ColorHexes">Of the first of those that say how they look, as "#rrggbb".</param>
 /// <param name="Sizes">Those that can be bought now, from the smallest; none for what has no sizes.</param>
 public sealed record ShopProductCard(
+    Guid Id,
     string Name,
     string Slug,
     ProductPrice Price,
@@ -55,6 +57,7 @@ public sealed record ShopColorOption(ColorFamily? Family, string? Name);
 public sealed record ShopCategoryDetails(
     Guid Id, string Name, string Slug, string? DescriptionHtml, string? SeoTitle, string? SeoDescription);
 
+/// <param name="Id">For the favourites.</param>
 /// <param name="Name">Its name.</param>
 /// <param name="Slug">Its address.</param>
 /// <param name="CategoryName">The name of its category.</param>
@@ -76,6 +79,7 @@ public sealed record ShopCategoryDetails(
 /// <param name="Related">Other products of the category.</param>
 /// <param name="Garment">Null in a shop that sells no clothing.</param>
 public sealed record ShopProductDetails(
+    Guid Id,
     string Name,
     string Slug,
     string CategoryName,

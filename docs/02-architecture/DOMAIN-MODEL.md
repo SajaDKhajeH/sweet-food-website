@@ -165,6 +165,7 @@ In a `GeneralShop` and a `ClothingShop` `SaleUnit` is always `Piece`, `WidthCm` 
 **Buyer [T]** — `Mobile` (unique per tenant, verified by a code). Made by the first sign-in; no name, because each address has one. Not a `User`.
 **BuyerSession [T]** — `BuyerId`, `TokenHash` (SHA-256 of the secret in the cookie, unique per tenant), `ExpiresAt`, `IsByShownCode` (the code stood on the page of a test site; [SECURITY.md](SECURITY.md) §2a).
 **BuyerAddress [T]** — `BuyerId`, `FullName`, `Mobile` (of the recipient), `Province`, `City`, `Address`, `PostalCode`, `LastUsedAt`. At most 10 per buyer.
+**BuyerFavorite [T]** — `BuyerId`, `ProductId` (once per buyer), `AddedAt` (only for the order of the list). A product that a signed-in buyer has kept; it goes with the buyer and with the product. At most 100 per buyer; a guest has none, theirs are in the browser ([ADR-0030](adr/ADR-0030-favourites-of-visitors.md)).
 **StorePage [T]** — `Title`, `Slug` (unique per tenant), `BodyHtml` (sanitized), `Status` (`PublishStatus`), `ShowInFooter`, `SortOrder`, SEO fields. A simple text page used until the block-based `Page` exists; its content then moves to a `Page` with one `RichText` block and this entity is dropped.
 Transitions, reservation and payment rules: [SHOP.md](../04-modules/SHOP.md) §3–§4. Status changes, cancellation, refund records and credential changes are audited.
 
@@ -224,6 +225,8 @@ erDiagram
   Discount |o--o{ OrderLine : "price"
   Buyer |o--o{ Order : "made while signed in"
   Buyer ||--o{ BuyerAddress : saved
+  Buyer ||--o{ BuyerFavorite : kept
+  ShopProduct ||--o{ BuyerFavorite : "is kept"
   Buyer ||--o{ BuyerSession : "signed in"
   Order ||--o{ OrderPayment : "paid by"
 ```

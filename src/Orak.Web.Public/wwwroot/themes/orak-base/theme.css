@@ -1601,6 +1601,11 @@ main {
   display: none;
 }
 
+.menu .menu__favorites {
+  gap: var(--space-2);
+  border-block-start: 1px solid var(--color-line);
+}
+
 .menu .theme-switch {
   inline-size: 100%;
   border-block-start: 1px solid var(--color-line);
@@ -2008,6 +2013,7 @@ main {
 }
 
 .card {
+  position: relative;
   margin-block-end: var(--space-4);
 }
 
@@ -2042,6 +2048,108 @@ main {
   color: var(--color-error);
   background: var(--color-bg);
   font-size: var(--font-size-s);
+  font-weight: 700;
+}
+
+/* The heart (FAVORITES.md). The circle keeps it readable on any picture; around it is room for a finger. */
+.favorite {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-text);
+  background: none;
+  cursor: pointer;
+}
+
+.favorite::before {
+  content: "";
+  grid-area: 1 / 1;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--color-bg);
+}
+
+.favorite .icon {
+  grid-area: 1 / 1;
+  position: relative;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  transition: scale 0.15s ease;
+}
+
+.favorite:active .icon {
+  scale: 0.85;
+}
+
+[data-favorite]:is([aria-pressed="true"], [data-on="true"]) .icon {
+  color: var(--color-primary);
+  fill: currentColor;
+}
+
+.product__favorite {
+  margin-block: var(--space-2);
+}
+
+.product__favorite .button {
+  text-decoration: none;
+}
+
+.notice + [data-favorites] {
+  margin-block-start: var(--space-4);
+}
+
+.favorites-guest {
+  color: var(--color-muted);
+}
+
+.favorites-guest a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.favorites-note {
+  position: fixed;
+  inset-inline: var(--space-4);
+  inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom) + var(--contact-lift, 0rem));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  max-inline-size: 26rem;
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius);
+  color: var(--color-bg);
+  background: var(--color-text);
+  box-shadow: var(--shadow);
+}
+
+/* Not taken off the page: what reads it out must know it before there is a text. */
+.favorites-note:empty {
+  box-shadow: none;
+}
+
+.favorites-note p {
+  margin: 0;
+  padding-block: var(--space-3);
+}
+
+.favorites-note a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-block-size: 44px;
+  color: inherit;
   font-weight: 700;
 }
 
@@ -3692,7 +3800,41 @@ body:has(.contact) .site-footer {
   }
 }
 
+/* No room beside the name of the shop; it stands in the menu. */
+@media (max-width: 23.74rem) {
+  .header-link--favorites:not(:only-of-type) {
+    display: none;
+  }
+}
+
+/* With its name the search would be too narrow. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .header-link--favorites .header-link__text {
+    display: none;
+  }
+
+  .header-link.header-link--favorites .header-link__count {
+    position: absolute;
+  }
+}
+
 @media (max-width: 47.99rem) {
+  /* The three parts of the account in one line. */
+  .account-nav .choices {
+    gap: var(--space-1);
+  }
+
+  .account-nav li {
+    flex: auto;
+  }
+
+  .account-nav .choices a {
+    justify-content: center;
+    inline-size: 100%;
+    padding-inline: var(--space-1);
+    font-size: var(--font-size-s);
+  }
+
   /* It stands in the menu. */
   .menu ~ .site-header__links .theme-switch {
     display: none;

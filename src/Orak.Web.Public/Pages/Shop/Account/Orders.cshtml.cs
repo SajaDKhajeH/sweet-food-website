@@ -44,6 +44,7 @@ public sealed class OrdersModel(CurrentBuyer currentBuyer, OrderReader orders, B
     {
         BuyerCookies.Delete(Response, BuyerCookies.Session);
         BuyerCookies.Delete(Response, BuyerCookies.Login);
+        FavoriteCookies.ForgetCount(Response);
         return Redirect("/");
     }
 }

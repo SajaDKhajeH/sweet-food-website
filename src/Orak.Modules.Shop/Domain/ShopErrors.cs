@@ -369,6 +369,13 @@ internal static class ShopErrors
     public static readonly Error TooManyAddresses =
         new Error("shop.address.too_many", "Shop.Address.TooMany");
 
+    /// <summary>Visitors cannot see the product any more.</summary>
+    public static readonly Error FavoriteNotFound =
+        new Error("shop.favorite.not_found", "Shop.Favorite.NotFound");
+
+    public static readonly Error TooManyFavorites =
+        new Error("shop.favorite.too_many", "Shop.Favorite.TooMany");
+
     /// <summary>This server takes real money (<see cref="Services.LoginCodeDelivery"/>).</summary>
     public static readonly Error LoginCodeStaysHidden =
         new Error("shop.settings.login_code_stays_hidden", "Shop.Settings.LoginCodeStaysHidden");

@@ -1150,6 +1150,22 @@
   <data name="Public.LoginCode.Resend" xml:space="preserve"><value>ارسال دوباره کد</value></data>
   <data name="Public.LoginCode.TimeLeft" xml:space="preserve"><value>زمان تا ارسال دوباره کد:</value></data>
   <data name="Public.LoginCode.OtherNumber" xml:space="preserve"><value>تغییر شماره موبایل</value></data>
+  <data name="Public.Favorites.Title" xml:space="preserve"><value>علاقه‌مندی‌ها</value></data>
+  <data name="Public.Favorites.Link" xml:space="preserve"><value>علاقه‌مندی‌ها، {0} محصول</value></data>
+  <data name="Public.Favorites.Named" xml:space="preserve"><value>علاقه‌مندی: {0}</value></data>
+  <data name="Public.Favorites.Add" xml:space="preserve"><value>افزودن به علاقه‌مندی‌ها</value></data>
+  <data name="Public.Favorites.Added" xml:space="preserve"><value>در علاقه‌مندی‌ها</value></data>
+  <data name="Public.Favorites.AddedNow" xml:space="preserve"><value>به علاقه‌مندی‌ها اضافه شد.</value></data>
+  <data name="Public.Favorites.Removed" xml:space="preserve"><value>از علاقه‌مندی‌ها برداشته شد.</value></data>
+  <data name="Public.Favorites.Failed" xml:space="preserve"><value>ذخیره نشد. دوباره امتحان کنید.</value></data>
+  <data name="Public.Favorites.See" xml:space="preserve"><value>دیدن فهرست</value></data>
+  <data name="Public.Favorites.None" xml:space="preserve"><value>هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید</value></data>
+  <data name="Public.Favorites.NoneHelp" xml:space="preserve"><value>روی عکس هر محصول یک قلب هست. با زدن آن، محصول این‌جا می‌ماند تا بعداً راحت پیدایش کنید.</value></data>
+  <data name="Public.Favorites.Hidden" xml:space="preserve"><value>{0} محصول دیگر از فهرست شما فعلاً در فروشگاه نیست.</value></data>
+  <data name="Public.Favorites.Guest" xml:space="preserve"><value>این فهرست فقط در همین مرورگر نگه داشته می‌شود.</value></data>
+  <data name="Public.Favorites.SignIn" xml:space="preserve"><value>برای دیدن آن در دستگاه‌های دیگر، وارد حساب خود شوید</value></data>
+  <data name="Shop.Favorite.NotFound" xml:space="preserve"><value>این محصول دیگر در فروشگاه نیست.</value></data>
+  <data name="Shop.Favorite.TooMany" xml:space="preserve"><value>علاقه‌مندی‌ها پر است. اول یکی از محصول‌ها را بردارید.</value></data>
   <data name="Public.Account.Title" xml:space="preserve"><value>حساب من</value></data>
   <data name="Public.Account.Orders" xml:space="preserve"><value>سفارش‌های من</value></data>
   <data name="Public.Account.Addresses" xml:space="preserve"><value>نشانی‌های من</value></data>

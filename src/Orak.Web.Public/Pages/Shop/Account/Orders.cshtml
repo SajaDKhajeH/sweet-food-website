@@ -3,7 +3,7 @@
 @inject Orak.SharedKernel.Time.IDateFormatter Dates
 @{
   new SeoModel(L["Public.Account.Orders"], NoIndex: true).AddTo(ViewData);
-  var head = new AccountHead(L["Public.Account.Orders"], Model.Buyer.Mobile, IsOrders: true);
+  var head = new AccountHead(L["Public.Account.Orders"], Model.Buyer.Mobile, AccountPart.Orders);
   var page = Model.Orders;
 }
 

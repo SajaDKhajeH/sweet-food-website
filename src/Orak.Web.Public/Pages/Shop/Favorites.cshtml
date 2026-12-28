@@ -1,0 +1,53 @@
+@page "/favorites"
+@model FavoritesModel
+@{
+  string title = L["Public.Favorites.Title"];
+  new SeoModel(title, NoIndex: true).AddTo(ViewData);
+}
+
+@if (Model.Buyer is { } buyer)
+{
+  <partial name="_AccountHead" model="new AccountHead(title, buyer.Mobile, AccountPart.Favorites)" />
+}
+else
+{
+  <h1>@title</h1>
+}
+@if (Model.Problem is not null)
+{
+  <div class="notice" role="alert"><p>@L[Model.Problem.MessageKey]</p></div>
+}
+else if (Model.IsAdded && Model.Products.Count > 0)
+{
+  <div class="notice notice--good" role="status"><p>@L["Public.Favorites.AddedNow"]</p></div>
+}
+@if (Model.Products.Count == 0)
+{
+  <div class="nothing">
+    <h2>@L["Public.Favorites.None"]</h2>
+    <p>@L["Public.Favorites.NoneHelp"]</p>
+    @if (Model.HiddenCount > 0)
+    {
+      <p>@L["Public.Favorites.Hidden", FaDigits.ToPersian(Model.HiddenCount)]</p>
+    }
+    <p><a class="button" href="@ShopAddress.All">@L["Public.Account.ToShop"]</a></p>
+  </div>
+}
+else
+{
+  <partial name="_ProductCards" model="Model.Products" view-data="@(new ViewDataDictionary(ViewData) { ["AreFavorites"] = true })" />
+  @if (Model.HiddenCount > 0)
+  {
+    <p>@L["Public.Favorites.Hidden", FaDigits.ToPersian(Model.HiddenCount)]</p>
+  }
+}
+@if (Model.Buyer is null)
+{
+  <p class="favorites-guest">
+    @L["Public.Favorites.Guest"]
+    @if (Model.CanSignIn)
+    {
+      <a href="@AccountAddress.Login">@L["Public.Favorites.SignIn"]</a>
+    }
+  </p>
+}

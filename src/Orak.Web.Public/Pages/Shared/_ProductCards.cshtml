@@ -1,56 +1,63 @@
 @model IReadOnlyList<ShopProductCard>
-<ul class="cards">
-  @foreach (var product in Model)
-  {
-    var others = product.ColorCount - product.ColorHexes.Count;
-    <li class="card">
-      <a href="@ShopAddress.Product(product.Slug)">
-        <span class="card__image">
-          @if (product.Image is { } image)
-          {
-            <partial name="_Image" model="@(new ImageModel(image, string.Empty, ImageModel.CardSizes, Place: ImagePlace.Card))" />
-          }
-          @if (!product.IsAvailable)
-          {
-            <span class="card__label">@L["Shop.Stock.SoldOut"]</span>
-          }
-          else if (product.Price.IsOnSale)
-          {
-            <span class="sale-badge">@DiscountTexts.Badge(L, product.Price.Steps[0].Percent)</span>
-          }
-          else if (product.Price.HasTiers)
-          {
-            <span class="sale-badge sale-badge--soft">@L["Public.Tiers.Card"]</span>
-          }
-        </span>
-        <span class="card__name">@FaDigits.ToPersian(product.Name)</span>
-        <span class="card__price price @(product.Price.IsOnSale ? "price--sale" : null)"><partial name="_Price" model="@(new PriceText(product.Price.Toman, product.Price.ListToman, product.SaleUnit))" /></span>
-        @if (product.ColorCount > 1)
-        {
-          <span class="card__colors">
-            <span class="visually-hidden">@L["Public.Card.Colors", FaDigits.ToPersian(product.ColorCount)]</span>
-            @foreach (var hex in product.ColorHexes)
+@{
+  // The page of the favourites: all hearts are full, and a press takes a product away.
+  var areFavorites = ViewData["AreFavorites"] is true;
+}
+<form method="post" action="@(areFavorites ? FavoriteAddress.Remove : FavoriteAddress.Add)" asp-antiforgery="false" data-favorites>
+  <ul class="cards">
+    @foreach (var product in Model)
+    {
+      var others = product.ColorCount - product.ColorHexes.Count;
+      <li class="card">
+        <a href="@ShopAddress.Product(product.Slug)">
+          <span class="card__image">
+            @if (product.Image is { } image)
             {
-              <partial name="_Swatch" model="hex" />
+              <partial name="_Image" model="@(new ImageModel(image, string.Empty, ImageModel.CardSizes, Place: ImagePlace.Card))" />
             }
-            @if (others > 0 && product.ColorHexes.Count > 0)
+            @if (!product.IsAvailable)
             {
-              <span aria-hidden="true">@L["Public.Card.MoreColors", FaDigits.ToPersian(others)]</span>
+              <span class="card__label">@L["Shop.Stock.SoldOut"]</span>
             }
-            else if (others > 0)
+            else if (product.Price.IsOnSale)
             {
-              <span aria-hidden="true">@L["Public.Card.Colors", FaDigits.ToPersian(others)]</span>
+              <span class="sale-badge">@DiscountTexts.Badge(L, product.Price.Steps[0].Percent)</span>
+            }
+            else if (product.Price.HasTiers)
+            {
+              <span class="sale-badge sale-badge--soft">@L["Public.Tiers.Card"]</span>
             }
           </span>
-        }
-        @if (product.Sizes.Count > 0)
-        {
-          <span class="card__sizes"><span class="visually-hidden">@L["Public.Size.Title"]:</span> @foreach (var (index, size) in product.Sizes.Index())
-            {
-              @(index == 0 ? null : " \u00b7 ")<bdi>@GoodsNames.Size(L, size)</bdi>
-            }</span>
-        }
-      </a>
-    </li>
-  }
-</ul>
+          <span class="card__name">@FaDigits.ToPersian(product.Name)</span>
+          <span class="card__price price @(product.Price.IsOnSale ? "price--sale" : null)"><partial name="_Price" model="@(new PriceText(product.Price.Toman, product.Price.ListToman, product.SaleUnit))" /></span>
+          @if (product.ColorCount > 1)
+          {
+            <span class="card__colors">
+              <span class="visually-hidden">@L["Public.Card.Colors", FaDigits.ToPersian(product.ColorCount)]</span>
+              @foreach (var hex in product.ColorHexes)
+              {
+                <partial name="_Swatch" model="hex" />
+              }
+              @if (others > 0 && product.ColorHexes.Count > 0)
+              {
+                <span aria-hidden="true">@L["Public.Card.MoreColors", FaDigits.ToPersian(others)]</span>
+              }
+              else if (others > 0)
+              {
+                <span aria-hidden="true">@L["Public.Card.Colors", FaDigits.ToPersian(others)]</span>
+              }
+            </span>
+          }
+          @if (product.Sizes.Count > 0)
+          {
+            <span class="card__sizes"><span class="visually-hidden">@L["Public.Size.Title"]:</span> @foreach (var (index, size) in product.Sizes.Index())
+              {
+                @(index == 0 ? null : " \u00b7 ")<bdi>@GoodsNames.Size(L, size)</bdi>
+              }</span>
+          }
+        </a>
+        <partial name="_FavoriteButton" model="new FavoriteButton(product.Id, product.Name, areFavorites)" />
+      </li>
+    }
+  </ul>
+</form>
