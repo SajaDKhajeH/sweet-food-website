@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Orak.Modules.Shop.Domain;
@@ -11,6 +12,12 @@ internal static class ReviewRules
     /// <summary>Not every shop notes that a parcel was delivered.</summary>
     public static readonly TimeSpan ArrivesWithin = TimeSpan.FromDays(7);
 
+    // More than any language puts on a letter.
+    private const int MaxMarks = 4;
+
+    private const int ZeroWidthNonJoiner = 0x200C;
+    private const int ZeroWidthJoiner = 0x200D;
+
     /// <summary>The orders whose goods the buyer has, in a shop that wants reviews.</summary>
     public static IQueryable<Order> Arrived(OrakDbContext db, DateTimeOffset now)
     {
@@ -23,9 +30,10 @@ internal static class ReviewRules
     }
 
     /// <summary>
-    /// What strangers will read: with single line breaks at most doubled, and without characters that turn the text around
-    /// them or cannot be seen. Those that Persian needs stay.
+    /// What strangers will read: with one empty line in a row at most, and without characters that turn the text around them,
+    /// cannot be seen or are drawn over the lines beside them (SR-19). The joiners that Persian and emojis need stay.
     /// </summary>
+    /// <returns>Null when nothing of it can be seen.</returns>
     public static string? Clean(string? text)
     {
         if (text is null)
@@ -34,19 +42,39 @@ internal static class ReviewRules
         }
 
         var clean = new StringBuilder(text.Length);
-        var breaks = 0;
-        foreach (var c in text.ReplaceLineEndings("\n"))
+        var (breaks, marks, isSeen) = (0, 0, false);
+        foreach (var rune in text.ReplaceLineEndings("\n").EnumerateRunes())
         {
-            breaks = c == '\n' ? breaks + 1 : 0;
-            if (breaks <= 2 && (c == '\n' || !(char.IsControl(c) || IsDirectional(c))))
+            if (rune.Value == '\n')
             {
-                clean.Append(c);
+                breaks++;
+                marks = 0;
+                if (breaks <= 2)
+                {
+                    clean.Append('\n');
+                }
+
+                continue;
+            }
+
+            var category = Rune.GetUnicodeCategory(rune);
+            marks = category is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark ? marks + 1 : 0;
+            var isJoiner = rune.Value is ZeroWidthNonJoiner or ZeroWidthJoiner;
+            if (marks > MaxMarks || IsBlankLetter(rune) || (category is UnicodeCategory.Control or UnicodeCategory.Format && !isJoiner))
+            {
+                continue;
+            }
+
+            clean.Append(rune);
+            if (!isJoiner && marks == 0 && !Rune.IsWhiteSpace(rune))
+            {
+                (breaks, isSeen) = (0, true);
             }
         }
 
-        return clean.ToString();
+        return isSeen ? clean.ToString() : null;
     }
 
-    // Embeddings, overrides and isolates.
-    private static bool IsDirectional(char c) => c is >= (char)0x202A and <= (char)0x202E or >= (char)0x2066 and <= (char)0x2069;
+    // Letters by their category that are drawn as nothing: fillers of Korean, and the empty sign of Braille.
+    private static bool IsBlankLetter(Rune rune) => rune.Value is 0x115F or 0x1160 or 0x2800 or 0x3164 or 0xFFA0;
 }

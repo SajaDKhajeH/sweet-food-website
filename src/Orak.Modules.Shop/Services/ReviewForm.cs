@@ -95,7 +95,7 @@ public sealed class ReviewForm(
                 db.Add(review);
             }
 
-            review.TryWrite(input.Rating!.Value, Seen(text), Seen(name), fit, clock.GetUtcNow());
+            review.TryWrite(input.Rating!.Value, text, name, fit, clock.GetUtcNow());
         }, ct);
     }
 
@@ -174,9 +174,6 @@ public sealed class ReviewForm(
                 .Select(o => o.Id)
                 .ToHashSetAsync(ct);
     }
-
-    /// <summary>What shows nothing is nothing: a text of joiners only.</summary>
-    private static string? Seen(string? text) => string.IsNullOrWhiteSpace(text?.Trim('\u200B', '\u200C', '\u200D', '\u200E', '\u200F', '\uFEFF')) ? null : text;
 
     private static string FirstName(string fullName)
     {
