@@ -1,0 +1,13 @@
+@model decimal
+@* A picture only: whoever shows it also writes the number or its name. *@
+@{
+  var width = ReviewStars.WidthOf(Model);
+  var from = ReviewStars.Number(ReviewStars.Width - width);
+}
+<svg class="stars" viewBox="0 0 @ReviewStars.Width 24" aria-hidden="true" focusable="false">
+  <path d="@ReviewStars.Five" />
+  @if (width > 0)
+  {
+    <svg class="stars__full" x="@from" width="@ReviewStars.Number(width)" height="24" viewBox="@from 0 @ReviewStars.Number(width) 24"><path d="@ReviewStars.Five" /></svg>
+  }
+</svg>

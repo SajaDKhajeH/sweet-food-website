@@ -89,6 +89,7 @@ internal static partial class ShopSettingsValidator
             lowStock,
             deposit,
             !hasSizes || input.OffersStockAlerts,
+            input.OffersReviews,
             merchantCode,
             snappPay,
             digipay);

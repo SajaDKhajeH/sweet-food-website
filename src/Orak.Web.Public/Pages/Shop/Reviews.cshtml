@@ -1,0 +1,51 @@
+@page "/shop/p/{slug}/reviews"
+@model ReviewsModel
+@{
+  var name = FaDigits.ToPersian(Model.ProductName);
+  var total = Model.Summary.Count;
+  new SeoModel(L["Public.Reviews.TitleOf", name], NoIndex: true).AddTo(ViewData);
+}
+<nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">
+  <ol><li><a href="@ShopAddress.Product(Model.Slug)">@name</a></li></ol>
+</nav>
+<h1>@L["Public.Reviews.TitleOf", name]</h1>
+<p class="review__facts">@L["Public.Reviews.OnlyBuyers"]</p>
+<partial name="_ReviewSummary" model="@(new ReviewSummaryModel(Model.Slug, Model.Summary, Model.Stars))" />
+<nav aria-label="@L["Public.Reviews.Filter"]">
+  <ul class="order-filter">
+    <li><a href="@ShopAddress.Reviews(Model.Slug)" aria-current="@(Model.Stars is null ? "true" : null)">@L["Public.Reviews.FilterAll"]</a></li>
+    @for (var stars = ReviewInput.MaxRating; stars > 0; stars--)
+    {
+      if (Model.Summary.CountOf(stars) > 0 || stars == Model.Stars)
+      {
+        <li><a href="@ShopAddress.Reviews(Model.Slug, stars)" rel="nofollow" aria-current="@(stars == Model.Stars ? "true" : null)">@L["Public.Reviews.Stars", FaDigits.ToPersian(stars)]</a></li>
+      }
+    }
+  </ul>
+</nav>
+@if (Model.Reviews.Count == 0)
+{
+  <div class="nothing">
+    <h2>@L["Public.Reviews.NoneWithStars", FaDigits.ToPersian(Model.Stars!.Value)]</h2>
+    <p><a class="button button--quiet" href="@ShopAddress.Reviews(Model.Slug)">@L["Public.Reviews.All", FaDigits.ToPersian(total)]</a></p>
+  </div>
+}
+else
+{
+  <partial name="_ReviewList" model="Model.Reviews" />
+}
+@if (Model.PageCount > 1)
+{
+  <nav class="pager" aria-label="@L["Public.Shop.Pages"]">
+    @if (Model.Number > 1)
+    {
+      <a class="button" href="@ShopAddress.Reviews(Model.Slug, Model.Stars, Model.Number - 1)">@L["Public.Reviews.Newer"]</a>
+    }
+    <span>@L["Public.Reviews.PageOf", FaDigits.ToPersian(Model.Number), FaDigits.ToPersian(Model.PageCount)]</span>
+    @if (Model.Number < Model.PageCount)
+    {
+      <a class="button" href="@ShopAddress.Reviews(Model.Slug, Model.Stars, Model.Number + 1)">@L["Public.Reviews.Older"]</a>
+    }
+  </nav>
+}
+<p class="review-actions"><a href="@ShopAddress.Product(Model.Slug)">@L["Public.StockAlert.Back"]</a></p>

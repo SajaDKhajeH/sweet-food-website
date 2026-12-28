@@ -7,7 +7,7 @@ using Orak.SharedKernel.Text;
 namespace Orak.Modules.Shop.Services;
 
 /// <summary>Finds an order by the secret in the buyer's link, and the orders of a buyer who is signed in.</summary>
-public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingReader sewing, TimeProvider clock)
+public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingReader sewing, ReviewForm reviews, TimeProvider clock)
 {
     public const int PageSize = 10;
 
@@ -49,6 +49,7 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingRead
         var times = await TimesAsync(ids, ct);
         var refunds = await RefundsAsync(ids, ct);
         var sewn = await sewing.StatesAsync(found, ct);
+        var unreviewed = await reviews.FindUnreviewedAsync(found, ct);
         var products = await ProductsAsync(found.SelectMany(o => o.Lines), ct);
         return new BuyerOrderPage([.. found.Select(ToItem)], filter, page, pageCount, totalCount);
 
@@ -67,7 +68,8 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingRead
                 [
                     .. lines.Select(l => products.GetValueOrDefault(l.VariantId)?.Image).OfType<MediaImage>()
                         .DistinctBy(i => i.Id).Take(ShownImages),
-                ]);
+                ],
+                unreviewed.Contains(order.Id));
         }
     }
 
@@ -96,6 +98,7 @@ public sealed class OrderReader(OrakDbContext db, IMediaReader media, SewingRead
                 .SumAsync(p => p.AmountRial, ct) / ShopProductValidator.RialPerToman)
         {
             Sewing = await sewing.ListAsync(order, ct),
+            Reviews = await reviews.InviteAsync(order, ct),
         };
     }
 

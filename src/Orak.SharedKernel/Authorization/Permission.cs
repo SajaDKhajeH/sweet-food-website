@@ -30,4 +30,5 @@ public enum Permission
     ChangeManyPrices,
     EditDiscounts,
     EditStudioSettings,
+    ModerateReviews,
 }

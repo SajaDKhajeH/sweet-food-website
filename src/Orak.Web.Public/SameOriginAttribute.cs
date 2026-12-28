@@ -5,12 +5,13 @@ namespace Orak.Web.Public;
 
 /// <summary>
 /// Refuses a form that another site sent (SECURITY.md §4). For pages with <see cref="IgnoreAntiforgeryTokenAttribute"/>:
-/// a token would set a cookie on every page that has a form.
+/// a token would set a cookie on every page that has a form. Refuses one that cannot be read as well: the handler would be
+/// called without anything, not even with what stands in the address.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
-internal sealed class SameOriginAttribute : Attribute, IAuthorizationFilter
+internal sealed class SameOriginAttribute : Attribute, IAsyncAuthorizationFilter
 {
-    public void OnAuthorization(AuthorizationFilterContext context)
+    public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
         var request = context.HttpContext.Request;
         if (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
@@ -24,6 +25,19 @@ internal sealed class SameOriginAttribute : Attribute, IAuthorizationFilter
             || !origin.Authority.Equals(request.Host.ToUriComponent(), StringComparison.OrdinalIgnoreCase))
         {
             context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
+            return;
+        }
+
+        if (request.HasFormContentType)
+        {
+            try
+            {
+                await request.ReadFormAsync(context.HttpContext.RequestAborted);
+            }
+            catch (InvalidDataException)
+            {
+                context.Result = new BadRequestResult();
+            }
         }
     }
 }

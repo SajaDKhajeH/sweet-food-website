@@ -19,4 +19,7 @@ public sealed record BuyerOrder(
 {
     /// <summary>The garments that are sewn for the buyer, as far as the shop told something about them.</summary>
     public IReadOnlyList<BuyerSewing> Sewing { get; init; } = [];
+
+    /// <summary>What the buyer can write about; none before it arrived.</summary>
+    public IReadOnlyList<ReviewInvitation> Reviews { get; init; } = [];
 }

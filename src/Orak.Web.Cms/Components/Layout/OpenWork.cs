@@ -10,11 +10,23 @@ public sealed class OpenWork
 
     public int Count { get; private set; }
 
+    /// <summary>Reviews that nobody has looked at yet.</summary>
+    public int Reviews { get; private set; }
+
     public void Report(int count)
     {
         if (Count != count)
         {
             Count = count;
+            Changed?.Invoke();
+        }
+    }
+
+    public void ReportReviews(int count)
+    {
+        if (Reviews != count)
+        {
+            Reviews = count;
             Changed?.Invoke();
         }
     }

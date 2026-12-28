@@ -82,6 +82,10 @@ else
           <span>@Dates.FormatDate(order.PlacedAt)</span>
           <strong>@L["Shop.Price.Amount", PersianNumber.Format(order.TotalToman)]</strong>
         </p>
+        @if (order.AsksForReview)
+        {
+          <p class="order-card__review"><a href="@ShopAddress.Order(order.AccessToken)#reviews" aria-label="@L["Public.Account.ReviewNamed", order.ReferenceCode]">@L["Public.Account.Review"]</a></p>
+        }
         @if (order.State.CanBePaid || order.State.RestDueToman > 0)
         {
           <p><a class="button" href="@ShopAddress.Order(order.AccessToken)" aria-label="@L["Public.Account.PayNamed", order.ReferenceCode]">@L["Public.Account.Pay"]</a></p>

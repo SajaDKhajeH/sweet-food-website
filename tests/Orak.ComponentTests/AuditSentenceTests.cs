@@ -40,6 +40,10 @@ public sealed class AuditSentenceTests : IAsyncDisposable
 
         For("SewingStep.Recorded", ("code", "SH-1"), ("stage", "Fitting")).ShouldBe("ثبت مرحله دوخت: SH-1");
         AuditSentence.Rest(Localizer, Entry("SewingStep.Recorded", ("code", "SH-1"), ("stage", "Fitting"))).ShouldBe([("مرحله", "پرو")]);
+
+        For("ProductReview.Rejected", ("name", "Velvet"), ("rating", "1"), ("reason", "Advertising")).ShouldContain("Velvet");
+        AuditSentence.Rest(Localizer, Entry("ProductReview.Rejected", ("name", "Velvet"), ("rating", "1"), ("reason", "Advertising")))
+            .Select(d => d.Item2).ShouldBe(["۱", "تبلیغ است"], ignoreOrder: true);
     }
 
     private IStringLocalizer<SharedResource> Localizer => _context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();

@@ -1,0 +1,38 @@
+@model Orak.Web.Public.Pages.Shop.OrderModel
+<section class="order-reviews" id="reviews" aria-labelledby="reviews-title">
+  <h2 id="reviews-title">@L["Public.Review.Invite"]</h2>
+  <ul>
+    @foreach (var item in Model.Order.Reviews)
+    {
+      var name = FaDigits.ToPersian(item.ProductName);
+      var address = ShopAddress.OrderReview(Model.AccessToken, item.LineNumber);
+      <li>
+        @if (Model.Order.Products.GetValueOrDefault(item.VariantId)?.Image is { } image)
+        {
+          <partial name="_OrderThumb" model="image" />
+        }
+        <div>
+          <p><strong>@name</strong></p>
+          @if (item.Status is { } status)
+          {
+            <p class="rating"><partial name="_Stars" model="(decimal)item.Rating" /> <span class="visually-hidden">@L["Public.Reviews.RatingOf", FaDigits.ToPersian(item.Rating)]</span></p>
+            <p class="review__facts">@(status switch
+            {
+              ReviewStatus.Pending => L["Public.Review.IsPending"],
+              ReviewStatus.Rejected => L["Public.Review.IsRejected"],
+              _ => L["Public.Review.IsApproved"],
+            })</p>
+          }
+        </div>
+        @if (item.Status is null)
+        {
+          <a class="button" href="@address" aria-label="@L["Public.Review.WriteNamed", name]">@L["Public.Reviews.Write"]</a>
+        }
+        else
+        {
+          <a class="button button--quiet" href="@address" aria-label="@L["Public.Review.EditNamed", name]">@(item.Status == ReviewStatus.Rejected ? L["Public.Review.SeeReason"] : L["Public.Review.Edit"])</a>
+        }
+      </li>
+    }
+  </ul>
+</section>

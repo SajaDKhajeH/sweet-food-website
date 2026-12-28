@@ -2063,6 +2063,94 @@ namespace Orak.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.ProductReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int?>("Fit")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Mobile")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(11)");
+
+                    b.Property<Guid>("OrderLineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RejectReason")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reply")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("WrittenAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OrderLineId");
+
+                    b.HasIndex("TenantId", "ProductId", "Mobile")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "Status", "ProductId", "WrittenAt");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "Status", "ProductId", "WrittenAt"), new[] { "Rating", "Fit" });
+
+                    b.ToTable("ProductReviews", "shop", t =>
+                        {
+                            t.HasCheckConstraint("CK_ProductReviews_Fit", "[Fit] BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("CK_ProductReviews_Rating", "[Rating] BETWEEN 1 AND 5");
+
+                            t.HasCheckConstraint("CK_ProductReviews_Status", "([Status] IN (1, 2) AND [RejectReason] IS NULL) OR ([Status] = 3 AND [RejectReason] IS NOT NULL AND [RejectReason] BETWEEN 1 AND 4)");
+                        });
+                });
+
             modelBuilder.Entity("Orak.Modules.Shop.Domain.SewingPhoto", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2656,6 +2744,9 @@ namespace Orak.Persistence.Migrations
                         .HasColumnType("decimal(9,2)");
 
                     b.Property<bool>("OffersDigipay")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("OffersReviews")
                         .HasColumnType("bit");
 
                     b.Property<bool>("OffersSnappPay")
@@ -3936,6 +4027,23 @@ namespace Orak.Persistence.Migrations
                         .HasForeignKey("TenantId", "OrderReturnId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orak.Modules.Shop.Domain.ProductReview", b =>
+                {
+                    b.HasOne("Orak.Modules.Shop.Domain.OrderLine", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OrderLineId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Orak.Modules.Shop.Domain.ShopProduct", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProductId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

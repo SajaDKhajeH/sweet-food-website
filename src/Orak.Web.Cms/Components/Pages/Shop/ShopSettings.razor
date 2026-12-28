@@ -69,6 +69,12 @@ else
       </MudPaper>
     }
 
+    <MudPaper Class="form-section" id="section-reviews">
+      <h2 class="section-title">@L["Cms.ShopSettings.Reviews"]</h2>
+      <p class="help">@L["Cms.ShopSettings.ReviewsHelp"]</p>
+      <FormSwitch @bind-Value="_input.OffersReviews" Field="@nameof(_input.OffersReviews)" Label="@L["Cms.ShopSettings.ReviewsSwitch"]" />
+    </MudPaper>
+
     @if (_input.CanShowLoginCode)
     {
       <MudPaper Class="form-section">

@@ -11,6 +11,7 @@
 @inject ISiteProfileReader Profiles
 @inject AccountService Accounts
 @inject OrderService Orders
+@inject ReviewService Reviews
 @inject StudioRequestService Requests
 @inject OpenWork Work
 @inject SiteAddress Site
@@ -34,6 +35,13 @@
       {
         <MudNavLink Href="/shop/sewing" Icon="@Icons.Material.Filled.ContentCut">@L["Cms.Sewing.Title"]</MudNavLink>
       }
+      <MudNavLink Href="/shop/reviews" Icon="@Icons.Material.Filled.RateReview">
+        @L["Cms.Reviews.Title"]
+        @if (Work.Reviews > 0)
+        {
+          <span class="main-menu__count" title="@L["Cms.Nav.ReviewsWaiting", FaDigits.ToPersian(Work.Reviews)]">@FaDigits.ToPersian(Work.Reviews)</span>
+        }
+      </MudNavLink>
       <AuthorizeView Policy="@Permissions.PolicyFor(Permission.ViewBuyers)" Context="owner">
         <MudNavLink Href="/shop/buyers" Icon="@Icons.Material.Filled.Groups">@L["Cms.Buyers.Title"]</MudNavLink>
       </AuthorizeView>
@@ -131,6 +139,7 @@
       if (Modules.Has(VerticalModule.Shop) && await Orders.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } open)
       {
         Work.Report(open.Value);
+        Work.ReportReviews(await Reviews.CountWaitingAsync(CancellationToken.None));
       }
       else if (Modules.Has(VerticalModule.Studio) && await Requests.CountOpenAsync(CancellationToken.None) is { IsSuccess: true } waiting)
       {

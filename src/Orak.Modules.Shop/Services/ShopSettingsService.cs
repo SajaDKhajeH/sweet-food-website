@@ -195,6 +195,7 @@ public sealed class ShopSettingsService(
         TakesDeposit = settings?.DepositPercent is not null,
         DepositPercent = settings?.DepositPercent is { } percent ? PersianNumber.Format(percent) : null,
         OffersStockAlerts = settings?.OffersStockAlerts ?? true,
+        OffersReviews = settings?.OffersReviews ?? true,
         Version = settings?.RowVersion,
     };
 }

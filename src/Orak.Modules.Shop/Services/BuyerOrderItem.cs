@@ -12,6 +12,7 @@ namespace Orak.Modules.Shop.Services;
 /// <param name="Products">The names of the first lines.</param>
 /// <param name="MoreLines">How many lines there are besides.</param>
 /// <param name="Images">Of the first products that have one.</param>
+/// <param name="AsksForReview">Something of it arrived and has no review yet.</param>
 public sealed record BuyerOrderItem(
     string AccessToken,
     string ReferenceCode,
@@ -21,4 +22,5 @@ public sealed record BuyerOrderItem(
     string? TrackingCode,
     IReadOnlyList<GoodsName> Products,
     int MoreLines,
-    IReadOnlyList<MediaImage> Images);
+    IReadOnlyList<MediaImage> Images,
+    bool AsksForReview);

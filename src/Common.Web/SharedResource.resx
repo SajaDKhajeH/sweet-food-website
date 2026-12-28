@@ -352,6 +352,26 @@
   <data name="Cms.Sewing.Note" xml:space="preserve"><value>یادداشت برای مشتری (اختیاری)</value></data>
   <data name="Cms.Sewing.NoteHelp" xml:space="preserve"><value>مثلاً «آستین‌ها را طبق خواسته شما ۲ سانت بلندتر گرفتیم.»</value></data>
   <data name="Cms.Sewing.BuyerSees" xml:space="preserve"><value>مشتری مرحله، عکس‌ها و یادداشت را در صفحه سفارش می‌بیند. پیامک نمی‌رود.</value></data>
+  <data name="Cms.Reviews.Title" xml:space="preserve"><value>نظرها</value></data>
+  <data name="Cms.Reviews.Statuses" xml:space="preserve"><value>وضعیت نظرها</value></data>
+  <data name="Cms.Reviews.Empty" xml:space="preserve"><value>هنوز کسی نظری ننوشته است. خریدار بعد از رسیدن سفارش می‌تواند از صفحه سفارشش نظر بدهد.</value></data>
+  <data name="Cms.Reviews.NoneWaiting" xml:space="preserve"><value>نظری در انتظار شما نیست.</value></data>
+  <data name="Cms.Reviews.NoneHere" xml:space="preserve"><value>اینجا نظری نیست.</value></data>
+  <data name="Cms.Reviews.NoText" xml:space="preserve"><value>بدون متن، فقط ستاره داده است.</value></data>
+  <data name="Cms.Reviews.Because" xml:space="preserve"><value>رد شد: {0}</value></data>
+  <data name="Cms.Reviews.Publish" xml:space="preserve"><value>انتشار</value></data>
+  <data name="Cms.Reviews.Published" xml:space="preserve"><value>نظر منتشر شد</value></data>
+  <data name="Cms.Reviews.Reject" xml:space="preserve"><value>رد کردن</value></data>
+  <data name="Cms.Reviews.WasRejected" xml:space="preserve"><value>نظر رد شد</value></data>
+  <data name="Cms.Reviews.NegativeIsNoReason" xml:space="preserve"><value>منفی بودن دلیل رد کردن نیست. پاسخ دادن به نظر بد بیشتر اعتماد می‌سازد.</value></data>
+  <data name="Cms.Reviews.Reason" xml:space="preserve"><value>دلیل</value></data>
+  <data name="Cms.Reviews.RejectHelp" xml:space="preserve"><value>خریدار دلیل را می‌بیند و می‌تواند متن را درست کند و دوباره بفرستد.</value></data>
+  <data name="Cms.Reviews.Reply" xml:space="preserve"><value>پاسخ</value></data>
+  <data name="Cms.Reviews.EditReply" xml:space="preserve"><value>ویرایش پاسخ</value></data>
+  <data name="Cms.Reviews.SaveReply" xml:space="preserve"><value>ثبت پاسخ</value></data>
+  <data name="Cms.Reviews.ReplySaved" xml:space="preserve"><value>پاسخ ثبت شد</value></data>
+  <data name="Cms.Reviews.ReplyHelp" xml:space="preserve"><value>همه بازدیدکننده‌ها این پاسخ را زیر نظر می‌بینند. اگر خالی بماند، پاسخ قبلی پاک می‌شود.</value></data>
+  <data name="Cms.Reviews.ReplyHelpPending" xml:space="preserve"><value>بعد از انتشار نظر، همه این پاسخ را زیرش می‌بینند. ثبت پاسخ، نظر را منتشر نمی‌کند.</value></data>
   <data name="Cms.Sewing.BuyerSeesAndPays" xml:space="preserve"><value>مشتری مرحله، عکس‌ها و یادداشت را در صفحه سفارش می‌بیند و همان‌جا باقی‌مانده را می‌پردازد.</value></data>
   <data name="Cms.Sewing.AskForRest" xml:space="preserve"><value>پیامک پرداخت {0} تومان باقی‌مانده هم برایش برود</value></data>
   <data name="Cms.Sewing.OfOrder" xml:space="preserve"><value>مراحل دوخت</value></data>
@@ -424,6 +444,9 @@
   <data name="Cms.ShopSettings.StockAlerts" xml:space="preserve"><value>خبر دادن موجود شدن سایز</value></data>
   <data name="Cms.ShopSettings.StockAlertsHelp" xml:space="preserve"><value>مشتری کنار سایز تمام‌شده شماره‌اش را می‌گذارد. وقتی موجودی را زیاد کنید، یک پیامک با لینک همان لباس برایش می‌رود (بین ۹ صبح تا ۱۰ شب). هزینه هر پیامک با فروشگاه است.</value></data>
   <data name="Cms.ShopSettings.StockAlertsSwitch" xml:space="preserve"><value>مشتری بتواند برای سایز تمام‌شده شماره بگذارد</value></data>
+  <data name="Cms.ShopSettings.Reviews" xml:space="preserve"><value>نظر خریداران</value></data>
+  <data name="Cms.ShopSettings.ReviewsHelp" xml:space="preserve"><value>خریدار بعد از رسیدن سفارش به محصول ستاره می‌دهد و نظر می‌نویسد. هر نظر را اول شما می‌بینید و بعد منتشر می‌شود. با خاموش کردن، نظرها پاک نمی‌شوند و فقط در سایت دیده نمی‌شوند.</value></data>
+  <data name="Cms.ShopSettings.ReviewsSwitch" xml:space="preserve"><value>خریدارها نظر بدهند و نظرها در سایت دیده شود</value></data>
   <data name="Cms.Categories.Empty.Clothing" xml:space="preserve"><value>هنوز دسته‌ای نساخته‌اید. با «دسته جدید» شروع کنید، مثلاً مانتو یا شلوار.</value></data>
   <data name="Cms.Setup.CategoryText.Clothing" xml:space="preserve"><value>مثلاً «مانتو» یا «شلوار». هر محصول داخل یک دسته می‌رود.</value></data>
   <data name="Cms.Audit.SizeChart.Saved" xml:space="preserve"><value>ذخیره جدول سایز</value></data>
@@ -431,6 +454,10 @@
   <data name="Cms.Audit.SewingStep.Recorded" xml:space="preserve"><value>ثبت مرحله دوخت</value></data>
   <data name="Cms.Audit.SewingStep.Changed" xml:space="preserve"><value>ویرایش مرحله دوخت</value></data>
   <data name="Cms.Audit.SewingStep.Undone" xml:space="preserve"><value>برگرداندن مرحله دوخت</value></data>
+  <data name="Cms.Audit.ProductReview.Approved" xml:space="preserve"><value>انتشار نظر خریدار</value></data>
+  <data name="Cms.Audit.ProductReview.Rejected" xml:space="preserve"><value>رد کردن نظر خریدار</value></data>
+  <data name="Cms.Audit.ProductReview.Replied" xml:space="preserve"><value>پاسخ به نظر خریدار</value></data>
+  <data name="Cms.Audit.Rating" xml:space="preserve"><value>ستاره</value></data>
   <data name="Cms.Vertical.ClothingShop" xml:space="preserve"><value>فروشگاه لباس</value></data>
   <data name="Cms.Nav.Products" xml:space="preserve"><value>محصولات</value></data>
   <data name="Cms.Images.Choose" xml:space="preserve"><value>بارگذاری عکس</value></data>
@@ -628,6 +655,59 @@
   <data name="Public.StockAlert.Sent" xml:space="preserve"><value>ثبت شد. وقتی «{0}» دوباره موجود شد، یک پیامک برای شما می‌فرستیم. لباس برای شما کنار گذاشته نمی‌شود، پس بعد از پیامک زودتر سر بزنید.</value></data>
   <data name="Public.StockAlert.NothingSoldOut" xml:space="preserve"><value>«{0}» همین حالا موجود است.</value></data>
   <data name="Public.StockAlert.Back" xml:space="preserve"><value>برگشت به صفحه محصول</value></data>
+  <data name="Public.Reviews.Title" xml:space="preserve"><value>نظر خریداران</value></data>
+  <data name="Public.Reviews.TitleOf" xml:space="preserve"><value>نظر خریداران درباره {0}</value></data>
+  <data name="Public.Reviews.OnlyBuyers" xml:space="preserve"><value>فقط کسانی نظر داده‌اند که این محصول را از همین فروشگاه خریده‌اند.</value></data>
+  <data name="Public.Reviews.OfFive" xml:space="preserve"><value>از ۵</value></data>
+  <data name="Public.Reviews.FromCount" xml:space="preserve"><value>از {0} نظر</value></data>
+  <data name="Public.Reviews.Count" xml:space="preserve"><value>{0} نظر</value></data>
+  <data name="Public.Reviews.RatingOf" xml:space="preserve"><value>امتیاز {0} از ۵</value></data>
+  <data name="Public.Reviews.CardRating" xml:space="preserve"><value>امتیاز {0} از ۵، {1} نظر</value></data>
+  <data name="Public.Reviews.ByStars" xml:space="preserve"><value>تعداد نظرها به تفکیک ستاره</value></data>
+  <data name="Public.Reviews.Stars" xml:space="preserve"><value>{0} ستاره</value></data>
+  <data name="Public.Reviews.CountOf" xml:space="preserve"><value>تعداد:</value></data>
+  <data name="Public.Reviews.Percent" xml:space="preserve"><value>{0}٪</value></data>
+  <data name="Public.Reviews.Reply" xml:space="preserve"><value>پاسخ فروشگاه</value></data>
+  <data name="Public.Reviews.All" xml:space="preserve"><value>همه {0} نظر</value></data>
+  <data name="Public.Reviews.Bought" xml:space="preserve"><value>این محصول را خریده‌اید؟</value></data>
+  <data name="Public.Reviews.Write" xml:space="preserve"><value>نظر بدهید</value></data>
+  <data name="Public.Reviews.WriteFirst" xml:space="preserve"><value>اولین نظر را بنویسید</value></data>
+  <data name="Public.Reviews.Filter" xml:space="preserve"><value>کدام نظرها</value></data>
+  <data name="Public.Reviews.FilterAll" xml:space="preserve"><value>همه</value></data>
+  <data name="Public.Reviews.NoneWithStars" xml:space="preserve"><value>نظری با {0} ستاره نیست</value></data>
+  <data name="Public.Reviews.Newer" xml:space="preserve"><value>تازه‌ترها</value></data>
+  <data name="Public.Reviews.Older" xml:space="preserve"><value>قدیمی‌ترها</value></data>
+  <data name="Public.Reviews.PageOf" xml:space="preserve"><value>صفحه {0} از {1}</value></data>
+  <data name="Public.Review.Title" xml:space="preserve"><value>نظر شما</value></data>
+  <data name="Public.Review.TitleOf" xml:space="preserve"><value>نظر شما درباره {0}</value></data>
+  <data name="Public.Review.Invite" xml:space="preserve"><value>از خریدتان راضی بودید؟</value></data>
+  <data name="Public.Review.WriteNamed" xml:space="preserve"><value>درباره {0} نظر بدهید</value></data>
+  <data name="Public.Review.Edit" xml:space="preserve"><value>ویرایش نظر</value></data>
+  <data name="Public.Review.EditNamed" xml:space="preserve"><value>ویرایش نظر درباره {0}</value></data>
+  <data name="Public.Review.SeeReason" xml:space="preserve"><value>دیدن دلیل و ویرایش</value></data>
+  <data name="Public.Review.IsPending" xml:space="preserve"><value>نظر شما در انتظار بررسی فروشگاه است.</value></data>
+  <data name="Public.Review.IsApproved" xml:space="preserve"><value>نظر شما منتشر شده است.</value></data>
+  <data name="Public.Review.IsRejected" xml:space="preserve"><value>نظر شما منتشر نشد.</value></data>
+  <data name="Public.Review.RejectedBecause" xml:space="preserve"><value>این نظر منتشر نشد. دلیل فروشگاه: {0}. می‌توانید متن را عوض کنید و دوباره بفرستید.</value></data>
+  <data name="Public.Review.EditApproved" xml:space="preserve"><value>نظر شما منتشر شده است. اگر عوضش کنید، تا بررسی دوباره فروشگاه در سایت دیده نمی‌شود.</value></data>
+  <data name="Public.Review.Rating" xml:space="preserve"><value>چند ستاره می‌دهید؟</value></data>
+  <data name="Public.Review.Fit" xml:space="preserve"><value>سایزش چطور بود؟</value></data>
+  <data name="Public.Review.Optional" xml:space="preserve"><value>(اختیاری)</value></data>
+  <data name="Public.Review.Text" xml:space="preserve"><value>نظر شما (اختیاری)</value></data>
+  <data name="Public.Review.TextHint" xml:space="preserve"><value>از کیفیتش راضی بودید؟ با عکس و توضیح سایت یکی بود؟</value></data>
+  <data name="Public.Review.TextHintFabric" xml:space="preserve"><value>رنگ و جنسش مثل عکس بود؟ با آن چه دوختید؟</value></data>
+  <data name="Public.Review.Name" xml:space="preserve"><value>نامی که کنار نظر دیده می‌شود</value></data>
+  <data name="Public.Review.NameHint" xml:space="preserve"><value>اگر خالی بماند، «خریدار» نوشته می‌شود.</value></data>
+  <data name="Public.Review.Submit" xml:space="preserve"><value>ثبت نظر</value></data>
+  <data name="Public.Review.Save" xml:space="preserve"><value>ثبت تغییر</value></data>
+  <data name="Public.Review.Privacy" xml:space="preserve"><value>نظر شما بعد از بررسی فروشگاه منتشر می‌شود. شماره و نشانی شما هیچ‌جا دیده نمی‌شود.</value></data>
+  <data name="Public.Review.Thanks" xml:space="preserve"><value>ممنون. نظر شما ثبت شد و بعد از بررسی فروشگاه منتشر می‌شود.</value></data>
+  <data name="Public.Review.Delete" xml:space="preserve"><value>پاک کردن نظر</value></data>
+  <data name="Public.Review.DeleteQuestion" xml:space="preserve"><value>نظر شما برای همیشه پاک می‌شود. مطمئنید؟</value></data>
+  <data name="Public.Review.DeleteConfirm" xml:space="preserve"><value>بله، پاک شود</value></data>
+  <data name="Public.Review.NothingArrived" xml:space="preserve"><value>برای این محصول سفارش رسیده‌ای با شماره شما پیدا نشد. بعد از رسیدن سفارش می‌توانید از همین‌جا یا از صفحه سفارش نظر بدهید.</value></data>
+  <data name="Public.Account.Review" xml:space="preserve"><value>درباره خریدتان نظر بدهید</value></data>
+  <data name="Public.Account.ReviewNamed" xml:space="preserve"><value>درباره خرید سفارش {0} نظر بدهید</value></data>
   <data name="Public.SizeGuide.WhichSize" xml:space="preserve"><value>چه سایزی به من می‌خورد؟</value></data>
   <data name="Public.SizeGuide.WhichSizeHelp" xml:space="preserve"><value>اندازه‌های بدنتان را به سانت بنویسید؛ یکی هم کافی است.</value></data>
   <data name="Public.SizeGuide.Found" xml:space="preserve"><value>سایز پیشنهادی شما {0} است.</value></data>
@@ -727,6 +807,31 @@
   <data name="Shop.StockAlert.ChoiceRequired" xml:space="preserve"><value>انتخاب کنید منتظر کدام هستید.</value></data>
   <data name="Shop.StockAlert.FormExpired" xml:space="preserve"><value>این صفحه مدت زیادی باز مانده بود. لطفاً یک بار دیگر دکمه را بزنید.</value></data>
   <data name="Shop.StockAlert.TooMany" xml:space="preserve"><value>الان نمی‌توانیم این شماره را ثبت کنیم. کمی بعد دوباره امتحان کنید یا با فروشگاه تماس بگیرید.</value></data>
+  <data name="Shop.Review.NotFound" xml:space="preserve"><value>نظری برای ثبت پیدا نشد. فقط برای چیزی که به دستتان رسیده می‌شود نظر داد.</value></data>
+  <data name="Shop.Review.RatingRequired" xml:space="preserve"><value>انتخاب کنید چند ستاره می‌دهید.</value></data>
+  <data name="Shop.Review.Exists" xml:space="preserve"><value>با این شماره موبایل قبلاً از سفارش دیگری درباره این محصول نظر داده شده است. برای تغییرش، همان سفارش را باز کنید.</value></data>
+  <data name="Shop.Review.Expired" xml:space="preserve"><value>این صفحه مدت زیادی باز مانده بود. لطفاً یک بار دیگر دکمه را بزنید.</value></data>
+  <data name="Shop.Review.Conflict" xml:space="preserve"><value>خریدار یا همکارتان این نظر را تغییر داده است. متن تازه را ببینید و دوباره تصمیم بگیرید.</value></data>
+  <data name="Shop.Review.ReasonRequired" xml:space="preserve"><value>دلیل رد کردن را انتخاب کنید.</value></data>
+  <data name="Shop.Review.Rating1" xml:space="preserve"><value>خیلی بد</value></data>
+  <data name="Shop.Review.Rating2" xml:space="preserve"><value>بد</value></data>
+  <data name="Shop.Review.Rating3" xml:space="preserve"><value>معمولی</value></data>
+  <data name="Shop.Review.Rating4" xml:space="preserve"><value>خوب</value></data>
+  <data name="Shop.Review.Rating5" xml:space="preserve"><value>عالی</value></data>
+  <data name="Shop.Review.TooSmall" xml:space="preserve"><value>کوچک‌تر از انتظار</value></data>
+  <data name="Shop.Review.RightSize" xml:space="preserve"><value>اندازه</value></data>
+  <data name="Shop.Review.TooLarge" xml:space="preserve"><value>بزرگ‌تر از انتظار</value></data>
+  <data name="Shop.Review.WasTooSmall" xml:space="preserve"><value>سایزش کوچک‌تر از انتظار بود</value></data>
+  <data name="Shop.Review.WasRightSize" xml:space="preserve"><value>سایزش اندازه بود</value></data>
+  <data name="Shop.Review.WasTooLarge" xml:space="preserve"><value>سایزش بزرگ‌تر از انتظار بود</value></data>
+  <data name="Shop.Review.Pending" xml:space="preserve"><value>در انتظار</value></data>
+  <data name="Shop.Review.Approved" xml:space="preserve"><value>منتشرشده</value></data>
+  <data name="Shop.Review.Rejected" xml:space="preserve"><value>ردشده</value></data>
+  <data name="Shop.Review.Offensive" xml:space="preserve"><value>بی‌ادبی یا توهین دارد</value></data>
+  <data name="Shop.Review.PersonalData" xml:space="preserve"><value>شماره یا اطلاعات شخصی دارد</value></data>
+  <data name="Shop.Review.Advertising" xml:space="preserve"><value>تبلیغ است</value></data>
+  <data name="Shop.Review.Unrelated" xml:space="preserve"><value>درباره این محصول نیست</value></data>
+  <data name="Shop.Review.Buyer" xml:space="preserve"><value>خریدار</value></data>
   <data name="Shop.Checkout.TooManyUnpaid" xml:space="preserve"><value>چند سفارش پرداخت‌نشده از شما ثبت شده است. یکی از آن‌ها را پرداخت کنید، یا نیم ساعت دیگر دوباره سفارش دهید.</value></data>
   <data name="Shop.Checkout.PostalCodeInvalid" xml:space="preserve"><value>کد پستی باید ۱۰ رقم باشد.</value></data>
   <data name="Shop.Checkout.ShippingRequired" xml:space="preserve"><value>یک روش ارسال انتخاب کنید.</value></data>
@@ -1228,6 +1333,7 @@
   <data name="Cms.Site.View" xml:space="preserve"><value>دیدن سایت</value></data>
   <data name="Cms.Account.Menu" xml:space="preserve"><value>منوی حساب من</value></data>
   <data name="Cms.Nav.OrdersWaiting" xml:space="preserve"><value>{0} سفارش منتظر اقدام شماست</value></data>
+  <data name="Cms.Nav.ReviewsWaiting" xml:space="preserve"><value>{0} نظر منتظر بررسی شماست</value></data>
   <data name="Cms.Nav.GroupSale" xml:space="preserve"><value>فروش</value></data>
   <data name="Cms.Nav.GroupGoods" xml:space="preserve"><value>محصول</value></data>
   <data name="Cms.Nav.GroupSite" xml:space="preserve"><value>سایت</value></data>
@@ -1578,6 +1684,7 @@
   <data name="Cms.Product.LowStock" xml:space="preserve"><value>حد موجودی کم برای این کالا</value></data>
   <data name="Cms.Product.LowStockHelp" xml:space="preserve"><value>خالی یعنی همان حدی که در تنظیمات فروشگاه آمده؛ صفر یعنی برای این کالا هشدار نده.</value></data>
   <data name="Cms.Home.LowStock" xml:space="preserve"><value>رنگ با موجودی کم</value></data>
+  <data name="Cms.Home.ReviewsWaiting" xml:space="preserve"><value>نظر در انتظار بررسی</value></data>
   <data name="Cms.Report.StockLow" xml:space="preserve"><value>موجودی کم</value></data>
   <data name="Cms.Settings.NotificationMobile2" xml:space="preserve"><value>موبایل دوم برای خبر سفارش</value></data>
   <data name="Cms.Settings.NotificationMobile3" xml:space="preserve"><value>موبایل سوم برای خبر سفارش</value></data>

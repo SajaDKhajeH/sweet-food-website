@@ -29,7 +29,8 @@ public sealed record ShopProductCard(
     MediaImage? Image,
     int ColorCount,
     IReadOnlyList<string> ColorHexes,
-    IReadOnlyList<string> Sizes);
+    IReadOnlyList<string> Sizes,
+    ProductRating? Rating);
 
 /// <summary>One page of products, with the number of products on all pages.</summary>
 public sealed record ShopProductCards(IReadOnlyList<ShopProductCard> Items, int TotalCount);

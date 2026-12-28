@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.OutputCaching;
+using Orak.Modules.Shop.Services;
 using Orak.SharedKernel.Tenancy;
 
 namespace Orak.Web.Public;
@@ -21,6 +22,9 @@ internal sealed class PageCachePolicy(Func<IQueryCollection, string?> keyOf) : I
 
     /// <summary>A product, which has a page for each colour.</summary>
     public const string Product = "product";
+
+    /// <summary>All reviews of a product.</summary>
+    public const string Reviews = "reviews";
 
     /// <summary>The works of a studio.</summary>
     public const string Portfolio = "portfolio";
@@ -76,6 +80,21 @@ internal sealed class PageCachePolicy(Func<IQueryCollection, string?> keyOf) : I
                 || page != number.ToString(CultureInfo.InvariantCulture)))
                 ? null
                 : StudioAddress.Works(service, number);
+    }
+
+    public static string? ReviewsKey(IQueryCollection query)
+    {
+        var (stars, page) = (query[ShopAddress.StarsName], query[ShopAddress.PageName]);
+        var (wanted, number) = (0, 1);
+        return (stars.Count > 0 && (!TryRead(stars, out wanted) || wanted is < 1 or > ReviewInput.MaxRating))
+            || (page.Count > 0 && !TryRead(page, out number))
+                ? null
+                : ShopAddress.Reviews(string.Empty, wanted == 0 ? null : wanted, number);
+
+        // In one spelling only.
+        static bool TryRead(string? text, out int value) =>
+            int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value)
+            && text == value.ToString(CultureInfo.InvariantCulture);
     }
 
     public static string? ProductKey(IQueryCollection query)

@@ -1,0 +1,96 @@
+@page "/order/{accessToken}/review/{number:int}"
+@model OrderReviewModel
+@{
+  var subject = Model.Subject;
+  var review = subject.Review;
+  var name = FaDigits.ToPersian(subject.Name.Product);
+  var goods = GoodsNames.Variant(L, subject.Name.Color, subject.Name.Size);
+  new SeoModel(L["Public.Review.Title"], NoIndex: true).AddTo(ViewData);
+  string? ErrorOf(string field) => Model.Errors.TryGetValue(field, out var error) ? L[error.MessageKey].Value : null;
+  var ratingError = ErrorOf(nameof(ReviewInput.Rating));
+  var textError = ErrorOf(nameof(ReviewInput.Text));
+  var nameError = ErrorOf(nameof(ReviewInput.DisplayName));
+}
+<nav class="breadcrumb"><ol><li><a href="@ShopAddress.Order(Model.AccessToken)">@L["Public.Order.Back"]</a></li></ol></nav>
+<h1>@L["Public.Review.TitleOf", name]</h1>
+@if (Model.IsDone && review is not null)
+{
+  <p class="notice notice--good" role="status">@(review.Status == ReviewStatus.Approved ? L["Public.Review.IsApproved"] : L["Public.Review.Thanks"])</p>
+  <p class="review-actions">
+    <a class="button" href="@ShopAddress.Order(Model.AccessToken)">@L["Public.Order.Back"]</a>
+    <a href="@ShopAddress.OrderReview(Model.AccessToken, Model.Number)">@L["Public.Review.Edit"]</a>
+  </p>
+}
+else
+{
+  <div class="review-goods">
+    @if (subject.Image is { } image)
+    {
+      <partial name="_OrderThumb" model="image" />
+    }
+    @if (goods.Length > 0)
+    {
+      <p>@goods</p>
+    }
+  </div>
+  @if (Model.Problem is not null)
+  {
+    <p class="notice" role="alert">@L[Model.Problem.MessageKey]</p>
+  }
+  else if (review is { RejectReason: { } reason })
+  {
+    <p class="notice" role="status">@L["Public.Review.RejectedBecause", ReviewTexts.For(L, reason)]</p>
+  }
+  else if (review is not null)
+  {
+    <p class="notice notice--plain" role="status">@(review.Status == ReviewStatus.Approved ? L["Public.Review.EditApproved"] : L["Public.Review.IsPending"])</p>
+  }
+  <form class="review-form" method="post" action="@ShopAddress.OrderReview(Model.AccessToken, Model.Number)" asp-antiforgery="false" novalidate data-once>
+    <input type="hidden" name="token" value="@Model.Token">
+    <fieldset aria-describedby="@(ratingError is null ? null : "review-rating-error")">
+      <legend>@L["Public.Review.Rating"]</legend>
+      <div class="star-choice">
+        @for (var stars = 1; stars <= ReviewInput.MaxRating; stars++)
+        {
+          <label>
+            <input type="radio" name="Input.Rating" value="@stars" checked="@(stars == Model.Input.Rating)" required autofocus="@(ratingError is not null && stars == 1)">
+            <svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="@ReviewStars.One" /></svg>
+            <span><span class="visually-hidden">@L["Public.Reviews.Stars", FaDigits.ToPersian(stars)],</span> @ReviewTexts.Rating(L, stars)</span>
+          </label>
+        }
+      </div>
+      @if (ratingError is not null)
+      {
+        <p class="field__error" id="review-rating-error">@ratingError</p>
+      }
+    </fieldset>
+    @if (subject.AsksFit)
+    {
+      <fieldset>
+        <legend>@L["Public.Review.Fit"] <span class="review__facts">@L["Public.Review.Optional"]</span></legend>
+        @foreach (var fit in Enum.GetValues<ReviewFit>())
+        {
+          <label class="option"><input type="radio" name="Input.Fit" value="@fit" checked="@(fit == Model.Input.Fit)"> <span>@ReviewTexts.For(L, fit)</span></label>
+        }
+      </fieldset>
+    }
+    <partial name="_CheckoutField" model="@(new CheckoutField(nameof(ReviewInput.Text), L["Public.Review.Text"], Model.Input.Text, textError, ReviewInput.TextMaxLength, "off", Rows: 5, IsRequired: false, Hint: subject.SaleUnit == SaleUnit.Metre ? L["Public.Review.TextHintFabric"] : L["Public.Review.TextHint"]) { HasFocus = textError is not null && ratingError is null })" />
+    <partial name="_CheckoutField" model="@(new CheckoutField(nameof(ReviewInput.DisplayName), L["Public.Review.Name"], Model.Input.DisplayName, nameError, ReviewInput.NameMaxLength, "off", IsRequired: false, Hint: L["Public.Review.NameHint"]) { HasFocus = nameError is not null && ratingError is null && textError is null })" />
+    <div>
+      <button class="button button--main">@(review is null ? L["Public.Review.Submit"] : L["Public.Review.Save"])</button>
+      <p class="field__hint">@L["Public.Review.Privacy"]</p>
+    </div>
+  </form>
+  @if (review is not null)
+  {
+    @* Asks once more without a script. *@
+    <details class="confirm review-delete">
+      <summary class="button button--plain">@L["Public.Review.Delete"]</summary>
+      <form method="post" action="@ShopAddress.OrderReviewDelete(Model.AccessToken, Model.Number)" asp-antiforgery="false">
+        <span>@L["Public.Review.DeleteQuestion"]</span>
+        <button class="button">@L["Public.Review.DeleteConfirm"]</button>
+      </form>
+    </details>
+  }
+  <script src="~/js/once.js" asp-append-version="true" defer></script>
+}

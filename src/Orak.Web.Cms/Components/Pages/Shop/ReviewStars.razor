@@ -1,0 +1,19 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* Stars with the word for them: the picture alone says nothing to a screen reader. *@
+<span class="review-stars">
+  <span aria-hidden="true">
+    @for (var i = 1; i <= ReviewInput.MaxRating; i++)
+    {
+      <MudIcon Icon="@(i <= Rating ? Icons.Material.Filled.Star : Icons.Material.Filled.StarBorder)" Size="Size.Small" />
+    }
+  </span>
+  <span class="visually-hidden">@L["Public.Reviews.RatingOf", FaDigits.ToPersian(Rating)]</span>
+  <strong>@ReviewTexts.Rating(L, Rating)</strong>
+</span>
+
+@code {
+  /// <summary>1 to 5.</summary>
+  [Parameter, EditorRequired]
+  public int Rating { get; set; }
+}

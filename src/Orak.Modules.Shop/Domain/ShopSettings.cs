@@ -60,6 +60,9 @@ internal sealed class ShopSettings : Entity, ITenantOwned
     /// <summary>Whether visitors can leave their number for a size that is sold out. Counts only in a shop for clothing.</summary>
     public bool OffersStockAlerts { get; private set; } = true;
 
+    /// <summary>Whether buyers can write reviews and visitors see them. Switched off, none of them is deleted.</summary>
+    public bool OffersReviews { get; private set; } = true;
+
     public byte[] RowVersion { get; private set; } = [];
 
     /// <summary>Everything except the credentials.</summary>
@@ -76,6 +79,7 @@ internal sealed class ShopSettings : Entity, ITenantOwned
         LowStockQuantity = values.LowStockQuantity;
         DepositPercent = values.DepositPercent;
         OffersStockAlerts = values.OffersStockAlerts;
+        OffersReviews = values.OffersReviews;
         OffersSnappPay = values.SnappPay.IsOffered;
         OffersDigipay = values.Digipay.IsOffered;
     }

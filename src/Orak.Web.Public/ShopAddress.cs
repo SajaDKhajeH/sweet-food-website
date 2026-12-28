@@ -71,6 +71,36 @@ internal static class ShopAddress
     public static string StockAlert(string slug, Guid? variant = null) =>
         $"{Product(slug)}/alert{(variant is null ? null : $"?{SizeName}={variant:N}")}";
 
+    /// <summary>Of the page with all reviews of a product: only those with so many.</summary>
+    public const string StarsName = "stars";
+
+    /// <summary>Of the page with all reviews of a product.</summary>
+    public const string PageName = "page";
+
+    /// <summary>All reviews of a product.</summary>
+    /// <param name="slug">Of the product.</param>
+    /// <param name="stars">Only those with so many.</param>
+    /// <param name="page">Counted from 1.</param>
+    public static string Reviews(string slug, int? stars = null, int page = 1)
+    {
+        string?[] values =
+        [
+            stars is null ? null : FormattableString.Invariant($"{StarsName}={stars}"),
+            page > 1 ? FormattableString.Invariant($"{PageName}={page}") : null,
+        ];
+        var query = string.Join('&', values.OfType<string>());
+        return $"{Product(slug)}/reviews{(query.Length == 0 ? null : "?")}{query}";
+    }
+
+    /// <summary>Leads a buyer to the form for what was bought.</summary>
+    public static string Review(string slug) => $"{Product(slug)}/review";
+
+    /// <summary>The form about a line of an order.</summary>
+    public static string OrderReview(string accessToken, int lineNumber) =>
+        FormattableString.Invariant($"/order/{accessToken}/review/{lineNumber}");
+
+    public static string OrderReviewDelete(string accessToken, int lineNumber) => $"{OrderReview(accessToken, lineNumber)}?handler=Delete";
+
     /// <summary>The product page with a colour and size chosen.</summary>
     public static string Variant(string slug, Guid variant) => $"{Color(slug, variant)}&{SizeName}={variant:N}";
 

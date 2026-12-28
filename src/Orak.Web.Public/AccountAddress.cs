@@ -21,8 +21,14 @@ internal static class AccountAddress
 
     public const string LogoutAllHandler = Orders + "?handler=LogoutAll";
 
-    /// <summary>Of the sign-in: the buyer goes on to the checkout. There is no other target, so none can be made up.</summary>
+    /// <summary>
+    /// Of the sign-in: the buyer goes on to the checkout. This and <see cref="ReviewName"/> are the only targets, so that no
+    /// address can be made up.
+    /// </summary>
     public const string CheckoutName = "checkout";
+
+    /// <summary>Of the sign-in: the buyer goes on to review the product with this slug, on this site in any case.</summary>
+    public const string ReviewName = "review";
 
     /// <summary>Of the orders: which of them.</summary>
     public const string FilterName = "show";
@@ -42,14 +48,22 @@ internal static class AccountAddress
     public static BuyerOrderFilter Filter(string? name) =>
         Enum.GetValues<BuyerOrderFilter>().FirstOrDefault(f => f.ToString().Equals(name, StringComparison.OrdinalIgnoreCase));
 
-    public static string LoginFor(bool checkout) => For(Login, checkout);
+    /// <param name="checkout">The buyer goes on to the checkout.</param>
+    /// <param name="review">Or else to the review of this product, a slug.</param>
+    /// <param name="more">Of the query as well.</param>
+    public static string LoginFor(bool checkout, string? review = null, string? more = null) => For(Login, checkout, review, more);
 
-    public static string CodeFor(bool checkout) => For(Code, checkout);
+    /// <inheritdoc cref="LoginFor"/>
+    public static string CodeFor(bool checkout, string? review = null, string? more = null) => For(Code, checkout, review, more);
 
-    public static string ResendFor(bool checkout) => $"{Code}?handler={CodeResend}{(checkout ? $"&{CheckoutName}=true" : null)}";
+    /// <inheritdoc cref="LoginFor"/>
+    public static string ResendFor(bool checkout, string? review = null) => For(Code, checkout, review, $"handler={CodeResend}");
 
     /// <summary>Where a buyer goes who is signed in now.</summary>
-    public static string After(bool checkout) => checkout ? ShopAddress.Checkout : Orders;
+    public static string After(bool checkout, string? review = null) =>
+        checkout ? ShopAddress.Checkout
+        : string.IsNullOrEmpty(review) ? Orders
+        : ShopAddress.Review(review);
 
     public static string Edit(Guid address) => $"{Addresses}/{address:N}";
 
@@ -60,5 +74,15 @@ internal static class AccountAddress
 
     public static string Delete(Guid address) => $"{Addresses}?handler=Delete&id={address:N}";
 
-    private static string For(string path, bool checkout) => checkout ? $"{path}?{CheckoutName}=true" : path;
+    private static string For(string path, bool checkout, string? review, string? more)
+    {
+        string?[] values =
+        [
+            more,
+            checkout ? $"{CheckoutName}=true" : null,
+            checkout || string.IsNullOrEmpty(review) ? null : $"{ReviewName}={Uri.EscapeDataString(review)}",
+        ];
+        var query = string.Join('&', values.OfType<string>());
+        return query.Length == 0 ? path : $"{path}?{query}";
+    }
 }

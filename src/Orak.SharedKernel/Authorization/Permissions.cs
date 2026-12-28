@@ -37,6 +37,7 @@ public static class Permissions
         Permission.DeleteCatalog => Policies.RequireTenantOwner,
         Permission.EditShopSettings => Policies.RequireTenantOwner,
         Permission.HandleOrders => Policies.RequireTenantStaff,
+        Permission.ModerateReviews => Policies.RequireTenantStaff,
         Permission.CancelOrders => Policies.RequireTenantOwner,
         Permission.HandleSubmissions => Policies.RequireTenantStaff,
         Permission.DeleteSubmissions => Policies.RequireTenantOwner,

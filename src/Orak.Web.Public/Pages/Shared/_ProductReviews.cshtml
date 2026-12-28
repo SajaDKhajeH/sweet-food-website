@@ -1,0 +1,24 @@
+@model ProductReviewsModel
+@if (Model.Summary.Count > 0)
+{
+  <section id="reviews">
+    <h2>@L["Public.Reviews.Title"]</h2>
+    <p class="review__facts">@L["Public.Reviews.OnlyBuyers"]</p>
+    <partial name="_ReviewSummary" model="@(new ReviewSummaryModel(Model.Slug, Model.Summary))" />
+    <partial name="_ReviewList" model="Model.Latest" />
+    <p class="review-actions">
+      @if (Model.Summary.Count > Model.Latest.Count)
+      {
+        <a class="button button--quiet" href="@ShopAddress.Reviews(Model.Slug)">@L["Public.Reviews.All", FaDigits.ToPersian(Model.Summary.Count)]</a>
+      }
+      @if (Model.CanWrite)
+      {
+        <span>@L["Public.Reviews.Bought"] <a href="@ShopAddress.Review(Model.Slug)" rel="nofollow">@L["Public.Reviews.Write"]</a></span>
+      }
+    </p>
+  </section>
+}
+else if (Model.CanWrite)
+{
+  <p class="review-actions" id="reviews"><span>@L["Public.Reviews.Bought"] <a href="@ShopAddress.Review(Model.Slug)" rel="nofollow">@L["Public.Reviews.WriteFirst"]</a></span></p>
+}

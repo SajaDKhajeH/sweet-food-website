@@ -44,6 +44,7 @@ internal static class TenantEntityFactory
             typeof(DiscountTier).GetProperty(nameof(DiscountTier.FromQuantity))!.SetValue(e, 1m);
             typeof(DiscountTier).GetProperty(nameof(DiscountTier.Percent))!.SetValue(e, 1m);
         },
+        [typeof(ProductReview)] = e => typeof(ProductReview).GetProperty(nameof(ProductReview.Rating))!.SetValue(e, 1),
         [typeof(OrderReturnLine)] = e => typeof(OrderReturnLine).GetProperty(nameof(OrderReturnLine.Quantity))!.SetValue(e, 1m),
 
         // A film on our own server has a file.

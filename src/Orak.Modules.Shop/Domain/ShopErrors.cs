@@ -142,6 +142,23 @@ internal static class ShopErrors
     public static readonly Error TooManySewingPhotos =
         new Error("shop.sewing.too_many_photos", "Shop.Sewing.TooManyPhotos");
 
+    /// <summary>Nothing that arrived, or a shop without reviews.</summary>
+    public static readonly Error ReviewNotFound = new Error("shop.review.not_found", "Shop.Review.NotFound");
+
+    public static readonly Error ReviewRatingRequired =
+        new Error("shop.review.rating_required", "Shop.Review.RatingRequired");
+
+    /// <summary>The same number reviewed the product with another order.</summary>
+    public static readonly Error ReviewExists = new Error("shop.review.exists", "Shop.Review.Exists");
+
+    public static readonly Error ReviewFormExpired = new Error("shop.review.expired", "Shop.Review.Expired");
+
+    /// <summary>The buyer changed or deleted it, or a colleague decided, after it was looked at.</summary>
+    public static readonly Error ReviewConflict = new Error("shop.review.conflict", "Shop.Review.Conflict");
+
+    public static readonly Error ReviewReasonRequired =
+        new Error("shop.review.reason_required", "Shop.Review.ReasonRequired");
+
     /// <summary>Also where the shop sells no clothing.</summary>
     public static readonly Error SizeChartNotFound = new Error("shop.size_chart.not_found", "Shop.SizeChart.NotFound");
 

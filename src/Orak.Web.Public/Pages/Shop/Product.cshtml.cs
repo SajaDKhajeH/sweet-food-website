@@ -9,7 +9,14 @@ using Orak.SharedKernel.Text;
 namespace Orak.Web.Public.Pages.Shop;
 
 [OutputCache(PolicyName = PageCachePolicy.Product)]
-public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts, StorePageReader pages, LengthGuideReader guides, CurrentSite sites) : PageModel
+public sealed class ProductModel(
+    ShopCatalogReader catalog,
+    ShopCartReader carts,
+    StorePageReader pages,
+    LengthGuideReader guides,
+    ReviewReader reviews,
+    LoginCodeDelivery logins,
+    CurrentSite sites) : PageModel
 {
     public ShopProductDetails Product { get; private set; } = null!;
 
@@ -47,6 +54,14 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
 
     /// <summary>The page about sending something back; null while it is not published.</summary>
     public StorePageLink? Returns { get; private set; }
+
+    /// <summary>Of the published ones; none as well where the shop does not show them.</summary>
+    public ReviewSummary Reviews { get; private set; } = ReviewSummary.None;
+
+    public IReadOnlyList<ShownReview> LatestReviews { get; private set; } = [];
+
+    /// <summary>A buyer can sign in and gets to the form from here.</summary>
+    public bool CanReview { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(string slug, string? color, string? variant, string? quantity, CancellationToken ct)
     {
@@ -97,6 +112,10 @@ public sealed class ProductModel(ShopCatalogReader catalog, ShopCartReader carts
         Contact = ContactWays.Of(await sites.GetAsync(ct));
         Shipping = await carts.ListShippingNamesAsync(ct);
         Returns = IsOrderingEnabled ? await pages.FindReturnsAsync(ct) : null;
+
+        Reviews = await reviews.SummarizeAsync(product.Slug, ct);
+        LatestReviews = Reviews.Count > 0 ? await reviews.ListAsync(product.Slug, null, 1, ReviewReader.LatestCount, ct) : [];
+        CanReview = await logins.WorksAsync(ct) && (Reviews.Count > 0 || await reviews.AreOfferedAsync(ct));
         return Page();
     }
 }

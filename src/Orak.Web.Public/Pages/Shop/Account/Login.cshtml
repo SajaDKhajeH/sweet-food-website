@@ -12,7 +12,7 @@
     <p class="notice notice--plain" role="status">@L["Public.Login.Over"]</p>
   }
   <p id="login-help">@(Model.IsCodeShown ? L["Public.Login.HelpShown"] : L["Public.Login.Help"])</p>
-  <form method="post" action="@AccountAddress.LoginFor(Model.ToCheckout)" asp-antiforgery="false" novalidate>
+  <form method="post" action="@AccountAddress.LoginFor(Model.ToCheckout, Model.ToReview)" asp-antiforgery="false" novalidate>
     <div class="field">
       <label for="login-mobile">@L["Public.Checkout.Mobile"]</label>
       <input id="login-mobile" name="@nameof(Model.Mobile)" value="@Model.Mobile" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="@BuyerLoginService.MobileInputMaxLength" placeholder="@L["Public.Login.MobileExample"]" required autofocus aria-invalid="@(Model.Problem is null ? null : "true")" aria-describedby="@describedBy">

@@ -1,0 +1,21 @@
+@using Orak.SharedKernel.Results
+@inject ReviewService Service
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Reviews.Reject"]" IsDangerous="true" Save="SaveAsync">
+  <MudAlert Severity="Severity.Info">@L["Cms.Reviews.NegativeIsNoReason"]</MudAlert>
+  <FormSelect T="ReviewRejectReason?" @bind-Value="_reason" Field="@nameof(ReviewItem.RejectReason)" Label="@L["Cms.Reviews.Reason"]" Required="true"
+              Options="@(Enum.GetValues<ReviewRejectReason>().Cast<ReviewRejectReason?>())"
+              NameOf="@(reason => reason is { } value ? ReviewTexts.For(L, value) : null)" />
+  <p class="help">@L["Cms.Reviews.RejectHelp"]</p>
+</ActionDialog>
+
+@code {
+  private ReviewRejectReason? _reason;
+
+  [Parameter, EditorRequired]
+  public ReviewItem Review { get; set; } = null!;
+
+  // Finished even if the page is closed meanwhile: the user has pressed the button.
+  private Task<Result> SaveAsync() => Service.RejectAsync(Review.Id, Review.Version, _reason, CancellationToken.None);
+}

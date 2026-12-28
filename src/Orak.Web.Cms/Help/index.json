@@ -48,6 +48,7 @@
       "title": "فروش بیشتر",
       "topics": [
         "new-discount",
+        "reviews",
         "announcement",
         "sales-report"
       ]
@@ -222,6 +223,14 @@
       "topics": [
         "sewing-stages",
         "sewn-to-measure"
+      ]
+    },
+    {
+      "path": "/shop/reviews",
+      "name": "Cms.Reviews.Title",
+      "intro": "خریدارها درباره چیزی که به دستشان رسیده نظر می‌نویسند. هیچ نظری بدون تأیید شما در سایت دیده نمی‌شود.",
+      "topics": [
+        "reviews"
       ]
     },
     {

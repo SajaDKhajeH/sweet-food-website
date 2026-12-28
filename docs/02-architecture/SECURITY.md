@@ -113,6 +113,7 @@ Policy-based, enforced **in services** (UI hiding is cosmetic). Policy names: `R
 | Shop: discounts and codes, create, change, end | `EditDiscounts` | – | ✔ | – |
 | Studio: home page, texts, booking address, private links, automation key | `EditStudioSettings` | – | ✔ | – |
 | Shop orders: view, change status; stages and photos of the sewing | `HandleOrders` | – | ✔ | ✔ |
+| Shop reviews: publish, refuse, answer | `ModerateReviews` | – | ✔ | ✔ |
 | Shop orders: cancel, record a refund | `CancelOrders` | – | ✔ | – |
 | Shop reports with money: sales, payments, best sellers, places, unfinished orders, buyers, the value of the stock | `ViewSalesReports` | – | ✔ | – |
 | Shop buyers: list and purchases of one buyer | `ViewBuyers` | – | ✔ | – |

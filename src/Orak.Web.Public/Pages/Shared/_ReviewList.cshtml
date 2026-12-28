@@ -1,0 +1,30 @@
+@model IReadOnlyList<ShownReview>
+@inject Orak.SharedKernel.Time.IDateFormatter Dates
+<ul class="reviews">
+  @foreach (var review in Model)
+  {
+    var goods = GoodsNames.Variant(L, review.ColorName, review.SizeName);
+    <li class="review">
+      <p class="rating"><partial name="_Stars" model="(decimal)review.Rating" /> <span class="visually-hidden">@L["Public.Reviews.RatingOf", FaDigits.ToPersian(review.Rating)]</span> <strong>@ReviewTexts.Rating(L, review.Rating)</strong></p>
+      <p class="review__facts"><bdi>@ReviewTexts.Name(L, review.Name)</bdi> &#183; @Dates.FormatDate(review.WrittenAt)@if (goods.Length > 0)
+        {
+          <text> &#183; @goods</text>
+        }</p>
+      @if (review.Fit is { } fit)
+      {
+        <p class="review__facts">@ReviewTexts.Sentence(L, fit)</p>
+      }
+      @if (review.Text is not null)
+      {
+        <p class="review__text" dir="auto">@FaDigits.ToPersian(review.Text)</p>
+      }
+      @if (review.Reply is not null)
+      {
+        <div class="review__reply">
+          <p><strong>@L["Public.Reviews.Reply"]</strong></p>
+          <p class="review__text" dir="auto">@FaDigits.ToPersian(review.Reply)</p>
+        </div>
+      }
+    </li>
+  }
+</ul>

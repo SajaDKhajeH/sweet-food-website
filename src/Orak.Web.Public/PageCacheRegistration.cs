@@ -16,6 +16,7 @@ internal static class PageCacheRegistration
             options.MaximumBodySize = MaxBytesPerPage;
             options.AddPolicy(PageCachePolicy.Plain, new PageCachePolicy(PageCachePolicy.PlainKey));
             options.AddPolicy(PageCachePolicy.List, new PageCachePolicy(PageCachePolicy.ListKey));
+            options.AddPolicy(PageCachePolicy.Reviews, new PageCachePolicy(PageCachePolicy.ReviewsKey));
             options.AddPolicy(PageCachePolicy.Portfolio, new PageCachePolicy(PageCachePolicy.PortfolioKey));
             options.AddPolicy(PageCachePolicy.Product, new PageCachePolicy(PageCachePolicy.ProductKey));
         });

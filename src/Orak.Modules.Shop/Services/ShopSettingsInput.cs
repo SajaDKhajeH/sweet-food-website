@@ -52,6 +52,9 @@ public sealed class ShopSettingsInput
     /// <summary>Whether visitors can leave their number for a size that is sold out.</summary>
     public bool OffersStockAlerts { get; set; } = true;
 
+    /// <summary>Whether buyers can write reviews and visitors see them.</summary>
+    public bool OffersReviews { get; set; } = true;
+
     /// <summary>Of the row that was read.</summary>
     public byte[]? Version { get; set; }
 }

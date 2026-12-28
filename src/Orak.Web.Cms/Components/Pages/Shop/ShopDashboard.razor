@@ -4,6 +4,7 @@
 @inject ShopProductService ProductService
 @inject SalesReportService ReportService
 @inject StockReportService StockService
+@inject ReviewService ReviewService
 @inject OpenWork Work
 @inject IStringLocalizer<SharedResource> L
 
@@ -35,6 +36,10 @@ else
     @if (_counts.MessageFailed > 0)
     {
       @Tile("/shop/orders?queue=4", L["Cms.Orders.MessageFailed"], _counts.MessageFailed, isUrgent: true)
+    }
+    @if (_reviews > 0)
+    {
+      @Tile("/shop/reviews", L["Cms.Home.ReviewsWaiting"], _reviews)
     }
     @Tile("/shop/products?status=2&soldout=true", L["Cms.Home.SoldOut"], _soldOut)
     @if (_lowStock > 0)
@@ -70,6 +75,7 @@ else
   private IReadOnlyList<OrderItem> _orders = [];
   private int _soldOut;
   private int _lowStock;
+  private int _reviews;
   private (decimal Today, decimal Month)? _sales;
   private string? _error;
 
@@ -112,6 +118,8 @@ else
     _soldOut = soldOut.IsSuccess ? soldOut.Value : 0;
     var lowStock = await StockService.CountLowAsync(CancellationToken.None);
     _lowStock = lowStock.IsSuccess ? lowStock.Value : 0;
+    _reviews = await ReviewService.CountWaitingAsync(CancellationToken.None);
+    Work.ReportReviews(_reviews);
     _counts = counts.Value;
     Work.Report(_counts.NeedsAction);
   }

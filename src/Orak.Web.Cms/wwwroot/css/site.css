@@ -3203,3 +3203,55 @@ body:has(.waiting--starting) .content button.mud-button-root {
   object-fit: cover;
   border-radius: var(--mud-default-borderradius);
 }
+
+/* Reviews of buyers. */
+.review-cards {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 48rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+  background: var(--mud-palette-surface);
+}
+
+.review-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+}
+
+.review-card__head > .help {
+  margin-inline-start: auto;
+}
+
+.review-card__text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.review-card__reply {
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid var(--mud-palette-primary);
+  background: var(--mud-palette-background);
+}
+
+.review-stars {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.review-stars > [aria-hidden] {
+  display: inline-flex;
+  color: #b0730c;
+}

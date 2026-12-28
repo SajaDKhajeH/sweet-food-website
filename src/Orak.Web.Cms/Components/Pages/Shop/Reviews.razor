@@ -1,0 +1,132 @@
+@page "/shop/reviews"
+@attribute [Authorize(Policy = Policies.RequireTenantStaff)]
+@inherits ListPage
+@inject ReviewService Service
+@inject OpenWork Work
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<PageHeader Title="@L["Cms.Reviews.Title"]" />
+
+@if (LoadError is not null || _page is null)
+{
+  <LoadPanel Error="@LoadError" Retry="ReloadAsync" />
+}
+else if (_page.Counts.Count == 0)
+{
+  <EmptyState Icon="@Icons.Material.Outlined.RateReview" Text="@L["Cms.Reviews.Empty"]" />
+}
+else
+{
+  <nav class="tabs" aria-label="@L["Cms.Reviews.Statuses"]">
+    @foreach (var status in Enum.GetValues<ReviewStatus>())
+    {
+      <a href="@AddressOf(status)" aria-current="@(Chosen == status ? "page" : null)">
+        @ReviewTexts.For(L, status) <span class="tabs__count">@FaDigits.ToPersian(CountOf(status))</span>
+      </a>
+    }
+  </nav>
+  @if (_page.Reviews.Count == 0)
+  {
+    <EmptyState Icon="@Icons.Material.Outlined.TaskAlt" Text="@(Chosen == ReviewStatus.Pending ? L["Cms.Reviews.NoneWaiting"] : L["Cms.Reviews.NoneHere"])" />
+  }
+  else
+  {
+    <ul class="review-cards">
+      @foreach (var review in _page.Reviews)
+      {
+        <li @key="review.Id">
+          <ReviewCard Review="review" IsBusy="_isOpen" OnApprove="ApproveAsync" OnReject="RejectAsync" OnReply="ReplyAsync" />
+        </li>
+      }
+    </ul>
+    <Pager Page="PageNumber" TotalCount="@CountOf(Chosen)" PageSize="ReviewService.PageSize"
+           PageChanged="@(page => Show(new Dictionary<string, object?> { ["page"] = page }))" />
+  }
+}
+
+@code {
+  private ReviewPage? _page;
+  private bool _isOpen;
+
+  [SupplyParameterFromQuery(Name = "status")]
+  public int? Status { get; set; }
+
+  [SupplyParameterFromQuery(Name = "page")]
+  public int? PageNumber { get; set; }
+
+  protected override string Path => "/shop/reviews";
+
+  private ReviewStatus Chosen => Status is { } status && Enum.IsDefined((ReviewStatus)status) ? (ReviewStatus)status : ReviewStatus.Pending;
+
+  protected override async Task<Result> LoadAsync()
+  {
+    var result = await Service.ListAsync(Chosen, PageNumber ?? 1, CancellationToken.None);
+    if (result.IsSuccess)
+    {
+      _page = result.Value;
+      Work.ReportReviews(CountOf(ReviewStatus.Pending));
+    }
+
+    return result;
+  }
+
+  private Task ApproveAsync(ReviewItem review) => DecideAsync(async () =>
+  {
+    var result = await Service.ApproveAsync(review.Id, review.Version, CancellationToken.None);
+    if (!result.IsSuccess)
+    {
+      Snackbar.Add(L[result.Error!.MessageKey], Severity.Warning);
+    }
+
+    return result.IsSuccess;
+  }, L["Cms.Reviews.Published"]);
+
+  private Task RejectAsync(ReviewItem review) => DecideAsync(() => AskAsync<ReviewRejectDialog>(
+    L["Cms.Reviews.Reject"],
+    new DialogParameters<ReviewRejectDialog> { { d => d.Review, review } }), L["Cms.Reviews.WasRejected"]);
+
+  private Task ReplyAsync(ReviewItem review) => DecideAsync(() => AskAsync<ReviewReplyDialog>(
+    L["Cms.Reviews.Reply"],
+    new DialogParameters<ReviewReplyDialog> { { d => d.Review, review } }), L["Cms.Reviews.ReplySaved"]);
+
+  private async Task<bool> AskAsync<TDialog>(string title, DialogParameters parameters)
+    where TDialog : IComponent
+  {
+    var dialog = await Dialogs.ShowAsync<TDialog>(title, parameters, ActionDialog.Options);
+    return await dialog.Result is { Canceled: false };
+  }
+
+  /// <param name="decide">False when nothing was changed.</param>
+  /// <param name="done">What to say otherwise.</param>
+  private async Task DecideAsync(Func<Task<bool>> decide, string done)
+  {
+    if (_isOpen)
+    {
+      return;
+    }
+
+    _isOpen = true;
+    try
+    {
+      await TryUseDatabaseAsync(async () =>
+      {
+        if (await decide())
+        {
+          Snackbar.Add(done, Severity.Success);
+        }
+      });
+
+      // Also when nothing was changed: the buyer or a colleague may have been quicker.
+      await ReloadAsync();
+    }
+    finally
+    {
+      _isOpen = false;
+    }
+  }
+
+  private int CountOf(ReviewStatus status) => _page!.Counts.GetValueOrDefault(status);
+
+  private static string AddressOf(ReviewStatus status) => status == ReviewStatus.Pending ? "/shop/reviews" : $"/shop/reviews?status={(int)status}";
+}

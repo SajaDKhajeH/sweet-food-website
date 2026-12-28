@@ -138,6 +138,10 @@
 {
   <partial name="_Sewing" model="@(new SewingModel(Model.Order.Sewing, Model.AccessToken, order.Status == OrderStatus.Preparing))" />
 }
+@if (Model.Order.Reviews.Count > 0)
+{
+  <partial name="_OrderReviews" model="Model" />
+}
 @if (!Model.Order.IsOfSignedInBuyer)
 {
   <partial name="_CopyOrderLink" />

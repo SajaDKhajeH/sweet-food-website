@@ -12,7 +12,7 @@
   {
     Data =
     [
-      data.Product(product),
+      data.Product(product, Model.Reviews, Model.LatestReviews),
       data.Breadcrumb(
         (L["Public.Shop.Title"], ShopAddress.All),
         (product.CategoryName, ShopAddress.Category(product.CategorySlug)),
@@ -57,6 +57,15 @@
   }
   <div class="product__details">
     <h1>@name</h1>
+    @if (Model.Reviews.Rating is { } rating)
+    {
+      <p class="rating">
+        <partial name="_Stars" model="rating.Average" />
+        <span class="visually-hidden">@L["Public.Reviews.RatingOf", PersianNumber.Format(rating.Average)]</span>
+        <strong aria-hidden="true">@PersianNumber.Format(rating.Average)</strong>
+        <a href="#reviews">@L["Public.Reviews.Count", FaDigits.ToPersian(rating.Count)]</a>
+      </p>
+    }
     @if (product.Price.IsOnSale)
     {
       <p class="product__price price price--sale">
@@ -211,6 +220,7 @@
     <div class="rich-text">@SafeHtml.From(product.DescriptionHtml)</div>
   </section>
 }
+<partial name="_ProductReviews" model="@(new ProductReviewsModel(product.Slug, Model.Reviews, Model.LatestReviews, Model.CanReview))" />
 @if (garment?.Matches.Count > 0)
 {
   <section>

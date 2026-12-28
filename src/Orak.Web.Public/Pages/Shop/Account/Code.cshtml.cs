@@ -16,6 +16,10 @@ public sealed class CodeModel(BuyerLoginService logins, CurrentBuyer currentBuye
     [BindProperty(SupportsGet = true, Name = AccountAddress.CheckoutName)]
     public bool ToCheckout { get; set; }
 
+    /// <summary>The slug of a product, which anybody can write.</summary>
+    [BindProperty(SupportsGet = true, Name = AccountAddress.ReviewName)]
+    public string? ToReview { get; set; }
+
     public BuyerLoginState Login { get; private set; } = null!;
 
     /// <summary>Another code is on its way.</summary>
@@ -29,7 +33,7 @@ public sealed class CodeModel(BuyerLoginService logins, CurrentBuyer currentBuye
     {
         if (await currentBuyer.GetAsync(ct) is not null)
         {
-            return Redirect(AccountAddress.After(ToCheckout));
+            return Redirect(AccountAddress.After(ToCheckout, ToReview));
         }
 
         IsSentAgain = sent;
@@ -46,14 +50,14 @@ public sealed class CodeModel(BuyerLoginService logins, CurrentBuyer currentBuye
 
         // The cookie of the sign-in goes with the browser; the same form, sent twice, needs it once more.
         BuyerCookies.Write(Response, BuyerCookies.Session, entered.Value, BuyerSessions.Lifetime);
-        return Redirect(AccountAddress.After(ToCheckout));
+        return Redirect(AccountAddress.After(ToCheckout, ToReview));
     }
 
     public async Task<IActionResult> OnPostResendAsync(CancellationToken ct)
     {
         var sent = await logins.ResendAsync(LoginId, ct);
         return sent.IsSuccess
-            ? Redirect($"{AccountAddress.CodeFor(ToCheckout)}{(ToCheckout ? '&' : '?')}sent=true")
+            ? Redirect(AccountAddress.CodeFor(ToCheckout, ToReview, "sent=true"))
             : Show(sent.Error);
     }
 
@@ -61,7 +65,7 @@ public sealed class CodeModel(BuyerLoginService logins, CurrentBuyer currentBuye
     {
         if (logins.Describe(LoginId) is not { } login)
         {
-            return Redirect($"{AccountAddress.LoginFor(ToCheckout)}{(ToCheckout ? '&' : '?')}over=true");
+            return Redirect(AccountAddress.LoginFor(ToCheckout, ToReview, "over=true"));
         }
 
         Login = login;

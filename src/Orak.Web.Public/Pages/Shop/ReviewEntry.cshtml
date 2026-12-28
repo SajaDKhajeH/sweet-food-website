@@ -1,0 +1,15 @@
+@page "/shop/p/{slug}/review"
+@model ReviewEntryModel
+@{
+  var name = FaDigits.ToPersian(Model.ProductName);
+  new SeoModel(L["Public.Review.TitleOf", name], NoIndex: true).AddTo(ViewData);
+}
+<nav class="breadcrumb" aria-label="@L["Public.Shop.Breadcrumb"]">
+  <ol><li><a href="@ShopAddress.Product(Model.Slug)">@name</a></li></ol>
+</nav>
+<h1>@L["Public.Review.TitleOf", name]</h1>
+<p>@L["Public.Review.NothingArrived"]</p>
+<p class="review-actions">
+  <a class="button" href="@ShopAddress.Product(Model.Slug)">@L["Public.StockAlert.Back"]</a>
+  <a href="@AccountAddress.Orders">@L["Public.Account.Orders"]</a>
+</p>

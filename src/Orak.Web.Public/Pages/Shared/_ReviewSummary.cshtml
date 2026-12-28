@@ -1,0 +1,58 @@
+@model ReviewSummaryModel
+@{
+  var summary = Model.Summary;
+}
+<div class="review-summary">
+  <div class="review-summary__average">
+    <p><strong>@PersianNumber.Format(summary.Rating!.Average)</strong> <span>@L["Public.Reviews.OfFive"]</span></p>
+    <partial name="_Stars" model="summary.Rating.Average" />
+    <p class="review__facts">@L["Public.Reviews.FromCount", FaDigits.ToPersian(summary.Count)]</p>
+  </div>
+  @if (Model.HasBars)
+  {
+    <ul class="review-bars" aria-label="@L["Public.Reviews.ByStars"]">
+      @for (var stars = ReviewInput.MaxRating; stars > 0; stars--)
+      {
+        var count = summary.CountOf(stars);
+        var percent = ReviewSummaryModel.Percent(count, summary.Count);
+        <li>
+          @if (count > 0)
+          {
+            <a href="@ShopAddress.Reviews(Model.Slug, stars)" rel="nofollow" aria-current="@(stars == Model.Stars ? "true" : null)">
+              <span>@L["Public.Reviews.Stars", FaDigits.ToPersian(stars)]</span>
+              <svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="@(100 - percent)" width="@percent" height="8" /></svg>
+              <span><span class="visually-hidden">@L["Public.Reviews.CountOf"]</span> @FaDigits.ToPersian(count)</span>
+            </a>
+          }
+          else
+          {
+            <span class="review-bars__row">
+              <span>@L["Public.Reviews.Stars", FaDigits.ToPersian(stars)]</span>
+              <svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+              <span>@FaDigits.ToPersian(0)</span>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+  @if (Model.HasFit)
+  {
+    <div class="review-fit">
+      <p><strong>@L["Public.Review.Fit"]</strong></p>
+      <dl>
+        @foreach (var fit in Enum.GetValues<ReviewFit>())
+        {
+          var percent = ReviewSummaryModel.Percent(summary.Fits.GetValueOrDefault(fit), Model.FitCount);
+          <div>
+            <dt>@ReviewTexts.For(L, fit)</dt>
+            <dd>
+              <svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="@(100 - percent)" width="@percent" height="8" /></svg>
+              <span>@L["Public.Reviews.Percent", FaDigits.ToPersian(percent)]</span>
+            </dd>
+          </div>
+        }
+      </dl>
+    </div>
+  }
+</div>

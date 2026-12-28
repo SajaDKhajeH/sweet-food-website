@@ -25,6 +25,14 @@
         </span>
         <span class="card__name">@FaDigits.ToPersian(product.Name)</span>
         <span class="card__price price @(product.Price.IsOnSale ? "price--sale" : null)"><partial name="_Price" model="@(new PriceText(product.Price.Toman, product.Price.ListToman, product.SaleUnit))" /></span>
+        @if (product.Rating is { } rating)
+        {
+          <span class="card__rating">
+            <svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="@ReviewStars.One" /></svg>
+            <span class="visually-hidden">@L["Public.Reviews.CardRating", PersianNumber.Format(rating.Average), FaDigits.ToPersian(rating.Count)]</span>
+            <span aria-hidden="true"><strong>@PersianNumber.Format(rating.Average)</strong> (@FaDigits.ToPersian(rating.Count))</span>
+          </span>
+        }
         @if (product.ColorCount > 1)
         {
           <span class="card__colors">

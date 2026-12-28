@@ -1,0 +1,24 @@
+@using Orak.SharedKernel.Results
+@inject ReviewService Service
+@inject IStringLocalizer<SharedResource> L
+
+<ActionDialog ConfirmText="@L["Cms.Reviews.SaveReply"]" Save="SaveAsync">
+  @if (Review.Text is not null)
+  {
+    <blockquote class="review-card__text" dir="auto">@Review.Text</blockquote>
+  }
+  <FormText @bind-Value="_input.Text" Field="@nameof(ReviewReplyInput.Text)" Label="@L["Public.Reviews.Reply"]" Lines="4"
+            Help="@(Review.Status == ReviewStatus.Pending ? L["Cms.Reviews.ReplyHelpPending"] : L["Cms.Reviews.ReplyHelp"])" MaxLength="ReviewReplyInput.TextMaxLength" />
+</ActionDialog>
+
+@code {
+  private readonly ReviewReplyInput _input = new();
+
+  [Parameter, EditorRequired]
+  public ReviewItem Review { get; set; } = null!;
+
+  protected override void OnInitialized() => _input.Text = Review.Reply;
+
+  // Finished even if the page is closed meanwhile: the user has pressed the button.
+  private Task<Result> SaveAsync() => Service.ReplyAsync(Review.Id, Review.Version, _input, CancellationToken.None);
+}

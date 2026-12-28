@@ -32,6 +32,7 @@ public sealed class PermissionGuardTests
         (Permission.EditShopSettings, false, true, false),
         (Permission.EditDiscounts, false, true, false),
         (Permission.HandleOrders, false, true, true),
+        (Permission.ModerateReviews, false, true, true),
         (Permission.CancelOrders, false, true, false),
         (Permission.HandleSubmissions, false, true, true),
         (Permission.DeleteSubmissions, false, true, false),

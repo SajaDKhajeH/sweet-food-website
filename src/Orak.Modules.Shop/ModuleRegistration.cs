@@ -65,6 +65,9 @@ public static class ShopModuleRegistration
         services.AddSingleton<StockAlertDispatcher>();
         services.AddScoped<SewingService>();
         services.AddScoped<SewingReader>();
+        services.AddScoped<ReviewForm>();
+        services.AddScoped<ReviewReader>();
+        services.AddScoped<ReviewService>();
         services.AddScoped<ShopSetupReader>();
         services.AddScoped<ShopHealthService>();
         services.AddScoped<StorePageService>();

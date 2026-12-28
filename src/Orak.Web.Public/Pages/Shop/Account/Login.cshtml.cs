@@ -19,6 +19,10 @@ public sealed class LoginModel(BuyerLoginService logins, LoginCodeDelivery deliv
     [BindProperty(SupportsGet = true, Name = AccountAddress.CheckoutName)]
     public bool ToCheckout { get; set; }
 
+    /// <summary>The slug of a product, which anybody can write.</summary>
+    [BindProperty(SupportsGet = true, Name = AccountAddress.ReviewName)]
+    public string? ToReview { get; set; }
+
     /// <summary>The code will stand on the next page: this is a test site.</summary>
     public bool IsCodeShown { get; private set; }
 
@@ -36,7 +40,7 @@ public sealed class LoginModel(BuyerLoginService logins, LoginCodeDelivery deliv
 
         if (await currentBuyer.GetAsync(ct) is not null)
         {
-            return Redirect(AccountAddress.After(ToCheckout));
+            return Redirect(AccountAddress.After(ToCheckout, ToReview));
         }
 
         IsOver = over;
@@ -55,7 +59,7 @@ public sealed class LoginModel(BuyerLoginService logins, LoginCodeDelivery deliv
         if (started.IsSuccess)
         {
             BuyerCookies.Write(Response, BuyerCookies.Login, started.Value);
-            return Redirect(AccountAddress.CodeFor(ToCheckout));
+            return Redirect(AccountAddress.CodeFor(ToCheckout, ToReview));
         }
 
         Problem = started.Error;

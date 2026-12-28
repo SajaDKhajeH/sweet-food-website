@@ -17,6 +17,8 @@ internal sealed class FormTokens(IDataProtectionProvider protection, ITenantCont
 
     public const string StockAlert = "stock-alert";
 
+    public const string Review = "review";
+
     private const string Purpose = "Orak.FormToken";
 
     private static readonly TimeSpan Lifetime = TimeSpan.FromHours(2);

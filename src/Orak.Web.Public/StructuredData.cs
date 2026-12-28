@@ -5,6 +5,7 @@ using Orak.Modules.Media.Services;
 using Orak.Modules.Shop.Domain;
 using Orak.Modules.Shop.Services;
 using Orak.Modules.Studio.Services;
+using Orak.SharedKernel.Time;
 using Orak.Web.Common;
 
 namespace Orak.Web.Public;
@@ -57,7 +58,10 @@ internal sealed class StructuredData(string origin)
     });
 
     /// <summary>The price is that of the page, in Rial, because the Toman has no currency code.</summary>
-    public JsonObject Product(ShopProductDetails product)
+    /// <param name="product">On the page.</param>
+    /// <param name="reviews">The published ones of it.</param>
+    /// <param name="latest">Those that stand on the page: nothing is told that visitors do not see.</param>
+    public JsonObject Product(ShopProductDetails product, ReviewSummary reviews, IReadOnlyList<ShownReview> latest)
     {
         return Page("Product", new()
         {
@@ -78,7 +82,28 @@ internal sealed class StructuredData(string origin)
                 ["itemCondition"] = "https://schema.org/NewCondition",
                 ["priceSpecification"] = Prices(product),
             }),
+            ["aggregateRating"] = reviews.Rating is not { } rating ? null : Node("AggregateRating", new()
+            {
+                ["ratingValue"] = rating.Average,
+                ["reviewCount"] = rating.Count,
+                ["bestRating"] = ReviewInput.MaxRating,
+                ["worstRating"] = 1,
+            }),
+            ["review"] = Reviews(latest),
         });
+    }
+
+    /// <summary>A review has to say who wrote it, so those without a name are only counted.</summary>
+    private static JsonArray? Reviews(IReadOnlyList<ShownReview> reviews)
+    {
+        var named = reviews.Where(r => r.Name is not null).Select(r => (JsonNode)Node("Review", new()
+        {
+            ["author"] = Node("Person", new() { ["name"] = r.Name }),
+            ["datePublished"] = TehranTime.DayOf(r.WrittenAt).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            ["reviewBody"] = r.Text,
+            ["reviewRating"] = Node("Rating", new() { ["ratingValue"] = r.Rating, ["bestRating"] = ReviewInput.MaxRating }),
+        })).ToArray();
+        return named.Length == 0 ? null : new JsonArray(named);
     }
 
     /// <returns>The price of one metre and the one that is crossed out; null when the price of the offer says it all.</returns>
