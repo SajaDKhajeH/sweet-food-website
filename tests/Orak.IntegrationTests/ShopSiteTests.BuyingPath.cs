@@ -82,8 +82,8 @@ public sealed partial class ShopSiteTests
         html.ShouldContain("هزینه ارسال در مرحله بعد انتخاب می‌شود، از ۴۵٬۰۰۰ تومان.");
 
         // An address that somebody made up adds nothing.
-        (await Read($"/cart?added={Guid.CreateVersion7():N}", Cookie(added))).ShouldNotContain("اضافه شد");
-        (await Read("/cart?added=x", Cookie(added))).ShouldNotContain("اضافه شد");
+        (await Read($"/cart?added={Guid.CreateVersion7():N}", Cookie(added))).ShouldNotContain("به سبد خرید اضافه شد");
+        (await Read("/cart?added=x", Cookie(added))).ShouldNotContain("به سبد خرید اضافه شد");
 
         // Without a price that is known before, none is named.
         await Change(db => db.Set<ShippingMethod>().ExecuteUpdateAsync(

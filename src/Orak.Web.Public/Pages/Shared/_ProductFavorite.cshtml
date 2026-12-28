@@ -1,0 +1,5 @@
+@model ShopProductDetails
+@* The page may be kept for the next visitor, so whether the heart is full is found out by the script. *@
+<form class="product__favorite" method="post" action="@FavoriteAddress.Add" asp-antiforgery="false" data-favorites>
+  <button class="button button--plain" name="@FavoriteAddress.ProductName" value="@Model.Id.ToString("N")" data-favorite data-on-text="@L["Public.Favorites.Added"]"><partial name="_Icon" model="Icon.Heart" /><span>@L["Public.Favorites.Add"]</span></button>
+</form>

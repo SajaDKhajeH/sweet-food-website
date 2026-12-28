@@ -154,6 +154,15 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
         return new ShopProductCards(Cards(rows, images, live, await reviews.RatingsAsync(ct)), total);
     }
 
+    /// <returns>Those that visitors can see, in the order of the ids.</returns>
+    public async Task<IReadOnlyList<ShopProductCard>> ListProductsAsync(IReadOnlyList<Guid> ids, CancellationToken ct)
+    {
+        var rows = await RowsAsync(ids, ct);
+        return rows.Count == 0
+            ? []
+            : Cards(rows, await FindImagesAsync(rows.Select(r => r.ImageId), ct), await discounts.ShownAsync(ct), await reviews.RatingsAsync(ct));
+    }
+
     public async Task<ShopProductDetails?> FindProductAsync(string slug, CancellationToken ct)
     {
         var found = await Products
@@ -182,6 +191,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
         var images = await FindImagesAsync(
             [.. gallery, .. variants.Select(v => v.ImageMediaId), .. related.Concat(matches).Select(r => r.ImageId)], ct);
         return new ShopProductDetails(
+            product.Id,
             product.Name,
             product.Slug,
             found.Name,
@@ -524,6 +534,7 @@ public sealed class ShopCatalogReader(OrakDbContext db, IMediaReader media, Disc
         .. from r in rows
            let colors = r.Variants.Where(v => v.ColorName != null).DistinctBy(v => v.ColorName, StringComparer.OrdinalIgnoreCase).ToList()
            select new ShopProductCard(
+            r.Id,
             r.Name,
             r.Slug,
             PriceOf(r.UnitPriceRial, r.Id, r.CategoryId, r.SaleUnit, live),

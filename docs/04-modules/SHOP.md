@@ -10,6 +10,7 @@
 | Sale by the metre | `SaleUnit`, `MinQuantity`, `QuantityStep`, decimal stock |
 | Cart and guest checkout | cart cookie, `Order`, `OrderLine` |
 | Buyer sign-in, own orders, saved addresses | `Buyer`, `BuyerSession`, `BuyerAddress`; optional, guests buy as before |
+| Favourites, with or without signing in | cookie of a guest, `BuyerFavorite` ([ADR-0030](../02-architecture/adr/ADR-0030-favourites-of-visitors.md)) |
 | Discounts: sale, price by length, amount of the purchase, code | `Discount`, `DiscountTier`, `DiscountTarget` |
 | Online payment | `IPaymentGateway`, `OrderPayment`, reconciliation worker |
 | Shipping | `ShippingMethod` with a flat price, free from an amount if wanted, or "paid on delivery to the carrier" (Q-24) |
@@ -57,6 +58,7 @@ A new text or page of the shop that names fabric, metres or a width needs its co
 | `/account/login`, `/account/code` | mobile number, then the code | `noindex` |
 | `/account` | own orders, 10 per page, newest first; `?show=open`, `delivered` or `ended`; sign out | `noindex` |
 | `/account/addresses`, `/new`, `/{id}` | saved addresses, at most 10; which one the next purchase starts with | `noindex` |
+| `/favorites` | the products this visitor has kept, newest first, at most 100; `?handler=State` answers the script with their ids | `noindex` |
 
 As built (F-SHP-03): lists take `?sort=price` or `?sort=price-desc` and `?page=n`; a page that does not exist is 404. A category is ordered by the products' `SortOrder`, `/shop` by newest. A colour has an address, `/shop/p/{slug}?color={variant id}`, that puts its picture first and says whether it is sold out. "Sold out" means that less than `MinQuantity` is left. A home page without products still says "coming soon".
 
@@ -120,7 +122,13 @@ As built (F-SHP-19, F-SHP-20), the account of the buyer (security: [SECURITY.md]
 - **Leaving.** "Sign out" ends this browser; "sign out on all devices" under the orders ends every session of the buyer in this shop.
 - **Code on the page.** With the switch in the shop settings the code stands on the page of the code and no SMS is sent. The switch exists only on a test site: outside Production, with the fake gateway or the sandbox.
 
-All pages work without JavaScript; the scripts (`js/quantity.js`, `js/tape.js`, `js/length-guide.js`, `js/gallery.js`, `js/checkout.js`, `js/cart.js`, `js/sale.js`, `js/copy.js`, `js/install.js`, `js/login.js`) only add to them. `/cart`, `/checkout`, `/order` and `/account` are sent `Cache-Control: no-store`.
+As built (F-SHP-80 to F-SHP-82), the favourites (rules and choices: [FAVORITES-PRODUCT-PLAN.md](../07-project-management/FAVORITES-PRODUCT-PLAN.md), look: [FAVORITES.md](../03-design/FAVORITES.md)):
+- **For everybody.** A heart on each card and a button on the page of a product, in every kind of shop, also in a catalogue without online ordering. A guest needs no account: the list is in the cookie `orak.favorites`, for 180 days since the last change.
+- **In the account.** The first page of the favourites that is asked for after the sign-in moves the list of the guest there, without doubles. What does not fit any more is dropped, the oldest first. From then on it is the same on every device, and signing out leaves nothing in the browser.
+- **Products, not colours or prices.** The list shows the price, the discount and the stock of now. A product that is sold out stays; one that is not published is only counted ("not in the shop at the moment") and comes back with it. A full list first forgets those, then refuses.
+- **Hearts are filled by the script.** The pages come from the page cache and are the same for everybody, so `js/favorites.js` asks `/favorites?handler=State`, and only when the readable cookie `orak.favorites-count` says that there is something to ask for. Without the script a press adds the product and leads to the list.
+
+All pages work without JavaScript; the scripts (`js/quantity.js`, `js/tape.js`, `js/length-guide.js`, `js/gallery.js`, `js/checkout.js`, `js/cart.js`, `js/sale.js`, `js/copy.js`, `js/install.js`, `js/login.js`, `js/favorites.js`) only add to them. `/cart`, `/checkout`, `/order`, `/account` and `/favorites` are sent `Cache-Control: no-store`.
 
 As built (F-PUB-04): the home page, `/shop`, categories, products, `/p/{slug}` and the sitemap come from the page cache ([ARCHITECTURE.md](../02-architecture/ARCHITECTURE.md) §5).
 - A change in the panel shows within about 2 seconds, 5 at most. An order or a payment on the site itself shows at once.
@@ -268,7 +276,7 @@ The badge needs a link and an image served from the e-Namad host, which the CSP 
 
 ## 9. Out of scope in this release
 
-Ordering the same again from an old order (F-SHP-21), discounts for one colour, many single-use codes at once, links that apply a code, pictures and questions of buyers in the reviews, wish list, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour or size, collections, a deposit for anything but sewing to measure, a reminder of the rest that goes by itself, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
+Ordering the same again from an old order (F-SHP-21), discounts for one colour, many single-use codes at once, links that apply a code, pictures and questions of buyers in the reviews, search in the long descriptions, search that forgives typing mistakes, suggestions while typing, the number of products beside each filter, price per colour or size, collections, a deposit for anything but sewing to measure, a reminder of the rest that goes by itself, sample orders, shipping price by weight or city, carrier or accounting integrations, marketplaces, instalment payment, refund through the gateway API, receipts with prices, purchase prices and profit, official tax invoices, several gateways per tenant.
 
 ## 10. SMS texts (F-SHP-10, F-SHP-19)
 

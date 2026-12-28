@@ -50,6 +50,7 @@ public sealed class CodeModel(BuyerLoginService logins, CurrentBuyer currentBuye
 
         // The cookie of the sign-in goes with the browser; the same form, sent twice, needs it once more.
         BuyerCookies.Write(Response, BuyerCookies.Session, entered.Value, BuyerSessions.Lifetime);
+        FavoriteCookies.AskAgain(Response);
         return Redirect(AccountAddress.After(ToCheckout, ToReview));
     }
 

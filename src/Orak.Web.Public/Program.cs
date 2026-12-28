@@ -13,6 +13,7 @@ builder.Services.AddScoped<CodeCookie>();
 builder.Services.AddSingleton<CodeAttempts>();
 builder.Services.AddScoped<CurrentSite>();
 builder.Services.AddScoped<CurrentBuyer>();
+builder.Services.AddScoped<CurrentFavorites>();
 builder.Services.AddPageCache();
 builder.AddTenantCache();
 

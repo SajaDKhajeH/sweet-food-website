@@ -1,0 +1,2 @@
+@model FavoriteButton
+<button class="favorite" name="@FavoriteAddress.ProductName" value="@Model.Product.ToString("N")" data-favorite aria-pressed="@(Model.IsOn ? "true" : "false")" aria-label="@L["Public.Favorites.Named", FaDigits.ToPersian(Model.Name)]"><partial name="_Icon" model="Icon.Heart" /></button>

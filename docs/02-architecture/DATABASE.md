@@ -13,7 +13,7 @@
 - Enums stored as `tinyint`/`smallint` via EF value conversion **with a CHECK constraint**; the numeric values are fixed in code and never reordered. (String storage is avoided for index size.)
 - JSON columns: `nvarchar(max)` + `CHECK (ISJSON(col) = 1)`.
 - Soft delete (`IsDeleted bit`) only on `MediaAsset`; filtered index `WHERE IsDeleted = 0` for unique constraints.
-- FK delete behaviour: `NO ACTION` by default; `CASCADE` only for pure owned children (`PageVersion`, `MenuItem`, `ProductImage`, `BranchOpeningHours`, `CurriculumSection/Item`, `MediaVariant`, `SubmissionNote`, `ShopProductVariant`, `ShopProductImage`, `ShopProductMatch`, `OrderLine`, `DiscountTier`, `DiscountTarget`, `BuyerSession`, `BuyerAddress`).
+- FK delete behaviour: `NO ACTION` by default; `CASCADE` only for pure owned children (`PageVersion`, `MenuItem`, `ProductImage`, `BranchOpeningHours`, `CurriculumSection/Item`, `MediaVariant`, `SubmissionNote`, `ShopProductVariant`, `ShopProductImage`, `ShopProductMatch`, `OrderLine`, `DiscountTier`, `DiscountTarget`, `BuyerSession`, `BuyerAddress`) and for `BuyerFavorite`, which goes with its buyer and with its product.
 - Max lengths: names 200, slugs 200, short text 500, URLs 2048, phone 20, mobile 11, email 256.
 
 ## 2. Tables
@@ -113,6 +113,7 @@ Money `decimal(18,0)` Rial, quantity `decimal(9,2)`.
 | `Buyers` | UQ `(T, Mobile)` |
 | `BuyerSessions` | UQ `(T, TokenHash)`; IX `(T, BuyerId)`; composite FK `(T, BuyerId)` `CASCADE`. Expired rows go with the next sign-in of the buyer |
 | `BuyerAddresses` | IX `(T, BuyerId, LastUsedAt)`; composite FK `(T, BuyerId)` `CASCADE` |
+| `BuyerFavorites` | UQ `(T, BuyerId, ProductId)` including `AddedAt`; IX `(T, ProductId)`, for the deletion of a product; composite FKs `(T, BuyerId)` and `(T, ProductId)`, both `CASCADE` |
 | `StorePages` | UQ `(T, Slug)` |
 
 ### studio

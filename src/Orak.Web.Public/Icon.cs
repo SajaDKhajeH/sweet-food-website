@@ -23,6 +23,9 @@ internal enum Icon
     Clock,
     Calendar,
 
+    /// <summary>Filled by the style sheet.</summary>
+    Heart,
+
     /// <summary>To where the text goes on, so to the left.</summary>
     Forward,
 

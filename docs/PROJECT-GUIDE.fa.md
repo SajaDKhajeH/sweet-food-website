@@ -121,7 +121,7 @@ flowchart LR
 | `content` | `SiteSettings`، `Redirects` |
 | `media` | `MediaAssets`، `MediaVariants`، `MediaUsages` |
 | `forms` | `OutboxMessages` (صف پیامک) |
-| `shop` | `ShopProducts`، `ShopProductVariants` (رنگ و موجودی)، `Orders`، `OrderLines`، `OrderPayments`، `OrderReturns`، `SewingSteps` و `SewingPhotos` (مراحل دوخت)، `ProductReviews` (نظر خریداران)، `Discounts`، `Buyers`، `BuyerSessions`، `BuyerAddresses`، `StorePages`، `ShippingMethods` |
+| `shop` | `ShopProducts`، `ShopProductVariants` (رنگ و موجودی)، `Orders`، `OrderLines`، `OrderPayments`، `OrderReturns`، `SewingSteps` و `SewingPhotos` (مراحل دوخت)، `ProductReviews` (نظر خریداران)، `Discounts`، `Buyers`، `BuyerSessions`، `BuyerAddresses`، `BuyerFavorites` (علاقه‌مندی‌های خریدار)، `StorePages`، `ShippingMethods` |
 | `studio` | `StudioRequests`، `StudioRequestEvents`، `ViewingLinks`، `ViewingLinkFilms`، `Films`، `PortfolioItems`، `Offerings`، `StudioSettings` |
 
 چند قرارداد:

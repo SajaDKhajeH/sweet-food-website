@@ -138,12 +138,12 @@ public sealed partial class ShopSiteTests
     {
         _client = site.CachedClient;
         var velvet = await AddOrderable();
-        (await Html("/shop/p/velvet")).ShouldContain("handler=Add");
+        (await Html("/shop/p/velvet")).ShouldContain("/cart?handler=Add");
         var cart = $"{velvet:N}-10";
 
         (await SendCheckout(await OpenCheckout(cart), cart)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
 
-        (await Html("/shop/p/velvet")).ShouldNotContain("handler=Add");
+        (await Html("/shop/p/velvet")).ShouldNotContain("/cart?handler=Add");
         (await Html("/shop")).ShouldContain("ناموجود");
 
         await NextPoll();

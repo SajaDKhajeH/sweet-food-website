@@ -52,6 +52,7 @@
           <summary><partial name="_Icon" model="Icon.Menu" />@L["Public.Layout.Menu"]</summary>
           <nav aria-label="@L["Public.Layout.MainMenu"]">
             <partial name="_CategoryMenu" model="categories" />
+            <a class="menu__favorites" href="@FavoriteAddress.List"><partial name="_Icon" model="Icon.Heart" />@L["Public.Favorites.Title"]</a>
             <partial name="_ThemeSwitch" />
           </nav>
         </details>
@@ -62,6 +63,15 @@
       }
       <div class="site-header__links">
         <partial name="_ThemeSwitch" />
+        @if (isShop)
+        {
+          @* The script adds the number, because the page may be kept for the next visitor. *@
+          <a class="header-link header-link--favorites" href="@FavoriteAddress.List" aria-label="@L["Public.Favorites.Title"]" data-favorites-link="@L["Public.Favorites.Link", "{0}"]">
+            <partial name="_Icon" model="Icon.Heart" />
+            <span class="header-link__text">@L["Public.Favorites.Title"]</span>
+            <span class="header-link__count" hidden></span>
+          </a>
+        }
         @if (hasAccount)
         {
           @* The same for everybody, because the page may be kept for the next visitor. *@
@@ -109,6 +119,7 @@
   }
   @if (isShop)
   {
+    <script src="~/js/favorites.js" asp-append-version="true" defer data-list="@FavoriteAddress.List" data-add="@FavoriteAddress.Add" data-remove="@FavoriteAddress.Remove" data-state="@FavoriteAddress.State" data-added="@L["Public.Favorites.AddedNow"]" data-removed="@L["Public.Favorites.Removed"]" data-failed="@L["Public.Favorites.Failed"]" data-see="@L["Public.Favorites.See"]"></script>
     <script src="~/js/install.js" asp-append-version="true" defer></script>
     <script src="~/js/waiting.js" asp-append-version="true" defer data-text="@L["App.Wait.Text"]"></script>
   }

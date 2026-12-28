@@ -2,7 +2,7 @@
 @model AddressesModel
 @{
   new SeoModel(L["Public.Account.Addresses"], NoIndex: true).AddTo(ViewData);
-  var head = new AccountHead(L["Public.Account.Addresses"], Model.Buyer.Mobile, IsOrders: false);
+  var head = new AccountHead(L["Public.Account.Addresses"], Model.Buyer.Mobile, AccountPart.Addresses);
   var next = Model.Addresses.Count > 1 ? Model.Addresses[0] : null;
 }
 

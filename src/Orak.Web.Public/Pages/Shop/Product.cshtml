@@ -78,6 +78,7 @@
     {
       <p class="product__price"><partial name="_Price" model="@(new PriceText(product.Price.Toman, product.Price.Toman, product.SaleUnit))" /></p>
     }
+    <partial name="_ProductFavorite" model="product" />
     @if (Model.IsOrderingEnabled && Model.Color is { } chosen)
     {
       @* Sold out, it only leads to the other colours. *@

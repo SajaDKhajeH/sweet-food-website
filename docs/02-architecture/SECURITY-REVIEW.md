@@ -28,8 +28,12 @@
 | SR-16 | Medium | Site of a studio: films uploaded at the same moment passed the space of the studio, and no upload looked at the disk, which other sites and the database share | Counted one after the other; at least 5 GB stay free (`Studio:MinFreeDiskGigabytes`) |
 | SR-17 | Low | Site of a studio: requests sent at the same moment passed the limits of the form, and each sends an SMS | Counted one after the other |
 | SR-18 | Low | Site of a studio: the messages of a deleted request stayed with the mobile number for up to 90 days, and waiting ones were still sent | They are deleted with it |
+| SR-19 | Low | Reviews of buyers: a text could hold hundreds of empty lines (with a space in each), characters that nobody sees, or marks stacked over the lines beside them. A name of such characters looked empty, also to the staff who decides about it | `ReviewRules.Clean` takes them away before they are stored, for the text, the name and the answer of the shop. What Persian and emojis need stays |
+| SR-20 | Low | A form that cannot be read (for example with a NUL character) ended in an error page and an error in the log, on every page of the public app that takes one | `SameOriginAttribute` answers 400 before the page is asked |
 
 SR-15 to SR-18 were found on 2026-12-24 in the second review, of the code written after the first one (studio, kinds of sites, the fixes above). No defect was found in the fixes SR-01 to SR-09.
+
+SR-19 and SR-20 were found on 2026-12-28, in the reviews of buyers (F-SHP-67 to F-SHP-69), before they were released. Tried without success: scripts in the text, the name and the answer (page, structured data, panel), the review of an order of somebody else or of another shop, fields that the form does not have (status, number), a form from another site, bodies of 3 and 30 MB, many forms in a short time (5 a minute for an address), an address of another site after the sign-in, publishing a text that was changed meanwhile, and the panel without the permission.
 
 ## Known and accepted
 
@@ -43,6 +47,8 @@ SR-15 to SR-18 were found on 2026-12-24 in the second review, of the code writte
 | No `form-action` in the CSP of the public site | It would block the way from the checkout to the gateway (SECURITY §5) |
 | Two changes of a primary domain at the same moment: one ends in an error | The unique index holds, nothing is damaged, only the SuperAdmin can do it |
 | Limits and codes are counted in the memory of one process | Enough for one server; a restart begins again at zero |
+| A review belongs to a mobile number, and the number of an order without signing in is not proven. Whoever orders for the number of somebody else, and receives it, can review in their place | It costs a real order, the shop reads every review first, and the review of the other order is neither shown nor changed. Proving the number would end buying as a guest |
+| Staff can make an order in the shop and review it | The shop decides about its reviews anyway. The order and the approval are in the audit log |
 
 ## Left for the server
 
