@@ -14,11 +14,14 @@ public sealed class ReviewReader(OrakDbContext db, ITenantCache cache)
     /// <summary>On the page with all of them.</summary>
     public const int PageSize = 10;
 
-    // The average is stored nowhere, so it can never differ from the reviews.
-    private IQueryable<ProductReview> Shown => db.Set<ProductReview>().AsNoTracking()
-        .Where(r => r.Status == ReviewStatus.Approved && !db.Set<ShopSettings>().Any(s => !s.OffersReviews));
+    private bool? _areOffered;
 
-    public async Task<bool> AreOfferedAsync(CancellationToken ct) => !await db.Set<ShopSettings>().AnyAsync(s => !s.OffersReviews, ct);
+    // The average is stored nowhere, so it can never differ from the reviews.
+    private IQueryable<ProductReview> Approved => db.Set<ProductReview>().AsNoTracking().Where(r => r.Status == ReviewStatus.Approved);
+
+    /// <summary>Asked once for a page and not within each query: the database would look it up again for every review.</summary>
+    public async Task<bool> AreOfferedAsync(CancellationToken ct) =>
+        _areOffered ??= !await db.Set<ShopSettings>().AnyAsync(s => !s.OffersReviews, ct);
 
     /// <returns>The name of a product that visitors can open.</returns>
     public Task<string?> FindProductNameAsync(string slug, CancellationToken ct) =>
@@ -27,6 +30,11 @@ public sealed class ReviewReader(OrakDbContext db, ITenantCache cache)
     /// <summary>Of a product that visitors can open.</summary>
     public async Task<ReviewSummary> SummarizeAsync(string slug, CancellationToken ct)
     {
+        if (!await AreOfferedAsync(ct))
+        {
+            return ReviewSummary.None;
+        }
+
         var rows = await Of(slug)
             .GroupBy(r => new { r.Rating, r.Fit })
             .Select(g => new { g.Key.Rating, g.Key.Fit, Count = g.Count() })
@@ -45,7 +53,7 @@ public sealed class ReviewReader(OrakDbContext db, ITenantCache cache)
     /// <param name="ct">Cancels the operation.</param>
     /// <returns>The newest first.</returns>
     public async Task<IReadOnlyList<ShownReview>> ListAsync(string slug, int? stars, int page, int size, CancellationToken ct) =>
-        await Of(slug)
+        !await AreOfferedAsync(ct) ? [] : await Of(slug)
             .Where(r => stars == null || r.Rating == stars)
             .OrderByDescending(r => r.WrittenAt).ThenByDescending(r => r.Id)
             .Skip((page - 1) * size).Take(size)
@@ -63,11 +71,11 @@ public sealed class ReviewReader(OrakDbContext db, ITenantCache cache)
     internal async Task<IReadOnlyDictionary<Guid, ProductRating>> RatingsAsync(CancellationToken ct) =>
         await cache.GetOrReadAsync(
             "ratings",
-            token => Shown.GroupBy(r => r.ProductId)
+            async token => !await AreOfferedAsync(token) ? [] : await Approved.GroupBy(r => r.ProductId)
                 .Select(g => new { g.Key, Count = g.Count(), Sum = g.Sum(r => r.Rating) })
                 .ToDictionaryAsync(g => g.Key, g => new ProductRating(g.Count, g.Sum), token),
             ct);
 
     private IQueryable<ProductReview> Of(string slug) =>
-        Shown.Where(r => ShopCatalogReader.Published(db).Any(p => p.Id == r.ProductId && p.Slug == slug));
+        Approved.Where(r => ShopCatalogReader.Published(db).Any(p => p.Id == r.ProductId && p.Slug == slug));
 }
